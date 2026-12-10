@@ -54,3 +54,8 @@ test('the port handed out is free to listen on', async () => {
   });
   await new Promise(resolve => server.close(resolve));
 });
+
+test('Firefox\'s temp folder can move into the run\'s own folder, so its profile goes with it', () => {
+  const env = firefoxEnv({ PATH: '/usr/bin' }, '/tmp/scratch', '/tmp/scratch/tmp');
+  assert.deepEqual(env, { PATH: '/usr/bin', HOME: '/tmp/scratch', TMPDIR: '/tmp/scratch/tmp', TEMP: '/tmp/scratch/tmp', TMP: '/tmp/scratch/tmp' });
+});

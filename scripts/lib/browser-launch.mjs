@@ -48,9 +48,13 @@ export function assertSandboxedChrome(args) {
 /**
  * The environment for geckodriver and the Firefox it starts: HOME pointed at a
  * scratch folder, and every MOZ_DISABLE_..._SANDBOX variable dropped, so a
- * variable left in the shell can never start Firefox without its sandbox.
+ * variable left in the shell can never start Firefox without its sandbox. With
+ * `tmp`, the temp folder moves there too: geckodriver makes the real Firefox
+ * profile (rust_mozprofile*) in the system temp folder, so removing the run's
+ * own folder takes the profile along.
  */
-export function firefoxEnv(env, home) {
+export function firefoxEnv(env, home, tmp) {
   const kept = Object.entries(env).filter(([key]) => !/^MOZ_DISABLE_\w*SANDBOX\w*$/.test(key));
-  return { ...Object.fromEntries(kept), HOME: home };
+  const temp = tmp ? { TMPDIR: tmp, TEMP: tmp, TMP: tmp } : {};
+  return { ...Object.fromEntries(kept), HOME: home, ...temp };
 }

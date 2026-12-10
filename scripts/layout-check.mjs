@@ -21,6 +21,7 @@ import { findFirefox, startFirefox } from './lib/browser-firefox.mjs';
 import { measureJump, measureMenu, measurePage, plantDefects, probe, readViewport } from './lib/layout-probe-page.mjs';
 import { assertViewport, judge, judgeJump, unreported } from './lib/layout-rules.mjs';
 import { assertMeasured, selectLayout } from './lib/layout-selection.mjs';
+import { guardCleanup, installSignalHandlers } from './lib/run-cleanup.mjs';
 import { serveStatic } from './lib/static-server.mjs';
 
 /* Width × height, not width alone: the hero's fit depends on both, and a
@@ -264,11 +265,14 @@ function reportRun(failures) {
 }
 
 let server, browser, bySize;
+/* Ctrl+C or SIGTERM: browser, driver, server and scratch folders go, then 130 / 143. */
+installSignalHandlers(guardCleanup);
 try {
   const args = parseArgs(process.argv.slice(2));
   const selection = selectLayout(process.env, { routes: ROUTES, viewports: VIEWPORTS, jumpSizes: JUMP_SIZES });
   if (!args.selfTest && selection.problems.length) throw new Error(selection.problems.join('; '));
   server = args.serve ? await serveStatic(args.serve) : null;
+  if (server) guardCleanup.add(() => server.close());
   const base = args.url ?? server?.url ?? 'http://localhost:4401';
   browser = await launchBrowser();
   console.log(`Layout guard: ${browser.name} against ${base}${args.selfTest ? ' (self-test)' : ''}`);
@@ -281,5 +285,5 @@ try {
   process.exitCode = 2;
 } finally {
   await browser?.close().catch(() => {});
-  await server?.close();
+  await guardCleanup.run();
 }

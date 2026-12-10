@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertSandboxedChrome, freshDir, removeDir } from './browser-launch.mjs';
+import { GROUP, guardCleanup, onceAsync, stopProcess } from './run-cleanup.mjs';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -68,18 +69,16 @@ export function chromeArgs(profile) {
    Chrome left running from an earlier run can never answer in its place. */
 export async function startChrome(path) {
   const profile = freshDir('cdp-guard');
-  const chrome = spawn(path, chromeArgs(profile), { stdio: 'ignore' });
-  const exited = new Promise(resolve => {
-    chrome.once('exit', resolve);
-    /* A binary that does not start: connect() reports it, the profile still goes. */
-    chrome.once('error', resolve);
-  });
-  const stop = async () => {
-    chrome.kill();
-    /* Chrome holds the profile until it is gone; removing it earlier fails on Windows. */
-    await Promise.race([exited, sleep(5000)]);
+  /* detached: Chrome leads its own process group, so its helper processes end with it. */
+  const chrome = spawn(path, chromeArgs(profile), { stdio: 'ignore', detached: GROUP });
+  /* A binary that does not start: connect() reports it, the profile still goes. */
+  chrome.once('error', () => {});
+  /* Once per run; Chrome holds the profile until it is gone, so wait first. */
+  const stop = onceAsync(async () => {
+    await stopProcess(chrome);
     removeDir(profile);
-  };
+  });
+  guardCleanup.add(stop);
 
   let socket;
   let msgId = 0;

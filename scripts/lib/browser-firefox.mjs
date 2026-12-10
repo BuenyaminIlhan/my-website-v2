@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { firefoxEnv, freePort, freshDir, removeDir } from './browser-launch.mjs';
+import { GROUP, guardCleanup, onceAsync, stopProcess } from './run-cleanup.mjs';
 
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -86,9 +87,20 @@ export async function startFirefox({ driver, binary }, env = process.env) {
   const home = own ? freshDir('firefox-guard-home') : env.LAYOUT_FIREFOX_HOME;
   if (!own) mkdirSync(home, { recursive: true });
   const port = await freePort();
-  const proc = spawn(driver, ['--port', String(port)], { stdio: 'ignore', env: firefoxEnv(env, home) });
+  /* The Firefox profile goes into the run's own folder (see firefoxEnv). */
+  const tmp = join(home, 'tmp');
+  mkdirSync(tmp, { recursive: true });
+  /* detached: the driver leads its own process group, so ending it ends the
+     Firefox it started too, even when DELETE /session never happened. */
+  const proc = spawn(driver, ['--port', String(port)], { stdio: 'ignore', detached: GROUP, env: firefoxEnv(env, home, tmp) });
   proc.on('error', () => { /* reported by waitForDriver through exitCode */ });
-  const cleanUp = () => { proc.kill(); if (own) removeDir(home); };
+  /* Once per run: wait until driver and browser are gone, only then remove
+     the folder (the kept LAYOUT_FIREFOX_HOME loses just its profile folder). */
+  const cleanUp = onceAsync(async () => {
+    await stopProcess(proc);
+    removeDir(own ? home : tmp);
+  });
+  guardCleanup.add(cleanUp);
 
   let id;
   try {
@@ -108,7 +120,7 @@ export async function startFirefox({ driver, binary }, env = process.env) {
     const send = (method, path, body) => call(port, method, path, body);
     return firefoxDriver(cleanUp, send, id, `Firefox ${session.capabilities.browserVersion} (geckodriver)`);
   } catch (error) {
-    cleanUp();
+    await cleanUp();
     throw error;
   }
 }
@@ -182,7 +194,7 @@ function firefoxDriver(cleanUp, call, id, name) {
       try {
         await call('DELETE', s(''));
       } finally {
-        cleanUp();
+        await cleanUp();
       }
     },
   };

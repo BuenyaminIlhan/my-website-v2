@@ -48,6 +48,7 @@ import {
   META_KEY, SELECTOR, compareSweeps, formatComparison, markedRow, neverReported, rowKey,
 } from './lib/button-rules.mjs';
 import { startSweeper } from './lib/button-sweepers.mjs';
+import { guardCleanup, installSignalHandlers } from './lib/run-cleanup.mjs';
 import { serveStatic } from './lib/static-server.mjs';
 
 /* Long enough for every transition on a button to have finished after the
@@ -105,12 +106,15 @@ async function sweep(dist, out) {
   }
   let server;
   let sweeper;
+  /* Ctrl+C or SIGTERM: browser, driver, server and scratch folders go, then 130 / 143. */
+  installSignalHandlers(guardCleanup);
   try {
     server = await serveStatic(dist);
+    guardCleanup.add(() => server.close());
     sweeper = await startSweeper();
   } catch (error) {
     console.error(error.message);
-    await server?.close();
+    await guardCleanup.run();
     return 2;
   }
 
@@ -127,7 +131,7 @@ async function sweep(dist, out) {
     try {
       await sweeper.close();
     } finally {
-      await server.close();
+      await guardCleanup.run();
     }
   }
 
