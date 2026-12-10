@@ -100,7 +100,7 @@ const ARTICLE_META = { changefreq: 'monthly', priority: '0.7' };
 
 const entries = [];
 
-/* Pages closed to search engines (routes.json "noindex", e.g. the temporary preview)
+/* Pages closed to search engines (routes.json "noindex")
    are prerendered like any other page but must never be announced here. */
 const NOINDEX = new Set(routes.noindex ?? []);
 

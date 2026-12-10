@@ -1,11 +1,11 @@
 {
-  "name": "Softlyx — Web & App Development",
+  "name": "Softlyx: software that thinks ahead",
   "short_name": "Softlyx",
-  "description": "Web & app developer based in Siegburg, Germany. Modern websites, web apps and native iOS & Android apps built with Angular, Swift & Kotlin.",
+  "description": "Software that takes enquiries, prepares quotes and keeps track of what is still on paper today. For businesses in Siegburg, Cologne and Bonn.",
   "start_url": "/en",
   "display": "standalone",
-  "background_color": "#f5f3ee",
-  "theme_color": "#ff9900",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
   "lang": "en",
   "icons": [
     {

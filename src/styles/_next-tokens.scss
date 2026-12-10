@@ -4,7 +4,7 @@
    current site paints with (--bg, --text, --accent, ...). Those stay untouched
    until the old components are retired; only new components read these.
 
-   Dark only, like the prototype: there is no body.light counterpart yet.
+   Dark only: the site has one palette.
 
    The colours are measured by scripts/contrast-check.mjs, which reads them from
    THIS file. Keep each colour a plain hex value in this one :root block, or the

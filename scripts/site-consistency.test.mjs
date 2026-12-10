@@ -87,3 +87,19 @@ test('the plain files that repeat the address use the configured one', () => {
   assert.equal(subjects.length, 3, 'one subject per form');
   for (const [, host] of subjects) assert.equal(host, HOST, 'send_mail.php subject');
 });
+
+test('the installed app is as dark as the page and tells the same offer', () => {
+  const ground = /--sx-bg:\s*(#[0-9a-f]{6})/i.exec(read('src/styles/_next-tokens.scss'))?.[1];
+  const themeColor = /<meta name="theme-color" content="([^"]+)">/.exec(read('src/index.html'))?.[1];
+  assert.ok(ground, 'no --sx-bg in the tokens');
+  assert.equal(themeColor, ground, 'theme-color in index.html');
+  for (const [file, texts] of [['public/manifest.json', 'src/app/i18n/de.ts'], ['public/manifest.en.json', 'src/app/i18n/en.ts']]) {
+    const manifest = JSON.parse(read(file));
+    // A light splash screen before a dark page is the flash the dark-only page avoids.
+    assert.equal(manifest.background_color, ground, `${file} background_color`);
+    assert.equal(manifest.theme_color, ground, `${file} theme_color`);
+    const homeDesc = /homeDesc: '([^']+)'/.exec(read(texts))?.[1];
+    assert.equal(manifest.description, homeDesc, `${file} description`);
+    assert.doesNotMatch(manifest.name, /[–—]/, `${file} name has a dash`);
+  }
+});
