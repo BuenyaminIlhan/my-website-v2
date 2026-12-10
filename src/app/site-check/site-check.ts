@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   PLATFORM_ID,
@@ -125,6 +126,7 @@ export class SiteCheck {
   private morphing: Animation | null = null;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.stopMorph());
     // A component effect runs before this component's template is checked, so the
     // DOM still shows the old view here: the moment to measure the frame's old size.
     effect(() => {
@@ -191,7 +193,10 @@ export class SiteCheck {
     if (!this.isBrowser) return;
 
     const keepsFocus = this.focusIsOurs();
+    // The old box as it stands on screen, even halfway through a morph; then that
+    // morph stops, so the new box is measured without its transform.
     const before = this.measure();
+    this.stopMorph();
     afterNextRender(
       {
         earlyRead: () => this.measure(),
@@ -225,8 +230,7 @@ export class SiteCheck {
 
   /** Grows the frame from its old box into the new one (measured once each, then one animation). */
   private morph(before: DOMRect, after: DOMRect, phase: CheckPhase): void {
-    this.morphing?.cancel();
-    this.morphing = null;
+    this.stopMorph();
     const frame = this.frame().nativeElement;
     if (!after.width || !after.height || typeof frame.animate !== 'function') return;
     if (this.prefersReducedMotion()) return;
@@ -237,6 +241,11 @@ export class SiteCheck {
       duration: MORPH_MS[phase],
       easing: MORPH_EASING,
     });
+  }
+
+  private stopMorph(): void {
+    this.morphing?.cancel();
+    this.morphing = null;
   }
 
   /** Focus to the control that leads the new view, then bring the console into view. */
