@@ -1,0 +1,168 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, InjectionToken, computed, effect, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { LangService } from '../services/lang.service';
+import { SeoService } from '../services/seo.service';
+import { InquiryService } from '../services/inquiry.service';
+import { SITE_CONFIG } from '../config/site.config';
+import { Lang, ProjectTypeKey } from '../i18n/translations';
+import { PageKey, urlPathsFor } from '../i18n/route-map';
+import { newHomePath } from '../i18n/new-home';
+import { buildServiceGraph } from '../i18n/jsonld';
+import { whatsappLink } from '../site-check/check-handoff/check-handoff';
+import { Reveal } from '../motion/reveal/reveal';
+import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
+import { solutionEnquiryEn } from '../i18n/sections/solution-enquiry.en';
+
+// The contract of a solution page. Every solution writes one object of this shape per
+// language (i18n/sections/solution-<name>.de.ts and .en.ts); the page renders it in a
+// fixed order: head, problem, tasks, steps, benefits, demo (behind features.demos),
+// safety, questions, contact.
+
+/** Heading block of one part of the page: number, label, h2, optional lead. */
+export interface SolutionSectionHead {
+  eyebrowNumber: string;
+  eyebrow: string;
+  heading: string;
+  lead?: string;
+}
+
+/** A titled piece of text: a task, a benefit, a safety statement. */
+export interface SolutionPoint {
+  title: string;
+  body: string;
+}
+
+/** A moment from the owner's day: a clock time and what happens then. */
+export interface SolutionMoment {
+  time: string;
+  text: string;
+}
+
+export interface SolutionStep {
+  number: string;
+  title: string;
+  /** Small mono line under the title. */
+  sub: string;
+  body: string;
+}
+
+export interface SolutionQuestion {
+  question: string;
+  answer: string;
+}
+
+export interface SolutionPageText {
+  /** Name of the solution: last breadcrumb and name of the service for search engines. */
+  name: string;
+  metaTitle: string;
+  metaDescription: string;
+  head: { eyebrow: string; title: string; lead: string };
+  /** The two actions of the head, repeated in the contact part. */
+  actions: {
+    /** Leads to the enquiry form on the home page. */
+    primary: string;
+    /** Opens WhatsApp. */
+    secondary: string;
+    /** Prefilled WhatsApp message. Plain text; the page encodes it. */
+    whatsappMessage: string;
+  };
+  problem: SolutionSectionHead & {
+    moments: readonly SolutionMoment[];
+    /** What it costs, said after the moments. */
+    cost: string;
+  };
+  tasks: SolutionSectionHead & { items: readonly SolutionPoint[] };
+  steps: SolutionSectionHead & { items: readonly SolutionStep[] };
+  benefits: SolutionSectionHead & {
+    items: readonly SolutionPoint[];
+    /** An example calculation. The label must say that it is an example. */
+    example: { label: string; text: string };
+  };
+  /** Only rendered while features.demos is on. Has no number: it may be missing. */
+  demo: { eyebrow: string; heading: string; lead: string };
+  safety: SolutionSectionHead & { items: readonly SolutionPoint[] };
+  questions: SolutionSectionHead & { items: readonly SolutionQuestion[] };
+  contact: SolutionSectionHead;
+}
+
+/**
+ * Whether the place for the live demo is rendered. Read from SITE_CONFIG.features.demos;
+ * a token so a spec can switch it on without touching the release switch itself.
+ */
+export const SOLUTION_DEMOS = new InjectionToken<boolean>('SOLUTION_DEMOS', {
+  providedIn: 'root',
+  factory: () => SITE_CONFIG.features.demos,
+});
+
+/**
+ * The texts of every solution page, by page key. A new solution adds its two text
+ * files here, its key to SOLUTION_KEYS in app.routes.ts and its slugs to routes.json.
+ */
+export const SOLUTION_TEXTS: Partial<Record<PageKey, Record<Lang, SolutionPageText>>> = {
+  'anfrage-assistent': { de: solutionEnquiryDe, en: solutionEnquiryEn },
+};
+
+/** The kind of project the enquiry form starts with when a visitor comes from here. */
+export const SOLUTION_PROJECT_TYPE: ProjectTypeKey = 'assistant';
+
+/**
+ * One solution page, rendered from a typed text object: head, the problem from the
+ * owner's day, what the assistant does, how it starts, what it brings, the demo (only
+ * while features.demos is on), what stays with the owner, questions, contact. Static
+ * content; the only motion is the shared scroll reveal. Both actions lead to the
+ * enquiry form on the home page or to WhatsApp; this page has no form of its own.
+ */
+@Component({
+  selector: 'app-solution-page',
+  imports: [NgTemplateOutlet, RouterLink, Reveal],
+  templateUrl: './solution-page.html',
+  styleUrl: './solution-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SolutionPage {
+  private readonly lang = inject(LangService);
+  private readonly seo = inject(SeoService);
+  private readonly inquiry = inject(InquiryService);
+
+  readonly key = inject(ActivatedRoute).snapshot.data['pageKey'] as PageKey;
+  private readonly texts = textsFor(this.key);
+
+  readonly text = computed(() => this.texts[this.lang.current()]);
+  readonly demos = inject(SOLUTION_DEMOS);
+
+  /** The home page in the current language; the enquiry form sits there under #contact. */
+  readonly home = computed(() => newHomePath(this.lang.current()));
+
+  /** WhatsApp link with the prefilled message; null while no number is configured. */
+  readonly whatsappHref = computed(() =>
+    SITE_CONFIG.whatsappNumber ? whatsappLink(SITE_CONFIG.whatsappNumber, this.text().actions.whatsappMessage) : null,
+  );
+
+  constructor() {
+    effect(() => this.writeHead(this.text(), this.lang.current()));
+    inject(DestroyRef).onDestroy(() => this.seo.clearJsonLd());
+  }
+
+  /** Preselects the kind of project in the enquiry form the main action leads to. */
+  prefillContact(): void {
+    this.inquiry.projectType.set(SOLUTION_PROJECT_TYPE);
+  }
+
+  private writeHead(text: SolutionPageText, lang: Lang): void {
+    this.seo.update({
+      title: text.metaTitle,
+      description: text.metaDescription,
+      lang,
+      paths: urlPathsFor(this.key),
+    });
+    this.seo.setJsonLd(buildServiceGraph(lang, this.key, { name: text.name, description: text.metaDescription }));
+  }
+}
+
+/** A route to a key without texts is a wiring bug: fail the prerender, never render an empty page. */
+function textsFor(key: PageKey): Record<Lang, SolutionPageText> {
+  const texts = SOLUTION_TEXTS[key];
+  if (texts === undefined) throw new Error(`SolutionPage: no texts for page "${key}"`);
+  return texts;
+}

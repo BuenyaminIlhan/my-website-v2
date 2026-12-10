@@ -27,6 +27,22 @@ function serviceRoute(key: PageKey, path: string, lang: Lang): Route {
   };
 }
 
+/**
+ * Solution pages: one template (solution-page) that renders the texts of the page key.
+ * The texts are registered in solution-page.ts; this list only says which keys get a
+ * route, so the template stays out of the main bundle.
+ */
+const SOLUTION_KEYS = ['anfrage-assistent'] as const;
+
+function solutionRoute(key: PageKey, lang: Lang): Route {
+  return {
+    path: requiredSlug(key, lang),
+    data: { lang, pageKey: key },
+    canActivate: [langGuard],
+    loadComponent: () => import('./solution-page/solution-page').then(m => m.SolutionPage),
+  };
+}
+
 function localServiceRoutes(lang: Lang): Routes {
   return LOCAL_SERVICE_KEYS.flatMap(key => {
     const slug = slugFor(key, lang);
@@ -56,6 +72,7 @@ function pageRoutes(lang: Lang): Routes {
       loadComponent: () => import('./privacy-policy/privacy-policy').then(m => m.PrivacyPolicy),
     },
     ...SERVICE_KEYS.map(key => serviceRoute(key, requiredSlug(key, lang), lang)),
+    ...SOLUTION_KEYS.map(key => solutionRoute(key, lang)),
   ];
 }
 

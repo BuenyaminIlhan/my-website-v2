@@ -149,15 +149,23 @@ function projectsNode(): object {
 
 const HOME_CRUMB: Record<Lang, string> = { de: 'Startseite', en: 'Home' };
 
+/** What the graph of a page about one service names: the service and one line about it. */
+export interface ServiceSummary {
+  name: string;
+  description: string;
+}
+
 /**
- * JSON-LD @graph of a service page: the breadcrumb Google can show instead of the
- * bare URL, and the service itself, offered by the business node of the home page.
+ * JSON-LD @graph of a page about one service: the breadcrumb Google can show instead
+ * of the bare URL, and the service itself, offered by the business node of the home
+ * page. No offer with a price and no markup for questions: Softlyx publishes no prices,
+ * and Google no longer reads FAQ markup (SPEC 3.1).
  */
-export function buildServicePageGraph(lang: Lang, key: PageKey, page: ServicePageContent): object {
+export function buildServiceGraph(lang: Lang, key: PageKey, service: ServiceSummary): object {
   // A page without a URL in this locale is a routing bug. Falling back to '' would
-  // name the home page as this service and the last crumb — break the prerender instead.
+  // name the home page as this service and the last crumb: break the prerender instead.
   const path = urlPathFor(key, lang);
-  if (path === undefined) throw new Error(`buildServicePageGraph: page "${key}" has no URL in locale "${lang}"`);
+  if (path === undefined) throw new Error(`buildServiceGraph: page "${key}" has no URL in locale "${lang}"`);
   const url = absoluteUrl(path);
 
   return {
@@ -167,13 +175,13 @@ export function buildServicePageGraph(lang: Lang, key: PageKey, page: ServicePag
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: HOME_CRUMB[lang], item: absoluteUrl(homePathFor(lang)) },
-          { '@type': 'ListItem', position: 2, name: page.h1, item: url },
+          { '@type': 'ListItem', position: 2, name: service.name, item: url },
         ],
       },
       {
         '@type': 'Service',
-        name: page.h1,
-        description: page.metaDescription,
+        name: service.name,
+        description: service.description,
         url,
         inLanguage: lang,
         provider: serviceRef(),
@@ -181,6 +189,11 @@ export function buildServicePageGraph(lang: Lang, key: PageKey, page: ServicePag
       },
     ],
   };
+}
+
+/** The graph of a service page, named by its h1. */
+export function buildServicePageGraph(lang: Lang, key: PageKey, page: ServicePageContent): object {
+  return buildServiceGraph(lang, key, { name: page.h1, description: page.metaDescription });
 }
 
 /**

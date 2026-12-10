@@ -1,0 +1,177 @@
+<!-- Sections that carry an id are jump targets: they never carry sxReveal themselves.
+     A revealed element waits 22px lower, so a jump measured there lands wrong. -->
+<section class="sp-head" aria-labelledby="h-solution">
+  <div class="sx-wrap">
+    <p class="sx-eyebrow">
+      <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().head.eyebrow }}
+    </p>
+    <h1 class="sp-head__title" id="h-solution">{{ text().head.title }}</h1>
+    <p class="sx-lead sp-head__lead">{{ text().head.lead }}</p>
+    <ng-container *ngTemplateOutlet="actions" />
+  </div>
+</section>
+
+<section class="sx-section" id="alltag" aria-labelledby="h-alltag">
+  <div class="sx-wrap">
+    <div class="sx-section__head" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().problem.eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().problem.eyebrow }}
+      </p>
+      <h2 class="sx-h2" id="h-alltag">{{ text().problem.heading }}</h2>
+      <p class="sx-lead">{{ text().problem.lead }}</p>
+    </div>
+    <ol class="sp-day">
+      @for (moment of text().problem.moments; track moment.time; let i = $index) {
+        <li [sxReveal]="i">
+          <p class="sx-mono sp-day__time">{{ moment.time }}</p>&ngsp;
+          <p class="sp-day__text">{{ moment.text }}</p>
+        </li>
+      }
+    </ol>
+    <p class="sp-cost" sxReveal>{{ text().problem.cost }}</p>
+  </div>
+</section>
+
+<section class="sx-section" id="aufgaben" aria-labelledby="h-aufgaben">
+  <div class="sx-wrap">
+    <div class="sx-section__head" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().tasks.eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().tasks.eyebrow }}
+      </p>
+      <h2 class="sx-h2" id="h-aufgaben">{{ text().tasks.heading }}</h2>
+      <p class="sx-lead">{{ text().tasks.lead }}</p>
+    </div>
+    <ul class="sp-grid">
+      @for (task of text().tasks.items; track task.title; let i = $index) {
+        <li class="sp-card" [sxReveal]="i">
+          <span class="sx-mono sp-card__num" aria-hidden="true">0{{ i + 1 }}</span>
+          <h3 class="sx-h3 sp-card__title">{{ task.title }}</h3>&ngsp;
+          <p class="sp-text">{{ task.body }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="sx-section" id="ablauf" aria-labelledby="h-ablauf">
+  <div class="sx-wrap">
+    <div class="sx-section__head" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().steps.eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().steps.eyebrow }}
+      </p>
+      <h2 class="sx-h2" id="h-ablauf">{{ text().steps.heading }}</h2>
+    </div>
+    <ol class="sp-steps">
+      @for (step of text().steps.items; track step.number; let i = $index) {
+        <li class="sp-row" [sxReveal]="i">
+          <p class="sx-mono sp-steps__num">{{ step.number }}</p>&ngsp;
+          <h3 class="sx-h3 sp-steps__title">{{ step.title }}</h3>&ngsp;
+          <p class="sx-mono sp-steps__sub">{{ step.sub }}</p>&ngsp;
+          <p class="sp-text">{{ step.body }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="sx-section" id="nutzen" aria-labelledby="h-nutzen">
+  <div class="sx-wrap">
+    <div class="sx-section__head" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().benefits.eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().benefits.eyebrow }}
+      </p>
+      <h2 class="sx-h2" id="h-nutzen">{{ text().benefits.heading }}</h2>
+    </div>
+    <ul class="sp-grid">
+      @for (benefit of text().benefits.items; track benefit.title; let i = $index) {
+        <li class="sp-row" [sxReveal]="i">
+          <h3 class="sx-h3 sp-row__title">{{ benefit.title }}</h3>&ngsp;
+          <p class="sp-text">{{ benefit.body }}</p>
+        </li>
+      }
+    </ul>
+    <p class="sp-example" sxReveal>
+      <span class="sx-mono sp-example__label">{{ text().benefits.example.label }}</span>&ngsp;{{ text().benefits.example.text }}
+    </p>
+  </div>
+</section>
+
+@if (demos) {
+  <section class="sx-section" id="demo" aria-labelledby="h-demo">
+    <div class="sx-wrap">
+      <div class="sx-section__head" sxReveal>
+        <p class="sx-eyebrow">
+          <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().demo.eyebrow }}
+        </p>
+        <h2 class="sx-h2" id="h-demo">{{ text().demo.heading }}</h2>
+        <p class="sx-lead">{{ text().demo.lead }}</p>
+      </div>
+      <!-- The demo itself (SPEC, slice 4) goes here. -->
+      <div class="sp-demo" data-demo-slot></div>
+    </div>
+  </section>
+}
+
+<section class="sx-section" id="sicherheit" aria-labelledby="h-sicherheit">
+  <div class="sx-wrap sp-split">
+    <div sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().safety.eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().safety.eyebrow }}
+      </p>
+      <h2 class="sx-h2 sp-split__heading" id="h-sicherheit">{{ text().safety.heading }}</h2>
+    </div>
+    <ul class="sp-rows">
+      @for (point of text().safety.items; track point.title; let i = $index) {
+        <li [sxReveal]="i">
+          <h3 class="sx-h3 sp-row__title">{{ point.title }}</h3>&ngsp;
+          <p class="sp-text">{{ point.body }}</p>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="sx-section" id="fragen" aria-labelledby="h-fragen">
+  <div class="sx-wrap sp-split">
+    <div sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().questions.eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().questions.eyebrow }}
+      </p>
+      <h2 class="sx-h2 sp-split__heading" id="h-fragen">{{ text().questions.heading }}</h2>
+    </div>
+    <div class="sp-rows" sxReveal="1">
+      <!-- The first answer starts open, as on the home page. -->
+      @for (item of text().questions.items; track item.question; let first = $first) {
+        <details class="sp-q" [attr.open]="first ? '' : null">
+          <summary class="sp-q__sum">
+            <h3 class="sp-q__q">{{ item.question }}</h3>
+            <span class="sp-q__pm" aria-hidden="true"></span>
+          </summary>&ngsp;
+          <p class="sp-text sp-q__a">{{ item.answer }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="sx-section" id="kontakt" aria-labelledby="h-kontakt">
+  <div class="sx-wrap" sxReveal>
+    <p class="sx-eyebrow">
+      <span class="sx-eyebrow__num">{{ text().contact.eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().contact.eyebrow }}
+    </p>
+    <h2 class="sx-h2 sp-close__heading" id="h-kontakt">{{ text().contact.heading }}</h2>
+    <p class="sx-lead sp-head__lead">{{ text().contact.lead }}</p>
+    <ng-container *ngTemplateOutlet="actions" />
+  </div>
+</section>
+
+<!-- The two actions, in the head and at the end. The first preselects the kind of
+     project in the enquiry form on the home page. -->
+<ng-template #actions>
+  <div class="sp-cta">
+    <a class="sx-btn sx-btn--solid" [routerLink]="home()" fragment="contact" (click)="prefillContact()">{{ text().actions.primary }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    @if (whatsappHref(); as href) {
+      <a class="sx-btn sx-btn--line" [href]="href" target="_blank" rel="noopener">{{ text().actions.secondary }}</a>
+    }
+  </div>
+</ng-template>

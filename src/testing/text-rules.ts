@@ -173,6 +173,16 @@ export const KI_ALLOWLIST: readonly KiAllowance[] = [
     phrase: 'Where an AI replies, it says so.',
     reason: 'The safety section promises that answers from the technology are labelled as such.',
   },
+  {
+    file: 'solution-enquiry.de.ts',
+    phrase: 'Wo eine KI antwortet, steht das auch da.',
+    reason: 'The safety promise of the home page, repeated on the solution page; its only mention of the technology.',
+  },
+  {
+    file: 'solution-enquiry.en.ts',
+    phrase: 'Where an AI replies, it says so.',
+    reason: 'The safety promise of the home page, repeated on the solution page; its only mention of the technology.',
+  },
 ];
 
 export const TEXT_RULE_CONFIG: TextRuleConfig = {

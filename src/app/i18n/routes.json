@@ -10,6 +10,7 @@
     "web-app-entwicklung":      { "de": "web-app-entwicklung", "en": "web-app-development" },
     "website-optimierung":      { "de": "website-optimierung", "en": "website-optimisation" },
     "sorglos-paket":            { "de": "sorglos-paket", "en": "care-free-package" },
-    "website-fuer-handwerker":  { "de": "website-fuer-handwerker" }
+    "website-fuer-handwerker":  { "de": "website-fuer-handwerker" },
+    "anfrage-assistent":        { "de": "anfrage-assistent", "en": "enquiry-assistant" }
   }
 }
