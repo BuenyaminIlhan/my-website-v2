@@ -94,6 +94,17 @@ describe('HomeNext', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
+  it('mounts the contact section last, after the questions, with the form inside it', () => {
+    const el = host(fixture);
+    const contact = el.querySelector('app-home-questions')?.nextElementSibling;
+    expect(contact?.tagName.toLowerCase()).toBe('app-home-contact');
+    expect(contact?.nextElementSibling).toBeNull();
+    expect(el.querySelectorAll('section#kontakt').length).toBe(1);
+    expect(el.querySelectorAll('#contact').length).toBe(1);
+    expect(el.querySelector('#contact app-contact-wizard')).not.toBeNull();
+    expect(el.querySelectorAll('h1').length).toBe(1);
+  });
+
   it('closes the page to search engines and points the canonical at its own address', () => {
     expect(robots()).toBe('noindex, nofollow');
     expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href)

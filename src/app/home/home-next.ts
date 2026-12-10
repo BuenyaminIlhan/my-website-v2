@@ -13,6 +13,7 @@ import { HomeDeskSwitch } from './sections/desk-switch/desk-switch';
 import { HomeSoftware } from './sections/software/software';
 import { HomeAbout } from './sections/about/about';
 import { HomeQuestions } from './sections/questions/questions';
+import { HomeContact } from './sections/contact/contact';
 
 /**
  * The new home page while it is being built, served at /vorschau/ and /en/vorschau/.
@@ -22,7 +23,7 @@ import { HomeQuestions } from './sections/questions/questions';
  */
 @Component({
   selector: 'app-home-next',
-  imports: [HomeHero, HomeReferencesStrip, HomeDeskSwitch, HomeSolutions, HomeSavingsCalc, HomeFirstSteps, HomeSafety, HomeSoftware, HomeAbout, HomeQuestions],
+  imports: [HomeHero, HomeReferencesStrip, HomeDeskSwitch, HomeSolutions, HomeSavingsCalc, HomeFirstSteps, HomeSafety, HomeSoftware, HomeAbout, HomeQuestions, HomeContact],
   templateUrl: './home-next.html',
   styleUrl: './home-next.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
