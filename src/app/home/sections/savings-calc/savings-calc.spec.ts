@@ -64,7 +64,7 @@ describe('HomeSavingsCalc', () => {
     beforeEach(() => { render(lang); });
 
     it('has the head with eyebrow, one h2, the lead and no h1', () => {
-      expect(plain(el.querySelector('.sx-eyebrow')?.textContent)).toBe(`03${text.eyebrow}`);
+      expect(plain(el.querySelector('.sx-eyebrow')?.textContent)).toBe(`03 ${text.eyebrow}`);
       expect(el.querySelectorAll('h2').length).toBe(1);
       expect(el.querySelector('h2')?.textContent).toBe(text.heading);
       expect(el.querySelector('.sx-lead')?.textContent).toBe(text.lead);

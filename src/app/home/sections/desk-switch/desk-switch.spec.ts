@@ -57,7 +57,7 @@ describe('HomeDeskSwitch', () => {
     beforeEach(() => { el = render(lang); });
 
     it('shows the head with eyebrow, one h2, lead and no h1', () => {
-      expect(squash(el.querySelector('.sx-eyebrow')?.textContent)).toBe(`01${text.eyebrow}`);
+      expect(squash(el.querySelector('.sx-eyebrow')?.textContent)).toBe(`01 ${text.eyebrow}`);
       expect(el.querySelectorAll('h2').length).toBe(1);
       expect(el.querySelector('h2')?.textContent).toBe(text.heading);
       expect(el.querySelector('.sx-lead')?.textContent).toBe(text.lead);

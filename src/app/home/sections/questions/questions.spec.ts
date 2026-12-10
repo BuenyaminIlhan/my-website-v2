@@ -22,7 +22,7 @@ describe('HomeQuestions', () => {
     beforeEach(() => { el = render(lang); });
 
     it('shows the head with one h2, no h1 and the anchor id', () => {
-      expect(el.querySelector('.sx-eyebrow')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(`08${eyebrow}`);
+      expect(el.querySelector('.sx-eyebrow')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(`08 ${eyebrow}`);
       expect(el.querySelectorAll('h2').length).toBe(1);
       expect(el.querySelector('h2')?.textContent).toBe(text.heading);
       expect(el.querySelectorAll('h1').length).toBe(0);
