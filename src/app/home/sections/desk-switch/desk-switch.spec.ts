@@ -194,11 +194,12 @@ describe('HomeDeskSwitch', () => {
       const observer = must(deskObserver(el));
       const before = document.activeElement;
       observer.trigger(true);
-      expect(observer.disconnected).toBe(true);
+      expect(observer.disconnected).toBe(false);
       wait(AUTO_DELAY_MS - 1);
       expect(desk(el).getAttribute('data-mode')).toBe('heute');
       wait(1);
       expect(desk(el).getAttribute('data-mode')).toBe('mit');
+      expect(observer.disconnected).toBe(true);
       expect(pressed(el)).toEqual(['false', 'true']);
       expect(document.activeElement).toBe(before);
 
@@ -233,6 +234,36 @@ describe('HomeDeskSwitch', () => {
       press(buttons(el)[0]);
       wait(AUTO_DELAY_MS * 2);
       expect(desk(el).getAttribute('data-mode')).toBe('heute');
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('is cancelled when the desk leaves the view during the pause, and starts again when it returns', () => {
+      const el = render();
+      const observer = must(deskObserver(el));
+      observer.trigger(true);
+      wait(AUTO_DELAY_MS - 1);
+      observer.trigger(false);
+      expect(vi.getTimerCount()).toBe(0);
+      wait(AUTO_DELAY_MS * 2);
+      expect(desk(el).getAttribute('data-mode')).toBe('heute');
+      expect(observer.disconnected).toBe(false);
+
+      observer.trigger(true);
+      wait(AUTO_DELAY_MS - 1);
+      expect(desk(el).getAttribute('data-mode')).toBe('heute');
+      wait(1);
+      expect(desk(el).getAttribute('data-mode')).toBe('mit');
+    });
+
+    it('is skipped for good when the focus is inside the section as it would fire', () => {
+      const el = render();
+      const observer = must(deskObserver(el));
+      observer.trigger(true);
+      buttons(el)[0].focus();
+      expect(document.activeElement).toBe(buttons(el)[0]);
+      wait(AUTO_DELAY_MS);
+      expect(desk(el).getAttribute('data-mode')).toBe('heute');
+      expect(observer.disconnected).toBe(true);
       expect(vi.getTimerCount()).toBe(0);
     });
   });

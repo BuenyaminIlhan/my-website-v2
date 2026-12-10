@@ -50,6 +50,7 @@ export class HomeDeskSwitch {
   readonly live = signal(false);
 
   private readonly desk = viewChild.required<ElementRef<HTMLElement>>('desk');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly doc = inject(DOCUMENT);
   private readonly prefersReducedMotion = inject(REDUCED_MOTION);
   private touched = false;
@@ -84,22 +85,36 @@ export class HomeDeskSwitch {
     return this.live() && this.mode() !== part ? 'true' : null;
   }
 
-  /** The one automatic switch from "heute" to "mit", when enough of the desk is in view. */
+  /**
+   * The one automatic switch from "heute" to "mit". The observer keeps watching until
+   * the switch has happened or became unnecessary: the pause runs only while enough of
+   * the desk is in view, leaving the view cancels it and coming back starts it again.
+   */
   private watch(): void {
     const view = this.doc.defaultView;
     if (this.prefersReducedMotion() || !view || typeof view.IntersectionObserver !== 'function') return;
     this.observer = new view.IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      this.cancelAuto();
-      if (this.touched || this.prefersReducedMotion()) return;
-      this.autoTimer = setTimeout(() => {
-        this.autoTimer = null;
-        if (this.touched || this.prefersReducedMotion()) return;
-        this.mode.set('mit');
-        this.view.set('mit');
-      }, AUTO_DELAY_MS);
+      if (!entries.at(-1)?.isIntersecting) {
+        this.clearAutoTimer();
+        return;
+      }
+      if (this.touched || this.prefersReducedMotion()) {
+        this.cancelAuto();
+        return;
+      }
+      if (this.autoTimer === null) this.autoTimer = setTimeout(() => this.autoSwitch(), AUTO_DELAY_MS);
     }, { threshold: AUTO_THRESHOLD });
     this.observer.observe(this.desk().nativeElement);
+  }
+
+  /** The pause is over. Skipped for good when the visitor works inside the section at this moment. */
+  private autoSwitch(): void {
+    this.autoTimer = null;
+    const skip = this.touched || this.prefersReducedMotion() || this.host.nativeElement.contains(this.doc.activeElement);
+    this.cancelAuto();
+    if (skip) return;
+    this.mode.set('mit');
+    this.view.set('mit');
   }
 
   private replay(): void {
@@ -114,6 +129,10 @@ export class HomeDeskSwitch {
   private cancelAuto(): void {
     this.observer?.disconnect();
     this.observer = null;
+    this.clearAutoTimer();
+  }
+
+  private clearAutoTimer(): void {
     if (this.autoTimer !== null) clearTimeout(this.autoTimer);
     this.autoTimer = null;
   }
