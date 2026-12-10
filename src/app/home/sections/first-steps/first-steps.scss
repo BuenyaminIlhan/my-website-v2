@@ -102,6 +102,9 @@
   color: var(--sx-soft);
 }
 
+/* The text link of a step, under its text. */
+.step__link { margin-top: 6px; }
+
 /* Waiting below the fold: line undrawn, dots dark, steps down and faint. */
 .steps--pending {
   &::after { transform: scaleY(0); @include bp.up(sm) { transform: scaleX(0); } }

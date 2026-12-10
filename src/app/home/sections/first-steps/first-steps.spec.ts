@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { HomeFirstSteps, STEPS_PENDING_CLASS } from './first-steps';
 import { LangService } from '../../../services/lang.service';
 import { REDUCED_MOTION } from '../../../motion/reduced-motion';
@@ -53,7 +54,7 @@ describe('HomeFirstSteps', () => {
   const render = (lang: 'de' | 'en', options: { reduced?: boolean; top?: number } = {}) => {
     const { reduced = false, top = 2000 } = options;
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
-    TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: () => reduced }] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: REDUCED_MOTION, useValue: () => reduced }] });
     TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(HomeFirstSteps);
     fixture.detectChanges();
@@ -66,6 +67,7 @@ describe('HomeFirstSteps', () => {
     ['de', firstStepsDe, 'Der Weg'],
     ['en', firstStepsEn, 'Getting started'],
   ] as const)('in %s', (lang, text, eyebrow) => {
+    const checkPage = lang === 'de' ? '/digital-check' : '/en/digital-check';
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });
 
@@ -95,11 +97,22 @@ describe('HomeFirstSteps', () => {
     it('keeps a space between the pieces of a step in plain text', () => {
       const step = text.steps[0];
       const plain = must(list(el).firstElementChild).textContent?.replace(/\s+/g, ' ').trim();
-      expect(plain).toBe(`${step.number} ${step.title} ${step.sub} ${step.body}`);
+      expect(plain).toBe(`${step.number} ${step.title} ${step.sub} ${step.body} ${step.link?.label}`);
     });
 
-    it('has no controls, no decorative elements in the list and no inline styles', () => {
-      expect(el.querySelectorAll('a, button, [tabindex]').length).toBe(0);
+    it('links the first step to the digital check page, under its text, and the others nowhere', () => {
+      const controls = Array.from(list(el).children).map(li => Array.from(li.querySelectorAll('a, button, [tabindex]')));
+      expect(controls.map(c => c.length)).toEqual([1, 0, 0]);
+      const link = controls[0][0] as HTMLAnchorElement;
+      expect(link.getAttribute('href')).toBe(checkPage);
+      expect(link.textContent?.trim()).toBe(text.steps[0].link?.label);
+      expect(link.classList.contains('sx-link')).toBe(true);
+      expect(link.previousElementSibling?.matches('.step__body')).toBe(true);
+      expect(text.steps[0].link?.page).toBe('digital-check');
+    });
+
+    it('has no other controls, no decorative elements in the list and no inline styles', () => {
+      expect(el.querySelectorAll('a, button, [tabindex]').length).toBe(1);
       expect(el.querySelectorAll('[style]').length).toBe(0);
       expect(list(el).querySelectorAll('[aria-hidden]').length).toBe(0);
     });

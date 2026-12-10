@@ -12,6 +12,7 @@ export const firstStepsDe: FirstStepsText = {
       body:
         'Ich komme in Ihren Betrieb, schaue zu und frage nach. Danach haben Sie schriftlich, wo Zeit verloren ' +
         'geht, was sich lohnt und was es kostet.',
+      link: { page: 'digital-check', label: 'Mehr zum Digital-Check' },
     },
     {
       number: '02',

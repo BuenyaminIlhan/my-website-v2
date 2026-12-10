@@ -142,7 +142,7 @@ describe('SolutionPage', () => {
     it('keeps real spaces between pieces that sit side by side', () => {
       const step = el.querySelector('#ablauf li');
       const first = t.steps.items[0];
-      expect(said(step)).toBe(`${first.number} ${first.title} ${first.sub} ${first.body}`);
+      expect(said(step)).toBe(`${first.number} ${first.title} ${first.sub} ${first.body} ${first.link?.label}`);
       expect(said(el.querySelector('.sp-example'))).toBe(`${t.benefits.example.label} ${t.benefits.example.text}`);
       expect(said(el.querySelector('#alltag li'))).toBe(`${t.problem.moments[0].time} ${t.problem.moments[0].text}`);
     });
@@ -182,6 +182,17 @@ describe('SolutionPage', () => {
       const home = lang === 'de' ? firstStepsDe : firstStepsEn;
       expect(t.steps.heading).toBe(home.heading);
       expect(t.steps.items.map(s => [s.number, s.title, s.sub])).toEqual(home.steps.map(s => [s.number, s.title, s.sub]));
+      expect(t.steps.items.map(s => s.link)).toEqual(home.steps.map(s => s.link));
+    });
+
+    it('links the first step to the digital check page, under its text, and no other step', () => {
+      const steps = Array.from(el.querySelectorAll('#ablauf li'));
+      expect(steps.map(li => li.querySelectorAll('a').length)).toEqual([1, 0, 0]);
+      const link = steps[0].querySelector('a');
+      expect(link?.getAttribute('href')).toBe(lang === 'de' ? '/digital-check' : '/en/digital-check');
+      expect(said(link)).toBe(t.steps.items[0].link?.label);
+      expect(link?.classList.contains('sx-link')).toBe(true);
+      expect(link?.previousElementSibling?.textContent).toBe(t.steps.items[0].body);
     });
 
     it('names the technology at most once, shows no price and never the owner', () => {

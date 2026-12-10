@@ -14,6 +14,9 @@
           <h3 class="sx-h3 step__title">{{ step.title }}</h3>&ngsp;
           <p class="step__sub">{{ step.sub }}</p>&ngsp;
           <p class="step__body">{{ step.body }}</p>
+          @if (step.link; as link) {
+            &ngsp;<a class="sx-link step__link" [routerLink]="lang.pagePath(link.page)">{{ link.label }}</a>
+          }
         </li>
       }
     </ol>

@@ -73,6 +73,7 @@ function pageRoutes(lang: Lang): Routes {
     },
     ...SERVICE_KEYS.map(key => serviceRoute(key, requiredSlug(key, lang), lang)),
     ...SOLUTION_KEYS.map(key => solutionRoute(key, lang)),
+    { path: requiredSlug('digital-check', lang), data: { lang, pageKey: 'digital-check' }, canActivate: [langGuard], loadComponent: () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage) },
   ];
 }
 

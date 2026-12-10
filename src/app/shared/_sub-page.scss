@@ -1,0 +1,201 @@
+@use '../../styles/breakpoints' as bp;
+
+// Shared look of the pages below the home page (sp- = sub page): the solution pages
+// and the digital check. Unlike shared/_content.scss this partial emits its rules on
+// @use, so a page loads it once at the top of its own stylesheet and adds only what
+// it alone needs. Partials inline into each component's CSS: one source for the rules,
+// and each page still ships them in its own lazy chunk, never in the start bundle.
+// Static pages: the only motion is the shared reveal and the turning plus below.
+
+/* ── Head: clears the fixed header like the hero of the home page ── */
+.sp-head {
+  padding: calc(var(--sx-hdr) + clamp(40px, 7vw, 104px)) var(--sx-pad) clamp(72px, 8vw, 120px);
+}
+
+.sp-head__title {
+  max-width: 15em;
+  margin: 28px 0 0;
+  font: 600 var(--sx-fs-h1) / 1 var(--sx-font-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.sp-head__lead { max-width: 36em; margin: 28px 0 0; }
+
+.sp-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sx-space-6);
+  margin-top: 40px;
+}
+
+/* ── Shared text and lists ── */
+.sp-text {
+  margin: 0;
+  font-size: var(--sx-fs-text);
+  line-height: 1.6;
+  color: var(--sx-soft);
+}
+
+.sp-grid,
+.sp-steps,
+.sp-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-grid,
+.sp-steps {
+  display: grid;
+  gap: 20px;
+
+  > li { min-width: 0; }
+}
+
+.sp-steps {
+  @include bp.up(sm) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.sp-grid {
+  @include bp.up(sm) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A row: hairline on top, text below. Steps, benefits. */
+.sp-row {
+  padding-top: 24px;
+  border-top: 1px solid var(--sx-line);
+}
+
+.sp-row__title { margin: 0 0 10px; }
+
+/* A remark set off by an amber line: what something costs, whom a result belongs to. */
+.sp-note {
+  max-width: 40em;
+  margin: 48px 0 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--sx-amber);
+  font-size: var(--sx-fs-lead);
+  line-height: 1.6;
+  color: var(--sx-soft);
+}
+
+/* ── Cards ── */
+.sp-card {
+  padding: clamp(24px, 2.6vw, 34px);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-surface);
+}
+
+.sp-card__num {
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--sx-muted);
+}
+
+.sp-card__title { margin: 14px 0 10px; }
+
+/* ── Steps ── */
+.sp-steps__num {
+  margin: 0;
+  font-size: var(--sx-fs-eyebrow);
+  letter-spacing: .08em;
+  color: var(--sx-amber);
+}
+
+.sp-steps__title { margin: 14px 0 0; }
+
+.sp-steps__sub {
+  margin: 6px 0 14px;
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: var(--sx-muted);
+}
+
+/* ── Heading left, rows right from 900px: safety, questions ── */
+.sp-split {
+  display: grid;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+
+  @include bp.up(md) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+
+  > * { min-width: 0; }
+}
+
+.sp-split__heading { margin: 22px 0 0; }
+
+.sp-rows > * {
+  border-top: 1px solid var(--sx-line);
+
+  &:last-child { border-bottom: 1px solid var(--sx-line); }
+}
+
+.sp-rows > li { padding: 26px 0; }
+
+/* Questions: native details, a plus that turns into a minus. */
+.sp-q__sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 72px;
+  padding: 18px 0;
+  list-style: none;
+  cursor: pointer;
+  color: var(--sx-text);
+
+  &::-webkit-details-marker { display: none; }
+  &::marker { content: ''; }
+
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  @media (hover: hover) {
+    &:hover { color: var(--sx-amber-hi); }
+  }
+}
+
+.sp-q__q {
+  margin: 0;
+  font: 600 clamp(18px, 1.6vw, 21px) / 1.3 var(--sx-font-display);
+  letter-spacing: -.01em;
+}
+
+.sp-q__pm {
+  position: relative;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: 50%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 11px;
+    height: 1px;
+    margin-left: -5.5px;
+    background: var(--sx-text);
+    transition: transform .5s var(--sx-ease);
+  }
+
+  &::after { transform: rotate(90deg); }
+}
+
+.sp-q[open] .sp-q__pm::after { transform: rotate(0deg); }
+
+.sp-q__a { max-width: 40em; padding: 0 48px 26px 0; }
+
+/* ── Contact ── */
+.sp-close__heading {
+  max-width: 14em;
+  margin: 24px 0 0;
+}

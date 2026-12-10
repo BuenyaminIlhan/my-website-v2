@@ -28,7 +28,7 @@
         </li>
       }
     </ol>
-    <p class="sp-cost" sxReveal>{{ text().problem.cost }}</p>
+    <p class="sp-note" sxReveal>{{ text().problem.cost }}</p>
   </div>
 </section>
 
@@ -68,6 +68,9 @@
           <h3 class="sx-h3 sp-steps__title">{{ step.title }}</h3>&ngsp;
           <p class="sx-mono sp-steps__sub">{{ step.sub }}</p>&ngsp;
           <p class="sp-text">{{ step.body }}</p>
+          @if (step.link; as link) {
+            &ngsp;<a class="sx-link sp-steps__link" [routerLink]="lang.pagePath(link.page)">{{ link.label }}</a>
+          }
         </li>
       }
     </ol>

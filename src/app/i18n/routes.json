@@ -11,6 +11,7 @@
     "website-optimierung":      { "de": "website-optimierung", "en": "website-optimisation" },
     "sorglos-paket":            { "de": "sorglos-paket", "en": "care-free-package" },
     "website-fuer-handwerker":  { "de": "website-fuer-handwerker" },
-    "anfrage-assistent":        { "de": "anfrage-assistent", "en": "enquiry-assistant" }
+    "anfrage-assistent":        { "de": "anfrage-assistent", "en": "enquiry-assistant" },
+    "digital-check":            { "de": "digital-check", "en": "digital-check" }
   }
 }

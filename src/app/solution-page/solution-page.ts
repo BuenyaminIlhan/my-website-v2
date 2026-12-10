@@ -45,6 +45,8 @@ export interface SolutionStep {
   /** Small mono line under the title. */
   sub: string;
   body: string;
+  /** Text link under the step to a page that explains it, where one exists. */
+  link?: { page: PageKey; label: string };
 }
 
 export interface SolutionQuestion {
@@ -121,7 +123,7 @@ export const SOLUTION_PROJECT_TYPE: ProjectTypeKey = 'assistant';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SolutionPage {
-  private readonly lang = inject(LangService);
+  protected readonly lang = inject(LangService);
   private readonly seo = inject(SeoService);
   private readonly inquiry = inject(InquiryService);
 

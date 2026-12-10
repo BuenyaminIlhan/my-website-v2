@@ -92,6 +92,7 @@ export const solutionEnquiryEn: SolutionPageText = {
         body:
           'I look at how enquiries reach you today and where they get stuck. Afterwards you have it in writing: ' +
           'what the assistant should do for you, what is worth doing and what it will cost.',
+        link: { page: 'digital-check', label: 'More about the digital check' },
       },
       {
         number: '02',

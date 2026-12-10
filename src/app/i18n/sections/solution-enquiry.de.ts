@@ -94,6 +94,7 @@ export const solutionEnquiryDe: SolutionPageText = {
         body:
           'Ich schaue mir an, wie Anfragen heute bei Ihnen ankommen und wo sie hängen bleiben. Danach haben Sie ' +
           'schriftlich, was der Assistent für Sie tun soll, was sich lohnt und was es kostet.',
+        link: { page: 'digital-check', label: 'Mehr zum Digital-Check' },
       },
       {
         number: '02',

@@ -1,3 +1,5 @@
+import type { PageKey } from '../route-map';
+
 export interface FirstStep {
   /** Two-digit step number, shown in the small amber label. */
   number: string;
@@ -5,6 +7,8 @@ export interface FirstStep {
   /** Small mono line under the title. */
   sub: string;
   body: string;
+  /** Text link under the step to a page that explains it, where one exists. */
+  link?: { page: PageKey; label: string };
 }
 
 /** Texts of the "first steps" section. Both languages share this shape. */
@@ -27,6 +31,7 @@ export const firstStepsEn: FirstStepsText = {
       body:
         'I come to your business, watch and ask questions. Afterwards you have it in writing: where time is lost, ' +
         'what is worth fixing and what it will cost.',
+      link: { page: 'digital-check', label: 'More about the digital check' },
     },
     {
       number: '02',
