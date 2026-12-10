@@ -71,9 +71,9 @@
   to { transform: rotate(360deg); }
 }
 
-/* The jump target of the old address #contact: clears the fixed header. */
+/* The jump target of the old address #contact. The page's scroll padding
+   (styles.scss) keeps it clear of the fixed header. */
 .contact__panel {
   max-width: 820px;
   margin-top: clamp(48px, 6vw, 80px);
-  scroll-margin-top: 84px;
 }

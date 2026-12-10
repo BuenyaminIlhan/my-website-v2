@@ -10,11 +10,12 @@
 
 app-site-check { display: block; }
 
+/* Scrolled into view at the start of a run; the page's scroll padding
+   (styles.scss) keeps it clear of the fixed header. */
 .check {
   position: relative;
   isolation: isolate;
   min-width: 0;
-  scroll-margin-top: 84px;
 }
 
 /* ── Frame: a layer behind the content; the only part that grows ── */
