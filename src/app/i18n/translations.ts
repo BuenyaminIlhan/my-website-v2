@@ -76,25 +76,14 @@ export type ProjectTypeKey =
   | 'assistant' | 'digitalCheck' | 'website' | 'webApp' | 'mobileApp' | 'optimization' | 'maintenance' | 'other';
 
 export interface LangTranslations {
-  nav:       { offers: string; about: string; skills: string; portfolio: string; contact: string; legal: string; privacy: string; cta: string; skip: string };
-  hero:      { label: string; title1: string; title2: string; sub: string; cta1: string; cta2: string; scroll: string; badges: string[]; marquee: string[]; terminal: { title: string; cmd: string; steps: { label: string; note: string }[]; deploy: string; live: string; visitorCmd: string; visitorDevice: string; visitorTime: string; visitorRegion: string; visitorNet: string; loadTime: string; loadTimeNote: string;
-    requests: string; requestsForeign: string; themeDetected: string; themeDark: string; themeLight: string; themeApplied: string;
-    langDetected: string; langSwitch: string; langAria: string;
-    ipCmd: string; ipShow: string; ipHide: string; ipNote: string; ipFailed: string;
-    ipAria: string; ipAriaHide: string } };
-  offers:    { label: string; title: string; sub: string; items: OfferItem[]; why: string; priceNote: string; cta: string; mailHint: string; cardCta: string; moreInfo: string; core: string };
-  testimonials: { label: string; title: string; sub: string; items: TestimonialItem[] };
+  nav:       { contact: string; cta: string };
+  offers:    { items: OfferItem[] };
   reviews:   { label: string; title: string; sub: string; empty: string; cta: string };
   servicePages: Record<string, ServicePageContent>;
-  process:   { label: string; title: string; sub: string; steps: { title: string; desc: string }[] };
-  faq:       { label: string; title: string; sub: string; items: { q: string; a: string }[] };
-  about:     { label: string; title1: string; title2: string; p1: string; p2: string; p3: string; p4: string; cta: string };
-  skills:    { label: string; title: string };
-  stats:     { labels: string[] };
   portfolio: { label: string; title: string; sub: string; demo: string; pitch: string; github: string; liveProduct: string; responsive: string };
-  contact:   { label: string; title: string; titleAccent: string; intro: string; name: string; email: string; topic: string; topicGeneral: string; message: string; namePh: string; emailPh: string; messagePh: string; send: string; sending: string; successTitle: string; successSub: string; sendAnother: string; error: string; waTitle: string; waNote: string; mailNote: string; formNote: string; privacyNote: { text: string; linkLabel: string } };
+  contact:   { name: string; email: string; topic: string; topicGeneral: string; message: string; namePh: string; emailPh: string; messagePh: string; send: string; sending: string; successTitle: string; successSub: string; sendAnother: string; error: string; privacyNote: { text: string; linkLabel: string } };
   notFound:  { title: string; sub: string; home: string; contact: string };
-  footer:    { legal: string; privacy: string; back: string; sayHi: string; servicesTitle: string; contactTitle: string; location: string; noTracking: string; tagline: string; craftsmenLink?: string };
+  footer:    { legal: string; privacy: string; back: string; contactTitle: string; location: string; noTracking: string; tagline: string; craftsmenLink?: string };
   meta: {
     homeTitle: string; homeDesc: string;
     blogTitle: string; blogDesc: string;
@@ -103,13 +92,7 @@ export interface LangTranslations {
     notFoundTitle: string; notFoundDesc: string;
   };
   blogUi: { eyebrow: string; h1: string; sub: string; minRead: string; readMore: string; backToAll: string; cta: string };
-  a11y: { menu: string; backToTop: string; langSwitch: string; switchToLight: string; switchToDark: string };
   whatsapp: { aria: string; prefill: string; cta: string; short: string };
-  websiteCheck: {
-    label: string; title: string; titleAccent: string; sub: string;
-    urlLabel: string; urlPh: string; nameLabel: string; emailLabel: string;
-    submit: string; sending: string; successTitle: string; successSub: string; error: string; mailFallback: string; note: string;
-  };
   wizard: {
     steps: string[];
     typeTitle: string;

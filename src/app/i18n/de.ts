@@ -3,44 +3,13 @@ import { handwerkerPage } from './de-handwerker';
 
 export const de: LangTranslations = {
   nav: {
-    offers: 'Leistungen', about: 'Über mich', skills: 'Skills', portfolio: 'Portfolio',
-    contact: 'Kontakt', legal: 'Impressum', privacy: 'Datenschutz', cta: 'Projekt anfragen', skip: 'Zum Inhalt springen',
-  },
-  hero: {
-    label: 'Ihr Partner für digitale Projekte',
-    title1: 'Digitale Lösungen.', title2: 'Echte Ergebnisse.',
-    sub: 'Ich entwickle Websites und Business-Web-Apps, die Ihr Unternehmen voranbringen — persönlich, maßgeschneidert und mit echter Liebe zum Detail.',
-    cta1: 'Leistungen ansehen', cta2: 'Kostenloses Erstgespräch', scroll: 'Nach unten',
-    badges: ['100 % individuell — kein Baukasten', 'SEO & Performance inklusive', 'Antwort innerhalb von 24 Stunden'],
-    marquee: ['Webdesign', 'Business-Web-Apps', 'SEO', 'Performance', 'Modernisierung', 'Redesign'],
-    terminal: {
-      title: 'softlyx — projekt-start',
-      cmd: 'softlyx init --projekt "ihre-website"',
-      steps: [
-        { label: 'Konzept & Design', note: 'individuell, kein Baukasten' },
-        { label: 'Entwicklung', note: 'Angular · TypeScript' },
-        { label: 'SEO & Performance', note: 'optimiert' },
-        { label: 'DSGVO-konform', note: 'Hosting in Deutschland' },
-      ],
-      deploy: 'deploy -> live',
-      live: 'live',
-      visitorCmd: 'besucher', visitorDevice: 'gerät', visitorTime: 'zeit',
-      visitorRegion: 'region', visitorNet: 'netz',
-      loadTime: 'ladezeit', loadTimeNote: 'auf ihrem gerät gemessen',
-      requests: 'anfragen', requestsForeign: 'fremd-hosts',
-      themeDetected: 'theme', themeDark: 'dunkel', themeLight: 'hell', themeApplied: 'erkannt und angepasst',
-      langDetected: 'sprache', langSwitch: 'wechseln?', langAria: 'Sprache wechseln zu',
-      ipCmd: 'meine-ip', ipShow: 'anzeigen', ipHide: 'verbergen',
-      ipNote: 'direkt von meinem server, ohne drittanbieter',
-      ipFailed: 'server antwortet nicht',
-      ipAria: 'Meine öffentliche IP-Adresse anzeigen',
-      ipAriaHide: 'Meine öffentliche IP-Adresse wieder verbergen',
-    },
+    
+    contact: 'Kontakt', cta: 'Projekt anfragen', 
   },
   offers: {
-    label: 'Was ich für Sie tun kann',
-    title: 'Meine Leistungen',
-    sub: 'Kein Baukasten, keine Massenware — jedes Projekt wird individuell für Sie konzipiert und entwickelt.',
+    
+    
+    
     items: [
       {
         title: 'Websites, die verkaufen',
@@ -67,89 +36,19 @@ export const de: LangTranslations = {
         slug: 'sorglos-paket',
       },
     ],
-    why: 'Was mich von 08/15-Anbietern unterscheidet? Ich höre zu, denke mit und stehe hinter meiner Arbeit — mit direktem Draht zu mir statt Ticketsystem.',
-    priceNote: 'Jedes Projekt ist einzigartig — deshalb nenne ich Preise erst, wenn ich weiß, was Sie wirklich brauchen. Schreiben Sie mir unverbindlich: Sie erhalten ein faires, transparentes Angebot, das zu Ihrem Budget passt.',
-    cta: 'Unverbindlich anfragen',
-    mailHint: 'Oder direkt per E-Mail:',
-    cardCta: 'Anfragen',
-    moreInfo: 'Mehr erfahren',
-    core: 'Kernleistung',
+    
+    
+    
+    
+    
+    
+    
   },
-  process: {
-    label: 'Einfach & transparent',
-    title: 'So läuft Ihr Projekt ab',
-    sub: 'Keine Überraschungen, kein Fachchinesisch — Sie wissen jederzeit, wo Ihr Projekt steht.',
-    steps: [
-      {
-        title: 'Kostenloses Erstgespräch',
-        desc: 'Sie erzählen, ich höre zu: Schildern Sie mir Ihr Vorhaben per Telefon, Videocall oder persönlich bei Ihnen vor Ort in Siegburg, Köln, Bonn und im Rhein-Sieg-Kreis — unverbindlich und ohne Fachchinesisch. Auf Anfragen per E-Mail oder Kontaktformular melde ich mich innerhalb von 24 Stunden.',
-      },
-      {
-        title: 'Konzept & Angebot',
-        desc: 'Ich erarbeite einen klaren Vorschlag, der zu Ihren Zielen und Ihrem Budget passt — mit transparentem Angebot. Sie wissen von Anfang an, woran Sie sind.',
-      },
-      {
-        title: 'Design & Umsetzung',
-        desc: 'Jetzt nimmt Ihr Projekt Gestalt an: modern, schnell und suchmaschinenoptimiert. Sie sehen regelmäßig Zwischenstände — Ihr Feedback fließt direkt ein.',
-      },
-      {
-        title: 'Launch & Betreuung',
-        desc: 'Ihre Website geht online — getestet, optimiert und startklar. Und wenn Sie möchten, bleibe ich an Ihrer Seite: mit Pflege, Updates und schnellen Antworten.',
-      },
-    ],
-  },
-  faq: {
-    label: 'Gut zu wissen',
-    title: 'Häufige Fragen',
-    sub: 'Die häufigsten Fragen vor dem Projektstart — ehrlich beantwortet.',
-    items: [
-      {
-        q: 'Was kostet eine Website oder Web-App?',
-        a: 'Das hängt ganz vom Umfang ab — eine kompakte Unternehmensseite kostet weniger als eine individuelle Web-App. Deshalb nenne ich Preise erst nach dem kostenlosen Erstgespräch: Sie erhalten ein faires, transparentes Angebot ohne versteckte Kosten, zugeschnitten auf Ihr Budget.',
-      },
-      {
-        q: 'Wie lange dauert die Umsetzung?',
-        a: 'Eine typische Unternehmens-Website ist oft innerhalb weniger Wochen online, komplexere Web-Apps brauchen entsprechend länger. Im Angebot erhalten Sie einen realistischen Zeitplan — und ich halte Sie während der Umsetzung immer auf dem Laufenden.',
-      },
-      {
-        q: 'Was muss ich vorbereiten?',
-        a: 'Nur Ihre Idee. Alles Weitere — Struktur, Texte, Bilder, Technik — erarbeiten wir gemeinsam. Ich führe Sie Schritt für Schritt durch den Prozess, auch wenn Sie noch nie eine Website beauftragt haben.',
-      },
-      {
-        q: 'Wer kümmert sich nach dem Launch um die Website?',
-        a: 'Ganz wie Sie möchten: Entweder übernehmen Sie die Pflege selbst — ich weise Sie gern ein — oder Sie wählen das All-in-One-Paket und ich halte Ihre Website aktuell, sicher und schnell.',
-      },
-      {
-        q: 'Kommen Sie auch zu mir?',
-        a: 'Ja. In Siegburg, Köln, Bonn und im Rhein-Sieg-Kreis komme ich gern persönlich zu Ihnen. Außerhalb dieses Gebiets besprechen wir alles bequem per Telefon oder Videocall.',
-      },
-      {
-        q: 'Arbeiten Sie auch mit bestehenden Websites?',
-        a: 'Ja! Ob langsame Ladezeiten, veraltetes Design oder schlechte Google-Platzierung — ich analysiere Ihre bestehende Seite und modernisiere sie gezielt. Oft lässt sich mit überschaubarem Aufwand viel erreichen.',
-      },
-    ],
-  },
-  about: {
-    label: 'Über mich', title1: 'Der Mensch', title2: 'hinter Ihrem Projekt',
-    p1: 'Hinter jeder guten Website steht jemand, der zuhört. Ich bin Bünyamin — Web- und App-Entwickler aus Siegburg bei Köln/Bonn, und ich liebe es, Ideen in digitale Erlebnisse zu verwandeln.',
-    p2: 'Meine Ausbildung an einer professionellen Software-Schule in Deutschland und zahlreiche Projekte — vom Frontend bis zur nativen App — haben mich eines gelehrt: Technik ist nur Mittel zum Zweck. Was zählt, ist, dass sie für Sie arbeitet.',
-    p3: 'Deshalb bekommen Sie bei mir keine Lösungen von der Stange, sondern einen Partner, der mitdenkt: ehrlich in der Beratung, präzise in der Umsetzung und erreichbar, wenn Sie mich brauchen.',
-    p4: 'Ob neue Website, Business-Web-App oder frischer Wind für Ihren bestehenden Auftritt — lassen Sie uns gemeinsam etwas schaffen, worauf Sie stolz sind.',
-    cta: 'Jetzt Kontakt aufnehmen',
-  },
-  skills: { label: 'Tech-Stack', title: 'Meine Skills' },
-  stats: { labels: ['Projekte', 'Plattformen', 'Jahre Coding', 'Leidenschaft'] },
   portfolio: {
     label: 'Ausgewählte Projekte', title: 'Mein Portfolio',
     sub: 'Eine Auswahl meiner Projekte — sehen Sie selbst, wie Ihre Lösung aussehen könnte.',
     demo: 'Live-Demo', pitch: 'Pitch', github: 'GitHub', liveProduct: 'Live im Einsatz',
     responsive: 'Läuft auf Desktop, Tablet und Smartphone — dieselbe App, überall bedienbar.',
-  },
-  testimonials: {
-    label: 'Kundenstimmen',
-    title: 'Was Kunden sagen',
-    sub: 'Echtes Feedback aus echten Projekten.',
-    items: [],
   },
   reviews: {
     label: 'Google-Bewertungen',
@@ -159,25 +58,25 @@ export const de: LangTranslations = {
     cta: 'Auf Google bewerten',
   },
   contact: {
-    label: 'Kontakt', title: 'Sprechen wir über', titleAccent: 'Ihr Projekt',
-    intro: 'Erzählen Sie mir von Ihrem Vorhaben — ganz unverbindlich. Ich melde mich in der Regel innerhalb von 24 Stunden mit einer ehrlichen Einschätzung und den nächsten Schritten.',
+    
+    
     name: 'Ihr Name', email: 'Ihre E-Mail', topic: 'Projektart', topicGeneral: 'Allgemeine Anfrage', message: 'Ihre Nachricht',
     namePh: 'Max Mustermann', emailPh: 'max@beispiel.de', messagePh: 'Erzählen Sie mir von Ihrem Projekt...',
     send: 'Nachricht senden', sending: 'Wird gesendet…',
     successTitle: 'Nachricht erhalten!', successSub: 'Vielen Dank für Ihr Vertrauen. Ich melde mich so schnell wie möglich bei Ihnen.',
     sendAnother: 'Weitere Nachricht', error: 'Etwas ist schiefgelaufen. Schreiben Sie mir gern direkt an mail@ilhan-buenyamin.com.',
-    waTitle: 'WhatsApp — der schnellste Weg',
-    waNote: 'Direkt schreiben, meist antworte ich innerhalb weniger Minuten.',
-    mailNote: 'Oder klassisch per E-Mail:',
-    formNote: 'Lieber ausführlich? Das Formular führt Sie Schritt für Schritt durch.',
+    
+    
+    
+    
     privacyNote: {
       text: 'Ihre Angaben verwende und speichere ich nur, um Ihre Anfrage zu bearbeiten. Mehr dazu in der',
       linkLabel: 'Datenschutzerklärung',
     },
   },
   footer: {
-    legal: 'Impressum', privacy: 'Datenschutz', back: '← Zurück', sayHi: 'Schreiben Sie mir!',
-    servicesTitle: 'Leistungen', contactTitle: 'Kontakt', location: 'Siegburg bei Köln/Bonn',
+    legal: 'Impressum', privacy: 'Datenschutz', back: '← Zurück', 
+    contactTitle: 'Kontakt', location: 'Siegburg bei Köln/Bonn',
     noTracking: 'Diese Website respektiert Ihre Privatsphäre — keine Cookies, kein Tracking.',
     tagline: 'Web- & App-Entwicklung',
     craftsmenLink: 'Website für Handwerker',
@@ -293,34 +192,11 @@ export const de: LangTranslations = {
     backToAll: '← Alle Artikel',
     cta: 'Kostenloses Erstgespräch',
   },
-  a11y: {
-    menu: 'Menü',
-    backToTop: 'Nach oben',
-    langSwitch: 'Sprache wählen',
-    switchToLight: 'Zu hellem Theme wechseln',
-    switchToDark: 'Zu dunklem Theme wechseln',
-  },
   whatsapp: {
     aria: 'Per WhatsApp schreiben',
     prefill: 'Hallo, ich möchte über ein Web-Projekt sprechen.',
     cta: 'WhatsApp schreiben',
     short: 'WhatsApp',
-  },
-  websiteCheck: {
-    label: 'Kostenlos & unverbindlich',
-    title: 'Kostenloser', titleAccent: 'Website-Check',
-    sub: 'Wie gut ist Ihre aktuelle Website wirklich? Schicken Sie mir Ihre URL — Sie erhalten innerhalb von 48 Stunden eine kurze, ehrliche Analyse zu Design, Ladezeit und Google-Sichtbarkeit. Kostenlos und ohne Haken.',
-    urlLabel: 'Ihre Website-Adresse',
-    urlPh: 'https://www.ihre-website.de',
-    nameLabel: 'Ihr Name',
-    emailLabel: 'Ihre E-Mail',
-    submit: 'Kostenlosen Check anfordern',
-    sending: 'Wird gesendet…',
-    successTitle: 'Anfrage erhalten!',
-    successSub: 'Vielen Dank — Sie erhalten Ihren persönlichen Website-Check innerhalb von 48 Stunden.',
-    error: 'Etwas ist schiefgelaufen. Schreiben Sie mir gern direkt an mail@ilhan-buenyamin.com.',
-    mailFallback: 'Oder die Anfrage per E-Mail senden',
-    note: 'Kein Abo, keine Verpflichtung — nur eine ehrliche Einschätzung.',
   },
   wizard: {
     steps: ['Projekt', 'Rahmen', 'Kontakt'],

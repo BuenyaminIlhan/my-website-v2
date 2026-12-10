@@ -19,10 +19,10 @@ test('site.config.ts names a base URL', () => {
   assert.ok(BASE, 'site.config.ts has no baseUrl entry');
 });
 
-test('the mail script traps the honeypot field the two forms actually send', () => {
+test('the mail script traps the honeypot field the enquiry form actually sends', () => {
   const php = read('public/send_mail/send_mail.php');
   assert.match(php, /if \(field\('hp_contact_ref'\) !== ''\)/);
-  for (const form of ['contact-wizard', 'website-check']) {
+  for (const form of ['contact-wizard']) {
     assert.match(read(`src/app/${form}/${form}.html`), /name="hp_contact_ref"/, `${form}.html`);
     assert.match(read(`src/app/${form}/${form}.ts`), /hp_contact_ref: this\.honeypot\(\)/, `${form}.ts`);
   }

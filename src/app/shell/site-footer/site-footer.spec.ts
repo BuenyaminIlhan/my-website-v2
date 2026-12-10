@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SiteFooter } from './site-footer';
-import { Footer } from '../../footer/footer';
 import { LangService } from '../../services/lang.service';
 import { Lang } from '../../i18n/translations';
 import { shellDe } from '../../i18n/sections/shell.de';
@@ -95,30 +94,5 @@ describe('SiteFooter', () => {
     fixture.detectChanges();
     expect(el().querySelector('a.site-switch')).toBeNull();
     expect(el().textContent).not.toContain('Türkçe');
-  });
-
-  /** The page links of the footers every other page still shows, by language. */
-  describe.each(['de', 'en'] as const)('old against new in %s', lang => {
-    it('keeps every page link of the current footer', () => {
-      TestBed.inject(LangService).applyRoute(lang, 'home');
-      const oldFixture = TestBed.createComponent(Footer);
-      oldFixture.detectChanges();
-      const newFixture = TestBed.createComponent(SiteFooter);
-      newFixture.detectChanges();
-
-      // Left out on purpose: the mail address, the two profiles on other platforms and
-      // the logo (the new header carries the way home).
-      const dropped = (a: HTMLAnchorElement) =>
-        a.classList.contains('footer-logo') || /^mailto:/.test(a.getAttribute('href') ?? '')
-        || a.closest('.footer-social') !== null;
-      const collect = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLAnchorElement>('a'))
-        .filter(a => !dropped(a)).map(a => a.getAttribute('href') as string);
-
-      const before = collect(host(oldFixture));
-      const after = collect(host(newFixture));
-      expect(before.length).toBeGreaterThanOrEqual(7);
-      expect(after.filter(h => !before.includes(h))).toEqual([]);
-      expect(before.filter(h => !after.includes(h))).toEqual([]);
-    });
   });
 });

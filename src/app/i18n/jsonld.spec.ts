@@ -259,18 +259,9 @@ describe('service area in the site texts', () => {
     de: ['Siegburg', 'Köln', 'Bonn', 'Rhein-Sieg-Kreis'],
     en: ['Siegburg', 'Cologne', 'Bonn', 'Rhein-Sieg district'],
   };
-  const IN_PERSON: Record<Lang, string> = { de: 'persönlich', en: 'in person' };
 
   /** Every place, in whatever grammatical form the sentence needs ("im Rhein-Sieg-Kreis"). */
   const namesArea = (lang: Lang, text: string) => PLACES[lang].every(place => text.includes(place));
-
-  for (const lang of ['de', 'en'] as Lang[]) {
-    it(`offers the first meeting in person in the service area (${lang})`, () => {
-      const step = T[lang].process.steps[0].desc;
-      expect(step).toContain(IN_PERSON[lang]);
-      expect(namesArea(lang, step)).toBe(true);
-    });
-  }
 
   it('offers the first meeting in person in the service area on the craftsmen page', () => {
     const steps = de.servicePages['website-fuer-handwerker'].sections?.find(s => s.ordered)?.list ?? [];

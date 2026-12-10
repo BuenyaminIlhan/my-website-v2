@@ -2,44 +2,13 @@ import { LangTranslations } from './translations';
 
 export const en: LangTranslations = {
   nav: {
-    offers: 'Services', about: 'About me', skills: 'Skills', portfolio: 'Portfolio',
-    contact: 'Contact', legal: 'Legal notice', privacy: 'Privacy policy', cta: 'Start a project', skip: 'Skip to content',
-  },
-  hero: {
-    label: 'Your partner for digital projects',
-    title1: 'Digital solutions.', title2: 'Real results.',
-    sub: 'I build websites and business web apps that move your company forward — personal, tailor-made, and with genuine attention to detail.',
-    cta1: 'View services', cta2: 'Free consultation', scroll: 'Scroll down',
-    badges: ['100% custom — no website builders', 'SEO & performance included', 'Reply within 24 hours'],
-    marquee: ['Web design', 'Business web apps', 'SEO', 'Performance', 'Modernisation', 'Redesign'],
-    terminal: {
-      title: 'softlyx — project-start',
-      cmd: 'softlyx init --project "your-website"',
-      steps: [
-        { label: 'Concept & design', note: 'custom, no site builders' },
-        { label: 'Development', note: 'Angular · TypeScript' },
-        { label: 'SEO & performance', note: 'optimised' },
-        { label: 'GDPR-compliant', note: 'hosted in Germany' },
-      ],
-      deploy: 'deploy -> live',
-      live: 'live',
-      visitorCmd: 'visitor', visitorDevice: 'device', visitorTime: 'time',
-      visitorRegion: 'region', visitorNet: 'network',
-      loadTime: 'loadtime', loadTimeNote: 'measured on your device',
-      requests: 'requests', requestsForeign: 'third-party hosts',
-      themeDetected: 'theme', themeDark: 'dark', themeLight: 'light', themeApplied: 'detected and applied',
-      langDetected: 'language', langSwitch: 'switch?', langAria: 'Switch language to',
-      ipCmd: 'my-ip', ipShow: 'show', ipHide: 'hide',
-      ipNote: 'straight from my own server, no third party',
-      ipFailed: 'server did not answer',
-      ipAria: 'Show my public IP address',
-      ipAriaHide: 'Hide my public IP address again',
-    },
+    
+    contact: 'Contact', cta: 'Start a project', 
   },
   offers: {
-    label: 'What I can do for you',
-    title: 'My services',
-    sub: 'No website builders, no off-the-shelf templates — every project is designed and developed individually for you.',
+    
+    
+    
     items: [
       {
         title: 'Websites that sell',
@@ -66,89 +35,19 @@ export const en: LangTranslations = {
         slug: 'sorglos-paket',
       },
     ],
-    why: 'What sets me apart from run-of-the-mill agencies? I listen, I think along with you, and I stand behind my work — with a direct line to me instead of a ticket system.',
-    priceNote: 'Every project is unique — that is why I only quote prices once I know what you really need. Write to me without obligation: you will receive a fair, transparent offer that fits your budget.',
-    cta: 'Request a free quote',
-    mailHint: 'Or reach me directly:',
-    cardCta: 'Inquire',
-    moreInfo: 'Learn more',
-    core: 'Core service',
+    
+    
+    
+    
+    
+    
+    
   },
-  process: {
-    label: 'Simple & transparent',
-    title: 'How your project unfolds',
-    sub: 'No surprises, no jargon — you always know where your project stands.',
-    steps: [
-      {
-        title: 'Free consultation',
-        desc: 'You talk, I listen: tell me about your idea by phone, video call or in person at your business in Siegburg, Cologne, Bonn and the Rhein-Sieg district — no obligation, no tech jargon. If you write by email or contact form, I get back to you within 24 hours.',
-      },
-      {
-        title: 'Concept & quote',
-        desc: 'I work out a clear proposal that fits your goals and your budget — with a transparent offer. You know exactly where you stand from day one.',
-      },
-      {
-        title: 'Design & development',
-        desc: 'Now your project takes shape: modern, fast and search-engine optimised. You see regular progress and your feedback flows straight in.',
-      },
-      {
-        title: 'Launch & support',
-        desc: 'Your website goes live — tested, optimised and ready to perform. And if you wish, I stay at your side with maintenance, updates and quick answers.',
-      },
-    ],
-  },
-  faq: {
-    label: 'Good to know',
-    title: 'Frequently asked questions',
-    sub: 'The most common questions before a project starts — answered honestly.',
-    items: [
-      {
-        q: 'What does a website or web app cost?',
-        a: 'That depends entirely on the scope — a compact business site costs less than a custom web app. That is why I only quote after the free consultation: you receive a fair, transparent offer with no hidden costs, tailored to your budget.',
-      },
-      {
-        q: 'How long does it take?',
-        a: 'A typical business website is often online within a few weeks; more complex web apps take correspondingly longer. Your quote includes a realistic timeline — and I keep you posted throughout.',
-      },
-      {
-        q: 'What do I need to prepare?',
-        a: 'Just your idea. Everything else — structure, copy, images, technology — we work out together. I guide you step by step, even if you have never commissioned a website before.',
-      },
-      {
-        q: 'Who takes care of the website after launch?',
-        a: 'Entirely up to you: either you maintain it yourself — I will gladly show you how — or you choose the all-in-one package and I keep your website up to date, secure and fast.',
-      },
-      {
-        q: 'Can you visit me in person?',
-        a: 'Yes. In Siegburg, Cologne, Bonn and the Rhein-Sieg district I am happy to visit you in person. Outside this area we discuss everything by phone or video call.',
-      },
-      {
-        q: 'Do you also work with existing websites?',
-        a: 'Yes! Slow loading times, dated design or poor Google rankings — I analyse your existing site and modernise it where it counts. Often a lot can be achieved with manageable effort.',
-      },
-    ],
-  },
-  about: {
-    label: 'About me', title1: 'The person', title2: 'behind your project',
-    p1: "Behind every good website is someone who listens. I'm Bünyamin — web and app developer from Siegburg near Cologne/Bonn, and I love turning ideas into digital experiences.",
-    p2: 'My training at a professional software school in Germany and countless projects — from frontend to native apps — taught me one thing: technology is only a means to an end. What counts is that it works for you.',
-    p3: "That's why you won't get off-the-shelf solutions from me, but a partner who thinks along: honest in consultation, precise in execution, and reachable when you need me.",
-    p4: "Whether a new website, a business web app or a fresh look for your existing presence — let's create something together that you are proud of.",
-    cta: 'Get in touch',
-  },
-  skills: { label: 'Tech stack', title: 'My skills' },
-  stats: { labels: ['Projects', 'Platforms', 'Years Coding', 'Passion'] },
   portfolio: {
     label: 'Selected work', title: 'My portfolio',
     sub: 'A selection of my projects — see for yourself what your solution could look like.',
     demo: 'Live Demo', pitch: 'Pitch', github: 'GitHub', liveProduct: 'Live product',
     responsive: 'Runs on desktop, tablet and phone — the same app, usable everywhere.',
-  },
-  testimonials: {
-    label: 'Client voices',
-    title: 'What clients say',
-    sub: 'Real feedback from real projects.',
-    items: [],
   },
   reviews: {
     label: 'Google reviews',
@@ -158,25 +57,25 @@ export const en: LangTranslations = {
     cta: 'Review on Google',
   },
   contact: {
-    label: 'Get in touch', title: "Let's talk about", titleAccent: 'your project',
-    intro: "Tell me about your project — completely without obligation. I usually reply within 24 hours with an honest assessment and the next steps.",
+    
+    
     name: 'Your name', email: 'Your email', topic: 'Project type', topicGeneral: 'General inquiry', message: 'Your message',
     namePh: 'John Doe', emailPh: 'john@example.com', messagePh: 'Tell me about your project...',
     send: 'Send message', sending: 'Sending…',
     successTitle: 'Message received!', successSub: 'Thank you for your trust. I will get back to you as soon as possible.',
     sendAnother: 'Send another', error: 'Something went wrong. Please email me directly at mail@ilhan-buenyamin.com.',
-    waTitle: 'WhatsApp — the fastest way',
-    waNote: 'Message me directly — I usually reply within minutes.',
-    mailNote: 'Or the classic way, by email:',
-    formNote: 'Prefer to go into detail? The form walks you through it.',
+    
+    
+    
+    
     privacyNote: {
       text: 'I only use and store your details to handle your enquiry. More in the',
       linkLabel: 'privacy policy',
     },
   },
   footer: {
-    legal: 'Legal notice', privacy: 'Privacy policy', back: '← Back', sayHi: 'Say Hi!',
-    servicesTitle: 'Services', contactTitle: 'Contact', location: 'Siegburg near Cologne/Bonn',
+    legal: 'Legal notice', privacy: 'Privacy policy', back: '← Back', 
+    contactTitle: 'Contact', location: 'Siegburg near Cologne/Bonn',
     noTracking: 'This website respects your privacy — no cookies, no tracking.',
     tagline: 'Web & App Development',
   },
@@ -284,34 +183,11 @@ export const en: LangTranslations = {
     backToAll: '← All articles',
     cta: 'Free consultation',
   },
-  a11y: {
-    menu: 'Menu',
-    backToTop: 'Back to top',
-    langSwitch: 'Choose language',
-    switchToLight: 'Switch to light mode',
-    switchToDark: 'Switch to dark mode',
-  },
   whatsapp: {
     aria: 'Chat on WhatsApp',
     prefill: 'Hello, I would like to talk about a web project.',
     cta: 'Chat on WhatsApp',
     short: 'WhatsApp',
-  },
-  websiteCheck: {
-    label: 'Free & without obligation',
-    title: 'Free', titleAccent: 'website check',
-    sub: 'How good is your current website really? Send me your URL — you will receive a short, honest analysis of design, speed and Google visibility within 48 hours. Free, no strings attached.',
-    urlLabel: 'Your website address',
-    urlPh: 'https://www.your-website.com',
-    nameLabel: 'Your name',
-    emailLabel: 'Your email',
-    submit: 'Request free check',
-    sending: 'Sending…',
-    successTitle: 'Request received!',
-    successSub: 'Thank you — you will receive your personal website check within 48 hours.',
-    error: 'Something went wrong. Please email me directly at mail@ilhan-buenyamin.com.',
-    mailFallback: 'Or send the request by email',
-    note: 'No subscription, no obligations — just an honest assessment.',
   },
   wizard: {
     steps: ['Project', 'Details', 'Contact'],
