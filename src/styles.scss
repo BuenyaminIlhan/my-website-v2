@@ -1,3 +1,8 @@
+// Relaunch design: --sx-* tokens and sx-* classes, namespaced so nothing below
+// changes. Sass requires @use before any rule, hence at the very top.
+@use 'styles/next-tokens';
+@use 'styles/next-base';
+
 /* ── Theme variables ── */
 :root {
   --bg:           #0d0d0d;

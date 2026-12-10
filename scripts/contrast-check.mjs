@@ -372,9 +372,91 @@ for (const [theme, dim, bg] of [['light', lightVar('dim'), lightVar('bg')], ['da
   if (!ok) fail.push('the footer tagline (' + theme + '): ' + ratio.toFixed(2) + ':1, needs 4.5:1');
 }
 
+/* ── The relaunch palette (src/styles/_next-tokens.scss) ────────────
+   The new design ships its own --sx-* tokens next to the old ones. They are
+   measured here from the partial itself, so a retuned colour is re-measured on
+   the next run instead of trusted from a comment. Three tripwires keep the
+   numbers honest: the partial must have exactly one :root block, the compiled
+   global stylesheet must carry each measured token exactly once with the same
+   value (a missing @use, or a second declaration that wins at runtime, both
+   fail), and no other stylesheet may redeclare one of them. */
+const NEXT_TOKENS = 'src/styles/_next-tokens.scss';
+const nextRoots = [...stripComments(read(NEXT_TOKENS)).matchAll(new RegExp(':root[ ]*[{]([^}]*)[}]', 'g'))];
+if (nextRoots.length !== 1) {
+  fail.push(NEXT_TOKENS + ' has ' + nextRoots.length + ' :root block(s), expected exactly one');
+}
+const nextBlock = nextRoots.length ? nextRoots[0][1] : '';
+
+/** A --sx-* colour from the relaunch partial. Plain 3- or 6-digit hex only. */
+const nextVar = (name) => {
+  const found = nextBlock.match(new RegExp('--sx-' + name + '[ ]*:[ ]*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})[ ]*;'));
+  if (!found) {
+    fail.push(NEXT_TOKENS + ' has no plain hex value for --sx-' + name);
+    return null;
+  }
+  return found[1];
+};
+
+const NEXT_TEXTS = ['text', 'soft', 'muted', 'amber'];
+const NEXT_GROUNDS = ['bg', 'surface', 'surface-2', 'inset'];
+const nextColours = new Map(
+  [...NEXT_TEXTS, ...NEXT_GROUNDS, 'ink', 'amber-hi'].map((name) => [name, nextVar(name)]),
+);
+
+const globalCss = stripComments(compile('src/styles.scss'));
+for (const [name, hex] of nextColours) {
+  if (!hex) continue;
+  const shipped = [...globalCss.matchAll(new RegExp('--sx-' + name + '[ ]*:[ ]*([^;}]+)', 'g'))].map((m) => m[1].trim());
+  if (shipped.length !== 1 || shipped[0].toLowerCase() !== hex.toLowerCase()) {
+    fail.push('the compiled styles.scss declares --sx-' + name + ' ' + shipped.length + ' time(s) ('
+      + shipped.join(', ') + '), expected once as ' + hex + ' — is ' + NEXT_TOKENS + ' still loaded with @use?');
+  }
+}
+for (const rel of sheets) {
+  if (rel === NEXT_TOKENS) continue;
+  const text = stripComments(read(rel));
+  for (const name of nextColours.keys()) {
+    if (new RegExp('--sx-' + name + '[ ]*:').test(text)) {
+      fail.push(rel + ' redeclares --sx-' + name + ' — the value measured here would not be the one that ships');
+    }
+  }
+}
+
+/* The filled button is the one pair that is not "text on a surface": ink on
+   amber at rest, ink on amber-hi under the hover layer. Which tokens it paints
+   with is read from the compiled rules, not assumed. */
+const nextRules = rulesOf(globalCss);
+const BUTTON_PAINT = [
+  ['.sx-btn--solid', 'color', 'var(--sx-ink)'],
+  ['.sx-btn--solid', 'background', 'var(--sx-amber)'],
+  ['.sx-btn--solid::before', 'background', 'var(--sx-amber-hi)'],
+];
+for (const [selector, property, expected] of BUTTON_PAINT) {
+  const value = declaration(nextRules, selector, property);
+  if (value !== expected) {
+    fail.push(selector + ' ' + property + ' is ' + value + ', the filled-button pair below assumes ' + expected);
+  }
+}
+
+const NEXT_PAIRS = [
+  ...NEXT_TEXTS.flatMap((text) => NEXT_GROUNDS.map((ground) => [text, ground, '--sx-' + text + ' text'])),
+  ['ink', 'amber', 'the filled button'],
+  ['ink', 'amber-hi', 'the filled button, hovered'],
+];
+for (const [fg, bg, label] of NEXT_PAIRS) {
+  const a = nextColours.get(fg);
+  const b = nextColours.get(bg);
+  if (!a || !b) continue;
+  const ratio = contrast(a, b);
+  const ok = ratio >= 4.5;
+  console.log('  ' + (ok ? 'ok  ' : 'FAIL') + ' relaunch: ' + label + ' — --sx-' + fg + ' ' + a
+    + ' on --sx-' + bg + ' (' + b + '): ' + ratio.toFixed(2) + ':1');
+  if (!ok) fail.push('relaunch: --sx-' + fg + ' on --sx-' + bg + ': ' + ratio.toFixed(2) + ':1, needs 4.5:1');
+}
+
 if (fail.length) {
   console.error('\n' + fail.length + ' contrast problem(s):');
   for (const f of fail) console.error('  - ' + f);
   process.exit(1);
 }
-console.log('\nAll checked colours reach 4.5:1 — the terminal in light mode, the error text and the footer tagline in both.');
+console.log('\nAll checked colours reach 4.5:1 — the terminal in light mode, the error text and the footer tagline in both, and the relaunch palette.');
