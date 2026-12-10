@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal, computed, linkedSignal, inject, effect } from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, signal, computed, linkedSignal, inject, effect,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LangService } from '../services/lang.service';
@@ -15,6 +17,8 @@ import { MAIL_ENDPOINT, mailtoUrl } from '../config/site.config';
 export class ContactWizard {
   lang = inject(LangService);
   private inquiry = inject(InquiryService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private injector = inject(Injector);
 
   readonly step        = signal<1 | 2 | 3>(1);
   readonly projectType = signal<string>('');
@@ -49,9 +53,25 @@ export class ContactWizard {
     return type?.label ?? this.lang.t().contact.topicGeneral;
   });
 
+  /** Text of the permanent status region: empty until the enquiry was sent. */
+  readonly announcement = computed(() => {
+    const c = this.lang.t().contact;
+    return this.sent() ? `${c.successTitle}. ${c.successSub}` : '';
+  });
+
+  /* The focused control disappears with every change of view; without this the
+     focus falls back to the page. Runs only after a change the visitor caused,
+     and afterNextRender never runs on the server. */
+  private focusHeading() {
+    afterNextRender(() => {
+      this.host.nativeElement.querySelector<HTMLElement>('h3[tabindex="-1"]')?.focus();
+    }, { injector: this.injector });
+  }
+
   selectType(key: string) {
     this.projectType.set(key);
     this.step.set(2);
+    this.focusHeading();
   }
 
   /* A radiogroup normally selects as the arrow key moves. It must not here:
@@ -96,10 +116,12 @@ export class ContactWizard {
 
   next() {
     this.step.update(s => (s < 3 ? ((s + 1) as 2 | 3) : s));
+    this.focusHeading();
   }
 
   back() {
     this.step.update(s => (s > 1 ? ((s - 1) as 1 | 2) : s));
+    this.focusHeading();
   }
 
   /** Mailto fallback with the wizard content prefilled, shown when sending fails. */
@@ -142,6 +164,7 @@ export class ContactWizard {
         this.name.set(''); this.email.set(''); this.message.set('');
         this.details.set(''); this.honeypot.set('');
         this.inquiry.projectType.set('');
+        this.focusHeading();
       } else {
         console.error('[contact-wizard] mail endpoint answered', MAIL_ENDPOINT, resp.status);
         this.error.set(true);
@@ -159,5 +182,6 @@ export class ContactWizard {
     this.step.set(1);
     this.projectType.set('');
     this.timeline.set('');
+    this.focusHeading();
   }
 }

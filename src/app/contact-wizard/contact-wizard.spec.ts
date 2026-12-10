@@ -228,7 +228,7 @@ describe('ContactWizard', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.wz-done[role="status"] button.sx-btn.sx-btn--line')).not.toBeNull();
+    expect(el.querySelector('.wz-done button.sx-btn.sx-btn--line')).not.toBeNull();
     expect(el.querySelector('.btn-ghost, .btn-quiet, .success-msg')).toBeNull();
   });
 

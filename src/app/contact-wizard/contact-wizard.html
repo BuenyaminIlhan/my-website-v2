@@ -1,7 +1,10 @@
+<!-- Permanent on purpose: a live region that is created together with its text
+     is often not announced. Empty until the enquiry was sent. -->
+<div class="sr-only" role="status">{{ announcement() }}</div>
 @if (sent()) {
-  <div class="wz-done" role="status">
+  <div class="wz-done">
     <span class="wz-done__icon" aria-hidden="true">✓</span>
-    <h3 class="wz-done__title">{{ lang.t().contact.successTitle }}</h3>
+    <h3 class="wz-done__title" tabindex="-1">{{ lang.t().contact.successTitle }}</h3>
     <p class="wz-done__text">{{ lang.t().contact.successSub }}</p>
     <button type="button" class="sx-btn sx-btn--line sx-btn--sm" (click)="reset()">{{ lang.t().contact.sendAnother }}</button>
   </div>
@@ -20,7 +23,7 @@
 
     <!-- Step 1: project type -->
     @if (step() === 1) {
-      <h3 class="wizard-title" id="wizard-type-title">{{ lang.t().wizard.typeTitle }}</h3>
+      <h3 class="wizard-title" id="wizard-type-title" tabindex="-1">{{ lang.t().wizard.typeTitle }}</h3>
       <!-- Labelled by the visible heading, so it is not read out twice. -->
       <div class="type-grid" role="radiogroup" aria-labelledby="wizard-type-title">
         @for (type of lang.t().wizard.types; track type.key; let i = $index) {
@@ -45,7 +48,7 @@
 
     <!-- Step 2: time frame and details -->
     @if (step() === 2) {
-      <h3 class="wizard-title">{{ lang.t().wizard.frameTitle }}</h3>
+      <h3 class="wizard-title" tabindex="-1">{{ lang.t().wizard.frameTitle }}</h3>
 
       <p class="chip-label">{{ lang.t().wizard.timelineLabel }} <span class="optional">{{ lang.t().wizard.optional }}</span></p>
       <div class="chip-row">
@@ -70,7 +73,7 @@
 
     <!-- Step 3: contact details -->
     @if (step() === 3) {
-      <h3 class="wizard-title">{{ lang.t().wizard.contactTitle }}</h3>
+      <h3 class="wizard-title" tabindex="-1">{{ lang.t().wizard.contactTitle }}</h3>
       <form (submit)="send()" ngNativeValidate>
         <div class="field">
           <label for="wizard-name">{{ lang.t().contact.name }}</label>

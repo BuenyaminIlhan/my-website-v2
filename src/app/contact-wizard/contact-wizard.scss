@@ -60,6 +60,11 @@
   }
 }
 
+.wizard-title,
+.wz-done__title {
+  &:focus:not(:focus-visible) { outline: none; }
+}
+
 .wizard-title {
   margin: 0;
   font: 600 22px / 1.2 var(--sx-font-display);
