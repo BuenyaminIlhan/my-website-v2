@@ -80,6 +80,20 @@ describe('HomeNext', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
+  it('mounts software, about and questions after the safety section, in that order', () => {
+    const el = host(fixture);
+    const safety = el.querySelector('app-home-safety');
+    const software = safety?.nextElementSibling;
+    const about = software?.nextElementSibling;
+    const questions = about?.nextElementSibling;
+    expect(software?.tagName.toLowerCase()).toBe('app-home-software');
+    expect(about?.tagName.toLowerCase()).toBe('app-home-about');
+    expect(questions?.tagName.toLowerCase()).toBe('app-home-questions');
+    expect(el.querySelectorAll('section#software').length).toBe(1);
+    expect(el.querySelectorAll('section#faq details').length).toBe(5);
+    expect(el.querySelectorAll('h1').length).toBe(1);
+  });
+
   it('closes the page to search engines and points the canonical at its own address', () => {
     expect(robots()).toBe('noindex, nofollow');
     expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href)

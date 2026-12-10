@@ -10,6 +10,9 @@ import { HomeSavingsCalc } from './sections/savings-calc/savings-calc';
 import { HomeFirstSteps } from './sections/first-steps/first-steps';
 import { HomeSafety } from './sections/safety/safety';
 import { HomeDeskSwitch } from './sections/desk-switch/desk-switch';
+import { HomeSoftware } from './sections/software/software';
+import { HomeAbout } from './sections/about/about';
+import { HomeQuestions } from './sections/questions/questions';
 
 /**
  * The new home page while it is being built, served at /vorschau/ and /en/vorschau/.
@@ -19,7 +22,7 @@ import { HomeDeskSwitch } from './sections/desk-switch/desk-switch';
  */
 @Component({
   selector: 'app-home-next',
-  imports: [HomeHero, HomeReferencesStrip, HomeDeskSwitch, HomeSolutions, HomeSavingsCalc, HomeFirstSteps, HomeSafety],
+  imports: [HomeHero, HomeReferencesStrip, HomeDeskSwitch, HomeSolutions, HomeSavingsCalc, HomeFirstSteps, HomeSafety, HomeSoftware, HomeAbout, HomeQuestions],
   templateUrl: './home-next.html',
   styleUrl: './home-next.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
