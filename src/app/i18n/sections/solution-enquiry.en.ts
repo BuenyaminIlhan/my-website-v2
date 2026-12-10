@@ -91,7 +91,7 @@ export const solutionEnquiryEn: SolutionPageText = {
     items: [
       firstCallStep(
         firstCallEn,
-        'You tell me how enquiries reach you today and which ones get left behind. I tell you honestly ' +
+        'You tell me what happens to enquiries that arrive in the evening or at the weekend. I tell you honestly ' +
           'whether the enquiry assistant is worth it for you.',
       ),
       // Then the way the home page tells it, numbered on from here.

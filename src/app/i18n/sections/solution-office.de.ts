@@ -99,8 +99,8 @@ export const solutionOfficeDe: SolutionPageText = {
     items: [
       firstCallStep(
         firstCallDe,
-        'Sie erzählen mir, wie Angebote, Berichte und Belege heute bei Ihnen entstehen. Ich sage Ihnen ehrlich, ' +
-          'ob sich der Büro-Assistent für Sie lohnt.',
+        'Sie erzählen mir, welche Schreibarbeit Sie und Ihr Team heute am meisten Zeit kostet. Ich sage Ihnen ' +
+          'ehrlich, ob sich der Büro-Assistent für Sie lohnt.',
       ),
       // Then the way the home page tells it, numbered on from here.
       ...afterFirstCall([

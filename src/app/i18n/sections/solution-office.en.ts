@@ -100,7 +100,7 @@ export const solutionOfficeEn: SolutionPageText = {
     items: [
       firstCallStep(
         firstCallEn,
-        'You tell me how quotes, reports and receipts come together in your business today. I tell you honestly ' +
+        'You tell me which paperwork takes up the most time for you and your team today. I tell you honestly ' +
           'whether the office assistant is worth it for you.',
       ),
       // Then the way the home page tells it, numbered on from here.

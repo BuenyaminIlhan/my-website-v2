@@ -94,8 +94,8 @@ export const solutionEnquiryDe: SolutionPageText = {
     items: [
       firstCallStep(
         firstCallDe,
-        'Sie erzählen mir, wie Anfragen heute bei Ihnen ankommen und welche davon liegen bleiben. Ich sage Ihnen ' +
-          'ehrlich, ob sich der Anfrage-Assistent für Sie lohnt.',
+        'Sie erzählen mir, was mit Anfragen passiert, die abends oder am Wochenende kommen. Ich sage Ihnen ehrlich, ' +
+          'ob sich der Anfrage-Assistent für Sie lohnt.',
       ),
       // Then the way the home page tells it, numbered on from here.
       ...afterFirstCall([
