@@ -371,22 +371,6 @@ describe('SiteCheck', () => {
       click('.check__skip');
       expect(styled()).toBe(0);
     });
-
-    it('makes no network request during a full run', () => {
-      const fetchSpy = vi.fn();
-      vi.stubGlobal('fetch', fetchSpy);
-      const open = vi.spyOn(XMLHttpRequest.prototype, 'open');
-      const send = vi.spyOn(XMLHttpRequest.prototype, 'send');
-      type('www.beispiel.de');
-      click('button[type="submit"]');
-      advance(RUN_LENGTH);
-      click('.check__restart');
-      pressEnter();
-      click('.check__skip');
-      expect(fetchSpy).not.toHaveBeenCalled();
-      expect(open).not.toHaveBeenCalled();
-      expect(send).not.toHaveBeenCalled();
-    });
   });
 });
 

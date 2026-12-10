@@ -23,14 +23,15 @@
         <div class="check__view">
           <h2 class="check__title">{{ text().title }}</h2>
           <p class="check__intro">{{ text().intro }}</p>
-          <form class="check__form" novalidate (submit)="onSubmit($event)">
+          <!-- method="dialog" and no field name: before hydration a native submit neither
+               navigates nor carries what was typed; the submit event still fires for replay. -->
+          <form class="check__form" method="dialog" novalidate (submit)="onSubmit($event)">
             <label class="check__label" [attr.for]="ids.field">{{ text().label }}</label>
             <div class="check__field" [class.is-invalid]="invalid()">
               <input
                 class="check__input"
                 #field
                 [id]="ids.field"
-                name="site"
                 type="text"
                 [value]="value()"
                 [attr.placeholder]="text().placeholder"
