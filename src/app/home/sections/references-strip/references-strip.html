@@ -3,7 +3,7 @@
     <p class="refs__caption">{{ text().caption }}</p>
     <ul class="refs__list">
       @for (item of text().items; track item.name) {
-        <li><b>{{ item.name }}</b>{{ item.detail }}</li>
+        <li><b>{{ item.name }}</b> {{ item.detail }}</li>
       }
     </ul>
   </div>

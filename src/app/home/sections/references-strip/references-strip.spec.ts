@@ -28,7 +28,7 @@ describe('HomeReferencesStrip', () => {
       expect(text.items.length).toBe(2);
       items.forEach((li, i) => {
         expect(li.querySelector('b')?.textContent).toBe(text.items[i].name);
-        expect(li.textContent).toBe(text.items[i].name + text.items[i].detail);
+        expect(li.textContent).toBe(text.items[i].name + ' ' + text.items[i].detail);
       });
       expect(items.map(li => li.querySelector('b')?.textContent)).toEqual(['Zephir', 'HausVio']);
     });
