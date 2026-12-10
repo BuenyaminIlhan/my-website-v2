@@ -79,9 +79,33 @@ export const EXISTING_COPY_FILES: readonly ExistingCopyFile[] = [
   { path: 'src/app/i18n/de.ts' },
   { path: 'src/app/i18n/en.ts' },
   { path: 'src/index.html', html: true },
+  { path: 'src/app/i18n/de-handwerker.ts' },
 ];
 
-/** A whole rule switched off for one of these files, with its reason. */
-export const EXISTING_COPY_EXCEPTIONS: readonly RuleException[] = [];
+const CRAFTSMEN = 'src/app/i18n/de-handwerker.ts';
 
-export const DASH_ALLOWANCES: readonly DashAllowance[] = [];
+/** A whole rule switched off for one of these files, with its reason. */
+export const EXISTING_COPY_EXCEPTIONS: readonly RuleException[] = [
+  {
+    file: CRAFTSMEN,
+    rule: 'currency',
+    reason:
+      'The craftsmen page keeps its market overview: what websites cost elsewhere, in euros, as the cost ' +
+      'article states it. service-page.spec checks every number against that article.',
+  },
+];
+
+/** Why a price range keeps its dash: it is the sign between two numbers, not a dash in a sentence. */
+const PRICE_RANGE =
+  'A price range of the market overview, numbers as the cost article states them; the sign joins two ' +
+  'numbers and is not a dash in a sentence.';
+
+export const DASH_ALLOWANCES: readonly DashAllowance[] = [
+  {
+    file: CRAFTSMEN,
+    phrase: "metaTitle: 'Website für Handwerker — Kosten, Ablauf & Beispiele | Softlyx'",
+    reason: 'Title of the craftsmen page, unchanged on purpose: Google knows the page by it (task 1.46).',
+  },
+  { file: CRAFTSMEN, phrase: 'etwa 5–20 € im Monat', reason: PRICE_RANGE },
+  { file: CRAFTSMEN, phrase: 'meist 30–100 € im Monat', reason: PRICE_RANGE },
+];
