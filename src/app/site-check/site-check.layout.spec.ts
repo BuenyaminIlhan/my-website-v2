@@ -52,6 +52,12 @@ describe('SiteCheck layout', () => {
     expect(declarations(phones, '.check__preview')).not.toContain('grid-template-columns');
   });
 
+  it('shows the focus on the whole field with the amber outline of the other controls', () => {
+    const focus = declarations(css, '.check__field:focus-within');
+    expect(focus).toContain('outline:2px solid var(--sx-amber)');
+    expect(focus).toContain('outline-offset:3px');
+  });
+
   it('stays under the stylesheet budget', () => {
     expect(new TextEncoder().encode(css).length).toBeLessThan(6 * 1024);
   });

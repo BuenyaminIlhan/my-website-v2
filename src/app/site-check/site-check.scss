@@ -184,7 +184,7 @@ app-site-check { display: block; }
   }
 
   /* The whole field shows the focus; the input itself draws none. */
-  &:focus-within { border-color: var(--sx-amber); }
+  &:focus-within { border-color: var(--sx-amber); outline: 2px solid var(--sx-amber); outline-offset: 3px; }
   &.is-invalid { border-color: var(--sx-amber-hi); }
 }
 
