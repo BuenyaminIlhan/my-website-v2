@@ -164,8 +164,15 @@ export class ChatLog {
     this.typed.set(0);
   }
 
-  protected choose(suggestion: ChatSuggestion): void {
-    if (!this.busy()) this.suggestionChosen.emit(suggestion);
+  protected choose(suggestion: ChatSuggestion, chip: HTMLElement): void {
+    if (this.busy()) return;
+    // The parent usually removes the chosen suggestion, and the others are disabled
+    // while the answer plays. A keyboard or screen reader user would be thrown back
+    // to the page, so the focus moves to the conversation, where the answer appears.
+    if (chip.ownerDocument.activeElement === chip) {
+      this.scroller()?.nativeElement.focus({ preventScroll: true });
+    }
+    this.suggestionChosen.emit(suggestion);
   }
 
   private buildItems(): readonly ChatItem[] {

@@ -35,7 +35,7 @@
   @if (suggestions().length > 0) {
     <div class="chat-log__chips">
       @for (suggestion of suggestions(); track suggestion.id) {
-        <button type="button" class="chat-log__chip" [disabled]="busy()" (click)="choose(suggestion)">
+        <button #chip type="button" class="chat-log__chip" [disabled]="busy()" (click)="choose(suggestion, chip)">
           {{ suggestion.label }}
         </button>
       }
