@@ -264,7 +264,7 @@ export const en: LangTranslations = {
     },
   },
   meta: {
-    homeTitle: 'Software that thinks along, for your business | Softlyx',
+    homeTitle: 'Software that thinks ahead, for your business | Softlyx',
     homeDesc: 'Software that takes enquiries, prepares quotes and keeps track of what is still on paper today. For businesses in Siegburg, Cologne and Bonn.',
     blogTitle: 'Blog — Websites & digital tips for businesses | Softlyx',
     blogDesc: 'Honest answers to the questions businesses ask before commissioning a website — from costs to SEO. No jargon.',
