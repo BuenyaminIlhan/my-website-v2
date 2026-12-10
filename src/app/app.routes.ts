@@ -1,7 +1,9 @@
 import { Route, Routes } from '@angular/router';
 import { Lang } from './i18n/translations';
 import { langGuard } from './i18n/lang.guard';
-import { PageKey, requiredSlug, slugFor } from './i18n/route-map';
+import {
+  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, PageKey, SOFTWARE_PAGE_KEY, requiredSlug, slugFor,
+} from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
 
 const SERVICE_KEYS = [
@@ -28,20 +30,24 @@ function serviceRoute(key: PageKey, path: string, lang: Lang): Route {
 }
 
 /**
+ * A page of the new look that exists in every locale: its slug from the route map, its
+ * key for the page and the langGuard, its component loaded lazily. Solution pages, the
+ * digital check and the software page share this one form.
+ */
+function pageRoute(key: PageKey, lang: Lang, load: NonNullable<Route['loadComponent']>): Route {
+  return { path: requiredSlug(key, lang), data: { lang, pageKey: key }, canActivate: [langGuard], loadComponent: load };
+}
+
+/**
  * Solution pages: one template (solution-page) that renders the texts of the page key.
  * The texts are registered in solution-page.ts; this list only says which keys get a
  * route, so the template stays out of the main bundle.
  */
-const SOLUTION_KEYS = ['anfrage-assistent'] as const;
+const SOLUTION_KEYS = [ENQUIRY_ASSISTANT_KEY] as const;
 
-function solutionRoute(key: PageKey, lang: Lang): Route {
-  return {
-    path: requiredSlug(key, lang),
-    data: { lang, pageKey: key },
-    canActivate: [langGuard],
-    loadComponent: () => import('./solution-page/solution-page').then(m => m.SolutionPage),
-  };
-}
+const loadSolutionPage = () => import('./solution-page/solution-page').then(m => m.SolutionPage);
+const loadDigitalCheckPage = () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage);
+const loadSoftwarePage = () => import('./software-page/software-page').then(m => m.SoftwarePage);
 
 function localServiceRoutes(lang: Lang): Routes {
   return LOCAL_SERVICE_KEYS.flatMap(key => {
@@ -72,19 +78,9 @@ function pageRoutes(lang: Lang): Routes {
       loadComponent: () => import('./privacy-policy/privacy-policy').then(m => m.PrivacyPolicy),
     },
     ...SERVICE_KEYS.map(key => serviceRoute(key, requiredSlug(key, lang), lang)),
-    ...SOLUTION_KEYS.map(key => solutionRoute(key, lang)),
-    {
-      path: requiredSlug('digital-check', lang),
-      data: { lang, pageKey: 'digital-check' },
-      canActivate: [langGuard],
-      loadComponent: () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage),
-    },
-    {
-      path: requiredSlug('software-und-apps', lang),
-      data: { lang, pageKey: 'software-und-apps' },
-      canActivate: [langGuard],
-      loadComponent: () => import('./software-page/software-page').then(m => m.SoftwarePage),
-    },
+    ...SOLUTION_KEYS.map(key => pageRoute(key, lang, loadSolutionPage)),
+    pageRoute(DIGITAL_CHECK_KEY, lang, loadDigitalCheckPage),
+    pageRoute(SOFTWARE_PAGE_KEY, lang, loadSoftwarePage),
   ];
 }
 

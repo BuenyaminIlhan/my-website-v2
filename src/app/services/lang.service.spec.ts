@@ -103,10 +103,13 @@ describe('LangService', () => {
       expect(service.pagePath('legal')).toBe('/en/legal-notice');
     });
 
-    it('falls back to the locale home when the page key is unknown', () => {
+    it('gives no path for a page the locale does not have, never a home page instead', () => {
       service.applyRoute('en', 'home');
 
-      expect(service.pagePath('no-such-page')).toBe('/en');
+      // The blog is German only. A link bound to null renders without an address.
+      expect(service.pagePath('blog')).toBeNull();
+      service.applyRoute('de', 'home');
+      expect(service.pagePath('blog')).toBe('/blog');
     });
   });
 

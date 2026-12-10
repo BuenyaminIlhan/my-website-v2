@@ -6,7 +6,7 @@ import { SeoService } from '../services/seo.service';
 import { InquiryService } from '../services/inquiry.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { Lang, ProjectTypeKey } from '../i18n/translations';
-import { PageKey, urlPathsFor } from '../i18n/route-map';
+import { ENQUIRY_ASSISTANT_KEY, PageKey, urlPathsFor } from '../i18n/route-map';
 import { newHomePath } from '../i18n/new-home';
 import { buildServiceGraph } from '../i18n/jsonld';
 import { whatsappLink } from '../site-check/check-handoff/check-handoff';
@@ -102,7 +102,7 @@ export const SOLUTION_DEMOS = new InjectionToken<boolean>('SOLUTION_DEMOS', {
  * files here, its key to SOLUTION_KEYS in app.routes.ts and its slugs to routes.json.
  */
 export const SOLUTION_TEXTS: Partial<Record<PageKey, Record<Lang, SolutionPageText>>> = {
-  'anfrage-assistent': { de: solutionEnquiryDe, en: solutionEnquiryEn },
+  [ENQUIRY_ASSISTANT_KEY]: { de: solutionEnquiryDe, en: solutionEnquiryEn },
 };
 
 /** The kind of project the enquiry form starts with when a visitor comes from here. */

@@ -3,16 +3,14 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Route, provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { Meta, Title } from '@angular/platform-browser';
-import {
-  APP_PROJECT_TYPE, ASSISTANT_PAGE, SOFTWARE_CARD_TARGETS, SOFTWARE_PAGE_KEY, SoftwarePage, SoftwarePageText,
-} from './software-page';
+import { APP_PROJECT_TYPE, SOFTWARE_CARD_TARGETS, SoftwarePage, SoftwarePageText } from './software-page';
 import { LangService } from '../services/lang.service';
 import { InquiryService } from '../services/inquiry.service';
 import { ContactWizard } from '../contact-wizard/contact-wizard';
 import { SITE_CONFIG } from '../config/site.config';
 import { Reveal } from '../motion/reveal/reveal';
 import { routes } from '../app.routes';
-import { absoluteUrl, urlPathFor } from '../i18n/route-map';
+import { ENQUIRY_ASSISTANT_KEY, SOFTWARE_PAGE_KEY, absoluteUrl, urlPathFor } from '../i18n/route-map';
 import { Lang } from '../i18n/translations';
 import { firstStepsDe } from '../i18n/sections/first-steps.de';
 import { firstStepsEn } from '../i18n/sections/first-steps.en';
@@ -174,8 +172,8 @@ describe('SoftwarePage', () => {
       const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('#assistenten a'));
       expect(links.length).toBe(1);
       expect(said(links[0])).toBe(t.assistants.link);
-      expect(links[0].getAttribute('href')).toBe('/' + urlPathFor(ASSISTANT_PAGE, lang));
-      expect(ASSISTANT_PAGE).toBe('anfrage-assistent');
+      expect(links[0].getAttribute('href')).toBe('/' + urlPathFor(ENQUIRY_ASSISTANT_KEY, lang));
+      expect(ENQUIRY_ASSISTANT_KEY).toBe('anfrage-assistent');
     });
 
     it('names only the references the home page names, in its words', () => {

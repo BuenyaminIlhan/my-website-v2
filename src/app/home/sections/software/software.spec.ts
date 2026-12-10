@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { HomeSoftware, SOFTWARE_PAGE } from './software';
-import { urlPathFor } from '../../../i18n/route-map';
+import { HomeSoftware } from './software';
+import { SOFTWARE_PAGE_KEY, urlPathFor } from '../../../i18n/route-map';
 import { LangService } from '../../../services/lang.service';
 import { softwareDe } from '../../../i18n/sections/software.de';
 import { softwareEn } from '../../../i18n/sections/software.en';
@@ -61,7 +61,7 @@ describe('HomeSoftware', () => {
       const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('section#software a'));
       expect(links.length).toBe(1);
       expect(links[0].getAttribute('href')).toBe(page);
-      expect(links[0].getAttribute('href')).toBe('/' + urlPathFor(SOFTWARE_PAGE, lang));
+      expect(links[0].getAttribute('href')).toBe('/' + urlPathFor(SOFTWARE_PAGE_KEY, lang));
       expect(links[0].textContent?.trim()).toBe(text.link);
       expect(links[0].classList.contains('sx-link')).toBe(true);
       expect(links[0].closest('p')?.previousElementSibling?.matches('ul.soft')).toBe(true);

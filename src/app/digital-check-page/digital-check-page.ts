@@ -6,7 +6,7 @@ import { SeoService } from '../services/seo.service';
 import { InquiryService } from '../services/inquiry.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { Lang, ProjectTypeKey } from '../i18n/translations';
-import { PageKey, urlPathsFor } from '../i18n/route-map';
+import { DIGITAL_CHECK_KEY, urlPathsFor } from '../i18n/route-map';
 import { newHomePath } from '../i18n/new-home';
 import { buildServiceGraph } from '../i18n/jsonld';
 import { sectionText } from '../i18n/sections/section-text';
@@ -48,8 +48,6 @@ export interface DigitalCheckText {
   questions: SolutionSectionHead & { items: readonly SolutionQuestion[] };
   contact: SolutionSectionHead;
 }
-
-export const DIGITAL_CHECK_KEY: PageKey = 'digital-check';
 
 /** The kind of project the enquiry form starts with when a visitor comes from here. */
 export const DIGITAL_CHECK_PROJECT_TYPE: ProjectTypeKey = 'digitalCheck';

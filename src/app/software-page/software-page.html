@@ -26,11 +26,11 @@
           <span class="sx-mono sw-card__num" aria-hidden="true">0{{ i + 1 }}</span>&ngsp;
           <h3 class="sx-h3 sw-card__title">{{ card.title }}</h3>&ngsp;
           <p class="sw-text">{{ card.body }}</p>&ngsp;
-          @if (card.path; as path) {
-            <a class="sx-link sw-card__link" [routerLink]="path">{{ card.link }}</a>
-          } @else {
+          @if (card.toForm) {
             <!-- Apps have no page of their own: the card leads to the enquiry form, apps preselected. -->
             <a class="sx-link sw-card__link" [routerLink]="home()" fragment="contact" (click)="prefillApp()">{{ card.link }}</a>
+          } @else {
+            <a class="sx-link sw-card__link" [routerLink]="card.path">{{ card.link }}</a>
           }
         </li>
       }

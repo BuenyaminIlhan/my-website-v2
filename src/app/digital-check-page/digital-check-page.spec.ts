@@ -4,7 +4,6 @@ import { Route, provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { Meta, Title } from '@angular/platform-browser';
 import {
-  DIGITAL_CHECK_KEY,
   DIGITAL_CHECK_PATH_STEP,
   DIGITAL_CHECK_PROJECT_TYPE,
   DigitalCheckPage,
@@ -15,7 +14,7 @@ import { InquiryService } from '../services/inquiry.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { Reveal } from '../motion/reveal/reveal';
 import { routes } from '../app.routes';
-import { absoluteUrl } from '../i18n/route-map';
+import { DIGITAL_CHECK_KEY, absoluteUrl } from '../i18n/route-map';
 import { Lang } from '../i18n/translations';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';

@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { absoluteUrl, isNoindex, slugFor, urlPathFor, urlPathsFor, blogArticleUrlPath, blogArticleUrlPaths } from './route-map';
+import {
+  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, SOFTWARE_PAGE_KEY, absoluteUrl, isNoindex, pagePathFor, slugFor, urlPathFor,
+  urlPathsFor, blogArticleUrlPath, blogArticleUrlPaths,
+} from './route-map';
 import { SUPPORTED_LOCALES } from './translations';
 import { SITE_CONFIG } from '../config/site.config';
 import routesJson from './routes.json';
@@ -45,7 +48,7 @@ describe('route-map', () => {
     });
 
     it('returns undefined for an unknown page key instead of throwing', () => {
-      // pagePath() casts an unvalidated string to PageKey, so this is reachable at runtime.
+      // Offer slugs reach the footer as plain strings cast to PageKey, so this is reachable.
       expect(slugFor('no-such-page' as never, 'de')).toBeUndefined();
       expect(urlPathFor('no-such-page' as never, 'de')).toBeUndefined();
     });
@@ -54,6 +57,25 @@ describe('route-map', () => {
       // The blog is only published in German.
       expect(slugFor('blog', 'en')).toBeUndefined();
       expect(urlPathFor('blog', 'en')).toBeUndefined();
+    });
+  });
+
+  describe('pagePathFor', () => {
+    it('builds the in-app path of a page, the home page included', () => {
+      expect(pagePathFor('home', 'de')).toBe('/');
+      expect(pagePathFor('home', 'en')).toBe('/en');
+      expect(pagePathFor('legal', 'en')).toBe('/en/legal-notice');
+    });
+
+    it('gives null for a page the locale does not have, never the German home page', () => {
+      expect(pagePathFor('blog', 'en')).toBeNull();
+      expect(pagePathFor('website-fuer-handwerker', 'en')).toBeNull();
+    });
+
+    it('knows the pages code links to by name in every locale', () => {
+      for (const key of [SOFTWARE_PAGE_KEY, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY] as const) {
+        for (const lang of SUPPORTED_LOCALES) expect(pagePathFor(key, lang), `${key} in ${lang}`).not.toBeNull();
+      }
     });
   });
 

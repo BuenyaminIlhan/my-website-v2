@@ -5,6 +5,11 @@ import { SITE_CONFIG } from '../config/site.config';
 
 export type PageKey = keyof typeof routesJson.pages;
 
+/** Keys of the pages that code links to by name: one constant each, never a literal. */
+export const SOFTWARE_PAGE_KEY = 'software-und-apps' satisfies PageKey;
+export const DIGITAL_CHECK_KEY = 'digital-check' satisfies PageKey;
+export const ENQUIRY_ASSISTANT_KEY = 'anfrage-assistent' satisfies PageKey;
+
 /**
  * Pages that exist but are closed to search engines: the page sets noindex, and
  * scripts/generate-sitemap.mjs leaves them out (it reads the same "noindex" list).
@@ -64,6 +69,17 @@ export function urlPathFor(key: PageKey, lang: Lang): string | undefined {
 export function absoluteUrl(path: string): string {
   const trimmed = path.replace(/^\/+|\/+$/g, '');
   return trimmed ? `${SITE_CONFIG.baseUrl}/${trimmed}/` : `${SITE_CONFIG.baseUrl}/`;
+}
+
+/**
+ * In-app path of a page in a locale ('/legal-notice', '/en/software-and-apps'), or null
+ * where the page does not exist in that locale. The one way to build a link to a page:
+ * a link bound to null renders without an address, so a missing page is never quietly
+ * replaced by a home page (for English, '/' would even be the German one).
+ */
+export function pagePathFor(key: PageKey, lang: Lang): string | null {
+  const path = urlPathFor(key, lang);
+  return path === undefined ? null : '/' + path;
 }
 
 /** Home path of a locale — '' for German, the locale prefix otherwise. Always defined, unlike urlPathFor. */

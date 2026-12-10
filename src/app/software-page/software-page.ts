@@ -6,7 +6,9 @@ import { SeoService } from '../services/seo.service';
 import { InquiryService } from '../services/inquiry.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { Lang, ProjectTypeKey } from '../i18n/translations';
-import { PageKey, absoluteUrl, urlPathFor, urlPathsFor } from '../i18n/route-map';
+import {
+  ENQUIRY_ASSISTANT_KEY, PageKey, SOFTWARE_PAGE_KEY, absoluteUrl, pagePathFor, urlPathsFor,
+} from '../i18n/route-map';
 import { newHomePath } from '../i18n/new-home';
 import { buildServiceGraph } from '../i18n/jsonld';
 import { whatsappLink } from '../site-check/check-handoff/check-handoff';
@@ -51,8 +53,6 @@ export interface SoftwarePageText {
   contact: SolutionSectionHead;
 }
 
-export const SOFTWARE_PAGE_KEY: PageKey = 'software-und-apps';
-
 /**
  * Where each card leads. A page key is one of the service pages; null is the enquiry
  * form on the home page, for the one building block that has no page of its own.
@@ -68,21 +68,14 @@ export const SOFTWARE_CARD_TARGETS: Readonly<Record<SoftwareCardId, PageKey | nu
 /** The kind of project the enquiry form starts with when a visitor comes from the app card. */
 export const APP_PROJECT_TYPE: ProjectTypeKey = 'mobileApp';
 
-/** The solution page the assistants part links to. */
-export const ASSISTANT_PAGE: PageKey = 'anfrage-assistent';
-
 const TEXTS: Record<Lang, SoftwarePageText> = { de: softwarePageDe, en: softwarePageEn };
 const REFERENCES = { de: referencesStripDe, en: referencesStripEn };
 
-/** In-app path of a page that must exist in the locale: a missing slug breaks the prerender. */
-function pagePath(key: PageKey, lang: Lang): string {
-  const path = urlPathFor(key, lang);
-  if (path === undefined) throw new Error(`SoftwarePage: page "${key}" has no URL in locale "${lang}"`);
-  return '/' + path;
-}
-
-/** A card with the in-app path it links to; null leads to the enquiry form. */
-export type LinkedCard = SoftwareCard & { path: string | null };
+/**
+ * A card with where its link leads: the enquiry form, or the in-app path of its page
+ * (null only where that page is missing in the locale; the spec rules that out).
+ */
+export type LinkedCard = SoftwareCard & { toForm: boolean; path: string | null };
 
 /**
  * Overview of what Softlyx builds: web apps, apps for iPhone and Android, websites,
@@ -110,11 +103,12 @@ export class SoftwarePage {
     const lang = this.lang.current();
     return this.text().cards.items.map(card => {
       const target = SOFTWARE_CARD_TARGETS[card.id];
-      return { ...card, path: target === null ? null : pagePath(target, lang) };
+      return { ...card, toForm: target === null, path: target === null ? null : pagePathFor(target, lang) };
     });
   });
 
-  readonly assistantPath = computed(() => pagePath(ASSISTANT_PAGE, this.lang.current()));
+  /** The page of the enquiry assistant, which the assistants part links to. */
+  readonly assistantPath = computed(() => pagePathFor(ENQUIRY_ASSISTANT_KEY, this.lang.current()));
 
   /** The home page in the current language; the enquiry form sits there under #contact. */
   readonly home = computed(() => newHomePath(this.lang.current()));

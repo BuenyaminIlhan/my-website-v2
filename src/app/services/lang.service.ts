@@ -3,7 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { Lang, LangTranslations, SUPPORTED_LOCALES } from '../i18n/translations';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
-import { PageKey, urlPathFor, homePathFor, blogArticleUrlPath } from '../i18n/route-map';
+import { PageKey, urlPathFor, homePathFor, blogArticleUrlPath, pagePathFor } from '../i18n/route-map';
 
 export type { Lang, LangTranslations, OfferItem, ServicePageContent, TestimonialItem } from '../i18n/translations';
 
@@ -61,10 +61,9 @@ export class LangService {
     return path === '/' ? `/${lang}` : `/${lang}${path}`;
   }
 
-  /** Localized URL of a service/legal/blog page for the current locale. */
-  pagePath(key: string): string {
-    const p = urlPathFor(key as PageKey, this.current()) ?? homePathFor(this.current());
-    return '/' + p;
+  /** In-app path of a page in the current locale, null where it does not exist (see pagePathFor). */
+  pagePath(key: PageKey): string | null {
+    return pagePathFor(key, this.current());
   }
 
   /** In-app path of the current page in a locale, or that locale's home where the page does not exist. */
