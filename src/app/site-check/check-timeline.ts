@@ -58,12 +58,5 @@ export const CHECK_TIMELINE = [
 
 export type CheckCueId = (typeof CHECK_TIMELINE)[number]['id'];
 
-export interface CheckCue {
-  readonly id: CheckCueId;
-  /** Milliseconds from the start of the run. */
-  readonly at: number;
-  readonly step: CheckStepId;
-}
-
 /** Reaching this cue ends the run. */
 export const FINAL_CUE: CheckCueId = 'result';

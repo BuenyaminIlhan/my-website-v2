@@ -7,11 +7,6 @@
   gap: clamp(36px, 4vw, 52px);
 }
 
-// The empty slots for the assistant and the next step take no room.
-.result__slot:empty {
-  display: none;
-}
-
 .result__note {
   display: flex;
   gap: 10px;

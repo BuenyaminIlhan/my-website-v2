@@ -169,6 +169,7 @@ export class CheckStage {
 
   /** One read pass: the lit places and their keywords, where they stand now. */
   private measure(spots: readonly number[]): Flight[] {
+    // Not dead: reached when the system setting turns to reduced motion during a run.
     if (this.destroyed || this.prefersReducedMotion()) return [];
     const chips = this.chips().map(ref => ref.nativeElement);
     return spots.flatMap(spot => {
