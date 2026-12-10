@@ -55,7 +55,7 @@ export const de: LangTranslations = {
   },
   servicePages: {
     'website-erstellen-lassen': {
-      metaTitle: 'Website erstellen lassen | individuell & SEO-optimiert | Softlyx',
+      metaTitle: 'Website erstellen lassen: individuell & SEO-optimiert | Softlyx',
       metaDescription: 'Website erstellen lassen in Siegburg, Köln & Bonn: modern, schnell und suchmaschinenoptimiert. 100% individuell, kein Baukasten. Jetzt unverbindlich anfragen.',
       eyebrow: 'Leistung 01',
       h1: 'Website erstellen lassen',
@@ -79,7 +79,7 @@ export const de: LangTranslations = {
       overviewLink: '← Alle Leistungen',
     },
     'web-app-entwicklung': {
-      metaTitle: 'Web-App entwickeln lassen | individuelle Business-Software | Softlyx',
+      metaTitle: 'Web-App entwickeln lassen: individuelle Business-Software | Softlyx',
       metaDescription: 'Individuelle Web-Apps mit Angular & TypeScript: Prozesse digitalisieren, Zeit sparen, wachsen. Entwicklung aus Siegburg für Kunden in Köln, Bonn und ganz NRW.',
       eyebrow: 'Leistung 02',
       h1: 'Web-App entwickeln lassen',
@@ -98,7 +98,7 @@ export const de: LangTranslations = {
       overviewLink: '← Alle Leistungen',
     },
     'website-optimierung': {
-      metaTitle: 'Website-Optimierung & SEO | bestehende Seite modernisieren | Softlyx',
+      metaTitle: 'Website-Optimierung & SEO: bestehende Seite modernisieren | Softlyx',
       metaDescription: 'Langsame Ladezeiten, veraltetes Design oder schlechte Google-Platzierung? Ich analysiere und modernisiere bestehende Websites, für bessere Rankings und mehr Anfragen.',
       eyebrow: 'Leistung 03',
       h1: 'Website-Optimierung & Modernisierung',
@@ -117,7 +117,7 @@ export const de: LangTranslations = {
       overviewLink: '← Alle Leistungen',
     },
     'sorglos-paket': {
-      metaTitle: 'All-in-One Sorglos-Paket | Website-Betreuung aus einer Hand | Softlyx',
+      metaTitle: 'All-in-One Sorglos-Paket: Website-Betreuung aus einer Hand | Softlyx',
       metaDescription: 'Komplettbetreuung für Ihre Website: von Konzept über Design und Entwicklung bis zu laufender Pflege und Updates. Alles aus einer Hand, ein persönlicher Ansprechpartner.',
       eyebrow: 'Leistung 04',
       h1: 'All-in-One Sorglos-Paket',
@@ -141,7 +141,7 @@ export const de: LangTranslations = {
   meta: {
     homeTitle: 'Software, die mitdenkt, für Ihren Betrieb | Softlyx',
     homeDesc: 'Software, die Anfragen entgegennimmt, Angebote vorbereitet und festhält, was heute auf Zetteln steht. Für Betriebe in Siegburg, Köln und Bonn.',
-    blogTitle: 'Blog | Websites & digitale Tipps für Unternehmen | Softlyx',
+    blogTitle: 'Blog: Websites & digitale Tipps für Unternehmen | Softlyx',
     blogDesc: 'Ehrliche Antworten auf die Fragen, die sich Unternehmen vor dem Website-Projekt stellen: von Kosten über Baukasten-Vergleiche bis SEO. Ohne Fachchinesisch.',
     legalTitle: 'Impressum | Softlyx',
     legalDesc: 'Impressum von Softlyx, Web- und App-Entwicklung aus Siegburg.',

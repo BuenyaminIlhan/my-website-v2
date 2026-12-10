@@ -53,7 +53,7 @@ export const en: LangTranslations = {
   },
   servicePages: {
     'website-erstellen-lassen': {
-      metaTitle: 'Website Development | Custom & SEO-Optimised | Softlyx',
+      metaTitle: 'Website Development: Custom & SEO-Optimised | Softlyx',
       metaDescription: 'Custom website development for businesses in Siegburg, Cologne, Bonn and NRW: modern, fast and search-engine-optimised. No website builders. Get a free quote.',
       eyebrow: 'Service 01',
       h1: 'Website development',
@@ -72,7 +72,7 @@ export const en: LangTranslations = {
       overviewLink: '← All services',
     },
     'web-app-entwicklung': {
-      metaTitle: 'Web App Development | Custom Business Software | Softlyx',
+      metaTitle: 'Web App Development: Custom Business Software | Softlyx',
       metaDescription: 'Custom web apps built with Angular & TypeScript: digitise processes, save time, grow. Development from Siegburg for clients in Cologne, Bonn and NRW.',
       eyebrow: 'Service 02',
       h1: 'Web app development',
@@ -91,7 +91,7 @@ export const en: LangTranslations = {
       overviewLink: '← All services',
     },
     'website-optimierung': {
-      metaTitle: 'Website Optimisation & SEO | Modernise Your Site | Softlyx',
+      metaTitle: 'Website Optimisation & SEO: Modernise Your Site | Softlyx',
       metaDescription: 'Slow loading times, dated design or poor Google rankings? I analyse and modernise existing websites, for better rankings and more inquiries.',
       eyebrow: 'Service 03',
       h1: 'Website optimisation & modernisation',
@@ -110,7 +110,7 @@ export const en: LangTranslations = {
       overviewLink: '← All services',
     },
     'sorglos-paket': {
-      metaTitle: 'All-in-One Care-Free Package | Website Support | Softlyx',
+      metaTitle: 'All-in-One Care-Free Package: Website Support | Softlyx',
       metaDescription: 'Complete website care from a single source: concept, design, development, ongoing maintenance and updates. One personal contact, no ticket system.',
       eyebrow: 'Service 04',
       h1: 'All-in-one care-free package',
@@ -132,7 +132,7 @@ export const en: LangTranslations = {
   meta: {
     homeTitle: 'Software that thinks ahead, for your business | Softlyx',
     homeDesc: 'Software that takes enquiries, prepares quotes and keeps track of what is still on paper today. For businesses in Siegburg, Cologne and Bonn.',
-    blogTitle: 'Blog | Websites & digital tips for businesses | Softlyx',
+    blogTitle: 'Blog: Websites & digital tips for businesses | Softlyx',
     blogDesc: 'Honest answers to the questions businesses ask before commissioning a website: from costs to SEO. No jargon.',
     legalTitle: 'Legal Notice | Softlyx',
     legalDesc: 'Legal notice of Softlyx, web & app development based in Siegburg.',
