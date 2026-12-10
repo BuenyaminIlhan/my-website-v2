@@ -63,6 +63,25 @@ describe('ContactWizard request and markup', () => {
     expect(wizard.mailtoHref().startsWith(`mailto:${SITE_CONFIG.email}?`)).toBe(true);
   });
 
+  /* The form sits on the new home page: its first step names the new offer first,
+     and its texts follow the text rules of the new pages (no dashes). */
+  it('offers the assistant and the digital check first, in texts without dashes', () => {
+    for (const texts of [de, en]) {
+      const wizardTexts = texts.wizard;
+      expect(wizardTexts.types.slice(0, 2).map(type => type.key)).toEqual(['assistant', 'digitalCheck']);
+      const copy = [
+        ...wizardTexts.steps,
+        wizardTexts.typeTitle,
+        ...wizardTexts.types.flatMap(type => [type.label, type.desc]),
+        wizardTexts.frameTitle,
+        ...wizardTexts.timelines,
+        texts.contact.successTitle,
+        texts.contact.successSub,
+      ].join(' ');
+      expect(copy).not.toMatch(/[\u2013\u2014]/);
+    }
+  });
+
   it('keeps no budget text in either language', () => {
     for (const texts of [de, en]) {
       expect(Object.keys(texts.wizard)).not.toContain('budgets');

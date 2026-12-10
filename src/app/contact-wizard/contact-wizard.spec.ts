@@ -264,7 +264,7 @@ describe('ContactWizard', () => {
       .toBe(lang.t().wizard.typeTitle);
     expect(cardEls().every(c => c.getAttribute('role') === 'radio')).toBe(true);
     // One tab stop for the group, not one per card.
-    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1', '-1', '-1']);
+    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(lang.t().wizard.types.map((_, i) => (i === 0 ? '0' : '-1')));
   });
 
   it('marks the chosen project type as checked, and only that one', () => {
@@ -294,7 +294,7 @@ describe('ContactWizard', () => {
     expect(wizard.focusedType()).toBe(1);
     expect(wizard.projectType()).toBe('');
     expect(wizard.step()).toBe(1);
-    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(['-1', '0', '-1', '-1', '-1', '-1']);
+    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(lang.t().wizard.types.map((_, i) => (i === 1 ? '0' : '-1')));
   });
 
   it('wraps around at both ends and jumps with Home and End', () => {
@@ -406,7 +406,7 @@ describe('ContactWizard', () => {
     create();
 
     expect(cardEls()[3].getAttribute('aria-checked')).toBe('true');
-    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(['-1', '-1', '-1', '0', '-1', '-1']);
+    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(lang.t().wizard.types.map((_, i) => (i === 3 ? '0' : '-1')));
   });
 
   it('moves the tab stop back to the first card after a reset', () => {

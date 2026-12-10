@@ -72,7 +72,8 @@ export interface ServicePageContent {
   overviewLink: string;
 }
 
-export type ProjectTypeKey = 'website' | 'webApp' | 'mobileApp' | 'optimization' | 'maintenance' | 'other';
+export type ProjectTypeKey =
+  | 'assistant' | 'digitalCheck' | 'website' | 'webApp' | 'mobileApp' | 'optimization' | 'maintenance' | 'other';
 
 export interface LangTranslations {
   nav:       { offers: string; about: string; skills: string; portfolio: string; contact: string; legal: string; privacy: string; cta: string; skip: string };
