@@ -43,7 +43,6 @@ app-check-wireframe { display: block; }
   stroke: var(--sx-amber);
   stroke-width: 1.2;
   opacity: 0;
-  transition: opacity .45s var(--sx-ease);
 
   &.is-on { opacity: 1; }
 }
@@ -76,15 +75,15 @@ app-check-wireframe { display: block; }
   .is-scanning & {
     opacity: 1;
     transform: translate3d(0, 100%, 0);
-    transition: transform 1.7s cubic-bezier(.45, .05, .35, 1), opacity .3s;
   }
 
-  .is-scanned & {
-    opacity: 0;
-    transition: opacity .4s;
-  }
+  .is-scanned & { opacity: 0; }
 }
 
+/* Motion only when the visitor allows it; otherwise every part simply switches. */
 @media (prefers-reduced-motion: no-preference) {
   .check-wireframe__url { transition: opacity .6s .5s; }
+  .check-wireframe__spot { transition: opacity .45s var(--sx-ease); }
+  .is-scanning .check-wireframe__beam { transition: transform 1.7s cubic-bezier(.45, .05, .35, 1), opacity .3s; }
+  .is-scanned .check-wireframe__beam { transition: opacity .4s; }
 }
