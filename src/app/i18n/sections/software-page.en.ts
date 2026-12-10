@@ -5,15 +5,15 @@ export const softwarePageEn: SoftwarePageText = {
   name: 'Software & apps',
   metaTitle: 'Software and apps for your business | Softlyx',
   metaDescription:
-    'Web apps, apps for iPhone and Android, websites and the care that follows. For businesses in Siegburg, ' +
-    'Cologne and Bonn, at a fixed price and a fixed date.',
+    'Web apps, apps for iPhone and Android, websites and looking after them. For businesses in Siegburg, ' +
+    'Cologne and Bonn, for a fixed price, by a fixed date.',
   head: {
     eyebrow: 'Software & apps',
     title: 'Software that fits the way you work',
     lead:
       'I build web apps, apps for iPhone and Android, and websites for businesses in Siegburg, Cologne, Bonn and ' +
-      'the Rhein-Sieg district. Nothing off the shelf: each one is made for the part of your day that keeps getting ' +
-      'stuck. And once it is up and running, I stay on hand.',
+      'the Rhein-Sieg district. Nothing off the shelf: each one is made for exactly the part of your work that is ' +
+      'causing trouble right now. And once it is up and running, I stay on hand.',
   },
   actions: {
     primary: 'Book a call',
@@ -47,7 +47,7 @@ export const softwarePageEn: SoftwarePageText = {
         title: 'Websites',
         body:
           'Fast, easy to find on Google and built so that visitors turn into enquiries. Designed for you rather than ' +
-          'put together from a template, and just as good on a phone as on a desk.',
+          'put together from a template, and just as good on a phone as on a computer.',
         link: 'More about websites',
       },
       {
@@ -124,8 +124,8 @@ export const softwarePageEn: SoftwarePageText = {
       {
         question: 'Who looks after it once it is live?',
         answer:
-          'I do. I look after every project myself, from the first conversation to maintenance. Updates, security ' +
-          'and changes all come through me, with no helpline and no ticket system.',
+          'I do. I handle every project myself, from the first conversation to maintenance. Updates, security and ' +
+          'changes all come through me, with no helpline and no ticket system.',
       },
     ],
   },

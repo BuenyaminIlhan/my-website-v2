@@ -9,7 +9,7 @@ export const digitalCheckEn: DigitalCheckText = {
     'businesses in Siegburg, Cologne and Bonn.',
   head: {
     eyebrow: 'Digital check',
-    title: 'One day with you, and you know where to start',
+    title: 'One day at your business, and you know where to start',
     lead:
       'Things keep going missing: a call-back, a note, an appointment. And nobody quite knows where to start. In ' +
       'the digital check I spend a day looking at how information moves around your business. Afterwards you have ' +
@@ -85,24 +85,24 @@ export const digitalCheckEn: DigitalCheckText = {
         title: 'I ask',
         sub: 'With your team',
         body:
-          'Where do people search, write things down twice or chase on the phone, and how long does each of ' +
-          'those take? Together we estimate how many hours that adds up to each week.',
+          'Where do people hunt for things, write the same thing down twice or chase others by phone, and how ' +
+          'long does each of those take? Together we estimate how many hours that adds up to each week.',
       },
       {
         number: '04',
         title: 'I write it up',
-        sub: 'Your result',
-        body: 'From everything I have seen and heard, I write up your result. Short, clear and free of jargon.',
+        sub: 'Your results',
+        body: 'I write up everything I have seen and heard as your results: short, clear and free of jargon.',
       },
     ],
   },
   result: {
     eyebrowNumber: '03',
-    eyebrow: 'The result',
+    eyebrow: 'The results',
     heading: 'What you have in writing at the end',
     lead:
-      'Two to three pages in plain language. Not a report for the bottom drawer, but something to base your next ' +
-      'decision on.',
+      'Two to three pages in plain language. Not a report that ends up in a drawer, but something to base your ' +
+      'next decision on.',
     items: [
       {
         title: 'Where things get stuck',
@@ -113,17 +113,17 @@ export const digitalCheckEn: DigitalCheckText = {
         body: 'How many hours it takes up today. So you can see in black and white what is really at stake.',
       },
       {
-        title: 'Three measures with a price range',
-        body: 'Three things that would make a real difference for you. Each one comes with the range its price falls in.',
+        title: 'Three recommendations with a price range',
+        body: 'Three things that would make a real difference for you, each with the range its price will fall in.',
       },
       {
         title: 'What is worth doing first',
         body:
           'Which of the three I would tackle first in your place, and why. If a first step makes sense, you get a ' +
-          'quote for it at a fixed price.',
+          'quote for it, for a fixed price.',
       },
     ],
-    note: 'The result is yours to keep. Even if you do not hire me for anything afterwards.',
+    note: 'The results are yours to keep, even if you do not hire me for anything afterwards.',
   },
   path: {
     eyebrowNumber: '04',
@@ -166,8 +166,8 @@ export const digitalCheckEn: DigitalCheckText = {
       {
         question: 'Do I have to hire you for anything afterwards?',
         answer:
-          'No. The result is yours, even if you do not hire me for anything afterwards. What you do with it is up ' +
-          'to you.',
+          'No. The results are yours, even if you do not hire me for anything afterwards. What you do with them is ' +
+          'up to you.',
       },
       {
         question: 'Do you come to us, or can it be done remotely?',
@@ -190,8 +190,8 @@ export const digitalCheckEn: DigitalCheckText = {
       {
         question: 'What if no first step is worth it?',
         answer:
-          'Then that is exactly what your result will say. You only get a quote if a first step really makes sense ' +
-          'for your business.',
+          'Then that is exactly what your results will say. You only get a quote if a first step really makes ' +
+          'sense for your business.',
       },
     ],
   },

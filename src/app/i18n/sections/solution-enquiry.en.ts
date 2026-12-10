@@ -132,7 +132,7 @@ export const solutionEnquiryEn: SolutionPageText = {
       {
         title: 'Customers are not kept waiting',
         body:
-          'Anyone who gets in touch has an answer straight away and knows what happens next, rather than on the ' +
+          'Anyone who gets in touch hears back straight away and knows what happens next, without waiting for the ' +
           'next working day.',
       },
       {
