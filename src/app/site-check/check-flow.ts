@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { REDUCED_MOTION } from '../motion/reduced-motion';
+import { onMotionSwitch } from '../motion/motion-pause';
 import { CheckRunInput, parseCheckInput } from './check-input';
 import {
   CHECK_STEPS,
@@ -71,6 +72,10 @@ export class CheckFlow {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       this.cancel();
+    });
+    // Pausing motion in the footer jumps a running example to its result.
+    onMotionSwitch(paused => {
+      if (paused) this.skip();
     });
   }
 

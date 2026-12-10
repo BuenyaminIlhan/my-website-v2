@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { HomeFirstSteps, STEPS_PENDING_CLASS } from './first-steps';
 import { LangService } from '../../../services/lang.service';
 import { REDUCED_MOTION } from '../../../motion/reduced-motion';
+import { MOTION_ATTRIBUTE, MotionPause } from '../../../motion/motion-pause';
 import { firstStepsDe } from '../../../i18n/sections/first-steps.de';
 import { firstStepsEn, type FirstStep, type FirstStepsText } from '../../../i18n/sections/first-steps.en';
 import { firstCallDe } from '../../../i18n/sections/first-call.de';
@@ -214,6 +215,16 @@ describe('HomeFirstSteps', () => {
 
       FakeObserver.instances.forEach(o => o.report(list(el)));
       expect(list(el).classList.contains(STEPS_PENDING_CLASS)).toBe(false);
+    });
+
+    it('draws the finished line at once when the visitor pauses motion while it waits', () => {
+      const el = render('de');
+      expect(list(el).classList.contains(STEPS_PENDING_CLASS)).toBe(true);
+      TestBed.inject(MotionPause).toggle();
+      fixture.detectChanges();
+      expect(list(el).classList.contains(STEPS_PENDING_CLASS)).toBe(false);
+      expect(watched(list(el))).toBe(false);
+      document.documentElement.removeAttribute(MOTION_ATTRIBUTE);
     });
 
     it('leaves the list finished when it is already in view', () => {

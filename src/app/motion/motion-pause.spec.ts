@@ -62,26 +62,23 @@ describe('onMotionSwitch', () => {
     }
   }
 
-  it('reports the current value and every change of the switch', () => {
+  it('reports every press at once, inside the call', () => {
     const fixture = TestBed.createComponent(Probe);
-    fixture.detectChanges();
     const pause = TestBed.inject(MotionPause);
+    expect(fixture.componentInstance.seen).toEqual([]);
     pause.toggle();
-    fixture.detectChanges();
+    expect(fixture.componentInstance.seen).toEqual([true]);
     pause.toggle();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.seen).toEqual([false, true, false]);
+    expect(fixture.componentInstance.seen).toEqual([true, false]);
     document.documentElement.removeAttribute(MOTION_ATTRIBUTE);
   });
 
   it('stops reporting once its component is gone', () => {
     const fixture = TestBed.createComponent(Probe);
-    fixture.detectChanges();
     const seen = fixture.componentInstance.seen;
     fixture.destroy();
     TestBed.inject(MotionPause).toggle();
-    TestBed.tick();
-    expect(seen).toEqual([false]);
+    expect(seen).toEqual([]);
     document.documentElement.removeAttribute(MOTION_ATTRIBUTE);
   });
 });

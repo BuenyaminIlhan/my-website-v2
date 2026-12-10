@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Reveal } from '../../../motion/reveal/reveal';
 import { REDUCED_MOTION } from '../../../motion/reduced-motion';
+import { onMotionSwitch } from '../../../motion/motion-pause';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { voiceNoteDe } from '../../../i18n/sections/voice-note.de';
 import { voiceNoteEn } from '../../../i18n/sections/voice-note.en';
@@ -109,6 +110,10 @@ export class HomeVoiceNote {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.cancel());
+    // Pausing motion in the footer while the example plays shows the finished draft.
+    onMotionSwitch(paused => {
+      if (paused && this.busy()) this.finish();
+    });
   }
 
   /** Whether line `index` (0 to 4) of the draft is uncovered. */

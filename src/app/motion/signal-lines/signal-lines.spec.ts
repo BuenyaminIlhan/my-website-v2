@@ -3,6 +3,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { FRAME_SCHEDULER, FrameScheduler, SignalLines } from './signal-lines';
 import { REDUCED_MOTION } from '../reduced-motion';
+import { MOTION_ATTRIBUTE, MotionPause } from '../motion-pause';
 import { LINES_NARROW, LINES_WIDE } from './signal-field';
 import { host } from '../../../testing/fixture';
 import { IntersectionObserverStub, stubIntersectionObserver } from '../../../testing/browser-stubs';
@@ -97,10 +98,11 @@ describe('SignalLines', () => {
   let target: HTMLElement;
   const originalMatchMedia = window.matchMedia;
 
-  const create = (platform?: string) => {
+  /** `realMotion`: the shared REDUCED_MOTION token, so the footer switch counts. */
+  const create = (platform?: string, realMotion = false) => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: REDUCED_MOTION, useValue: () => reduced },
+        ...(realMotion ? [] : [{ provide: REDUCED_MOTION, useValue: () => reduced }]),
         { provide: FRAME_SCHEDULER, useValue: frames.scheduler },
         ...(platform ? [{ provide: PLATFORM_ID, useValue: platform }] : []),
       ],
@@ -261,6 +263,23 @@ describe('SignalLines', () => {
       reduced = false;
       motion.fire();
       expect(frames.pending).toBe(1);
+    });
+
+    it('stops at once when the visitor pauses mid-run, holds a still frame, and runs again on resume', () => {
+      create(undefined, true);
+      show();
+      frames.run(1000);
+      expect(frames.pending).toBe(1);
+      const pause = TestBed.inject(MotionPause);
+      const draws = ctx['clearRect'].mock.calls.length;
+      pause.toggle();
+      fixture.detectChanges();
+      expect(frames.pending).toBe(0);
+      expect(ctx['clearRect'].mock.calls.length).toBe(draws + 1);
+      pause.toggle();
+      fixture.detectChanges();
+      expect(frames.pending).toBe(1);
+      document.documentElement.removeAttribute(MOTION_ATTRIBUTE);
     });
 
     it('redraws the still frame after a settled resize', () => {

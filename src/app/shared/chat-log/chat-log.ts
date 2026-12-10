@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { REDUCED_MOTION } from '../../motion/reduced-motion';
+import { onMotionSwitch } from '../../motion/motion-pause';
 
 export type ChatSpeaker = 'visitor' | 'assistant';
 
@@ -89,7 +90,8 @@ interface ChatItem {
  *   `messages`, `pending` and `waiting` itself.
  *
  * Text is always inserted as text, never as markup. With reduced motion, and on the
- * server, an answer appears at once without dots or typing.
+ * server, an answer appears at once without dots or typing. Pausing motion in the
+ * footer while an answer plays shows it whole at once.
  */
 @Component({
   selector: 'app-chat-log',
@@ -155,6 +157,9 @@ export class ChatLog {
       // Scrolls the log itself; scrollIntoView would move the page too.
       if (el) el.scrollTop = el.scrollHeight;
     });
+    onMotionSwitch(paused => {
+      if (paused) this.finishPlaying();
+    });
   }
 
   /** Stops dots and typing, removes the playing answer and leaves no timer behind. */
@@ -219,6 +224,15 @@ export class ChatLog {
     }
     this.typed.set(next);
     this.timer = setTimeout(() => this.typeStep(pending), CHAT_TYPE_STEP_MS);
+  }
+
+  /** Dots or typing running: the answer stands there whole, as if typed to the end. */
+  private finishPlaying(): void {
+    const pending = this.pending();
+    const phase = this.phase();
+    if (!pending || (phase !== 'thinking' && phase !== 'typing')) return;
+    this.cancel();
+    this.settle(pending);
   }
 
   private settle(pending: ChatPending): void {

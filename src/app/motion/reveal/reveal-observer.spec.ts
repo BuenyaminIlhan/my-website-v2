@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { RevealObserver } from './reveal-observer';
+import { MOTION_ATTRIBUTE, MotionPause } from '../motion-pause';
 
 /** Records everything the service asks of the observer and lets a test report entries. */
 class FakeObserver {
@@ -36,6 +37,26 @@ describe('RevealObserver', () => {
   afterEach(() => {
     vi.useRealTimers();
     (globalThis as Record<string, unknown>)['IntersectionObserver'] = original;
+  });
+
+  it('shows everything still waiting at once when the visitor pauses motion', () => {
+    const service = TestBed.inject(RevealObserver);
+    const first = document.createElement('div');
+    const second = document.createElement('div');
+    const onFirst = vi.fn();
+    const onSecond = vi.fn();
+    service.observe(first, onFirst);
+    service.observe(second, onSecond);
+    const pause = TestBed.inject(MotionPause);
+    pause.toggle();
+    TestBed.tick();
+    expect(onFirst).toHaveBeenCalledTimes(1);
+    expect(onSecond).toHaveBeenCalledTimes(1);
+    expect(FakeObserver.instances[0].observed.size).toBe(0);
+    pause.toggle();
+    TestBed.tick();
+    expect(onFirst).toHaveBeenCalledTimes(1);
+    document.documentElement.removeAttribute(MOTION_ATTRIBUTE);
   });
 
   it('creates no observer until the first element is observed', () => {

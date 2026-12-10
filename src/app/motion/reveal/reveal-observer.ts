@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { onMotionSwitch } from '../motion-pause';
 
 /** Same thresholds as the prototype: an element counts as seen a little above the fold. */
 const OBSERVER_OPTIONS: IntersectionObserverInit = { rootMargin: '0px 0px -6% 0px', threshold: 0.06 };
@@ -12,7 +13,8 @@ const SILENCE_LIMIT_MS = 1500;
 
 /**
  * One `IntersectionObserver` for the whole page, created on first use in the browser.
- * An element is dropped from it as soon as it was reported as visible.
+ * An element is dropped from it as soon as it was reported as visible. When the
+ * visitor pauses motion in the footer, everything still waiting is shown at once.
  */
 @Injectable({ providedIn: 'root' })
 export class RevealObserver implements OnDestroy {
@@ -20,6 +22,12 @@ export class RevealObserver implements OnDestroy {
   private observer: IntersectionObserver | null = null;
   private silenceTimer: ReturnType<typeof setTimeout> | null = null;
   private heard = false;
+
+  constructor() {
+    onMotionSwitch(paused => {
+      if (paused) this.releaseAll();
+    });
+  }
 
   /** True when this environment can observe at all; false on the server. */
   get supported(): boolean {
@@ -75,9 +83,12 @@ export class RevealObserver implements OnDestroy {
     if (this.heard || this.silenceTimer !== null) return;
     this.silenceTimer = setTimeout(() => {
       this.silenceTimer = null;
-      if (this.heard) return;
-      for (const target of [...this.waiting.keys()]) this.release(target);
+      if (!this.heard) this.releaseAll();
     }, SILENCE_LIMIT_MS);
+  }
+
+  private releaseAll(): void {
+    for (const target of [...this.waiting.keys()]) this.release(target);
   }
 
   private clearSilenceTimer(): void {

@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { REDUCED_MOTION } from '../reduced-motion';
+import { onMotionSwitch } from '../motion-pause';
 import { Rect, SEED_SPREAD_MS, SignalField, canvasScale } from './signal-field';
 import { Palette, paintField, readPalette } from './signal-paint';
 
@@ -136,10 +137,13 @@ class SignalRunner {
 
   private readonly onVisibility = (): void => this.sync();
 
-  private readonly onMotion = (): void => {
+  private readonly onMotion = (): void => this.motionChanged();
+
+  /** The system setting or the footer switch changed: hold one still frame, or run again. */
+  motionChanged(): void {
     if (this.reduced()) this.drawStill();
     else this.sync();
-  };
+  }
 
   private scheduleMeasure(): void {
     if (this.settleTimer !== null) clearTimeout(this.settleTimer);
@@ -233,7 +237,8 @@ class SignalRunner {
  *
  * The parent owns position, stacking and masking. Nothing happens on the server: the
  * prerendered HTML holds an empty canvas, and setup starts after the first render in
- * the browser. With reduced motion there is one still frame and no loop.
+ * the browser. With reduced motion, or while the visitor paused motion, there is one
+ * still frame and no loop.
  */
 @Component({
   selector: 'app-signal-lines',
@@ -266,6 +271,8 @@ export class SignalLines {
       const target = this.target();
       untracked(() => this.runner?.setTarget(target));
     });
+    // The footer switch stops a running loop at once and starts it again on resume.
+    onMotionSwitch(() => this.runner?.motionChanged());
     // Browser only and after the first render: the lines are never needed for first paint.
     afterNextRender(() => this.setUp());
   }

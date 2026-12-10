@@ -11,6 +11,7 @@ import {
 import { CHECK_REDUCED_MOTION, CheckFlow, CheckCueState } from './check-flow';
 import { CHECK_STEPS, CHECK_TIMELINE, CheckCueId } from './check-timeline';
 import { EXAMPLE_SITE } from './check-input';
+import { MOTION_ATTRIBUTE, MotionPause } from '../motion/motion-pause';
 
 const RUN_LENGTH = CHECK_TIMELINE[CHECK_TIMELINE.length - 1].at;
 
@@ -35,6 +36,27 @@ describe('CheckFlow', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  describe('paused by the visitor', () => {
+    afterEach(() => document.documentElement.removeAttribute(MOTION_ATTRIBUTE));
+
+    it('jumps a running example to its end at once and leaves no timer behind', () => {
+      flow.start('');
+      vi.advanceTimersByTime(RUN_LENGTH / 3);
+      expect(flow.phase()).toBe('running');
+      TestBed.inject(MotionPause).toggle();
+      TestBed.tick();
+      expect(flow.phase()).toBe('done');
+      expect(reachedIds(flow.cues())).toEqual(ALL_IDS);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('leaves an idle console alone', () => {
+      TestBed.inject(MotionPause).toggle();
+      TestBed.tick();
+      expect(flow.phase()).toBe('idle');
+    });
   });
 
   describe('idle', () => {
