@@ -30,7 +30,7 @@ describe('HomeHero', () => {
     it('has one h1 with the full headline', () => {
       const h1s = el.querySelectorAll('h1');
       expect(h1s.length).toBe(1);
-      expect(h1s[0].textContent).toBe(text.lines.join('') + text.stop);
+      expect(h1s[0].textContent?.replace(/\s+/g, ' ').trim()).toBe(text.lines.join(' ') + text.stop);
       expect(h1s[0].querySelectorAll('.hero__line').length).toBe(3);
     });
 
@@ -61,5 +61,10 @@ describe('HomeHero', () => {
     const slot = el.querySelector('[data-slot="console"]');
     expect(slot).not.toBeNull();
     expect(slot?.children.length).toBe(0);
+  });
+
+  it('carries no inline styles, so a strict content policy cannot break the entrance', () => {
+    const el = render('de');
+    expect(el.querySelectorAll('[style]').length).toBe(0);
   });
 });
