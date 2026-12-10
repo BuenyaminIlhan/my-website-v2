@@ -15,7 +15,7 @@
       @for (label of lang.t().wizard.steps; track label; let i = $index) {
         <li [class.active]="step() === i + 1" [class.done]="step() > i + 1"
             [attr.aria-current]="step() === i + 1 ? 'step' : null">
-          <span class="step-num">{{ i + 1 }}</span>
+          <span class="step-num">{{ i + 1 }}</span>&ngsp;
           <span class="step-label">{{ label }}</span>
         </li>
       }
@@ -39,7 +39,7 @@
             (focus)="focusedType.set(i)"
             (keydown)="onTypeKeydown($event, i)"
             (click)="selectType(type.key)">
-            <span class="type-label">{{ type.label }}</span>
+            <span class="type-label">{{ type.label }}</span>&ngsp;
             <span class="type-desc">{{ type.desc }}</span>
           </button>
         }

@@ -5,6 +5,7 @@ import { LangService } from '../../../services/lang.service';
 import { aboutDe } from '../../../i18n/sections/about.de';
 import { aboutEn } from '../../../i18n/sections/about.en';
 import { host } from '../../../../testing/fixture';
+import { compiledCss } from '../../../../testing/compiled-css';
 import { namesOwner } from '../../../../testing/owner-name';
 
 describe('HomeAbout', () => {
@@ -55,7 +56,7 @@ describe('HomeAbout', () => {
       expect(el.querySelectorAll('.about__portrait > i[aria-hidden="true"]').length).toBe(4);
       const caption = el.querySelector('.about__caption');
       expect(caption?.getAttribute('aria-hidden')).toBe('true');
-      expect(caption?.textContent).toBe(`${text.captions[0]}${text.captions[1]}`);
+      expect(caption?.textContent).toBe(`${text.captions[0]} ${text.captions[1]}`);
       expect(Array.from(caption?.querySelectorAll('span') ?? []).map(s => s.textContent)).toEqual([...text.captions]);
     });
 
@@ -63,6 +64,20 @@ describe('HomeAbout', () => {
       expect(el.querySelectorAll('a, button, [tabindex], ul, ol').length).toBe(0);
       expect(el.querySelectorAll('[style]').length).toBe(0);
     });
+  });
+
+  it('keeps a space between the two captions in the plain text', () => {
+    for (const [lang, text] of [['de', aboutDe], ['en', aboutEn]] as const) {
+      TestBed.resetTestingModule();
+      const caption = render(lang).querySelector('.about__caption');
+      expect(caption?.textContent?.replace(/\s+/g, ' ').trim()).toBe(`${text.captions[0]} ${text.captions[1]}`);
+    }
+  });
+
+  it('gives the first paragraph after the heading the larger top margin', () => {
+    const css = compiledCss('src/app/home/sections/about/about.scss');
+    expect(css).toMatch(/\.about__heading\s*\+\s*\.about__p[^{]*\{[^}]*margin-top:\s*28px/);
+    expect(css).not.toContain('first-of-type');
   });
 
   it('keeps the owner name out of both text files', () => {

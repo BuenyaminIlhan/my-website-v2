@@ -66,6 +66,6 @@
   margin: 22px 0 0;
   font-size: var(--sx-fs-body);
   color: var(--sx-soft);
-
-  &:first-of-type { margin-top: 28px; }
 }
+
+.about__heading + .about__p { margin-top: 28px; }

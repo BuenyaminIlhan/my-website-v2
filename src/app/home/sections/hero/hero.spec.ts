@@ -92,6 +92,15 @@ describe('HomeHero', () => {
     expect(canvases[0].closest('app-signal-lines')).toBe(lines);
   });
 
+  it('keeps a space between the pieces of the measure bar in the plain text', () => {
+    for (const lang of ['de', 'en'] as const) {
+      TestBed.resetTestingModule();
+      const text = lang === 'de' ? heroDe : heroEn;
+      const ruler = render(lang).querySelector('.hero__ruler');
+      expect(ruler?.textContent?.replace(/\s+/g, ' ').trim()).toBe(`${text.rulerLeft} ${text.rulerRight}`);
+    }
+  });
+
   it('carries no inline styles, so a strict content policy cannot break the entrance', () => {
     const el = render('de');
     expect(el.querySelectorAll('[style]').length).toBe(0);

@@ -113,6 +113,15 @@ describe('ContactWizard announcements and focus', () => {
     expect(focusedHeading()).toBe(texts().wizard.typeTitle);
   });
 
+  it('keeps a space between label and description and between number and label', () => {
+    create();
+    const card = el.querySelector('.type-card');
+    expect(card?.textContent?.replace(/\s+/g, ' ').trim())
+      .toBe(`${texts().wizard.types[0].label} ${texts().wizard.types[0].desc}`);
+    const first = el.querySelector('.wizard-progress li');
+    expect(first?.textContent?.replace(/\s+/g, ' ').trim()).toBe(`1 ${texts().wizard.steps[0]}`);
+  });
+
   it('keeps the error as an alert and the focus off the headings', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 500 });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
