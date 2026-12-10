@@ -78,6 +78,23 @@ describe('SiteFooter', () => {
     });
   });
 
+  it.each([
+    ['de', shellDe, '/software-und-apps'],
+    ['en', shellEn, '/en/software-and-apps'],
+  ] as const)('starts the services in %s with the page about software and apps', (lang, texts, path) => {
+    create(lang);
+    const first = el().querySelector<HTMLAnchorElement>('nav[aria-labelledby="ftr-services"] li a');
+    expect(first?.getAttribute('href')).toBe(path);
+    expect(first?.textContent?.trim()).toBe(texts.footer.software);
+  });
+
+  it('names the footer entry like the menu entry and the section', () => {
+    expect(shellDe.footer.software).toBe(shellDe.header.software);
+    expect(shellEn.footer.software).toBe(shellEn.header.software);
+    expect(shellDe.footer.software).toBe('Software & Apps');
+    expect(shellEn.footer.software).toBe('Software & apps');
+  });
+
   it('links the legal pages, the guide and the page for tradespeople in German', () => {
     create('de');
     expect(hrefs()).toEqual(expect.arrayContaining([

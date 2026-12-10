@@ -1,0 +1,128 @@
+// Parts that every content page of the relaunch shares: the page head under the fixed
+// header, the row of actions, the two-column split and the questions as native
+// details. Emits no CSS until a component includes a mixin, so every page carries only
+// what it uses. From src/app/<page>/<page>.scss:
+//
+//   @use '../../styles/page-parts' as parts;
+//
+//   .xx-head { @include parts.page-head; }
+//   @include parts.questions('.xx-q');
+//
+// The software page uses all of them. The solution page, the home page questions and
+// later pages can switch to them instead of keeping their own copy.
+@use 'breakpoints' as bp;
+
+// Head of a page: clears the fixed header like the hero of the home page.
+@mixin page-head {
+  padding: calc(var(--sx-hdr) + clamp(40px, 7vw, 104px)) var(--sx-pad) clamp(72px, 8vw, 120px);
+}
+
+// The one h1 of a page.
+@mixin page-title {
+  max-width: 15em;
+  margin: 28px 0 0;
+  font: 600 var(--sx-fs-h1) / 1 var(--sx-font-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+// The row of buttons under the head and at the end of a page.
+@mixin actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sx-space-6);
+  margin-top: 40px;
+}
+
+// Body copy of cards, rows and answers.
+@mixin text {
+  margin: 0;
+  font-size: var(--sx-fs-text);
+  line-height: 1.6;
+  color: var(--sx-soft);
+}
+
+// Heading left, content right from 900px.
+@mixin split {
+  display: grid;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+
+  @include bp.up(md) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+
+  > * { min-width: 0; }
+}
+
+// Questions as native details: a summary with the question as h3 and a plus that
+// turns into a minus. $block is the class of the details element, e.g. '.xx-q'; the
+// parts are $block__sum, $block__q, $block__pm and $block__a.
+@mixin questions($block) {
+  #{$block} {
+    border-top: 1px solid var(--sx-line);
+
+    &:last-child { border-bottom: 1px solid var(--sx-line); }
+  }
+
+  #{$block}__sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 72px;
+    padding: 18px 0;
+    list-style: none;
+    cursor: pointer;
+    color: var(--sx-text);
+
+    &::-webkit-details-marker { display: none; }
+    &::marker { content: ''; }
+
+    &:focus-visible {
+      outline: 2px solid var(--sx-amber);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    @media (hover: hover) {
+      &:hover { color: var(--sx-amber-hi); }
+    }
+  }
+
+  #{$block}__q {
+    min-width: 0;
+    margin: 0;
+    font: 600 clamp(18px, 1.6vw, 21px) / 1.3 var(--sx-font-display);
+    letter-spacing: -.01em;
+  }
+
+  #{$block}__pm {
+    position: relative;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--sx-line-2);
+    border-radius: 50%;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 11px;
+      height: 1px;
+      margin-left: -5.5px;
+      background: var(--sx-text);
+      transition: transform .5s var(--sx-ease);
+    }
+
+    &::after { transform: rotate(90deg); }
+  }
+
+  #{$block}[open] #{$block}__pm::after { transform: rotate(0deg); }
+
+  #{$block}__a {
+    max-width: 40em;
+    padding: 0 48px 26px 0;
+  }
+}

@@ -48,10 +48,10 @@ export class SiteFooter {
   private readonly groups = computed<FooterGroup[]>(() => {
     const t = this.lang.t();
     const text = this.text().footer;
-    const services: FooterLink[] = t.offers.items.map(item => ({
-      label: item.title,
-      path: this.lang.pagePath(item.slug),
-    }));
+    const services: FooterLink[] = [
+      { label: text.software, path: this.lang.pagePath('software-und-apps') },
+      ...t.offers.items.map(item => ({ label: item.title, path: this.lang.pagePath(item.slug) })),
+    ];
     const craftsmen = t.footer.craftsmenLink;
     if (this.exists('website-fuer-handwerker') && craftsmen) {
       services.push({ label: craftsmen, path: this.lang.pagePath('website-fuer-handwerker') });

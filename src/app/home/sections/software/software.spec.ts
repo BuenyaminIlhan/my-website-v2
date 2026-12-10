@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { HomeSoftware } from './software';
+import { provideRouter } from '@angular/router';
+import { HomeSoftware, SOFTWARE_PAGE } from './software';
+import { urlPathFor } from '../../../i18n/route-map';
 import { LangService } from '../../../services/lang.service';
 import { softwareDe } from '../../../i18n/sections/software.de';
 import { softwareEn } from '../../../i18n/sections/software.en';
@@ -8,6 +10,7 @@ import { host } from '../../../../testing/fixture';
 
 describe('HomeSoftware', () => {
   const render = (lang: 'de' | 'en') => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     TestBed.inject(LangService).applyRoute(lang, 'home');
     const fixture = TestBed.createComponent(HomeSoftware);
     fixture.detectChanges();
@@ -15,9 +18,9 @@ describe('HomeSoftware', () => {
   };
 
   describe.each([
-    ['de', softwareDe, 'Software & Apps'],
-    ['en', softwareEn, 'Software & apps'],
-  ] as const)('in %s', (lang, text, eyebrow) => {
+    ['de', softwareDe, 'Software & Apps', '/software-und-apps'],
+    ['en', softwareEn, 'Software & apps', '/en/software-and-apps'],
+  ] as const)('in %s', (lang, text, eyebrow, page) => {
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });
 
@@ -49,9 +52,19 @@ describe('HomeSoftware', () => {
       });
     });
 
-    it('has no links, controls or inline styles', () => {
-      expect(el.querySelectorAll('a, button, [tabindex]').length).toBe(0);
+    it('leaves the cards without controls and has no inline styles', () => {
+      expect(el.querySelectorAll('ul.soft a, ul.soft button, [tabindex]').length).toBe(0);
       expect(el.querySelectorAll('[style]').length).toBe(0);
+    });
+
+    it('links to the page about software and apps under the cards, from the route map', () => {
+      const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('section#software a'));
+      expect(links.length).toBe(1);
+      expect(links[0].getAttribute('href')).toBe(page);
+      expect(links[0].getAttribute('href')).toBe('/' + urlPathFor(SOFTWARE_PAGE, lang));
+      expect(links[0].textContent?.trim()).toBe(text.link);
+      expect(links[0].classList.contains('sx-link')).toBe(true);
+      expect(links[0].closest('p')?.previousElementSibling?.matches('ul.soft')).toBe(true);
     });
   });
 

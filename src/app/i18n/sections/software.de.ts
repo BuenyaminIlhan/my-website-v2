@@ -21,4 +21,5 @@ export const softwareDe: SoftwareText = {
       body: 'Schnell, bei Google auffindbar und so gebaut, dass aus Besuchern Anfragen werden.',
     },
   ],
+  link: 'Mehr zu Software und Apps',
 };

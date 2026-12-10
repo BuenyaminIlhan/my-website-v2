@@ -13,6 +13,8 @@ export interface SoftwareText {
   eyebrow: string;
   heading: string;
   cards: readonly SoftwareCard[];
+  /** Text link under the cards to the page about software and apps. */
+  link: string;
 }
 
 export const softwareEn: SoftwareText = {
@@ -36,4 +38,5 @@ export const softwareEn: SoftwareText = {
       body: 'Fast, easy to find on Google and built so that visitors turn into enquiries.',
     },
   ],
+  link: 'More about software and apps',
 };

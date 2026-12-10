@@ -12,6 +12,7 @@
     "sorglos-paket":            { "de": "sorglos-paket", "en": "care-free-package" },
     "website-fuer-handwerker":  { "de": "website-fuer-handwerker" },
     "anfrage-assistent":        { "de": "anfrage-assistent", "en": "enquiry-assistant" },
-    "digital-check":            { "de": "digital-check", "en": "digital-check" }
+    "digital-check":            { "de": "digital-check", "en": "digital-check" },
+    "software-und-apps":        { "de": "software-und-apps", "en": "software-and-apps" }
   }
 }

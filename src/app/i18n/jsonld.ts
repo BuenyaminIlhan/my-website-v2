@@ -149,10 +149,32 @@ function projectsNode(): object {
 
 const HOME_CRUMB: Record<Lang, string> = { de: 'Startseite', en: 'Home' };
 
-/** What the graph of a page about one service names: the service and one line about it. */
+/** One part of a service that is offered on its own; url only where it has a page. */
+export interface ServicePart {
+  name: string;
+  description: string;
+  url?: string;
+}
+
+/**
+ * What the graph of a page about one service names: the service and one line about it.
+ * A page that gives an overview of several services also lists them as parts.
+ */
 export interface ServiceSummary {
   name: string;
   description: string;
+  parts?: readonly ServicePart[];
+}
+
+/** The parts of a service as a catalogue of offers, the way the home page lists its offer. No prices. */
+function partsCatalog(name: string, parts: readonly ServicePart[]): object {
+  return {
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name,
+      itemListElement: parts.map(part => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', ...part } })),
+    },
+  };
 }
 
 /**
@@ -186,6 +208,7 @@ export function buildServiceGraph(lang: Lang, key: PageKey, service: ServiceSumm
         inLanguage: lang,
         provider: serviceRef(),
         areaServed: ['DE'],
+        ...(service.parts ? partsCatalog(service.name, service.parts) : {}),
       },
     ],
   };
