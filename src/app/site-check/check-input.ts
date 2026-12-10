@@ -35,7 +35,7 @@ const WHITESPACE = /\s/;
 const WHITESPACE_RUNS = /\s+/g;
 /* C0 and C1 controls (line breaks and tabs included) plus the bidi overrides and
    isolates, which can make a text read differently from what it contains. */
-const CONTROL = /[\p{Cc}‪-‮⁦-⁩]/u;
+const CONTROL = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/u;
 
 export function parseCheckInput(raw: string): CheckInput {
   const value = raw.trim();

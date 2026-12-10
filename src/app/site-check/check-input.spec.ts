@@ -138,8 +138,8 @@ describe('parseCheckInput', () => {
       ['an escape character', 'Bad \u001b[31m rot'],
       ['a delete character', 'beispiel.de\u007f'],
       ['a C1 control character', 'Bad \u0085 Heizung'],
-      ['a right-to-left override', 'beispiel‮.de'],
-      ['a bidi isolate', 'Bad ⁦Heizung⁩'],
+      ['a right-to-left override', 'beispiel\u202E.de'],
+      ['a bidi isolate', 'Bad \u2066Heizung\u2069'],
     ])('rejects input with %s', (_label, raw) => {
       expect(parseCheckInput(raw)).toEqual({ kind: 'invalid', reason: 'control-character' });
     });
