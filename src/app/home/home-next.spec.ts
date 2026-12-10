@@ -47,6 +47,15 @@ describe('HomeNext', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
+  it('mounts the first steps after the solutions, as a list of three', () => {
+    const el = host(fixture);
+    const solutions = el.querySelector('app-home-solutions');
+    expect(solutions?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-first-steps');
+    expect(el.querySelectorAll('section#weg').length).toBe(1);
+    expect(el.querySelectorAll('section#weg ol.steps > li').length).toBe(3);
+    expect(el.querySelectorAll('h1').length).toBe(1);
+  });
+
   it('closes the page to search engines and points the canonical at its own address', () => {
     expect(robots()).toBe('noindex, nofollow');
     expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href)

@@ -6,6 +6,7 @@ import { SITE_CONFIG } from '../config/site.config';
 import { HomeHero } from './sections/hero/hero';
 import { HomeReferencesStrip } from './sections/references-strip/references-strip';
 import { HomeSolutions } from './sections/solutions/solutions';
+import { HomeFirstSteps } from './sections/first-steps/first-steps';
 
 /**
  * The new home page while it is being built, served at /vorschau/ and /en/vorschau/.
@@ -15,7 +16,7 @@ import { HomeSolutions } from './sections/solutions/solutions';
  */
 @Component({
   selector: 'app-home-next',
-  imports: [HomeHero, HomeReferencesStrip, HomeSolutions],
+  imports: [HomeHero, HomeReferencesStrip, HomeSolutions, HomeFirstSteps],
   templateUrl: './home-next.html',
   styleUrl: './home-next.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
