@@ -10,7 +10,7 @@
 
 .faq__lead { min-width: 0; }
 
-.faq__heading { margin: 22px 0 0; }
+.faq__heading { margin: 22px 0 0; overflow-wrap: break-word; }
 
 .faq__list { display: grid; min-width: 0; }
 
