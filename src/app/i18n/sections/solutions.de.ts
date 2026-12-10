@@ -17,6 +17,7 @@ export const solutionsDe: SolutionsText = {
       example:
         'Ein Kunde fragt um 21:40 Uhr nach einer Badsanierung. Zwei Minuten später hat er eine Antwort, und Sie haben ' +
         'am Morgen Maße, Fotos und Wunschtermin.',
+      link: { page: 'anfrage-assistent', label: 'Mehr zum Anfrage-Assistenten' },
     },
     {
       icon: 'quotes',

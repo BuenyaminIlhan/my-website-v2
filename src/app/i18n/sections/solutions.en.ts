@@ -1,3 +1,5 @@
+import type { PageKey } from '../route-map';
+
 /** Which of the three drawn icons a card shows. */
 export type SolutionIcon = 'enquiries' | 'quotes' | 'knowledge';
 
@@ -8,6 +10,8 @@ export interface SolutionCard {
   title: string;
   body: string;
   example: string;
+  /** Text link at the bottom of the card to the solution's own page, where it has one. */
+  link?: { page: PageKey; label: string };
 }
 
 /** Texts of the solutions section. Both languages share this shape. */
@@ -37,6 +41,7 @@ export const solutionsEn: SolutionsText = {
       example:
         'A customer asks about a bathroom renovation at 9.40 in the evening. Two minutes later they have a reply, ' +
         'and in the morning you have the measurements, the photos and their preferred date.',
+      link: { page: 'anfrage-assistent', label: 'More about the enquiry assistant' },
     },
     {
       icon: 'quotes',

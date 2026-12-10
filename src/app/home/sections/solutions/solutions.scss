@@ -78,7 +78,7 @@
   color: var(--sx-soft);
 }
 
-/* margin-top:auto pins the example to the bottom; a link added later sits below it. */
+/* margin-top:auto pins the example to the bottom; the link of a card sits below it. */
 .card__example {
   margin: auto 0 0;
   padding-top: 18px;
@@ -96,6 +96,8 @@
     color: var(--sx-soft);
   }
 }
+
+.card__link { align-self: flex-start; margin-top: -8px; }
 
 /* The light spot and the lift: only with a mouse and with motion allowed. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

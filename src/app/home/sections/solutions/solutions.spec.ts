@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { HomeSolutions } from './solutions';
 import { LangService } from '../../../services/lang.service';
 import { REDUCED_MOTION } from '../../../motion/reduced-motion';
@@ -24,7 +25,7 @@ describe('HomeSolutions', () => {
   afterEach(() => { io.restore(); vi.unstubAllGlobals(); });
 
   const render = (lang: 'de' | 'en', reduced = false) => {
-    TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: () => reduced }] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: REDUCED_MOTION, useValue: () => reduced }] });
     TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(HomeSolutions);
     fixture.detectChanges();
@@ -35,6 +36,7 @@ describe('HomeSolutions', () => {
     ['de', solutionsDe, 'Lösungen', 'Zum Beispiel'],
     ['en', solutionsEn, 'Solutions', 'For example'],
   ] as const)('in %s', (lang, text, eyebrow, exampleLabel) => {
+    const enquiryPage = lang === 'de' ? '/anfrage-assistent' : '/en/enquiry-assistant';
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });
 
@@ -59,8 +61,16 @@ describe('HomeSolutions', () => {
       });
     });
 
-    it('leaves the cards unfocusable and without links', () => {
-      expect(must(el.querySelector('ul.cards')).querySelectorAll('a, button, [tabindex]').length).toBe(0);
+    it('links the enquiry card to its page, below the example, and leaves the other two without a link', () => {
+      const cards = Array.from(el.querySelectorAll('ul.cards .card'));
+      const links = cards.map(card => Array.from(card.querySelectorAll('a, button, [tabindex]')));
+      expect(links.map(l => l.length)).toEqual([1, 0, 0]);
+      const link = links[0][0] as HTMLAnchorElement;
+      expect(link.getAttribute('href')).toBe(enquiryPage);
+      expect(link.textContent?.trim()).toBe(text.cards[0].link?.label);
+      expect(link.classList.contains('sx-link')).toBe(true);
+      expect(link.previousElementSibling?.matches('.card__example')).toBe(true);
+      expect(text.cards.slice(1).every(card => card.link === undefined)).toBe(true);
     });
 
     it('shows the voice note example after the cards, inside the section', () => {

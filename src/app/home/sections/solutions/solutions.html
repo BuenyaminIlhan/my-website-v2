@@ -11,7 +11,6 @@
     <ul class="cards">
       @for (card of text().cards; track card.icon; let i = $index) {
         <li [sxReveal]="i">
-          <!-- A later task adds one text link at the bottom of the card, after the example block. -->
           <article class="card">
             <div class="card__top">
               <span class="card__ico">
@@ -41,6 +40,9 @@
             <h3 class="sx-h3 card__title">{{ card.title }}</h3>
             <p class="card__body">{{ card.body }}</p>
             <p class="card__example"><span>{{ text().exampleLabel }}</span> {{ card.example }}</p>
+            @if (card.link; as link) {
+              <a class="sx-link card__link" [routerLink]="lang.pagePath(link.page)">{{ link.label }}</a>
+            }
           </article>
         </li>
       }
