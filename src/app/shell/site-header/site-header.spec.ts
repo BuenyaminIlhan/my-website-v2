@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { SiteHeader } from './site-header';
-import { isNewHomeUrl, newHomePath } from './new-home';
+import { isNewHomeUrl, newHomePath } from '../../i18n/new-home';
 import { LangService } from '../../services/lang.service';
 import { Lang } from '../../i18n/translations';
 import { shellDe } from '../../i18n/sections/shell.de';

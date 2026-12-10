@@ -1,5 +1,5 @@
-import { PageKey, urlPathFor, urlPathsFor } from '../../i18n/route-map';
-import { Lang } from '../../i18n/translations';
+import { PageKey, urlPathFor, urlPathsFor } from './route-map';
+import { Lang } from './translations';
 
 /**
  * The ONE place that says which page is the new home page. Today it is the preview

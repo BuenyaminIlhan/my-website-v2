@@ -7,7 +7,7 @@ import { Header } from './header/header';
 import { Footer } from './footer/footer';
 import { WhatsappButton } from './whatsapp-button/whatsapp-button';
 import { SiteHeader } from './shell/site-header/site-header';
-import { isNewHomeUrl } from './shell/site-header/new-home';
+import { isNewHomeUrl } from './i18n/new-home';
 
 @Component({
   selector: 'app-root',

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LangService } from '../../../services/lang.service';
+import { newHomePath } from '../../../i18n/new-home';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { heroDe } from '../../../i18n/sections/hero.de';
 import { heroEn } from '../../../i18n/sections/hero.en';
@@ -21,10 +22,10 @@ export class HomeHero {
   readonly text = sectionText({ de: heroDe, en: heroEn });
 
   /**
-   * Target of the two buttons: the preview page itself in the current language.
+   * Target of the two buttons: the new home page in the current language.
    * The document has a <base href>, so a bare "#fragment" would leave this page.
    */
   page(): string {
-    return this.lang.pagePath('vorschau');
+    return newHomePath(this.lang.current());
   }
 }

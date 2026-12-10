@@ -18,14 +18,14 @@ import { sectionText } from '../../i18n/sections/section-text';
 import { shellDe } from '../../i18n/sections/shell.de';
 import { shellEn } from '../../i18n/sections/shell.en';
 import { urlPathFor } from '../../i18n/route-map';
-import { newHomePath } from './new-home';
+import { newHomePath } from '../../i18n/new-home';
 
 /** The bar turns compact after this many pixels of scrolling (as in the prototype). */
 const COMPACT_AFTER_PX = 24;
 
 /**
  * Header of the new look: fixed bar, wordmark, menu, contact button, language
- * switch. It only links to the new home page (see new-home.ts), by fragment.
+ * switch. It only links to the new home page (see i18n/new-home.ts), by fragment.
  */
 @Component({
   selector: 'app-site-header',
