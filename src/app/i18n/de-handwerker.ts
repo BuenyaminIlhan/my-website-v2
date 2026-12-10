@@ -116,7 +116,7 @@ export const handwerkerPage: ServicePageContent = {
     ],
   },
   forWhoTitle: 'Für wen geeignet',
-  forWho: 'Für Handwerksbetriebe vom Ein-Mann-Betrieb bis zum Meisterbetrieb mit Team, die online professionell auftreten und neue Aufträge über Google gewinnen möchten. Ob Dach, Bad, Elektro, Maler oder Sanitär.',
+  forWho: 'Für Handwerksbetriebe vom Ein-Mann-Betrieb bis zum Meisterbetrieb mit Team, die online professionell auftreten und neue Aufträge über Google gewinnen möchten, ob Dach, Bad, Elektro, Maler oder Sanitär.',
   // Artikel-CTA.
   ctaTitle: 'Was würde Ihre Website kosten?',
   ctaText: 'Im kostenlosen Erstgespräch bekommen Sie eine ehrliche Einschätzung und danach ein transparentes Angebot, zugeschnitten auf Ihren Betrieb, ohne versteckte Kosten.',

@@ -136,7 +136,7 @@ const contents: Record<string, Partial<Record<Lang, BlogArticleContent>>> = {
         'Eine Website, die vor Jahren gut war, ist nicht automatisch schlecht. Aber oft ist sie nicht mehr das, was sie sein könnte. Diese fünf Anzeichen zeigen, wann sich ein genauerer Blick lohnt.',
       intro: [
         'Die meisten Websites werden nicht schlagartig schlecht. Sie veralten schleichend. Das Design wirkt irgendwann nicht mehr zeitgemäß, die Ladezeit wird spürbar länger, und die Zahl der Anfragen über die Website nimmt langsam ab, ohne dass ein einzelner Grund erkennbar wäre. Weil dieser Prozess so langsam verläuft, fällt er den Betreibern selbst oft am wenigsten auf.',
-        'Die folgenden fünf Anzeichen helfen bei der ehrlichen Einordnung: Wenn mehrere davon zutreffen, lohnt sich zumindest eine genauere Analyse. Das heißt nicht zwingend ein kompletter Neubau, aber ein gezielter Blick auf das, was die Website heute leistet und was sie leisten könnte.',
+        'Die folgenden fünf Anzeichen helfen bei der ehrlichen Einordnung: Wenn mehrere davon zutreffen, lohnt sich zumindest eine genauere Analyse. Gemeint ist damit nicht zwingend ein kompletter Neubau, sondern ein gezielter Blick auf das, was die Website heute leistet und was sie leisten könnte.',
       ],
       sections: [
         {
@@ -162,7 +162,7 @@ const contents: Record<string, Partial<Record<Lang, BlogArticleContent>>> = {
         {
           h2: '4. Inhalte sind veraltet, unvollständig oder ohne klare nächste Schritte',
           paragraphs: [
-            'Alte Preise, ein Team-Foto mit ausgeschiedenen Mitarbeitenden, Leistungen, die es längst nicht mehr gibt: Solche Details wirken einzeln harmlos, summieren sich aber zu einem unfertigen Eindruck. Genauso wichtig: Führt die Website den Besucher zu einer klaren Handlung? Eine Seite ohne erkennbaren nächsten Schritt wie Anrufen, Formular ausfüllen oder Angebot anfragen verschenkt Anfragen, selbst wenn der Inhalt an sich in Ordnung ist.',
+            'Alte Preise, ein Team-Foto mit ausgeschiedenen Mitarbeitern, Leistungen, die es längst nicht mehr gibt: Solche Details wirken einzeln harmlos, summieren sich aber zu einem unfertigen Eindruck. Genauso wichtig: Führt die Website den Besucher zu einer klaren Handlung? Eine Seite, auf der Besucher nicht auf einen Blick sehen, wie sie anrufen, ein Formular ausfüllen oder ein Angebot anfragen können, verschenkt Anfragen, selbst wenn der Inhalt an sich in Ordnung ist.',
           ],
         },
         {
