@@ -1,0 +1,37 @@
+<section class="hp" role="dialog" aria-modal="false" aria-labelledby="help-panel-title">
+  <div class="hp__head">
+    <h2 class="hp__title" id="help-panel-title" tabindex="-1" #title>{{ text().title }}<span class="hp__caret" aria-hidden="true">_</span></h2>
+    <button class="hp__close" type="button" [attr.aria-label]="text().closeLabel" (click)="dismiss.emit(true)">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="hp__body">
+    <p class="hp__hint">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4.5M8 4.6v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>{{ text().hint }}</span>
+    </p>
+    <p class="hp__label" id="help-panel-questions">{{ text().questionsLabel }}</p>
+    <div class="hp__list" role="group" aria-labelledby="help-panel-questions">
+      @for (item of text().items; track item.question) {
+        <details class="hp__item">
+          <summary class="hp__q">
+            <span>{{ item.question }}</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </summary>&ngsp;
+          <p class="hp__a">{{ item.answer }}</p>
+        </details>
+      }
+    </div>
+    <p class="hp__label">{{ text().waysLabel }}</p>
+    <div class="hp__ways">
+      @if (whatsappAvailable) {
+        <a class="sx-btn sx-btn--line sx-btn--sm" [href]="whatsappHref()" target="_blank" rel="noopener">
+          <svg class="hp__wa" width="18" height="18" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M15 4a11 11 0 0 0-9.5 16.5L4 26l5.7-1.5A11 11 0 1 0 15 4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 10.5c.3-.6.6-.6 1-.6h.8c.2 0 .5.1.6.5l.9 2.1c.1.3 0 .5-.1.7l-.6.7c-.2.2-.2.4 0 .7.9 1.5 2.1 2.6 3.6 3.3.3.1.5.1.7-.1l.8-1c.2-.2.4-.3.7-.2l2.1 1c.3.1.4.3.4.6 0 .7-.4 1.7-1.4 2.1-1 .4-2.2.3-4.4-.8-2.2-1.2-4-3.3-4.8-5-.8-1.7-.7-3.2-.3-4z" fill="currentColor"/></svg>
+          {{ whatsappLabel() }}
+        </a>
+      }
+      <a class="sx-btn sx-btn--solid sx-btn--sm" [routerLink]="homePath()" fragment="kontakt" (click)="dismiss.emit(false)">{{ text().request }}</a>
+    </div>
+    <p class="hp__foot">{{ text().foot }}</p>
+  </div>
+</section>

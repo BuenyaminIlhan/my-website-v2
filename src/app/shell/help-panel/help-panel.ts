@@ -1,0 +1,65 @@
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { sectionText } from '../../i18n/sections/section-text';
+import { helpPanelDe } from '../../i18n/sections/help-panel.de';
+import { helpPanelEn } from '../../i18n/sections/help-panel.en';
+import { HelpPanelContent } from './help-panel-content';
+import { HELP_PANEL } from './help-panel.token';
+
+/**
+ * The "Questions?" button at the bottom right and its small window (not modal): three
+ * common questions with fixed answers, two ways to the office, and the plain statement
+ * that no AI answers here yet. A help window, not a chat.
+ *
+ * Only the button belongs to the first load. The window is a deferred block that is
+ * fetched when it is first opened (or when the pointer reaches the button), so the
+ * pages do not carry its styles. Closed it is hidden; the server renders it closed
+ * and nothing differs when the page takes over.
+ *
+ * Escape closes it and hands the focus back to the button; so does the close button.
+ * A click outside, and the focus leaving button and window, close it too (as the
+ * header menu does). It is rendered only while SITE_CONFIG.features.helpPanel is on.
+ */
+@Component({
+  selector: 'app-help-panel',
+  imports: [HelpPanelContent],
+  templateUrl: './help-panel.html',
+  styleUrl: './help-panel.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class HelpPanel {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly button = viewChild<ElementRef<HTMLButtonElement>>('fab');
+
+  readonly enabled = inject(HELP_PANEL);
+  readonly text = sectionText({ de: helpPanelDe, en: helpPanelEn });
+  readonly open = signal(false);
+
+  toggle(): void {
+    this.open.update(open => !open);
+  }
+
+  /** Closes the window; `focusButton` hands the focus back to the button. */
+  close(focusButton = false): void {
+    if (!this.open()) return;
+    this.open.set(false);
+    if (focusButton) this.button()?.nativeElement.focus();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.close(true);
+  }
+
+  /** The focus leaving button and window for the page closes the window; with no new target (the browser window lost the focus) it stays. */
+  @HostListener('focusout', ['$event'])
+  onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget;
+    if (next instanceof Node && !this.host.nativeElement.contains(next)) this.close();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target;
+    if (target instanceof Node && !this.host.nativeElement.contains(target)) this.close();
+  }
+}
