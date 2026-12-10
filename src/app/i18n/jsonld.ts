@@ -5,6 +5,8 @@ import { solutionsDe } from './sections/solutions.de';
 import { SolutionsText, solutionsEn } from './sections/solutions.en';
 import { softwareDe } from './sections/software.de';
 import { SoftwareText, softwareEn } from './sections/software.en';
+import { referencesPageDe } from './sections/references-page.de';
+import { referencesPageEn } from './sections/references-page.en';
 
 const BASE = SITE_CONFIG.baseUrl;
 
@@ -137,11 +139,14 @@ function websiteNode(lang: Lang): object {
   };
 }
 
-function projectsNode(): object {
+/** What the site calls its list of projects: the name of the references page. */
+const PROJECTS_NAME: Record<Lang, string> = { de: referencesPageDe.name, en: referencesPageEn.name };
+
+function projectsNode(lang: Lang): object {
   return {
     '@type': 'ItemList',
     '@id': `${BASE}/#projects`,
-    name: 'Portfolio',
+    name: PROJECTS_NAME[lang],
     author: { '@id': `${BASE}/#service` },
     itemListElement: PROJECTS.map(p => ({
       '@type': 'ListItem',
@@ -291,7 +296,7 @@ export function buildSiteGraph(lang: Lang): object {
     '@graph': [
       serviceNode(lang, homeUrl),
       websiteNode(lang),
-      projectsNode(),
+      projectsNode(lang),
     ],
   };
 }

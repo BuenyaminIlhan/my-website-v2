@@ -16,13 +16,6 @@ export interface OfferItem {
   slug: string;
 }
 
-export interface TestimonialItem {
-  quote: string;
-  author: string;
-  role: string;
-  rating: number;
-}
-
 /** A pointer to a page of routes.json — a typo in the key is a compile error. */
 export interface PageLink { text: string; linkLabel: string; page: PageKey; article?: never }
 

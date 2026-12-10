@@ -240,6 +240,13 @@ describe('buildSiteGraph', () => {
     expect(list.itemListElement.map(e => e.position)).toEqual([1, 2]);
   });
 
+  it.each([['de', 'Referenzen'], ['en', 'Projects']] as const)(
+    'names the list of projects as the site names its references in %s, not "Portfolio"', (lang, name) => {
+      const list = nodeOf(buildSiteGraph(lang), 'ItemList');
+
+      expect(list['name']).toBe(name);
+    });
+
   it('agrees with the canonical link SeoService writes for the same page', () => {
     // Drift detector, not a revert detector: both sides read the same helper, so
     // reverting that helper keeps them equal and only the case above turns red.
