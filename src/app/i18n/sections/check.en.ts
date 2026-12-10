@@ -100,7 +100,7 @@ export interface CheckText {
 export const checkEn: CheckText = {
   frame: {
     brand: 'softlyx',
-    live: 'live',
+    live: 'example',
     title: 'An assistant in a minute, shown by example',
     intro:
       'A short example shows what Softlyx looks at on a website: how quickly it loads, how easily ' +
@@ -109,7 +109,7 @@ export const checkEn: CheckText = {
     // Short enough to show in full in the 320px wide field.
     placeholder: 'www.your-firm.co.uk',
     submit: 'See an example',
-    hint: 'No website to hand? Just tell us in one sentence what your business does.',
+    hint: 'No website to hand? The example runs without one too.',
     invalid: 'This contains characters that cannot be used here. Please enter a web address or a short sentence.',
     previewLabel: 'How the example works',
     railLabel: 'Progress of the example',

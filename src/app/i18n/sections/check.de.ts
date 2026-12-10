@@ -3,7 +3,8 @@ import type { CheckText } from './check.en';
 export const checkDe: CheckText = {
   frame: {
     brand: 'softlyx',
-    live: 'live',
+    // The prototype says "live". As long as the console plays a fixed example, the chip says so.
+    live: 'beispiel',
     title: 'Ein Assistent in einer Minute, am Beispiel gezeigt',
     intro:
       'Ein kurzes Beispiel zeigt, worauf Softlyx bei einer Website achtet: wie schnell sie lädt, wie gut ' +
@@ -11,7 +12,7 @@ export const checkDe: CheckText = {
     label: 'Ihre Webadresse',
     placeholder: 'www.ihr-betrieb.de',
     submit: 'Beispiel ansehen',
-    hint: 'Keine Website zur Hand? Schreiben Sie stattdessen in einem Satz, was Ihr Betrieb macht.',
+    hint: 'Keine Website zur Hand? Das Beispiel läuft auch ohne Adresse.',
     invalid:
       'Diese Eingabe enthält Zeichen, die hier nicht funktionieren. Bitte geben Sie eine Webadresse oder einen kurzen Satz ein.',
     previewLabel: 'So läuft das Beispiel ab',

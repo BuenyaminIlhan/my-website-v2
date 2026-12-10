@@ -144,4 +144,12 @@ describe('SiteCheck privacy', () => {
     expect(formSubmit).not.toHaveBeenCalled();
     expect(sent).toEqual([]);
   });
+
+  /* Honesty of the frame while the console only plays an example: it is not called
+     live, and the hint does not ask for a description that nothing would use. */
+  it.each(['de', 'en'] as const)('neither calls the example live nor asks for a description (%s)', lang => {
+    render(lang);
+    expect(q('.check__brand')?.textContent).not.toMatch(/live/i);
+    expect(q('.check__hint')?.textContent).not.toMatch(/tell us|schreiben sie/i);
+  });
 });
