@@ -1,0 +1,57 @@
+@use '../../../../styles/breakpoints' as bp;
+
+.refs {
+  padding: 30px var(--sx-pad);
+  border-top: 1px solid var(--sx-line-soft);
+}
+
+.refs__in {
+  display: grid;
+  gap: 18px;
+  align-items: baseline;
+
+  @include bp.up(sm) { grid-template-columns: auto 1fr; }
+}
+
+.refs__caption {
+  margin: 0;
+  font: 500 var(--sx-fs-eyebrow) / 1.4 var(--sx-font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.refs__list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  /* One column per entry, so a third entry simply joins the row. */
+  @include bp.up(sm) {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    font-size: var(--sx-fs-ui);
+    color: var(--sx-muted);
+
+    @include bp.up(sm) {
+      border-left: 1px solid var(--sx-line);
+      padding-left: 20px;
+    }
+  }
+
+  b {
+    font: 600 20px / 1.2 var(--sx-font-display);
+    letter-spacing: -.015em;
+    color: var(--sx-text);
+  }
+}
