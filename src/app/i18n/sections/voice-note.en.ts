@@ -40,7 +40,7 @@ export const voiceNoteEn: VoiceNoteText = {
     'shower. They want it finished by the end of March.’',
   button: 'Draft the quote',
   buttonAgain: 'Draft it again',
-  placeholder: 'Your draft will appear here.',
+  placeholder: 'The draft will appear here.',
   draftKind: 'Draft',
   draftSource: 'from a voice note, 0:14',
   draftTitle: 'Quote for a bathroom refit, Schmitz family',

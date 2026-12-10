@@ -16,7 +16,7 @@ describe('HomeSoftware', () => {
 
   describe.each([
     ['de', softwareDe, 'Software & Apps'],
-    ['en', softwareEn, 'Software & Apps'],
+    ['en', softwareEn, 'Software & apps'],
   ] as const)('in %s', (lang, text, eyebrow) => {
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });

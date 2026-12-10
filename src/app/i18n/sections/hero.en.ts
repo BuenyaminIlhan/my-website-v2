@@ -17,7 +17,7 @@ export const heroEn: HeroText = {
   lines: ['So nothing', 'piles up', 'in the office'],
   stop: '.',
   lead:
-    'Softlyx builds software that thinks along with you. It takes in enquiries, prepares quotes and keeps track ' +
+    'Softlyx builds software that thinks ahead. It takes in enquiries, prepares quotes and keeps track ' +
     'of what still lives on paper notes today. That leaves more time for the work you actually want to do.',
   primary: 'Book a call',
   secondary: 'What Softlyx does for you',

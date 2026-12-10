@@ -17,7 +17,7 @@ export interface SoftwareText {
 
 export const softwareEn: SoftwareText = {
   eyebrowNumber: '06',
-  eyebrow: 'Software & Apps',
+  eyebrow: 'Software & apps',
   heading: 'If the right tool does not exist, Softlyx builds it.',
   cards: [
     {
