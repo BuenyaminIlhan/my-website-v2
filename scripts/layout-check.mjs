@@ -20,6 +20,7 @@ import { findChrome, startChrome } from './lib/browser-chrome.mjs';
 import { findFirefox, startFirefox } from './lib/browser-firefox.mjs';
 import { measureJump, measureMenu, measurePage, plantDefects, probe, readViewport } from './lib/layout-probe-page.mjs';
 import { assertViewport, judge, judgeJump, unreported } from './lib/layout-rules.mjs';
+import { assertMeasured, selectLayout } from './lib/layout-selection.mjs';
 import { serveStatic } from './lib/static-server.mjs';
 
 /* Width × height, not width alone: the hero's fit depends on both, and a
@@ -204,22 +205,12 @@ async function measureJumpAt(browser, base, route, [width, height], jump) {
 const menuState = menu => (menu.open && menu.closed && !menu.clipped.length && menu.sideways <= 0 ? 'ok' : 'BROKEN');
 
 /* A full run takes long (about 25 minutes with Firefox). While working on one spot,
-   LAYOUT_WIDTHS=900,1000 and LAYOUT_ROUTES=/,/en narrow it. Such a run says so at
+   LAYOUT_WIDTHS=900,1000 and LAYOUT_ROUTES=/,/en narrow it (lib/layout-selection.mjs;
+   an entry that matches nothing stops the run with exit 2). Such a run says so at
    the end: it is a look at one spot, never the check itself. */
-function narrowing(env = process.env) {
-  const widths = (env.LAYOUT_WIDTHS ?? '').split(',').map(Number).filter(Boolean);
-  const paths = (env.LAYOUT_ROUTES ?? '').split(',').map(p => p.trim()).filter(Boolean);
-  return {
-    partial: widths.length > 0 || paths.length > 0,
-    sizes: list => (widths.length ? list.filter(([width]) => widths.includes(width)) : list),
-    routes: list => (paths.length ? list.filter(route => paths.includes(route.path)) : list),
-  };
-}
-
-async function run(browser, base, { selfTest }) {
-  const narrow = narrowing();
-  const routes = selfTest ? [ROUTES[0]] : narrow.routes(ROUTES);
-  const viewports = selfTest ? [[390, 844], [1366, 768]] : narrow.sizes(VIEWPORTS);
+async function run(browser, base, { selfTest }, selection) {
+  const routes = selfTest ? [ROUTES[0]] : selection.routes;
+  const viewports = selfTest ? [[390, 844], [1366, 768]] : selection.viewports;
   const bySize = {};
   for (const route of routes) {
     for (const size of viewports) {
@@ -230,7 +221,7 @@ async function run(browser, base, { selfTest }) {
   }
   if (selfTest) return bySize;
   for (const route of routes.filter(r => r.home)) {
-    for (const size of narrow.sizes(JUMP_SIZES)) {
+    for (const size of selection.jumpSizes) {
       for (const jump of JUMPS) {
         const { at, failures, line } = await measureJumpAt(browser, base, route, size, jump);
         console.log(line);
@@ -238,6 +229,7 @@ async function run(browser, base, { selfTest }) {
       }
     }
   }
+  assertMeasured(bySize);
   return bySize;
 }
 
@@ -274,14 +266,16 @@ function reportRun(failures) {
 let server, browser, bySize;
 try {
   const args = parseArgs(process.argv.slice(2));
+  const selection = selectLayout(process.env, { routes: ROUTES, viewports: VIEWPORTS, jumpSizes: JUMP_SIZES });
+  if (!args.selfTest && selection.problems.length) throw new Error(selection.problems.join('; '));
   server = args.serve ? await serveStatic(args.serve) : null;
   const base = args.url ?? server?.url ?? 'http://localhost:4401';
   browser = await launchBrowser();
   console.log(`Layout guard: ${browser.name} against ${base}${args.selfTest ? ' (self-test)' : ''}`);
-  bySize = await run(browser, base, args);
+  bySize = await run(browser, base, args, selection);
   if (args.selfTest) reportSelfTest(bySize);
   else reportRun(Object.values(bySize).flat());
-  if (!args.selfTest && narrowing().partial) console.log('\nPARTIAL RUN (LAYOUT_WIDTHS or LAYOUT_ROUTES is set): this does not replace the full run.');
+  if (!args.selfTest && selection.partial) console.log('\nPARTIAL RUN (LAYOUT_WIDTHS or LAYOUT_ROUTES is set): this does not replace the full run.');
 } catch (error) {
   console.error(`Layout guard could not run: ${error.message}`);
   process.exitCode = 2;
