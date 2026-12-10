@@ -3,8 +3,12 @@
  * Pure and free of browser APIs, so it runs the same during prerendering.
  */
 
-/** The site shown when the visitor leaves the field empty. */
-export const EXAMPLE_SITE = 'ihr-betrieb.de';
+/**
+ * The example's address, shown on the stage for every run. Clearly made up, under
+ * the reserved top level domain .example (RFC 2606), so it can never belong to a
+ * real firm or read as the visitor's own site.
+ */
+export const EXAMPLE_SITE = 'muster-sanitaer.example';
 
 /** A site host is cut after this many characters. */
 export const MAX_SITE_LENGTH = 60;

@@ -13,7 +13,7 @@ describe('parseCheckInput', () => {
     });
 
     it('treats a field with only spaces as empty', () => {
-      expect(parseCheckInput('   \t  ')).toEqual({ kind: 'example', site: 'ihr-betrieb.de' });
+      expect(parseCheckInput('   \t  ')).toEqual({ kind: 'example', site: 'muster-sanitaer.example' });
     });
   });
 

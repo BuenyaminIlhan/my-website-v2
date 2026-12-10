@@ -4,7 +4,7 @@ export const checkDe: CheckText = {
   frame: {
     brand: 'softlyx',
     live: 'live',
-    title: 'Ihr eigener Assistent in einer Minute',
+    title: 'Ein Assistent in einer Minute, am Beispiel gezeigt',
     intro:
       'Ein kurzes Beispiel zeigt, worauf Softlyx bei einer Website achtet: wie schnell sie lädt, wie gut ' +
       'Google sie findet und wo Anfragen verloren gehen. Am Ende wartet ein kleiner Assistent, den Sie ausprobieren können.',

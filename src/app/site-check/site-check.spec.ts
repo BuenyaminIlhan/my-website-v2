@@ -158,7 +158,7 @@ describe('SiteCheck', () => {
 
     it('starts with the example site from an empty field', () => {
       click('button[type="submit"]');
-      expect(flow.input()).toEqual({ kind: 'example', site: 'ihr-betrieb.de' });
+      expect(flow.input()).toEqual({ kind: 'example', site: 'muster-sanitaer.example' });
     });
 
     it('shows an error for unusable input, keeps the focus in the field and does not start', () => {

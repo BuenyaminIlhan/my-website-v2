@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { SiteCheck } from './site-check';
 import { CHECK_REDUCED_MOTION } from './check-flow';
 import { CHECK_TIMELINE } from './check-timeline';
+import { EXAMPLE_SITE } from './check-input';
 import { LangService } from '../services/lang.service';
 import { host } from '../../testing/fixture';
 
@@ -76,6 +77,26 @@ describe('SiteCheck privacy', () => {
       expect(input?.id).not.toBe('');
       expect(q('label')?.getAttribute('for')).toBe(input?.id);
       expect(input?.getAttribute('autocomplete')).toBe('url');
+    });
+  });
+
+  describe.each([
+    ['de', 'Ein Assistent in einer Minute, am Beispiel gezeigt'],
+    ['en', 'An assistant in a minute, shown by example'],
+  ] as const)('honesty in %s', (lang, title) => {
+    beforeEach(() => render(lang));
+
+    it("promises an example, not an assistant of the visitor's own", () => {
+      expect(q('h2')?.textContent?.trim()).toBe(title);
+    });
+
+    it('shows a made up address under the reserved .example domain on the stage', () => {
+      click('button[type="submit"]');
+      vi.advanceTimersByTime(1000);
+      settle();
+      expect(EXAMPLE_SITE).toBe('muster-sanitaer.example');
+      expect(q('.check-wireframe__url')?.textContent?.trim()).toBe(EXAMPLE_SITE);
+      expect(q('.check-stage__log')?.textContent).toContain(EXAMPLE_SITE);
     });
   });
 

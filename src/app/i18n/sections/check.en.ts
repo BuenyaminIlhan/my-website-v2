@@ -99,7 +99,7 @@ export const checkEn: CheckText = {
   frame: {
     brand: 'softlyx',
     live: 'live',
-    title: 'Your own assistant in a minute',
+    title: 'An assistant in a minute, shown by example',
     intro:
       'A short example shows what Softlyx looks at on a website: how quickly it loads, how easily ' +
       'Google finds it and where enquiries slip away. At the end, a small assistant is waiting for you to try out.',

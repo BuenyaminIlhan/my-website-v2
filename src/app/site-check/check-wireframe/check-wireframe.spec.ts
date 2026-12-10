@@ -35,7 +35,7 @@ describe('CheckWireframe', () => {
   const render = (inputs: Record<string, unknown> = {}) => {
     TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: () => reducedMotion }] });
     fixture = TestBed.createComponent(CheckWireframe);
-    fixture.componentRef.setInput('address', 'ihr-betrieb.de');
+    fixture.componentRef.setInput('address', 'muster-sanitaer.example');
     Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
     TestBed.tick();
     el = host(fixture);
@@ -72,7 +72,7 @@ describe('CheckWireframe', () => {
   it('places the four spots and shows the address it is given', () => {
     render();
     expect(spots().map(spot => spot.getAttribute('width'))).toEqual(WIRE_SPOTS.map(spot => String(spot.width)));
-    expect(el.querySelector('.check-wireframe__url')?.textContent?.trim()).toBe('ihr-betrieb.de');
+    expect(el.querySelector('.check-wireframe__url')?.textContent?.trim()).toBe('muster-sanitaer.example');
   });
 
   it('is hidden from assistive tech and holds nothing focusable', () => {
