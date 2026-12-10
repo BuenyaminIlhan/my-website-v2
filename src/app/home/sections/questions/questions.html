@@ -1,0 +1,23 @@
+<section class="sx-section" id="faq" aria-labelledby="h-faq">
+  <div class="sx-wrap faq">
+    <div class="faq__lead" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().eyebrowNumber }}</span><span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+      </p>
+      <h2 class="sx-h2 faq__heading" id="h-faq">{{ text().heading }}</h2>
+    </div>
+    <div class="faq__list" [sxReveal]="1">
+      @for (item of text().items; track item.question; let i = $index) {
+        <details class="fq" [attr.open]="i === 0 ? '' : null">
+          <summary class="fq__sum">
+            <h3 class="fq__q">{{ item.question }}</h3>
+            <span class="fq__pm" aria-hidden="true"></span>
+          </summary>&ngsp;
+          <div class="fq__a">
+            <p>{{ item.answer }}</p>
+          </div>
+        </details>
+      }
+    </div>
+  </div>
+</section>
