@@ -1,60 +1,37 @@
 @use '../../styles/breakpoints' as bp;
 @use '../../styles/page-parts' as parts;
 
-/* Shared look of the relaunch: sx-* classes, --sx-* tokens and the page parts. Only what
-   this page needs on top of them lives here. Static page: the only motion is the reveal. */
+/* Shared look of the relaunch: sx-* classes and --sx-* tokens. The parts this page
+   shares with the other pages below the home page (sp-*) come from
+   styles/_page-parts.scss; sw-* is what this page alone needs. Static page: the only
+   motion is the shared reveal. */
 
-.sw-head { @include parts.page-head; }
-.sw-head__title { @include parts.page-title; }
-.sw-head__lead { max-width: 36em; margin: 28px 0 0; }
-.sw-cta { @include parts.actions; }
-.sw-text { @include parts.text; }
+/* ── Shared parts ── */
+.sp-head { @include parts.page-head; }
+.sp-head__title { @include parts.page-title; }
+.sp-head__lead { @include parts.page-lead; }
+.sp-cta { @include parts.actions; }
+.sp-text { @include parts.text; }
+.sp-grid { @include parts.grid(2); }
+.sp-row { @include parts.row; }
+@include parts.card('.sp-card');
+@include parts.steps('.sp-steps');
+.sp-split { @include parts.split; }
+.sp-split__heading { @include parts.split-heading; }
+@include parts.questions('.sp-q');
+.sp-close__heading { @include parts.close-heading; }
 
-.sw-cards,
-.sw-steps,
-.sw-refs__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sw-cards,
-.sw-steps {
-  display: grid;
-  gap: 20px;
-
-  > li { min-width: 0; }
-
-  @include bp.up(sm) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* Five cards: three over two on wide screens; four steps side by side. */
+/* ── Building blocks: five cards, three columns on wide screens ── */
 .sw-cards {
   @include bp.up(lg) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.sw-steps {
-  @include bp.up(lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-/* ── Cards: the link sits at the bottom, so the links of a row line up ── */
+/* A card whose link sits at the bottom, so the links of a row line up. */
 .sw-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(24px, 2.6vw, 34px);
-  border: 1px solid var(--sx-line);
-  border-radius: var(--sx-radius-lg);
-  background: var(--sx-surface);
 }
-
-.sw-card__num {
-  font-size: 11px;
-  letter-spacing: .12em;
-  color: var(--sx-muted);
-}
-
-.sw-card__title { margin: 14px 0 10px; }
 
 .sw-card__link { margin-top: auto; padding-top: 14px; }
 
@@ -76,6 +53,7 @@
 }
 
 .sw-refs__list {
+  @include parts.list;
   display: flex;
   flex-wrap: wrap;
   gap: 10px 32px;
@@ -89,41 +67,10 @@
   color: var(--sx-text);
 }
 
-/* ── Steps: hairline on top, text below ── */
-.sw-step {
-  padding-top: 24px;
-  border-top: 1px solid var(--sx-line);
+/* ── How a project runs: four steps side by side on wide screens ── */
+.sw-steps {
+  @include bp.up(lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-.sw-step__num {
-  margin: 0;
-  font-size: var(--sx-fs-eyebrow);
-  letter-spacing: .08em;
-  color: var(--sx-amber);
-}
-
-.sw-step__title { margin: 14px 0 0; }
-
-.sw-step__sub {
-  margin: 6px 0 14px;
-  font-size: 12px;
-  letter-spacing: .06em;
-  color: var(--sx-muted);
-}
-
-/* The text link of a step (the digital check), as on the home page. */
-.sw-step__link { margin-top: 6px; }
-
-/* ── Assistants and questions: heading left, content right from 900px ── */
-.sw-split { @include parts.split; }
-.sw-split__heading { margin: 22px 0 0; }
-
+/* ── Assistants: paragraphs and a link on the right of the split ── */
 .sw-assist__p { max-width: 36em; margin: 0 0 20px; }
-
-@include parts.questions('.sw-q');
-
-/* ── Contact ── */
-.sw-close__heading {
-  max-width: 14em;
-  margin: 24px 0 0;
-}

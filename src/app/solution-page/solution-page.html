@@ -20,11 +20,11 @@
       <h2 class="sx-h2" id="h-alltag">{{ text().problem.heading }}</h2>
       <p class="sx-lead">{{ text().problem.lead }}</p>
     </div>
-    <ol class="sp-day">
+    <ol class="sol-day">
       @for (moment of text().problem.moments; track moment.time; let i = $index) {
         <li [sxReveal]="i">
-          <p class="sx-mono sp-day__time">{{ moment.time }}</p>&ngsp;
-          <p class="sp-day__text">{{ moment.text }}</p>
+          <p class="sx-mono sol-day__time">{{ moment.time }}</p>&ngsp;
+          <p class="sol-day__text">{{ moment.text }}</p>
         </li>
       }
     </ol>
@@ -61,7 +61,7 @@
       </p>
       <h2 class="sx-h2" id="h-ablauf">{{ text().steps.heading }}</h2>
     </div>
-    <ol class="sp-steps">
+    <ol class="sol-steps">
       @for (step of text().steps.items; track step.number; let i = $index) {
         <li class="sp-row" [sxReveal]="i">
           <p class="sx-mono sp-steps__num">{{ step.number }}</p>&ngsp;
@@ -93,8 +93,8 @@
         </li>
       }
     </ul>
-    <p class="sp-example" sxReveal>
-      <span class="sx-mono sp-example__label">{{ text().benefits.example.label }}</span>&ngsp;{{ text().benefits.example.text }}
+    <p class="sol-example" sxReveal>
+      <span class="sx-mono sol-example__label">{{ text().benefits.example.label }}</span>&ngsp;{{ text().benefits.example.text }}
     </p>
   </div>
 </section>
@@ -110,7 +110,7 @@
         <p class="sx-lead">{{ text().demo.lead }}</p>
       </div>
       <!-- The demo itself (SPEC, slice 4) goes here. -->
-      <div class="sp-demo" data-demo-slot></div>
+      <div class="sol-demo" data-demo-slot></div>
     </div>
   </section>
 }
@@ -142,7 +142,7 @@
       </p>
       <h2 class="sx-h2 sp-split__heading" id="h-fragen">{{ text().questions.heading }}</h2>
     </div>
-    <div class="sp-rows" sxReveal="1">
+    <div sxReveal="1">
       <!-- The first answer starts open, as on the home page. -->
       @for (item of text().questions.items; track item.question; let first = $first) {
         <details class="sp-q" [attr.open]="first ? '' : null">

@@ -1,47 +1,54 @@
-@use '../../styles/breakpoints' as bp;
-@use '../shared/sub-page';
+@use '../../styles/page-parts' as parts;
 
-/* Shared look of the relaunch: sx-* classes and --sx-* tokens; the look this page
-   shares with the other pages below the home page comes from shared/_sub-page.scss.
-   Only what a solution page alone needs lives here. Static page: the only motion is
-   the shared reveal. */
+/* Shared look of the relaunch: sx-* classes and --sx-* tokens. The parts this page
+   shares with the other pages below the home page (sp-*) come from
+   styles/_page-parts.scss; sol-* is what a solution page alone needs. Static page:
+   the only motion is the shared reveal. */
+
+/* ── Shared parts ── */
+.sp-head { @include parts.page-head; }
+.sp-head__title { @include parts.page-title; }
+.sp-head__lead { @include parts.page-lead; }
+.sp-cta { @include parts.actions; }
+.sp-text { @include parts.text; }
+.sp-grid { @include parts.grid(2); }
+.sp-row { @include parts.row; }
+.sp-row__title { @include parts.row-title; }
+.sp-note { @include parts.note; }
+@include parts.card('.sp-card');
+@include parts.steps('.sp-steps');
+.sp-split { @include parts.split; }
+.sp-split__heading { @include parts.split-heading; }
+.sp-rows { @include parts.rows; }
+@include parts.questions('.sp-q');
+.sp-close__heading { @include parts.close-heading; }
 
 /* ── Problem: moments of a day, then what it costs (an .sp-note) ── */
-.sp-day {
-  display: grid;
-  gap: 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.sol-day {
+  @include parts.grid(3);
 
-  @include bp.up(sm) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-  > li {
-    min-width: 0;
-    padding-top: 24px;
-    border-top: 1px solid var(--sx-line);
-  }
+  > li { @include parts.row; }
 }
 
-.sp-day__time {
+.sol-day__time {
   margin: 0;
   font-size: var(--sx-fs-eyebrow);
   letter-spacing: .08em;
   color: var(--sx-amber);
 }
 
-.sp-day__text {
+.sol-day__text {
   margin: 12px 0 0;
   font-size: var(--sx-fs-body);
   line-height: 1.6;
   color: var(--sx-text);
 }
 
-/* ── Steps: the text link of a step (the first one leads to the digital check) ── */
-.sp-steps__link { margin-top: 6px; }
+/* ── How it starts: three steps side by side ── */
+.sol-steps { @include parts.grid(3); }
 
 /* ── Benefits: the example calculation ── */
-.sp-example {
+.sol-example {
   max-width: 46em;
   margin: 48px 0 0;
   padding: 24px clamp(20px, 2.6vw, 32px);
@@ -53,7 +60,7 @@
   color: var(--sx-soft);
 }
 
-.sp-example__label {
+.sol-example__label {
   display: block;
   margin-bottom: 10px;
   font-size: 11px;
@@ -63,7 +70,7 @@
 }
 
 /* ── Demo (only while features.demos is on) ── */
-.sp-demo {
+.sol-demo {
   min-height: 320px;
   border: 1px solid var(--sx-line);
   border-radius: var(--sx-radius-lg);

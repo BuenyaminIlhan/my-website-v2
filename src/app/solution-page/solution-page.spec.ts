@@ -150,7 +150,7 @@ describe('SolutionPage', () => {
       const step = el.querySelector('#ablauf li');
       const first = t.steps.items[0];
       expect(said(step)).toBe(`${first.number} ${first.title} ${first.sub} ${first.body} ${first.link?.label}`);
-      expect(said(el.querySelector('.sp-example'))).toBe(`${t.benefits.example.label} ${t.benefits.example.text}`);
+      expect(said(el.querySelector('.sol-example'))).toBe(`${t.benefits.example.label} ${t.benefits.example.text}`);
       expect(said(el.querySelector('#alltag li'))).toBe(`${t.problem.moments[0].time} ${t.problem.moments[0].text}`);
     });
 
