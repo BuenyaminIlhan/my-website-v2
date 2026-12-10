@@ -3,6 +3,9 @@
     <div class="ftr-id">
       <p class="ftr-line"><span class="wm">softlyx<span class="caret" aria-hidden="true">_</span></span>&ngsp;{{ text().footer.tagline }}</p>
       <p class="ftr-line">{{ text().footer.noTracking }}</p>
+      <button class="motion-btn" type="button" (click)="motion.toggle()">
+        {{ motion.paused() ? text().footer.resumeMotion : text().footer.pauseMotion }}
+      </button>
     </div>
 
     @for (group of visibleGroups(); track group.id) {

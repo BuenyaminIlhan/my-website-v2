@@ -6,6 +6,7 @@ import { sectionText } from '../../i18n/sections/section-text';
 import { shellDe } from '../../i18n/sections/shell.de';
 import { shellEn } from '../../i18n/sections/shell.en';
 import { PageKey, REFERENCES_PAGE_KEY, SOFTWARE_PAGE_KEY } from '../../i18n/route-map';
+import { MotionPause } from '../../motion/motion-pause';
 
 /** One page link of the footer; `path` is an in-app path. */
 interface FooterLink {
@@ -21,9 +22,15 @@ interface FooterGroup {
 }
 
 /**
- * Footer of the new look: wordmark, one calm line, the privacy note and every page
- * link of the current footer, grouped. Page links only; contact lives in the
- * contact section, so no mail address and no profiles on other platforms here.
+ * Footer of the new look: wordmark, one calm line, the privacy note, the switch that
+ * pauses all motion on the site, and every page link of the current footer, grouped.
+ * Page links only; contact lives in the contact section, so no mail address and no
+ * profiles on other platforms here.
+ *
+ * The motion switch is one button whose label says what a press does ("pause" or
+ * "resume"), without aria-pressed. It stays when the system already reduces motion:
+ * hiding it after hydration would change the footer under the visitor, and the
+ * system setting can change while the page is open.
  */
 @Component({
   selector: 'app-site-footer',
@@ -34,6 +41,7 @@ interface FooterGroup {
 })
 export class SiteFooter {
   private readonly lang = inject(LangService);
+  protected readonly motion = inject(MotionPause);
 
   readonly text = sectionText({ de: shellDe, en: shellEn });
 

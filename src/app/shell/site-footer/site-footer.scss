@@ -37,6 +37,34 @@
 
 .caret { color: var(--sx-amber); }
 
+/* The switch that pauses all motion on the site: as tall as the footer links, a quiet
+   outline so it reads as a control and not as one more link. */
+.motion-btn {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--sx-space-5);
+  border: 1px solid var(--sx-line-2);
+  border-radius: var(--sx-radius-pill);
+  background: transparent;
+  color: var(--sx-soft);
+  font: inherit;
+  cursor: pointer;
+  transition: color .3s var(--sx-ease), border-color .3s var(--sx-ease);
+
+  &:hover {
+    color: var(--sx-amber-hi);
+    border-color: var(--sx-amber-hi);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 3px;
+  }
+}
+
 .geo {
   margin: 0 0 var(--sx-space-2);
   font: 500 11px / 1.4 var(--sx-font-mono);

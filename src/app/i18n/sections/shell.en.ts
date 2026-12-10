@@ -24,5 +24,7 @@ export const shellEn: ShellText = {
     guide: 'Guide',
     references: 'Projects',
     turkishSite: 'Türkçe',
+    pauseMotion: 'Pause motion',
+    resumeMotion: 'Resume motion',
   },
 };

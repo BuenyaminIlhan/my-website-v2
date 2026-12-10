@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SiteFooter } from './site-footer';
@@ -9,6 +9,8 @@ import { shellEn } from '../../i18n/sections/shell.en';
 import { SITE_CONFIG } from '../../config/site.config';
 import { host } from '../../../testing/fixture';
 import { namesOwner } from '../../../testing/owner-name';
+import { compiledCss } from '../../../testing/compiled-css';
+import { MOTION_ATTRIBUTE, MotionPause } from '../../motion/motion-pause';
 
 describe('SiteFooter', () => {
   let fixture: ComponentFixture<SiteFooter>;
@@ -27,6 +29,8 @@ describe('SiteFooter', () => {
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
+
+  afterEach(() => document.documentElement.removeAttribute(MOTION_ATTRIBUTE));
 
   describe.each([
     ['de', shellDe],
@@ -75,6 +79,82 @@ describe('SiteFooter', () => {
       expect(link.getAttribute('hreflang')).toBe('tr');
       expect(link.getAttribute('lang')).toBe('tr');
       expect(link.textContent?.trim()).toBe(texts.footer.turkishSite);
+    });
+  });
+
+  describe.each([
+    ['de', shellDe],
+    ['en', shellEn],
+  ] as const)('motion switch in %s', (lang, texts) => {
+    const button = () => el().querySelector<HTMLButtonElement>('button.motion-btn') as HTMLButtonElement;
+    const press = () => {
+      button().click();
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => create(lang));
+
+    it('is a real button named by its visible text', () => {
+      expect(button()).not.toBeNull();
+      expect(button().getAttribute('type')).toBe('button');
+      expect(button().textContent?.trim()).toBe(texts.footer.pauseMotion);
+      expect(button().hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('pauses motion for the whole site and says what a second press does', () => {
+      press();
+      expect(TestBed.inject(MotionPause).paused()).toBe(true);
+      expect(document.documentElement.getAttribute(MOTION_ATTRIBUTE)).toBe('paused');
+      expect(button().textContent?.trim()).toBe(texts.footer.resumeMotion);
+      press();
+      expect(TestBed.inject(MotionPause).paused()).toBe(false);
+      expect(document.documentElement.hasAttribute(MOTION_ATTRIBUTE)).toBe(false);
+      expect(button().textContent?.trim()).toBe(texts.footer.pauseMotion);
+    });
+
+    it('uses the changing label alone, without aria-pressed', () => {
+      expect(button().hasAttribute('aria-pressed')).toBe(false);
+      press();
+      expect(button().hasAttribute('aria-pressed')).toBe(false);
+    });
+
+    it('shows the paused state when the switch was set on another page', () => {
+      fixture.destroy();
+      TestBed.inject(MotionPause).toggle();
+      create(lang);
+      expect(button().textContent?.trim()).toBe(texts.footer.resumeMotion);
+    });
+  });
+
+  it('words the switch plainly in both languages', () => {
+    expect(shellDe.footer.pauseMotion).toBe('Bewegung anhalten');
+    expect(shellDe.footer.resumeMotion).toBe('Bewegung fortsetzen');
+    expect(shellEn.footer.pauseMotion).toBe('Pause motion');
+    expect(shellEn.footer.resumeMotion).toBe('Resume motion');
+  });
+
+  describe('motion switch styles', () => {
+    const css = compiledCss('src/app/shell/site-footer/site-footer.scss');
+    const rule = (selector: string) => {
+      const start = css.indexOf(`${selector}{`);
+      return start < 0 ? '' : css.slice(start, css.indexOf('}', start));
+    };
+
+    it('is at least 24 by 24 px and takes the height of the footer links', () => {
+      expect(rule('.motion-btn')).toContain('min-height:44px');
+      expect(rule('.motion-btn')).toContain('min-width:44px');
+    });
+
+    it('shows the same focus ring as the footer links', () => {
+      expect(rule('.motion-btn:focus-visible')).toContain('outline:2px solid var(--sx-amber)');
+      expect(rule('.motion-btn:focus-visible')).toContain('outline-offset:3px');
+    });
+
+    it('takes its colours from the --sx tokens', () => {
+      const colours = [...rule('.motion-btn').matchAll(/(?:color|border|background)[\w-]*:([^;]+)/g)].map(m => m[1]);
+      expect(colours.length).toBeGreaterThan(0);
+      // Sass writes `transparent` as rgba(0,0,0,0) when compressing.
+      for (const value of colours) expect(value).toMatch(/^(?:var\(--sx-[\w-]+\)|rgba\(0,0,0,0\)|1px solid var\(--sx-[\w-]+\))$/);
     });
   });
 

@@ -24,6 +24,9 @@ export interface ShellText {
     /** The page with all references, first in the "more" group. */
     references: string;
     turkishSite: string;
+    /** The switch that stops all motion on the site; it says what a press does. */
+    pauseMotion: string;
+    resumeMotion: string;
   };
 }
 
@@ -50,5 +53,7 @@ export const shellDe: ShellText = {
     guide: 'Ratgeber',
     references: 'Referenzen',
     turkishSite: 'Türkçe',
+    pauseMotion: 'Bewegung anhalten',
+    resumeMotion: 'Bewegung fortsetzen',
   },
 };
