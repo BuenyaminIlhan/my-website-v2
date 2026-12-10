@@ -28,6 +28,57 @@ const rule = (css: string, selector: string): string | undefined => {
   return start < 0 ? undefined : css.slice(start, css.indexOf('}', start) + 1);
 };
 
+/**
+ * Every rule of a page stylesheet whose selector names a shared sp- class and that
+ * does more than hand the whole block to one mixin of the parts file. Reads the
+ * source without comments and takes every selector before a brace, so a state
+ * (:hover), an indented or nested rule and a list of selectors count as well.
+ */
+function handWrittenSharedRules(scss: string): string[] {
+  const code = scss.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1');
+  const found: string[] = [];
+  for (const match of code.matchAll(/([^;{}]+)\{/g)) {
+    const selector = match[1].trim();
+    if (!/\.sp-[\w-]/.test(selector)) continue;
+    const start = (match.index ?? 0) + match[0].length;
+    const body = code.slice(start, code.indexOf('}', start));
+    const delegated = /^\.sp-[\w-]+$/.test(selector) && /^\s*@include parts\.[\w-]+(\([^)]*\))?;\s*$/.test(body);
+    if (!delegated) found.push(selector.replace(/\s+/g, ' '));
+  }
+  return found;
+}
+
+describe('the check for hand-written shared rules', () => {
+  it('finds a state, an indented or nested rule and a list of selectors', () => {
+    const sample = [
+      '.sp-card:hover { color: red; }',
+      '  .sp-row { margin: 0; }',
+      '.sol-moments {',
+      '  &.sp-note { padding: 0; }',
+      '}',
+      '.sol-x, .sp-q__sum { gap: 0; }',
+      '.sp-a,',
+      '.sp-b { @include parts.row; }',
+      '.sp-text { @include parts.text; color: red; }',
+    ].join('\n');
+    expect(handWrittenSharedRules(sample)).toEqual([
+      '.sp-card:hover', '.sp-row', '&.sp-note', '.sol-x, .sp-q__sum', '.sp-a, .sp-b', '.sp-text',
+    ]);
+  });
+
+  it('lets a whole block handed to one mixin pass, and comments and mixin arguments with it', () => {
+    const sample = [
+      '/* The shared parts (.sp-card { }) come from the parts file. */',
+      '// .sp-row { margin: 0; }',
+      '.sp-row { @include parts.row; }',
+      '.sp-grid { @include parts.grid(2); }',
+      "@include parts.card('.sp-card');",
+      '.sol-steps { @include parts.grid(3); }',
+    ].join('\n');
+    expect(handWrittenSharedRules(sample)).toEqual([]);
+  });
+});
+
 describe('shared parts of the sub-pages', () => {
   it('live in styles/_page-parts.scss only; the old copy is gone', () => {
     expect(fs.existsSync(`${node.cwd()}/src/app/shared/_sub-page.scss`)).toBe(false);
@@ -35,10 +86,7 @@ describe('shared parts of the sub-pages', () => {
   });
 
   it.each(PAGES)('%s writes no shared sp- rule by hand', page => {
-    const handWritten = source(page)
-      .split('\n')
-      .filter(line => /^\.sp-[\w-]+\s*\{/.test(line) && !line.includes('@include parts.'));
-    expect(handWritten).toEqual([]);
+    expect(handWrittenSharedRules(source(page))).toEqual([]);
   });
 
   it('gives cards, rows, steps and questions the same rules on every page', () => {
