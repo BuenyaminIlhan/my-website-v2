@@ -65,6 +65,7 @@ const ROUTES = [
      and every extra route adds about four minutes to a full run. */
   { path: '/anfrage-assistent' },
   { path: '/buero-assistent' },
+  { path: '/wissens-assistent' },
   { path: '/digital-check' },
   { path: '/software-und-apps' },
 ];

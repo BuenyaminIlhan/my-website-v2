@@ -5,6 +5,8 @@ import { solutionEnquiryDe } from '../app/i18n/sections/solution-enquiry.de';
 import { solutionEnquiryEn } from '../app/i18n/sections/solution-enquiry.en';
 import { solutionOfficeDe } from '../app/i18n/sections/solution-office.de';
 import { solutionOfficeEn } from '../app/i18n/sections/solution-office.en';
+import { solutionKnowledgeDe } from '../app/i18n/sections/solution-knowledge.de';
+import { solutionKnowledgeEn } from '../app/i18n/sections/solution-knowledge.en';
 
 /** One solution page as the specs see it: written out here, not read from the code under test. */
 export interface SolutionPageCase {
@@ -28,6 +30,12 @@ export const SOLUTION_PAGE_CASES: readonly SolutionPageCase[] = [
     slugs: { de: 'buero-assistent', en: 'office-assistant' },
     texts: { de: solutionOfficeDe, en: solutionOfficeEn },
     file: 'solution-office',
+  },
+  {
+    key: 'wissens-assistent',
+    slugs: { de: 'wissens-assistent', en: 'knowledge-assistant' },
+    texts: { de: solutionKnowledgeDe, en: solutionKnowledgeEn },
+    file: 'solution-knowledge',
   },
 ];
 

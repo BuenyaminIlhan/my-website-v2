@@ -38,6 +38,7 @@ describe('HomeSolutions', () => {
   ] as const)('in %s', (lang, text, eyebrow, exampleLabel) => {
     const enquiryPage = lang === 'de' ? '/anfrage-assistent' : '/en/enquiry-assistant';
     const officePage = lang === 'de' ? '/buero-assistent' : '/en/office-assistant';
+    const knowledgePage = lang === 'de' ? '/wissens-assistent' : '/en/knowledge-assistant';
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });
 
@@ -62,11 +63,11 @@ describe('HomeSolutions', () => {
       });
     });
 
-    it('links the enquiry and the office card to their pages, below the example, and leaves the third without a link', () => {
+    it('links every card to the page of its solution, below the example', () => {
       const cards = Array.from(el.querySelectorAll('ul.cards .card'));
       const links = cards.map(card => Array.from(card.querySelectorAll('a, button, [tabindex]')));
-      expect(links.map(l => l.length)).toEqual([1, 1, 0]);
-      [enquiryPage, officePage].forEach((page, i) => {
+      expect(links.map(l => l.length)).toEqual([1, 1, 1]);
+      [enquiryPage, officePage, knowledgePage].forEach((page, i) => {
         const link = links[i][0] as HTMLAnchorElement;
         expect(link.getAttribute('href')).toBe(page);
         expect(link.textContent?.trim()).toBe(text.cards[i].link?.label);
@@ -74,7 +75,7 @@ describe('HomeSolutions', () => {
         expect(link.previousElementSibling?.matches('.card__example')).toBe(true);
       });
       expect(text.cards[1].link?.label).toBe(lang === 'de' ? 'Mehr zum Büro-Assistenten' : 'More about the office assistant');
-      expect(text.cards[2].link).toBeUndefined();
+      expect(text.cards[2].link?.label).toBe(lang === 'de' ? 'Mehr zum Wissens-Assistenten' : 'More about the knowledge assistant');
     });
 
     it('shows the voice note example after the cards, inside the section', () => {

@@ -2,7 +2,8 @@ import { Route, Routes } from '@angular/router';
 import { Lang } from './i18n/translations';
 import { langGuard } from './i18n/lang.guard';
 import {
-  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, SOFTWARE_PAGE_KEY, requiredSlug, slugFor,
+  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, SOFTWARE_PAGE_KEY,
+  requiredSlug, slugFor,
 } from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
 
@@ -43,7 +44,7 @@ function pageRoute(key: PageKey, lang: Lang, load: NonNullable<Route['loadCompon
  * The texts are registered in solution-page.ts; this list only says which keys get a
  * route, so the template stays out of the main bundle.
  */
-const SOLUTION_KEYS = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY] as const;
+const SOLUTION_KEYS = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY] as const;
 
 const loadSolutionPage = () => import('./solution-page/solution-page').then(m => m.SolutionPage);
 const loadDigitalCheckPage = () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage);

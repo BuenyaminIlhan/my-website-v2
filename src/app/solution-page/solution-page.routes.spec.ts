@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Route } from '@angular/router';
 import { SOLUTION_TEXTS, SolutionPage } from './solution-page';
 import { routes } from '../app.routes';
-import { ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, isNoindex, pagePathFor, urlPathsFor } from '../i18n/route-map';
+import { ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, isNoindex, pagePathFor, urlPathsFor } from '../i18n/route-map';
 import { Lang } from '../i18n/translations';
 import routesJson from '../i18n/routes.json';
 import { SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS } from '../../testing/solution-pages';
@@ -42,6 +42,7 @@ describe('solution page routes', () => {
   it('names the keys code links to by constant', () => {
     expect(ENQUIRY_ASSISTANT_KEY).toBe('anfrage-assistent');
     expect(OFFICE_ASSISTANT_KEY).toBe('buero-assistent');
+    expect(KNOWLEDGE_ASSISTANT_KEY).toBe('wissens-assistent');
   });
 });
 

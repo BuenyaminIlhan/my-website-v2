@@ -61,6 +61,7 @@ export const solutionsEn: SolutionsText = {
         'Which tiles did the Schmitz family choose? How was the warranty handled on the last job? Your team asks, ' +
         'and the software answers from your own records.',
       example: 'Even when the colleague who knew is away on holiday.',
+      link: { page: 'wissens-assistent', label: 'More about the knowledge assistant' },
     },
   ],
 };

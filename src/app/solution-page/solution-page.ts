@@ -6,7 +6,7 @@ import { SeoService } from '../services/seo.service';
 import { InquiryService } from '../services/inquiry.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { Lang, ProjectTypeKey } from '../i18n/translations';
-import { ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, urlPathsFor } from '../i18n/route-map';
+import { ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, urlPathsFor } from '../i18n/route-map';
 import { newHomePath } from '../i18n/new-home';
 import { buildServiceGraph } from '../i18n/jsonld';
 import { whatsappLink } from '../site-check/check-handoff/check-handoff';
@@ -15,6 +15,8 @@ import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
 import { solutionEnquiryEn } from '../i18n/sections/solution-enquiry.en';
 import { solutionOfficeDe } from '../i18n/sections/solution-office.de';
 import { solutionOfficeEn } from '../i18n/sections/solution-office.en';
+import { solutionKnowledgeDe } from '../i18n/sections/solution-knowledge.de';
+import { solutionKnowledgeEn } from '../i18n/sections/solution-knowledge.en';
 
 // The contract of a solution page. Every solution writes one object of this shape per
 // language (i18n/sections/solution-<name>.de.ts and .en.ts); the page renders it in a
@@ -110,6 +112,7 @@ export const SOLUTION_DEMOS = new InjectionToken<boolean>('SOLUTION_DEMOS', {
 export const SOLUTION_TEXTS: Partial<Record<PageKey, Record<Lang, SolutionPageText>>> = {
   [ENQUIRY_ASSISTANT_KEY]: { de: solutionEnquiryDe, en: solutionEnquiryEn },
   [OFFICE_ASSISTANT_KEY]: { de: solutionOfficeDe, en: solutionOfficeEn },
+  [KNOWLEDGE_ASSISTANT_KEY]: { de: solutionKnowledgeDe, en: solutionKnowledgeEn },
 };
 
 /** The kind of project the enquiry form starts with when a visitor comes from here. */

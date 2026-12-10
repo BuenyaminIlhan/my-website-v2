@@ -37,6 +37,7 @@ export const solutionsDe: SolutionsText = {
         'Welche Fliese lag bei Familie Schmitz? Wie war das mit der Gewährleistung beim letzten Auftrag? Ihr Team ' +
         'fragt, die Software antwortet aus Ihren eigenen Unterlagen.',
       example: 'Auch dann, wenn der Kollege, der es wusste, gerade im Urlaub ist.',
+      link: { page: 'wissens-assistent', label: 'Mehr zum Wissens-Assistenten' },
     },
   ],
 };

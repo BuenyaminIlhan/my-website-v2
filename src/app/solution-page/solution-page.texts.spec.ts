@@ -11,6 +11,8 @@ import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
 import { solutionEnquiryEn } from '../i18n/sections/solution-enquiry.en';
 import { solutionOfficeDe } from '../i18n/sections/solution-office.de';
 import { solutionOfficeEn } from '../i18n/sections/solution-office.en';
+import { solutionKnowledgeDe } from '../i18n/sections/solution-knowledge.de';
+import { solutionKnowledgeEn } from '../i18n/sections/solution-knowledge.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS, allTexts } from '../../testing/solution-pages';
 
@@ -133,12 +135,29 @@ describe('what each solution page promises', () => {
     expect(allTexts(t).join(' ')).not.toMatch(lang === 'de' ? /(er|Assistent) (schickt|verschickt|sendet) (es |ihn |sie )?(selbst|ab)\b/ : /\bit (sends|emails)\b/);
   });
 
+  it.each([
+    ['de', solutionKnowledgeDe],
+    ['en', solutionKnowledgeEn],
+  ] as const)('the knowledge assistant answers from the records, names the source and promises no infallibility (%s)', (lang, t) => {
+    const shown = allTexts(t).join(' ');
+    expect(t.tasks.items.map(p => p.title)).toContain(lang === 'de' ? 'Er sagt, wo es steht' : 'It shows where the answer is');
+    expect(t.tasks.items.map(p => p.title)).toContain(lang === 'de' ? 'Er sagt, wenn er nichts findet' : 'It says when it finds nothing');
+    const wrong = t.questions.items.find(q => (lang === 'de' ? /irren/ : /wrong/).test(q.question));
+    expect(wrong?.answer).toMatch(lang === 'de' ? /^Ja,/ : /^Yes,/);
+    expect(shown).not.toMatch(lang === 'de' ? /fehlerfrei|immer richtig|nie falsch|garantiert/i : /error-free|always right|never wrong|guarantee/i);
+    // It answers the team itself, so the home page's promise about approval would be wrong here.
+    expect(shown).not.toMatch(lang === 'de' ? /nichts geht ohne/i : /nothing goes out without/i);
+    expect(t.safety.items[0].body).toMatch(lang === 'de' ? /freischalten/ : /give access to/);
+  });
+
   it('marks the one example calculation as an example and leaves it out where the concept names no figures', () => {
     expect(solutionEnquiryDe.benefits.example?.label).toMatch(/Rechenbeispiel/);
     expect(solutionEnquiryDe.benefits.example?.text).toMatch(/^Angenommen/);
     expect(solutionEnquiryEn.benefits.example?.label).toMatch(/example/i);
     expect(solutionEnquiryEn.benefits.example?.text).toMatch(/^Say /);
-    for (const t of [solutionOfficeDe, solutionOfficeEn]) expect(t.benefits.example).toBeUndefined();
+    for (const t of [solutionOfficeDe, solutionOfficeEn, solutionKnowledgeDe, solutionKnowledgeEn]) {
+      expect(t.benefits.example).toBeUndefined();
+    }
   });
 });
 
