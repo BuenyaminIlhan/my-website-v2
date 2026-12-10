@@ -61,4 +61,13 @@ describe('App header and footer', () => {
       expect(footers(host(fixture))).toEqual({ next: 1, current: false });
     }
   });
+
+  it.each(PAGES)('puts the help button next to the WhatsApp button, closed, at %s', path => {
+    const el = firstRender(path);
+    const panel = el.querySelector('app-help-panel');
+    expect(panel?.previousElementSibling?.tagName.toLowerCase()).toBe('app-whatsapp-button');
+    expect(panel?.querySelector('button.hp-fab')?.getAttribute('aria-expanded')).toBe('false');
+    expect(panel?.querySelector<HTMLElement>('#help-panel')?.hidden).toBe(true);
+    expect(panel?.querySelector('app-help-panel-content')).toBeNull();
+  });
 });

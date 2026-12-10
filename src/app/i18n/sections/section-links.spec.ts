@@ -22,6 +22,10 @@ import * as firstStepsDe from './first-steps.de';
 import * as firstStepsEn from './first-steps.en';
 import * as firstCallDe from './first-call.de';
 import * as firstCallEn from './first-call.en';
+import * as helpPanelButtonDe from './help-panel-button.de';
+import * as helpPanelButtonEn from './help-panel-button.en';
+import * as helpPanelDe from './help-panel.de';
+import * as helpPanelEn from './help-panel.en';
 import * as heroDe from './hero.de';
 import * as heroEn from './hero.en';
 import * as intakeDemoDe from './intake-demo.de';
@@ -92,6 +96,10 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'first-call.en.ts': firstCallEn,
   'first-steps.de.ts': firstStepsDe,
   'first-steps.en.ts': firstStepsEn,
+  'help-panel-button.de.ts': helpPanelButtonDe,
+  'help-panel-button.en.ts': helpPanelButtonEn,
+  'help-panel.de.ts': helpPanelDe,
+  'help-panel.en.ts': helpPanelEn,
   'hero.de.ts': heroDe,
   'hero.en.ts': heroEn,
   'intake-demo.de.ts': intakeDemoDe,

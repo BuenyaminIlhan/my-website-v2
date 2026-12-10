@@ -119,6 +119,8 @@ const HOME_PARTS = [
 const EVERY_PAGE_PARTS = [
   ['footer column', '.ftr-in > *', true],
   ['WhatsApp button', '.wa-fab', false],
+  /* Rendered on every page while SITE_CONFIG.features.helpPanel is on; switching that off needs `false` here. */
+  ['help button', '.hp-fab', true],
 ];
 
 /* Containers whose children must stay inside their content box. */
