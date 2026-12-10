@@ -12,15 +12,15 @@ import { namesOwner } from '../../../../testing/owner-name';
 describe('HomeContact', () => {
   const render = (lang: 'de' | 'en') => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     const fixture = TestBed.createComponent(HomeContact);
     fixture.detectChanges();
     return host(fixture);
   };
 
   describe.each([
-    ['de', contactDe, 'Kontakt', '/vorschau'],
-    ['en', contactEn, 'Contact', '/en/vorschau'],
+    ['de', contactDe, 'Kontakt', '/'],
+    ['en', contactEn, 'Contact', '/en'],
   ] as const)('in %s', (lang, text, eyebrow, path) => {
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });

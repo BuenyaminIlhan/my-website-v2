@@ -60,15 +60,19 @@ export class LangService {
     return '/' + p;
   }
 
-  /** Navigates to the equivalent page in another locale (falls back to that locale's home). */
-  switchTo(target: Lang) {
-    if (target === this.current()) return;
+  /** In-app path of the current page in a locale, or that locale's home where the page does not exist. */
+  pathIn(target: Lang): string {
     const ctx = this.routeCtx();
     let path: string | undefined;
     if (ctx?.articleId) path = blogArticleUrlPath(ctx.articleId, target);
     else if (ctx) path = urlPathFor(ctx.pageKey, target);
-    if (path === undefined) path = homePathFor(target);
-    void this.router.navigateByUrl('/' + path);
+    return '/' + (path ?? homePathFor(target));
+  }
+
+  /** Navigates to the equivalent page in another locale (falls back to that locale's home). */
+  switchTo(target: Lang) {
+    if (target === this.current()) return;
+    void this.router.navigateByUrl(this.pathIn(target));
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('lang', target);
     }

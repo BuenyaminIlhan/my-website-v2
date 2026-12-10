@@ -73,7 +73,7 @@ describe('HomeVoiceNote', () => {
         ...(platform ? [{ provide: PLATFORM_ID, useValue: platform }] : []),
       ],
     });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(HomeVoiceNote);
     fixture.detectChanges();
     return host(fixture);

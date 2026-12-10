@@ -1,26 +1,30 @@
-import { ChangeDetectionStrategy, Component, inject, effect, signal, OnDestroy } from '@angular/core';
-import { Hero } from '../hero/hero';
-import { Offerings } from '../offerings/offerings';
-import { Process } from '../process/process';
-import { Faq } from '../faq/faq';
-import { AboutMe } from '../about-me/about-me';
-import { Stats } from '../stats/stats';
-import { Skills } from '../skills/skills';
-import { Portfolio } from '../portfolio/portfolio';
-import { Reviews } from '../reviews/reviews';
-import { Testimonials } from '../testimonials/testimonials';
-import { Contact } from '../contact/contact';
-import { WebsiteCheck } from '../website-check/website-check';
+import { ChangeDetectionStrategy, Component, OnDestroy, effect, inject, signal } from '@angular/core';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
 import { urlPathsFor } from '../i18n/route-map';
 import { buildSiteGraph } from '../i18n/jsonld';
 import { SITE_CONFIG } from '../config/site.config';
+import { HomeHero } from './sections/hero/hero';
+import { HomeReferencesStrip } from './sections/references-strip/references-strip';
+import { HomeSolutions } from './sections/solutions/solutions';
+import { HomeSavingsCalc } from './sections/savings-calc/savings-calc';
+import { HomeFirstSteps } from './sections/first-steps/first-steps';
+import { HomeSafety } from './sections/safety/safety';
+import { HomeDeskSwitch } from './sections/desk-switch/desk-switch';
+import { HomeSoftware } from './sections/software/software';
+import { HomeAbout } from './sections/about/about';
+import { HomeQuestions } from './sections/questions/questions';
+import { HomeContact } from './sections/contact/contact';
 
+/**
+ * The home page at / and /en/: one component per section under ./sections, the one
+ * and only h1 in the hero. It also carries the site-wide structured data.
+ */
 @Component({
   selector: 'app-home',
-  imports: [Hero, Offerings, Process, AboutMe, Stats, Skills, Portfolio, Reviews, Testimonials, Faq, WebsiteCheck, Contact],
+  imports: [HomeHero, HomeReferencesStrip, HomeDeskSwitch, HomeSolutions, HomeSavingsCalc, HomeFirstSteps, HomeSafety, HomeSoftware, HomeAbout, HomeQuestions, HomeContact],
   templateUrl: './home.html',
+  styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home implements OnDestroy {

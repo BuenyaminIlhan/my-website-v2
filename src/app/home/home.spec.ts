@@ -2,13 +2,15 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
-import { HomeNext } from './home-next';
+import { Home } from './home';
 import { LangService } from '../services/lang.service';
 import { routes } from '../app.routes';
+import { SITE_CONFIG } from '../config/site.config';
+import { de } from '../i18n/de';
 import { host } from '../../testing/fixture';
 
-describe('HomeNext', () => {
-  let fixture: ComponentFixture<HomeNext>;
+describe('Home', () => {
+  let fixture: ComponentFixture<Home>;
   let document: Document;
 
   const robots = () => document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content;
@@ -19,8 +21,8 @@ describe('HomeNext', () => {
     const canonical = document.createElement('link');
     canonical.setAttribute('rel', 'canonical');
     document.head.appendChild(canonical);
-    TestBed.inject(LangService).applyRoute('de', 'vorschau');
-    fixture = TestBed.createComponent(HomeNext);
+    TestBed.inject(LangService).applyRoute('de', 'home');
+    fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
   });
 
@@ -28,9 +30,9 @@ describe('HomeNext', () => {
     document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"], meta').forEach(el => el.remove());
   });
 
-  it('renders the marked container with the hero and its single h1', () => {
+  it('renders the hero and its single h1, and none of the old sections', () => {
     const el = host(fixture);
-    expect(el.querySelector('[data-preview="home-next"]')).not.toBeNull();
+    expect(el.querySelector('app-hero, app-offerings, app-faq, app-contact')).toBeNull();
     expect(el.querySelector('app-home-hero section#top')).not.toBeNull();
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
@@ -105,37 +107,76 @@ describe('HomeNext', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
-  it('closes the page to search engines and points the canonical at its own address', () => {
-    expect(robots()).toBe('noindex, nofollow');
+  it('is open to search engines and points the canonical at the site root', () => {
+    expect(robots()).toBeUndefined();
     expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href)
-      .toBe('https://softlyx.de/vorschau/');
+      .toBe('https://softlyx.de/');
   });
 
-  it('lets the language switch move between the two preview addresses', () => {
+  it('keeps the language alternates and the Turkish site of the former home page', () => {
+    const alternates = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'))
+      .map(l => [l.getAttribute('hreflang'), l.getAttribute('href')]);
+    expect(alternates).toEqual([
+      ['de', 'https://softlyx.de/'],
+      ['en', 'https://softlyx.de/en/'],
+      ['tr', SITE_CONFIG.turkishSiteUrl],
+      ['x-default', 'https://softlyx.de/'],
+    ]);
+  });
+
+  it('sets the home title and description and carries the site graph', () => {
+    expect(document.title).toBe(de.meta.homeTitle);
+    expect(document.head.querySelector<HTMLMetaElement>('meta[name="description"]')?.content).toBe(de.meta.homeDesc);
+    expect(document.getElementById('page-jsonld')?.textContent).toContain('"ProfessionalService"');
+  });
+
+  it('lets the language switch move between the two home pages', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const lang = TestBed.inject(LangService);
 
     lang.switchTo('en');
-    expect(navigate).toHaveBeenLastCalledWith('/en/vorschau');
-    lang.applyRoute('en', 'vorschau');
+    expect(navigate).toHaveBeenLastCalledWith('/en');
+    lang.applyRoute('en', 'home');
     lang.switchTo('de');
-    expect(navigate).toHaveBeenLastCalledWith('/vorschau');
+    expect(navigate).toHaveBeenLastCalledWith('/');
   });
 });
 
-describe('preview routes', () => {
-  const previewRoutes = () => [
-    routes.find(r => r.path === 'vorschau'),
-    routes.find(r => r.path === 'en')?.children?.find(r => r.path === 'vorschau'),
+/**
+ * Service pages, guide articles and the 404 page link to the home page with #contact
+ * and #offers; the header and the hero use #kontakt. Each must exist exactly once.
+ */
+describe('Home jump targets', () => {
+  it.each(['de', 'en'] as const)('has contact, offers and kontakt exactly once in %s', lang => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.inject(LangService).applyRoute(lang, 'home');
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    const el = host(fixture);
+    for (const id of ['contact', 'offers', 'kontakt']) {
+      expect(el.querySelectorAll(`[id="${id}"]`).length, id).toBe(1);
+    }
+  });
+});
+
+describe('home routes', () => {
+  const homeRoutes = () => [
+    routes.find(r => r.path === ''),
+    routes.find(r => r.path === 'en')?.children?.find(r => r.path === ''),
   ];
 
-  it('exist in German and English with the language guard, and load HomeNext lazily', async () => {
-    const [de, en] = previewRoutes();
-    expect(de?.data).toMatchObject({ lang: 'de', pageKey: 'vorschau' });
-    expect(en?.data).toMatchObject({ lang: 'en', pageKey: 'vorschau' });
-    for (const route of [de, en]) {
+  it('exist in German and English with the language guard, and load the home page lazily', async () => {
+    const [deRoute, enRoute] = homeRoutes();
+    expect(deRoute?.data).toMatchObject({ lang: 'de', pageKey: 'home' });
+    expect(enRoute?.data).toMatchObject({ lang: 'en', pageKey: 'home' });
+    for (const route of [deRoute, enRoute]) {
       expect(route?.canActivate?.length).toBe(1);
-      expect(await (route?.loadComponent as () => Promise<unknown>)()).toBe(HomeNext);
+      expect(await (route?.loadComponent as () => Promise<unknown>)()).toBe(Home);
     }
+  });
+
+  it('leave no preview address behind', () => {
+    const paths = [...routes, ...(routes.find(r => r.path === 'en')?.children ?? [])].map(r => r.path);
+    expect(paths.some(p => p?.includes('vorschau'))).toBe(false);
   });
 });

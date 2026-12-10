@@ -25,7 +25,7 @@ describe('HomeSolutions', () => {
 
   const render = (lang: 'de' | 'en', reduced = false) => {
     TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: () => reduced }] });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(HomeSolutions);
     fixture.detectChanges();
     return host(fixture);

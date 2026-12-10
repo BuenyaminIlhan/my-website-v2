@@ -13,7 +13,7 @@ describe('HomeHero', () => {
 
   const render = (lang: 'de' | 'en') => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(HomeHero);
     fixture.detectChanges();
     return host(fixture);
@@ -22,8 +22,8 @@ describe('HomeHero', () => {
   const buttons = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLAnchorElement>('.sx-btn'));
 
   describe.each([
-    ['de', heroDe, '/vorschau'],
-    ['en', heroEn, '/en/vorschau'],
+    ['de', heroDe, '/'],
+    ['en', heroEn, '/en'],
   ] as const)('in %s', (lang, text, path) => {
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });
@@ -40,7 +40,7 @@ describe('HomeHero', () => {
       expect(el.querySelector('.sx-lead')?.textContent).toBe(text.lead);
     });
 
-    it('links both buttons to sections of the preview page, not to the home page', () => {
+    it('links both buttons to sections of the home page', () => {
       const [primary, secondary] = buttons(el);
       expect(primary.textContent?.trim()).toBe(text.primary);
       expect(secondary.textContent?.trim()).toBe(text.secondary);

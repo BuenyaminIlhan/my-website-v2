@@ -8,9 +8,9 @@ import { routes } from './app.routes';
 import { host } from '../testing/fixture';
 
 /**
- * The header is chosen from the address alone, so the very first render already has
- * the right one, before any guard or navigation has run. Each test sets the address
- * the way the server and the browser provide it and renders once, with no navigation.
+ * Every page gets the same header and footer, already on the very first render,
+ * before any guard or navigation has run. Each test sets the address the way the
+ * server and the browser provide it and renders once, with no navigation.
  */
 function firstRender(initialPath: string) {
   TestBed.configureTestingModule({ providers: [provideRouter(routes), provideLocationMocks()] });
@@ -21,56 +21,44 @@ function firstRender(initialPath: string) {
 }
 
 const headers = (el: HTMLElement) => ({
-  next: el.querySelector('app-site-header') !== null,
+  next: el.querySelectorAll('app-site-header').length,
   current: el.querySelector('app-header') !== null,
 });
 
 const footers = (el: HTMLElement) => ({
-  next: el.querySelector('app-site-footer') !== null,
+  next: el.querySelectorAll('app-site-footer').length,
   current: el.querySelector('app-footer') !== null,
 });
 
-describe('App header and footer choice', () => {
-  it.each(['/vorschau', '/vorschau/', '/en/vorschau', '/en/vorschau/'])(
-    'renders only the new header and footer on first render at %s',
-    path => {
-      const el = firstRender(path);
-      expect(headers(el)).toEqual({ next: true, current: false });
-      expect(footers(el)).toEqual({ next: true, current: false });
-    },
-  );
+const PAGES = ['/', '/en', '/sorglos-paket', '/en/website-development', '/blog', '/legal-notice', '/404', '/no-such-page'];
 
-  it.each(['/', '/en', '/sorglos-paket', '/en/website-development', '/blog', '/legal-notice'])(
-    'renders only the current header and footer on first render at %s',
-    path => {
-      const el = firstRender(path);
-      expect(headers(el)).toEqual({ next: false, current: true });
-      expect(footers(el)).toEqual({ next: false, current: true });
-    },
-  );
-
-  it.each(['/vorschau', '/'])('keeps the main content wrapper without extra offset at %s', path => {
-    const main = firstRender(path).querySelector('main#main-content.page-content');
-    expect(main).not.toBeNull();
-    expect(main?.getAttribute('style')).toBeNull();
+describe('App header and footer', () => {
+  it.each(PAGES)('renders the one new header and footer and none of the old ones at %s', path => {
+    const el = firstRender(path);
+    expect(headers(el)).toEqual({ next: 1, current: false });
+    expect(footers(el)).toEqual({ next: 1, current: false });
   });
 
-  it('follows client-side navigation in both directions', async () => {
+  it.each(PAGES)('keeps the main content wrapper, between header and footer, without extra offset at %s', path => {
+    const el = firstRender(path);
+    const main = el.querySelector('main#main-content.page-content');
+    expect(main).not.toBeNull();
+    expect(main?.getAttribute('style')).toBeNull();
+    expect(main?.previousElementSibling?.tagName.toLowerCase()).toBe('app-site-header');
+    expect(main?.nextElementSibling?.tagName.toLowerCase()).toBe('app-site-footer');
+  });
+
+  it('keeps the new header and footer through client-side navigation', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes), provideLocationMocks()] });
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     fixture.detectChanges();
-    expect(headers(host(fixture)).current).toBe(true);
-    expect(footers(host(fixture)).current).toBe(true);
 
-    await router.navigateByUrl('/vorschau');
-    fixture.detectChanges();
-    expect(headers(host(fixture))).toEqual({ next: true, current: false });
-    expect(footers(host(fixture))).toEqual({ next: true, current: false });
-
-    await router.navigateByUrl('/en/care-free-package');
-    fixture.detectChanges();
-    expect(headers(host(fixture))).toEqual({ next: false, current: true });
-    expect(footers(host(fixture))).toEqual({ next: false, current: true });
+    for (const url of ['/', '/en/care-free-package', '/blog']) {
+      await router.navigateByUrl(url);
+      fixture.detectChanges();
+      expect(headers(host(fixture))).toEqual({ next: 1, current: false });
+      expect(footers(host(fixture))).toEqual({ next: 1, current: false });
+    }
   });
 });

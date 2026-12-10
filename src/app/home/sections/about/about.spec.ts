@@ -9,7 +9,7 @@ import { namesOwner } from '../../../../testing/owner-name';
 
 describe('HomeAbout', () => {
   const render = (lang: 'de' | 'en') => {
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     const fixture = TestBed.createComponent(HomeAbout);
     fixture.detectChanges();
     return host(fixture);

@@ -107,10 +107,14 @@ describe('route-map', () => {
       }
     });
 
-    it('every noindex entry names a page that exists, and the preview is one of them', () => {
-      for (const key of routesJson.noindex) expect(Object.keys(routesJson.pages)).toContain(key);
-      expect(isNoindex('vorschau')).toBe(true);
+    it('every noindex entry names a page that exists, and the home page is open to search engines', () => {
+      for (const key of routesJson.noindex as string[]) expect(Object.keys(routesJson.pages)).toContain(key);
       expect(isNoindex('home')).toBe(false);
+    });
+
+    it('has no preview page left: the list is empty and the page key is gone', () => {
+      expect(routesJson.noindex).toEqual([]);
+      expect(Object.keys(routesJson.pages)).not.toContain('vorschau');
     });
 
     it('blog-registry.json only names supported locales', () => {

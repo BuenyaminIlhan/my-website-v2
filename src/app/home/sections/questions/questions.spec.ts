@@ -8,7 +8,7 @@ import { host } from '../../../../testing/fixture';
 
 describe('HomeQuestions', () => {
   const render = (lang: 'de' | 'en') => {
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     const fixture = TestBed.createComponent(HomeQuestions);
     fixture.detectChanges();
     return host(fixture);

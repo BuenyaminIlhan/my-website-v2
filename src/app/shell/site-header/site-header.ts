@@ -9,7 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -23,9 +23,15 @@ import { newHomePath } from '../../i18n/new-home';
 /** The bar turns compact after this many pixels of scrolling (as in the prototype). */
 const COMPACT_AFTER_PX = 24;
 
+/** '/a/b?x=1#y' becomes '/a/b'; an empty path is the root. */
+function pathOnly(url: string): string {
+  return url.split(/[?#]/, 1)[0] || '/';
+}
+
 /**
- * Header of the new look: fixed bar, wordmark, menu, contact button, language
- * switch. It only links to the new home page (see i18n/new-home.ts), by fragment.
+ * Header of every page: fixed bar, wordmark, menu, contact button, language
+ * switch. The menu links to the sections of the home page (see i18n/new-home.ts)
+ * by fragment; the skip link and the language switch stay on the page on screen.
  */
 @Component({
   selector: 'app-site-header',
@@ -53,19 +59,29 @@ export class SiteHeader {
     return path === undefined ? null : '/' + path;
   });
 
-  /** One link per language to the same page (the new home page) in that language. */
+  /** One link per language to the same page in that language (its home page where the page does not exist). */
   readonly languages = computed(() =>
     this.lang.locales.map(code => ({
       code,
-      path: newHomePath(code),
+      path: this.lang.pathIn(code),
       current: code === this.lang.current(),
     })),
   );
 
+  /**
+   * Path of the page on screen, without query or fragment: the skip link stays on it.
+   * Read from the location before any guard has run, so server and browser write the
+   * same link; navigation keeps it current.
+   */
+  readonly currentPath = signal(pathOnly(inject(Location).path()));
+
   constructor() {
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => this.menuOpen.set(false));
+      .subscribe(e => {
+        this.menuOpen.set(false);
+        this.currentPath.set(pathOnly(e.urlAfterRedirects));
+      });
 
     // Browser only: afterNextRender never runs on the server.
     afterNextRender(() => this.watchScroll());

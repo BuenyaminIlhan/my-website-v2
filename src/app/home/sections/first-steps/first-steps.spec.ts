@@ -54,7 +54,7 @@ describe('HomeFirstSteps', () => {
     const { reduced = false, top = 2000 } = options;
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
     TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: () => reduced }] });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(HomeFirstSteps);
     fixture.detectChanges();
     return host(fixture);

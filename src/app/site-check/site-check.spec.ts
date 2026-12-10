@@ -22,7 +22,7 @@ describe('SiteCheck', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: CHECK_REDUCED_MOTION, useValue: () => reducedMotion }],
     });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(SiteCheck);
     TestBed.tick();
     el = host(fixture);
@@ -394,7 +394,7 @@ describe('restart with the example assistant', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: CHECK_REDUCED_MOTION, useValue: () => true }],
     });
-    TestBed.inject(LangService).applyRoute('de', 'vorschau');
+    TestBed.inject(LangService).applyRoute('de', 'home');
     fixture = TestBed.createComponent(SiteCheck);
     TestBed.tick();
     el = host(fixture);

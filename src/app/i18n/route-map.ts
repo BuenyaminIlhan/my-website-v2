@@ -8,10 +8,13 @@ export type PageKey = keyof typeof routesJson.pages;
 /**
  * Pages that exist but are closed to search engines: the page sets noindex, and
  * scripts/generate-sitemap.mjs leaves them out (it reads the same "noindex" list).
- * JSON has no comments, so the reason lives here: today only the temporary preview.
+ * JSON has no comments, so the reason lives here: today the list is empty. It held
+ * the preview of the new home page until that became the home page; the mechanism
+ * stays for the next page that must exist without being found.
  */
 export function isNoindex(key: PageKey): boolean {
-  return routesJson.noindex.includes(key);
+  // An empty JSON array is typed never[]; the list holds page keys.
+  return (routesJson.noindex as string[]).includes(key);
 }
 
 /** URL slug of a page in a locale, undefined if the page does not exist there (e.g. blog in en). */

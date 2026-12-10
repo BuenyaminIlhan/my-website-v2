@@ -28,7 +28,7 @@ describe('HomeSavingsCalc', () => {
     const providers: { provide: unknown; useValue: unknown }[] = [{ provide: REDUCED_MOTION, useValue: () => reduced }];
     if (platform) providers.push({ provide: PLATFORM_ID, useValue: platform });
     TestBed.configureTestingModule({ providers });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(HomeSavingsCalc);
     fixture.detectChanges();
     el = host(fixture);

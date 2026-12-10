@@ -19,7 +19,7 @@ describe('SiteFooter', () => {
   const hrefs = () => anchors().map(a => a.getAttribute('href'));
 
   function create(lang: Lang) {
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(SiteFooter);
     fixture.detectChanges();
   }

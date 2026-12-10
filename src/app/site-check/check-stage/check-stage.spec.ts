@@ -63,7 +63,7 @@ describe('CheckStage', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: CHECK_REDUCED_MOTION, useValue: () => reducedMotion }],
     });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(StageHost);
     fixture.componentInstance.pinned.set(pinned);
     flow = fixture.componentInstance.flow;

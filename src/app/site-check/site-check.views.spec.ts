@@ -24,7 +24,7 @@ describe('SiteCheck views', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: CHECK_REDUCED_MOTION, useValue: () => false }],
     });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(SiteCheck);
     TestBed.tick();
     el = host(fixture);

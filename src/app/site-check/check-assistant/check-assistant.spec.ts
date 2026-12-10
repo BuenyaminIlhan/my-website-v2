@@ -14,7 +14,7 @@ describe('CheckAssistant', () => {
 
   const render = (lang: 'de' | 'en' = 'de') => {
     TestBed.configureTestingModule({ providers: [{ provide: REDUCED_MOTION, useValue: () => reduced }] });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(CheckAssistant);
     TestBed.tick();
     el = host(fixture);

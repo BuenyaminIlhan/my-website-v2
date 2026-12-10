@@ -25,7 +25,7 @@ describe('CheckHandoff', () => {
         ...(platform ? [{ provide: PLATFORM_ID, useValue: platform }] : []),
       ],
     });
-    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    TestBed.inject(LangService).applyRoute(lang, 'home');
     if (raw !== null) TestBed.inject(CheckFlow).start(raw);
     fixture = TestBed.createComponent(CheckHandoff);
     TestBed.tick();
