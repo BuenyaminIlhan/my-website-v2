@@ -1,166 +1,120 @@
-@use '../shared/content';
+@use '../../styles/breakpoints' as bp;
+@use '../../styles/page-parts' as parts;
 
-/* Shared styles for blog index and article pages */
-.blog-page {
-  padding-top: 120px;
-  padding-bottom: 6rem;
-  max-width: 860px;
+/* The Ratgeber (index and articles) in the shared look of the relaunch: sx-* classes,
+   --sx-* tokens and the parts the sub-pages share (styles/_page-parts.scss). bl-* is what
+   these pages alone need. This stylesheet serves BOTH blog components. Static pages:
+   nothing moves. */
 
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    font-family: "Overpass", sans-serif;
-    font-size: 0.85rem;
-    color: var(--accent);
-    margin-bottom: 3rem;
-    transition: opacity 150ms;
+/* ── Shared parts ── */
+.bl-head { @include parts.page-head; }
+.bl-head__title { @include parts.page-title; }
+.bl-head__lead { @include parts.page-lead; }
+.bl-actions { @include parts.actions; }
+.bl-text { @include parts.text; }
+.bl-close { @include parts.close-heading; }
 
-    &:hover { opacity: 0.7; }
-  }
+/* ── Head ── */
+/* The way back, set like the eyebrow but quiet, so it does not compete with the title.
+   44px high to be easy to hit. */
+.bl-back {
+  display: inline-flex;
+  min-height: 44px;
+  margin-bottom: 20px;
+  color: var(--sx-muted);
+  text-decoration: none;
 
-  .eyebrow {
-    display: block;
-    font-family: "Overpass", sans-serif;
-    font-weight: 600;
-    font-size: 0.8rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 1rem;
-  }
+  &:hover { color: var(--sx-text); }
 
-  h1 {
-    font-family: "Syne", sans-serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 800;
-    color: var(--text);
-    margin-bottom: 1.25rem;
-    text-wrap: balance;
-  }
-
-  .page-sub {
-    font-family: "Overpass", sans-serif;
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: var(--dim);
-    margin-bottom: 3.5rem;
-    max-width: 620px;
-  }
-
-  h2 {
-    font-family: "Syne", sans-serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.5rem;
-  }
-
-  p, li {
-    font-family: "Overpass", sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.8;
-    color: var(--muted);
-    margin-bottom: 0.75rem;
-    max-width: 680px;
-  }
-
-  .intro {
-    font-size: 1.02rem;
-    color: var(--text);
-  }
-
-  ul {
-    padding-left: 1.5rem;
-    margin-bottom: 1rem;
-
-    li::marker { color: var(--accent); }
-  }
-
-  .article-meta {
-    display: block;
-    font-family: "Overpass", sans-serif;
-    font-size: 0.82rem;
-    letter-spacing: 0.05em;
-    color: var(--dim);
-    margin-bottom: 0.75rem;
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 }
 
-/* Index: article cards */
-.article-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+.bl-meta { display: block; @include parts.label; }
+
+/* A word is never broken in the middle. The titles are long sentences, so they take the
+   h2 size of the shared scale, and a little less on phones, where the longest word still
+   has to fit a 320px window. */
+.bl-title {
+  margin-top: 20px;
+  font-size: var(--sx-fs-h2);
+  hyphens: manual;
+  overflow-wrap: normal;
+
+  @include bp.down(sm) { font-size: clamp(28px, 8.5vw, 36px); }
 }
 
-.article-card {
+.bl-h2 { hyphens: manual; overflow-wrap: normal; }
+
+/* ── Index: one card per article ── */
+.bl-list {
+  @include parts.list;
+  display: grid;
+  gap: 20px;
+  max-width: 52em;
+}
+
+.bl-card {
   display: block;
-  padding: 2rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  transition: border-color 250ms ease, transform 250ms ease;
+  padding: clamp(24px, 2.6vw, 34px);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .3s var(--sx-ease);
 
-  &:hover {
-    border-color: var(--accent);
-    transform: translateY(-3px);
-  }
+  &:hover { border-color: var(--sx-amber); }
 
-  h2 {
-    margin-top: 0;
-    border-bottom: none;
-    padding-bottom: 0;
-    margin-bottom: 0.6rem;
-  }
-
-  .read-more {
-    font-family: "Overpass", sans-serif;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 3px;
   }
 }
 
-.related-link {
-  @include content.related-link;
+.bl-card__title { margin: 14px 0 10px; hyphens: manual; overflow-wrap: normal; }
+
+.bl-card__more {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: var(--sx-fs-eyebrow);
+  letter-spacing: .08em;
+  color: var(--sx-amber);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
-/* Article: table + CTA */
-.table-scroll {
-  overflow-x: auto;
-  margin: 1.25rem 0;
+/* ── Article body: the measure of text, list, table and the closing part ── */
+.bl-body { max-width: 52em; }
+
+.bl-p { max-width: 40em; margin-top: 20px; }
+.bl-body > .bl-p:first-child { margin-top: 0; }
+.bl-body > * + :not(.bl-p) { margin-top: 28px; }
+
+/* The arrow of a list point is drawn here, not written into the markup: the words of
+   the article stay exactly its own. */
+@include parts.points('.bl-points');
+
+.bl-points > li::before {
+  content: '→';
+  content: '→' / '';
+  flex: 0 0 auto;
+  color: var(--sx-amber);
+  font-family: var(--sx-font-mono);
 }
 
-/* The blog table scrolls sideways on a phone (.table-scroll); the service pages'
-   price table stacks instead. Same base look from shared/_content.scss. */
-.article table {
-  @include content.table;
-  min-width: 560px;
-}
+@include parts.data-table('.bl-table');
+.bl-see { @include parts.see-also; margin-top: 0; }
 
-.article-cta {
-  margin-top: 3rem;
-  padding: 2rem;
-  border: 1px solid var(--border-2);
-  border-left: 3px solid var(--accent);
-  background: var(--surface);
-
-  h2 {
-    margin-top: 0;
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-}
-
-/* Shape comes from .btn-primary.btn-compact in styles.scss; the gap to the
-   paragraph above is all that is left. This stylesheet serves BOTH blog
-   components (blog-article.ts and blog-index.ts) — the class only appears in
-   blog-article.html, so the rule is emitted into the index chunk without ever
-   matching there. */
-.btn-primary {
-  margin-top: 0.5rem;
+/* The closing button may take two lines on a phone instead of running out of its box. */
+.bl-cta .sx-btn {
+  max-width: 100%;
+  padding-block: 14px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
 }

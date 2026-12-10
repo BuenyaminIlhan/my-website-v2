@@ -63,6 +63,8 @@ const ROUTES = [
   { path: '/privacy-policy' },
   { path: '/sorglos-paket' },
   { path: '/blog' },
+  /* A blog article: its cost table stacks below 700px and must never widen the page. */
+  { path: '/blog/was-kostet-eine-website-fuer-handwerker' },
   { path: '/website-fuer-handwerker' },
   /* The sub-pages in the new look. German only: its words are the longer ones,
      and every extra route adds about four minutes to a full run. */

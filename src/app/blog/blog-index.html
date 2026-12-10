@@ -1,16 +1,24 @@
-<div class="blog-page section-padding">
-  <span class="eyebrow">{{ lang.t().blogUi.eyebrow }}</span>
-  <h1>{{ lang.t().blogUi.h1 }}</h1>
-  <p class="page-sub">{{ lang.t().blogUi.sub }}</p>
-
-  <div class="article-list">
-    @for (article of articles(); track article.slug) {
-      <a class="article-card" [routerLink]="lang.pagePath('blog') + '/' + article.slug">
-        <span class="article-meta">{{ article.content.dateDisplay }} · {{ article.content.readingMinutes }} {{ lang.t().blogUi.minRead }}</span>
-        <h2>{{ article.content.title }}</h2>
-        <p>{{ article.content.teaser }}</p>
-        <span class="read-more">{{ lang.t().blogUi.readMore }}</span>
-      </a>
-    }
+<section class="bl-head" aria-labelledby="h-blog">
+  <div class="sx-wrap">
+    <p class="sx-eyebrow"><span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ lang.t().blogUi.eyebrow }}</p>
+    <h1 class="bl-head__title bl-title" id="h-blog">{{ lang.t().blogUi.h1 }}</h1>
+    <p class="sx-lead bl-head__lead">{{ lang.t().blogUi.sub }}</p>
   </div>
-</div>
+</section>
+
+<section class="sx-section" aria-labelledby="h-blog">
+  <div class="sx-wrap">
+    <ul class="bl-list">
+      @for (article of articles(); track article.slug) {
+        <li>
+          <a class="bl-card" [routerLink]="lang.pagePath('blog') + '/' + article.slug">
+            <span class="sx-mono bl-meta">{{ article.content.dateDisplay }} · {{ article.content.readingMinutes }} {{ lang.t().blogUi.minRead }}</span>
+            <h2 class="sx-h3 bl-card__title">{{ article.content.title }}</h2>
+            <p class="bl-text">{{ article.content.teaser }}</p>
+            <span class="sx-mono bl-card__more">{{ lang.t().blogUi.readMore }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
