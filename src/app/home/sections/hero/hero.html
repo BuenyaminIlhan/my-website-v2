@@ -20,8 +20,11 @@
       </div>
     </div>
 
-    <!-- Placeholder: the check console (a later task) renders into this column. -->
-    <div class="hero__console" data-slot="console" #consoleSlot></div>
+    <!-- The check console. From the start of a run it takes the full width. The
+         signal lines converge on this element. -->
+    <div class="hero__console" data-slot="console" #consoleSlot [class.hero__console--stage]="staged()">
+      <app-site-check (stagedChange)="staged.set($event)" />
+    </div>
   </div>
 
   <div class="sx-wrap hero__ruler" aria-hidden="true">

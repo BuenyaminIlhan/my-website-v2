@@ -1,0 +1,88 @@
+import type { CheckStepId } from '../../site-check/check-timeline';
+
+/**
+ * Texts of the check console's frame: head, idle view, step rail, status line,
+ * result heading and the note. Both languages share this shape. Later parts of the
+ * console (stage, result, assistant) add their own blocks beside `frame`.
+ *
+ * Honesty rule of this release: nothing is fetched or measured. No text may claim
+ * that the visitor's site is read or measured; the console shows an example.
+ */
+export interface CheckFrameText {
+  /** Wordmark in the head; the stylesheet adds the amber underscore. */
+  brand: string;
+  /** Word beside the wordmark in the head chip. */
+  live: string;
+  title: string;
+  intro: string;
+  label: string;
+  placeholder: string;
+  /** The start button. */
+  submit: string;
+  hint: string;
+  /** Shown under the field when the input cannot be used. */
+  invalid: string;
+  /** Accessible name of the step preview list in the idle view. */
+  previewLabel: string;
+  /** Accessible name of the step rail while running. */
+  railLabel: string;
+  steps: Readonly<Record<CheckStepId, string>>;
+  /** Read out after a finished step on the rail, for assistive tech only. */
+  stepDone: string;
+  status: {
+    idle: string;
+    /** Between the start and the first step. */
+    starting: string;
+    /** "Step 2 of 4: Measure". `position` counts from 1. */
+    step: (position: number, total: number, name: string) => string;
+    done: string;
+  };
+  skip: string;
+  /** Label that marks the result as an example, in text. */
+  badge: string;
+  resultHeading: string;
+  /** Says that the values are fixed and that the input is not fetched. */
+  note: string;
+  restart: string;
+}
+
+export interface CheckText {
+  frame: CheckFrameText;
+}
+
+export const checkEn: CheckText = {
+  frame: {
+    brand: 'softlyx',
+    live: 'live',
+    title: 'Your own assistant in a minute',
+    intro:
+      'A short example shows what Softlyx looks at on a website: how quickly it loads, how easily ' +
+      'Google finds it and where enquiries slip away. At the end, a small assistant is waiting for you to try out.',
+    label: 'Your web address',
+    // Short enough to show in full in the 320px wide field.
+    placeholder: 'www.your-firm.co.uk',
+    submit: 'See an example',
+    hint: 'No website to hand? Just tell us in one sentence what your business does.',
+    invalid: 'This contains characters that cannot be used here. Please enter a web address or a short sentence.',
+    previewLabel: 'How the example works',
+    railLabel: 'Progress of the example',
+    steps: {
+      read: 'Read',
+      measure: 'Measure',
+      findings: 'Findings',
+      assistant: 'Assistant',
+    },
+    stepDone: 'done',
+    status: {
+      idle: 'ready',
+      starting: 'starting the example',
+      step: (position, total, name) => `Step ${position} of ${total}: ${name}`,
+      done: 'finished',
+    },
+    skip: 'Skip',
+    badge: 'Example',
+    resultHeading: 'What your result could look like',
+    note: 'This is an example with fixed values. Whatever you type is not fetched and stays in your browser.',
+    restart: 'Start again',
+  },
+};

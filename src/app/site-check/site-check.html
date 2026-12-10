@@ -1,0 +1,94 @@
+<div class="check" #root [attr.data-state]="flow.phase()" [attr.data-changed]="changed() ? '' : null">
+  <!-- The frame is a layer behind the content: it alone grows when the view changes. -->
+  <div class="check__frame" #frame aria-hidden="true">
+    <div class="check__glow"></div>
+    <span class="check__ticks"></span>
+  </div>
+
+  <div class="check__in">
+    <div class="check__head">
+      <p class="check__brand" aria-hidden="true">
+        <span class="check__live"></span><span><span class="check__brand-name">{{ text().brand }}</span> {{ text().live }}</span>
+      </p>
+      <div class="check__meta">
+        <p class="check__status" role="status" aria-atomic="true">{{ status() }}</p>
+        @if (flow.phase() === 'running') {
+          <button class="check__skip" #skipButton type="button" (click)="skip()">{{ text().skip }}</button>
+        }
+      </div>
+    </div>
+
+    @switch (flow.phase()) {
+      @case ('idle') {
+        <div class="check__view">
+          <h2 class="check__title">{{ text().title }}</h2>
+          <p class="check__intro">{{ text().intro }}</p>
+          <form class="check__form" novalidate (submit)="onSubmit($event)">
+            <label class="check__label" [attr.for]="ids.field">{{ text().label }}</label>
+            <div class="check__field" [class.is-invalid]="invalid()">
+              <input
+                class="check__input"
+                #field
+                [id]="ids.field"
+                name="site"
+                type="text"
+                [value]="value()"
+                [attr.placeholder]="text().placeholder"
+                autocomplete="url"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                maxlength="200"
+                enterkeyhint="go"
+                [attr.aria-invalid]="invalid() ? 'true' : null"
+                [attr.aria-describedby]="describedBy()"
+                (input)="onInput($event)"
+                (keydown.enter)="onEnter($event)"
+              />
+              <button class="sx-btn sx-btn--solid check__go" type="submit">{{ text().submit }}</button>
+            </div>
+            <p class="check__error" [id]="ids.error" aria-live="assertive">@if (invalid()) { {{ text().invalid }} }</p>
+          </form>
+          <p class="check__hint" [id]="ids.hint">{{ text().hint }}</p>
+          <ol class="check__preview" [attr.aria-label]="text().previewLabel">
+            @for (step of flow.steps; track step; let i = $index) {
+              <li><span class="check__num" aria-hidden="true">{{ stepNumber(i) }}</span>{{ text().steps[step] }}</li>
+            }
+          </ol>
+        </div>
+      }
+      @case ('running') {
+        <div class="check__view">
+          <ol class="check__rail" [attr.aria-label]="text().railLabel" [attr.data-step]="flow.stepIndex()">
+            @for (step of flow.steps; track step; let i = $index) {
+              <li [attr.aria-current]="flow.stepIndex() === i ? 'step' : null" [class.is-done]="isStepDone(i)">
+                <span class="check__num" aria-hidden="true">{{ stepNumber(i) }}</span>
+                <span class="check__step-name">{{ text().steps[step] }}</span>
+                @if (isStepDone(i)) {&ngsp;<span class="sr-only">{{ text().stepDone }}</span>}
+                <svg class="check__ok" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </li>
+            }
+          </ol>
+          <!-- Stage of the run (task 1.14 renders into it). Empty until then. -->
+          <div class="check__stage" data-slot="stage"></div>
+        </div>
+      }
+      @case ('done') {
+        <div class="check__view">
+          <h2 class="sx-h3 check__result-heading" #resultHeading tabindex="-1">
+            <span class="sx-eyebrow check__badge">{{ text().badge }}</span>&ngsp;<span>{{ text().resultHeading }}</span>
+          </h2>
+          <!-- Body of the result (task 1.15 renders into it). Empty until then. -->
+          <div class="check__result" data-slot="result"></div>
+        </div>
+      }
+    }
+
+    <div class="check__foot">
+      <p class="check__note">{{ text().note }}</p>
+      @if (flow.phase() === 'done') {
+        <button class="sx-link check__restart" type="button" (click)="restart()">{{ text().restart }}</button>
+      }
+    </div>
+  </div>
+</div>

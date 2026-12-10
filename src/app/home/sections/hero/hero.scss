@@ -38,8 +38,14 @@
   @include bp.down(lg) { max-width: 680px; }
 }
 
-/* Nothing in the column yet: it must not add a gap below the copy on phones. */
-.hero__console:empty { display: none; }
+.hero__console { min-width: 0; }
+
+/* A running console and its result need the room: on wide screens the console
+   leaves the right column for a row of its own below the copy. The copy keeps its
+   place because the grid aligns to the start. */
+.hero__console--stage {
+  @include bp.up(lg) { grid-column: 1 / -1; }
+}
 
 .hero__title {
   margin: 30px 0 0;

@@ -5,6 +5,7 @@ import { HomeHero } from './hero';
 import { LangService } from '../../../services/lang.service';
 import { heroDe } from '../../../i18n/sections/hero.de';
 import { heroEn } from '../../../i18n/sections/hero.en';
+import { checkDe } from '../../../i18n/sections/check.de';
 import { host } from '../../../../testing/fixture';
 
 describe('HomeHero', () => {
@@ -55,12 +56,29 @@ describe('HomeHero', () => {
     });
   });
 
-  it('is the top section and reserves an empty place for the console', () => {
+  it('is the top section and renders the check console in its slot', () => {
     const el = render('de');
     expect(el.querySelector('section#top')).not.toBeNull();
     const slot = el.querySelector('[data-slot="console"]');
-    expect(slot).not.toBeNull();
-    expect(slot?.children.length).toBe(0);
+    expect(slot?.querySelector('app-site-check .check')).not.toBeNull();
+    expect(slot?.querySelector('label')?.textContent?.trim()).toBe(checkDe.frame.label);
+    expect(slot?.querySelector('h1')).toBeNull();
+  });
+
+  it('gives the console the full width from the start of a run until the restart', () => {
+    const el = render('de');
+    const slot = el.querySelector('[data-slot="console"]');
+    const click = (selector: string) => {
+      el.querySelector<HTMLButtonElement>(selector)?.click();
+      TestBed.tick();
+    };
+    expect(slot?.classList.contains('hero__console--stage')).toBe(false);
+    click('.check__go');
+    expect(slot?.classList.contains('hero__console--stage')).toBe(true);
+    click('.check__skip');
+    expect(slot?.classList.contains('hero__console--stage')).toBe(true);
+    click('.check__restart');
+    expect(slot?.classList.contains('hero__console--stage')).toBe(false);
   });
 
   it('draws the decorative signal lines behind the grid', () => {
