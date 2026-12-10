@@ -11,6 +11,11 @@
       @if (open()) {
         <app-help-panel-content (dismiss)="close($event)" />
       }
+    } @error {
+      <p class="hp-error" role="alert">
+        {{ text().loadError }}
+        <a class="sx-link" [routerLink]="homePath()" fragment="kontakt" (click)="close()">{{ text().request }}</a>
+      </p>
     }
   </div>
 }

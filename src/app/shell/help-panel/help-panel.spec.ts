@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { TestBed, ComponentFixture, DeferBlockBehavior, DeferBlockState } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { HelpPanel } from './help-panel';
 import { HELP_PANEL } from './help-panel.token';
@@ -10,6 +10,8 @@ import { Lang } from '../../i18n/translations';
 import { newHomePath } from '../../i18n/new-home';
 import { helpPanelDe } from '../../i18n/sections/help-panel.de';
 import { helpPanelEn } from '../../i18n/sections/help-panel.en';
+import { helpPanelButtonDe } from '../../i18n/sections/help-panel-button.de';
+import { helpPanelButtonEn } from '../../i18n/sections/help-panel-button.en';
 import { host } from '../../../testing/fixture';
 
 @Component({ selector: 'app-dummy-page', template: '', changeDetection: ChangeDetectionStrategy.OnPush })
@@ -225,6 +227,54 @@ describe('HelpPanel', () => {
       expect(link('Chat on WhatsApp')).toBeTruthy();
       expect(link('Send an enquiry')?.getAttribute('href')).toBe(`${newHomePath('en')}#kontakt`);
       expect(el().querySelector('.hp__foot')?.textContent).toBe(helpPanelEn.foot);
+    });
+  });
+
+  describe('when the window cannot be loaded', () => {
+    beforeEach(() => TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual }));
+
+    async function openAndFail() {
+      fab().click();
+      fixture.detectChanges();
+      const [block] = await fixture.getDeferBlocks();
+      await block.render(DeferBlockState.Error);
+      fixture.detectChanges();
+    }
+
+    it('draws nothing while the window is still loading', async () => {
+      await create('de');
+      fab().click();
+      fixture.detectChanges();
+
+      expect(windowEl().hidden).toBe(false);
+      expect(windowEl().children).toHaveLength(0);
+      expect(el().querySelector('.hp')).toBeNull();
+    });
+
+    it('says so in a framed message with the way to the contact form, in German', async () => {
+      await create('de');
+      await openAndFail();
+
+      const error = el().querySelector('.hp-error') as HTMLElement;
+      expect(error.textContent).toContain(helpPanelButtonDe.loadError);
+      const request = error.querySelector('a') as HTMLAnchorElement;
+      expect(request.textContent?.trim()).toBe('Anfrage schreiben');
+      expect(request.getAttribute('href')).toBe(`${newHomePath('de')}#kontakt`);
+    });
+
+    it('says so in English, and the link closes the message', async () => {
+      await create('en');
+      await openAndFail();
+
+      const error = el().querySelector('.hp-error') as HTMLElement;
+      expect(error.textContent).toContain(helpPanelButtonEn.loadError);
+      const request = error.querySelector('a') as HTMLAnchorElement;
+      expect(request.getAttribute('href')).toBe(`${newHomePath('en')}#kontakt`);
+      request.addEventListener('click', e => e.preventDefault());
+      request.click();
+      await settle();
+
+      expect(windowEl().hidden).toBe(true);
     });
   });
 
