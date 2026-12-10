@@ -29,7 +29,8 @@
 .ftr-line { margin: 0; }
 
 .wm {
-  margin-right: var(--sx-space-3);
+  /* The real space after the mark (for text readers) is about a quarter em wide: take it off the margin. */
+  margin-right: calc(var(--sx-space-3) - .25em);
   font: 500 17px / 1 var(--sx-font-mono);
   color: var(--sx-text);
 }

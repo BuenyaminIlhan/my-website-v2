@@ -14,6 +14,8 @@ import { host } from '../../../testing/fixture';
 @Component({ selector: 'app-dummy-page', template: '', changeDetection: ChangeDetectionStrategy.OnPush })
 class DummyPage {}
 
+const squash = (value: string | null | undefined) => (value ?? '').replace(/\s+/g, ' ').trim();
+
 describe('SiteHeader', () => {
   let fixture: ComponentFixture<SiteHeader>;
 
@@ -46,6 +48,13 @@ describe('SiteHeader', () => {
         [shellDe.header.guide, '/blog'],
         [shellDe.header.contact, '/#kontakt'],
       ]);
+    });
+
+    it('keeps neighbouring links apart in plain text', () => {
+      expect(squash(panel().textContent)).toBe(
+        [shellDe.header.solutions, shellDe.header.howWeStart, shellDe.header.software, shellDe.header.guide, shellDe.header.contact].join(' '),
+      );
+      expect(squash(el().querySelector('.lang')?.textContent)).toBe('DE EN');
     });
 
     it('points the wordmark at the top of the new home page and labels it', () => {

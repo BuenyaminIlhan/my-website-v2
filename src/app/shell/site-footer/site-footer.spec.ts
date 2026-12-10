@@ -34,6 +34,11 @@ describe('SiteFooter', () => {
   ] as const)('%s', (lang, texts) => {
     beforeEach(() => create(lang));
 
+    it('keeps the word mark and the tagline apart in plain text', () => {
+      const line = el().querySelector('.ftr-line')?.textContent ?? '';
+      expect(line).toBe(`softlyx_ ${texts.footer.tagline}`);
+    });
+
     it('says who it is and that the site works without cookies and tracking', () => {
       expect(el().querySelector('.wm')?.textContent).toContain('softlyx');
       expect(el().textContent).toContain(texts.footer.tagline);
