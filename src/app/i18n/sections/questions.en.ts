@@ -42,7 +42,7 @@ export const questionsEn: QuestionsText = {
         'The real work stays with people.',
     },
     {
-      question: 'We are not a trade business. Does it still fit?',
+      question: 'We are not a trade business. Is this still for us?',
       answer:
         'Yes. Slips of paper, callbacks and endless searching happen in every office, ' +
         'whether in the trades, logistics or services.',

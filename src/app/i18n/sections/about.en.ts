@@ -12,15 +12,15 @@ export interface AboutText {
 
 export const aboutEn: AboutText = {
   eyebrowNumber: '07',
-  eyebrow: 'Who is behind it',
+  eyebrow: 'Who is behind Softlyx',
   heading: 'When you call, I pick up the phone.',
   portraitAlt: 'Portrait of the owner of Softlyx',
   captions: ['Siegburg', 'Rhein-Sieg district'],
   paragraphs: [
-    'Softlyx is not a corporation and does not want to become one. ' +
+    'Softlyx is not a big company and is not meant to become one. ' +
       'I am a software developer from Siegburg and I look after every project myself, ' +
       'from the first conversation to ongoing maintenance.',
     'That is why I take on only a few businesses at a time. ' +
-      'In return, I get to know your business almost as well as you do, and I do it quickly.',
+      'In return, it does not take long before I know your business almost as well as you do.',
   ],
 };

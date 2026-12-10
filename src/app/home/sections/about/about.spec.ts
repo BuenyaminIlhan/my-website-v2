@@ -17,7 +17,7 @@ describe('HomeAbout', () => {
 
   describe.each([
     ['de', aboutDe, 'Wer dahintersteht'],
-    ['en', aboutEn, 'Who is behind it'],
+    ['en', aboutEn, 'Who is behind Softlyx'],
   ] as const)('in %s', (lang, text, eyebrow) => {
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });
