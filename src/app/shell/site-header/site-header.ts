@@ -19,14 +19,10 @@ import { shellDe } from '../../i18n/sections/shell.de';
 import { shellEn } from '../../i18n/sections/shell.en';
 import { pagePathFor } from '../../i18n/route-map';
 import { newHomePath } from '../../i18n/new-home';
+import { focusMainContent, pathOnly } from '../page-focus';
 
 /** The bar turns compact after this many pixels of scrolling (as in the prototype). */
 const COMPACT_AFTER_PX = 24;
-
-/** '/a/b?x=1#y' becomes '/a/b'; an empty path is the root. */
-function pathOnly(url: string): string {
-  return url.split(/[?#]/, 1)[0] || '/';
-}
 
 /**
  * Header of every page: fixed bar, wordmark, menu, contact button, language
@@ -116,9 +112,6 @@ export class SiteHeader {
 
   /** The skip link moves the focus into the content, which the router does not do. */
   onSkip(): void {
-    const main = this.doc.getElementById('main-content');
-    if (!main) return;
-    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
-    main.focus({ preventScroll: true });
+    focusMainContent(this.doc);
   }
 }
