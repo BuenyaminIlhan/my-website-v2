@@ -38,10 +38,10 @@ export const firstStepsEn: FirstStepsText = {
     },
     {
       number: '03',
-      title: 'It is running, and I stay on hand',
-      sub: 'Running and upkeep, monthly',
+      title: 'It is up and running, and I stay on hand',
+      sub: 'Operation and upkeep, monthly',
       body:
-        'Once it has started, I look after running it, updates and improvements. Every quarter you can see in ' +
+        'Once it is live, I look after operation, updates and improvements. Every quarter you can see in ' +
         'figures what it has done for you.',
     },
   ],
