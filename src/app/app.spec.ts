@@ -25,18 +25,27 @@ const headers = (el: HTMLElement) => ({
   current: el.querySelector('app-header') !== null,
 });
 
-describe('App header choice', () => {
+const footers = (el: HTMLElement) => ({
+  next: el.querySelector('app-site-footer') !== null,
+  current: el.querySelector('app-footer') !== null,
+});
+
+describe('App header and footer choice', () => {
   it.each(['/vorschau', '/vorschau/', '/en/vorschau', '/en/vorschau/'])(
-    'renders only the new header on first render at %s',
+    'renders only the new header and footer on first render at %s',
     path => {
-      expect(headers(firstRender(path))).toEqual({ next: true, current: false });
+      const el = firstRender(path);
+      expect(headers(el)).toEqual({ next: true, current: false });
+      expect(footers(el)).toEqual({ next: true, current: false });
     },
   );
 
   it.each(['/', '/en', '/sorglos-paket', '/en/website-development', '/blog', '/legal-notice'])(
-    'renders only the current header on first render at %s',
+    'renders only the current header and footer on first render at %s',
     path => {
-      expect(headers(firstRender(path))).toEqual({ next: false, current: true });
+      const el = firstRender(path);
+      expect(headers(el)).toEqual({ next: false, current: true });
+      expect(footers(el)).toEqual({ next: false, current: true });
     },
   );
 
@@ -52,13 +61,16 @@ describe('App header choice', () => {
     const router = TestBed.inject(Router);
     fixture.detectChanges();
     expect(headers(host(fixture)).current).toBe(true);
+    expect(footers(host(fixture)).current).toBe(true);
 
     await router.navigateByUrl('/vorschau');
     fixture.detectChanges();
     expect(headers(host(fixture))).toEqual({ next: true, current: false });
+    expect(footers(host(fixture))).toEqual({ next: true, current: false });
 
     await router.navigateByUrl('/en/care-free-package');
     fixture.detectChanges();
     expect(headers(host(fixture))).toEqual({ next: false, current: true });
+    expect(footers(host(fixture))).toEqual({ next: false, current: true });
   });
 });

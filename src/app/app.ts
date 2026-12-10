@@ -5,13 +5,14 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Header } from './header/header';
 import { Footer } from './footer/footer';
+import { SiteFooter } from './shell/site-footer/site-footer';
 import { WhatsappButton } from './whatsapp-button/whatsapp-button';
 import { SiteHeader } from './shell/site-header/site-header';
 import { isNewHomeUrl } from './i18n/new-home';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, SiteHeader, Footer, WhatsappButton],
+  imports: [RouterOutlet, Header, SiteHeader, Footer, SiteFooter, WhatsappButton],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,8 +28,8 @@ export class App {
    */
   private readonly url = signal(inject(Location).path());
 
-  /** The new header shows on the new home page only; every other page keeps the current one. */
-  readonly newHeader = computed(() => isNewHomeUrl(this.url()));
+  /** The new header and footer show on the new home page only; every other page keeps the current ones. */
+  readonly newShell = computed(() => isNewHomeUrl(this.url()));
 
   constructor() {
     this.router.events

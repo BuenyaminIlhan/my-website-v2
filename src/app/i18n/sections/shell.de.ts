@@ -1,4 +1,4 @@
-/** Texts of the page shell (header now, footer later), German. */
+/** Texts of the page shell (header and footer), German. */
 export interface ShellText {
   header: {
     skip: string;
@@ -11,6 +11,15 @@ export interface ShellText {
     guide: string;
     contact: string;
     languageLabel: string;
+  };
+  footer: {
+    tagline: string;
+    noTracking: string;
+    servicesGroup: string;
+    moreGroup: string;
+    legalGroup: string;
+    guide: string;
+    turkishSite: string;
   };
 }
 
@@ -26,5 +35,14 @@ export const shellDe: ShellText = {
     guide: 'Ratgeber',
     contact: 'Gespräch vereinbaren',
     languageLabel: 'Sprache wählen',
+  },
+  footer: {
+    tagline: 'Software, die mitdenkt. Aus Siegburg bei Köln und Bonn.',
+    noTracking: 'Diese Website kommt ohne Cookies und ohne Tracking aus.',
+    servicesGroup: 'Leistungen',
+    moreGroup: 'Mehr',
+    legalGroup: 'Rechtliches',
+    guide: 'Ratgeber',
+    turkishSite: 'Türkçe',
   },
 };

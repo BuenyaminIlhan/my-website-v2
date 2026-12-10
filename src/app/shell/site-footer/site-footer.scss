@@ -1,0 +1,71 @@
+@use '../../../styles/breakpoints' as bp;
+
+/* Footer of the new look (docs/entwurf/startseite-entwurf-2.html, ".ftr"). */
+:host { display: block; }
+
+.ftr {
+  border-top: 1px solid var(--sx-line-soft);
+  /* Room at the bottom for the floating button on phones. */
+  padding: 44px var(--sx-pad) 120px;
+  background: var(--sx-bg);
+  color: var(--sx-muted);
+  font-family: var(--sx-font-body);
+  font-size: var(--sx-fs-small);
+}
+
+.ftr-in {
+  display: grid;
+  gap: 28px;
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    align-items: start;
+  }
+}
+
+.ftr-id { display: grid; gap: var(--sx-space-7); }
+
+.ftr-line { margin: 0; }
+
+.wm {
+  margin-right: var(--sx-space-3);
+  font: 500 17px / 1 var(--sx-font-mono);
+  color: var(--sx-text);
+}
+
+.caret { color: var(--sx-amber); }
+
+.geo {
+  margin: 0 0 var(--sx-space-2);
+  font: 500 11px / 1.4 var(--sx-font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+
+  @include bp.up(md) { flex-direction: column; }
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sx-soft);
+  text-decoration: none;
+  transition: color .3s var(--sx-ease);
+
+  &:hover { color: var(--sx-amber-hi); }
+
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 3px;
+  }
+}

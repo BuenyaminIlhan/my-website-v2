@@ -1,6 +1,6 @@
 import type { ShellText } from './shell.de';
 
-/** Texts of the page shell (header now, footer later), English. */
+/** Texts of the page shell (header and footer), English. */
 export const shellEn: ShellText = {
   header: {
     skip: 'Skip to content',
@@ -13,5 +13,14 @@ export const shellEn: ShellText = {
     guide: 'Guide',
     contact: 'Book a call',
     languageLabel: 'Choose language',
+  },
+  footer: {
+    tagline: 'Software that thinks along. From Siegburg, near Cologne and Bonn.',
+    noTracking: 'This website works without cookies and without tracking.',
+    servicesGroup: 'Services',
+    moreGroup: 'More',
+    legalGroup: 'Legal',
+    guide: 'Guide',
+    turkishSite: 'Türkçe',
   },
 };

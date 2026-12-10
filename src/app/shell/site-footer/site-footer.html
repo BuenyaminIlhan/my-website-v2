@@ -1,0 +1,22 @@
+<footer class="ftr">
+  <div class="sx-wrap ftr-in">
+    <div class="ftr-id">
+      <p class="ftr-line"><span class="wm">softlyx<span class="caret" aria-hidden="true">_</span></span>{{ text().footer.tagline }}</p>
+      <p class="ftr-line">{{ text().footer.noTracking }}</p>
+    </div>
+
+    @for (group of visibleGroups(); track group.id) {
+      <nav class="ftr-group" [attr.aria-labelledby]="group.id">
+        <p class="geo" [id]="group.id">{{ group.title }}</p>
+        <ul>
+          @for (link of group.links; track link.path) {
+            <li><a [routerLink]="link.path">{{ link.label }}</a></li>
+          }
+          @if (group.id === 'ftr-more' && turkishSiteUrl(); as trUrl) {
+            <li><a class="site-switch" [href]="trUrl" hreflang="tr" lang="tr" rel="noopener">{{ text().footer.turkishSite }}</a></li>
+          }
+        </ul>
+      </nav>
+    }
+  </div>
+</footer>
