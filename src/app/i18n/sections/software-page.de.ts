@@ -1,4 +1,5 @@
 import type { SoftwarePageText } from '../../software-page/software-page';
+import { firstStepsDe } from './first-steps.de';
 
 export const softwarePageDe: SoftwarePageText = {
   name: 'Software & Apps',
@@ -23,7 +24,7 @@ export const softwarePageDe: SoftwarePageText = {
     eyebrowNumber: '01',
     eyebrow: 'Was ich baue',
     heading: 'Wobei ich Ihnen helfen kann',
-    lead: 'Meistens fängt es mit einer Sache an. Was davon für Sie dran ist, klären wir im Gespräch.',
+    lead: 'Meistens fängt es mit einer Sache an. Was davon für Sie dran ist, finden wir gemeinsam heraus.',
     items: [
       {
         id: 'webapp',
@@ -80,30 +81,8 @@ export const softwarePageDe: SoftwarePageText = {
           'Sie erzählen mir, wo es bei Ihnen hakt. Ich höre zu, frage nach und sage Ihnen ehrlich, ob und wie ich ' +
           'helfen kann.',
       },
-      {
-        number: '02',
-        title: 'Ein Tag bei Ihnen',
-        sub: 'Der Digital-Check',
-        body:
-          'Ich komme in Ihren Betrieb, schaue zu und frage nach. Danach haben Sie schriftlich, wo Zeit verloren ' +
-          'geht, was sich lohnt und was es kostet.',
-      },
-      {
-        number: '03',
-        title: 'Eine Sache, ein Festpreis',
-        sub: 'Meistens zwei bis vier Wochen',
-        body:
-          'Wir beginnen mit dem Ablauf, der Sie am meisten Zeit kostet. Sie bekommen einen festen Preis und einen ' +
-          'festen Termin. Was nicht dazugehört, steht genauso klar im Angebot.',
-      },
-      {
-        number: '04',
-        title: 'Es läuft, und ich bleibe dran',
-        sub: 'Betrieb und Pflege, monatlich',
-        body:
-          'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
-          'Zahlen, was es Ihnen gebracht hat.',
-      },
+      // Then the way the home page tells it, link included, numbered on from here.
+      ...firstStepsDe.steps.map((step, i) => ({ ...step, number: `0${i + 2}` })),
     ],
   },
   assistants: {
@@ -132,8 +111,8 @@ export const softwarePageDe: SoftwarePageText = {
       {
         question: 'Was kostet eine Web-App oder eine Website?',
         answer:
-          'Das hängt davon ab, was Ihr Betrieb braucht. Deshalb steht am Anfang ein Gespräch und danach ein Angebot ' +
-          'zum Festpreis, mit festem Termin. Sie wissen vor dem Start genau, woran Sie sind.',
+          'Das hängt davon ab, was Ihr Betrieb braucht. Den Preisrahmen kennen Sie nach dem Digital-Check. Bevor ' +
+          'wir anfangen, bekommen Sie ein Angebot zum Festpreis, mit festem Termin.',
       },
       {
         question: 'Muss ich meine bestehende Website ersetzen?',
@@ -154,7 +133,6 @@ export const softwarePageDe: SoftwarePageText = {
     eyebrow: 'Kontakt',
     heading: 'Wo hakt es bei Ihnen gerade?',
     lead:
-      'Erzählen Sie es mir in dreißig Minuten, kostenlos. Danach wissen Sie, was sich für Ihren Betrieb lohnt und ' +
-      'womit wir anfangen würden.',
+      'Erzählen Sie es mir in dreißig Minuten, kostenlos. Danach wissen Sie, ob und wie ich Ihnen helfen kann.',
   },
 };

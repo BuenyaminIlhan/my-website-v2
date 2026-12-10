@@ -1,4 +1,5 @@
 import type { SoftwarePageText } from '../../software-page/software-page';
+import { firstStepsEn } from './first-steps.en';
 
 export const softwarePageEn: SoftwarePageText = {
   name: 'Software & apps',
@@ -23,7 +24,7 @@ export const softwarePageEn: SoftwarePageText = {
     eyebrowNumber: '01',
     eyebrow: 'What I build',
     heading: 'Where I can help',
-    lead: 'Most of the time it starts with one thing. Which of these is right for you, we work out when we talk.',
+    lead: 'It usually starts with one thing. We will work out together which of these is right for you.',
     items: [
       {
         id: 'webapp',
@@ -80,30 +81,8 @@ export const softwarePageEn: SoftwarePageText = {
           'You tell me where things keep getting stuck. I listen, ask questions and tell you honestly whether I can ' +
           'help, and how.',
       },
-      {
-        number: '02',
-        title: 'One day at your business',
-        sub: 'The digital check',
-        body:
-          'I come to your business, watch and ask questions. Afterwards you have it in writing: where time is lost, ' +
-          'what is worth fixing and what it will cost.',
-      },
-      {
-        number: '03',
-        title: 'One thing, one fixed price',
-        sub: 'Usually two to four weeks',
-        body:
-          'We begin with the routine that costs you the most time. You get a fixed price and a fixed date. Anything ' +
-          'that is not included is spelled out just as clearly in the quote.',
-      },
-      {
-        number: '04',
-        title: 'It is up and running, and I stay on hand',
-        sub: 'Operation and upkeep, monthly',
-        body:
-          'Once it is live, I look after operation, updates and improvements. Every quarter you can see in ' +
-          'figures what it has done for you.',
-      },
+      // Then the way the home page tells it, link included, numbered on from here.
+      ...firstStepsEn.steps.map((step, i) => ({ ...step, number: `0${i + 2}` })),
     ],
   },
   assistants: {
@@ -132,8 +111,8 @@ export const softwarePageEn: SoftwarePageText = {
       {
         question: 'What does a web app or a website cost?',
         answer:
-          'That depends on what your business needs. So we start with a conversation, followed by a quote at a ' +
-          'fixed price with a fixed date. You know exactly where you stand before we begin.',
+          'That depends on what your business needs. You will know the price range after the digital check. ' +
+          'Before we start, you get a quote for a fixed price, by a fixed date.',
       },
       {
         question: 'Do I have to replace my current website?',
@@ -155,7 +134,6 @@ export const softwarePageEn: SoftwarePageText = {
     eyebrow: 'Contact',
     heading: 'Where are things getting stuck for you?',
     lead:
-      'Tell me about it in thirty minutes, free of charge. Afterwards you will know what is worth doing for your ' +
-      'business and where we would start.',
+      'Tell me about it in thirty minutes, free of charge. Afterwards you will know whether I can help you, and how.',
   },
 };

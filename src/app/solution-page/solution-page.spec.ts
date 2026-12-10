@@ -207,6 +207,14 @@ describe('SolutionPage', () => {
       expect(t.steps.items.map(s => s.link)).toEqual(home.steps.map(s => s.link));
     });
 
+    it('names a price range after the digital check and a fixed-price quote before the start', () => {
+      const cost = t.questions.items.find(q => /kostet|cost/.test(q.question))?.answer ?? '';
+      expect(cost).toMatch(lang === 'de' ? /Preisrahmen kennen Sie nach dem Digital-Check/ : /price range after the digital check/);
+      expect(cost).toMatch(lang === 'de' ? /Angebot zum Festpreis, mit festem Termin/ : /quote for a fixed price, by a fixed date/);
+      expect(t.steps.items[0].body).toMatch(lang === 'de' ? /in welchem Rahmen sich der Preis bewegt/ : /range its price/);
+      expect(t.benefits.example.text).not.toMatch(/messen|measure/);
+    });
+
     it('links the first step to the digital check page, under its text, and no other step', () => {
       const steps = Array.from(el.querySelectorAll('#ablauf li'));
       expect(steps.map(li => li.querySelectorAll('a').length)).toEqual([1, 0, 0]);

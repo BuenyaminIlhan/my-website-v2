@@ -1,4 +1,5 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
+import { firstStepsDe } from './first-steps.de';
 import { safetyDe } from './safety.de';
 
 export const solutionEnquiryDe: SolutionPageText = {
@@ -94,8 +95,9 @@ export const solutionEnquiryDe: SolutionPageText = {
         sub: 'Der Digital-Check',
         body:
           'Ich schaue mir an, wie Anfragen heute bei Ihnen ankommen und wo sie hängen bleiben. Danach haben Sie ' +
-          'schriftlich, was der Assistent für Sie tun soll, was sich lohnt und was es kostet.',
-        link: { page: 'digital-check', label: 'Mehr zum Digital-Check' },
+          'schriftlich, was der Assistent für Sie tun soll, was sich lohnt und in welchem Rahmen sich der Preis ' +
+          'bewegt.',
+        link: firstStepsDe.steps[0].link,
       },
       {
         number: '02',
@@ -147,7 +149,7 @@ export const solutionEnquiryDe: SolutionPageText = {
       text:
         'Angenommen, bei Ihnen kommen 15 Anfragen pro Woche an, und vollständige Angaben sparen Ihnen bei jeder eine ' +
         'Viertelstunde Nachfragen. Dann sind das rund 16 Stunden im Monat. Wie es bei Ihnen wirklich aussieht, ' +
-        'messen wir im Digital-Check.',
+        'sehen wir uns im Digital-Check gemeinsam an.',
     },
   },
   demo: {
@@ -209,8 +211,9 @@ export const solutionEnquiryDe: SolutionPageText = {
       {
         question: 'Was kostet der Anfrage-Assistent?',
         answer:
-          'Das hängt davon ab, über welche Wege Ihre Anfragen kommen und was der Assistent wissen muss. Nach dem ' +
-          'Gespräch bekommen Sie ein Angebot zum Festpreis, mit festem Termin.',
+          'Das hängt davon ab, über welche Wege Ihre Anfragen kommen und was der Assistent wissen muss. Den ' +
+          'Preisrahmen kennen Sie nach dem Digital-Check. Bevor wir anfangen, bekommen Sie ein Angebot zum ' +
+          'Festpreis, mit festem Termin.',
       },
     ],
   },

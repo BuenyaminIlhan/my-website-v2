@@ -1,4 +1,5 @@
 import type { DigitalCheckText } from '../../digital-check-page/digital-check-page';
+import { firstStepsDe } from './first-steps.de';
 
 export const digitalCheckDe: DigitalCheckText = {
   name: 'Digital-Check',
@@ -59,8 +60,9 @@ export const digitalCheckDe: DigitalCheckText = {
     eyebrow: 'Der Tag',
     heading: 'So läuft der Tag ab',
     lead:
-      'Vor Ort in Ihrem Betrieb oder aus der Ferne. Ich schaue mir an, wie Informationen heute bei Ihnen laufen: ' +
-      'Anfragen, Aufträge, Termine und Material. Auf Zetteln, am Telefon, über WhatsApp und in Excel.',
+      'In der Regel komme ich zu Ihnen in den Betrieb. Wenn es besser passt, machen wir den Tag aus der Ferne. ' +
+      'Ich schaue mir an, wie Informationen heute bei Ihnen laufen: Anfragen, Aufträge, Termine und Material. Auf ' +
+      'Zetteln, am Telefon, über WhatsApp und in Excel.',
     items: [
       {
         number: '01',
@@ -129,19 +131,19 @@ export const digitalCheckDe: DigitalCheckText = {
   },
   path: {
     eyebrowNumber: '04',
-    eyebrow: 'Danach',
-    heading: 'Wie es danach weitergeht',
+    eyebrow: 'Der Weg',
+    heading: 'Vom ersten Gespräch bis zum laufenden Betrieb',
     lead:
-      'Der Digital-Check ist ein Anfang, kein Abschluss. Jeder Schritt danach ist eine eigene Entscheidung, und ' +
-      'die treffen Sie mit dem Ergebnis in der Hand.',
+      'Am Anfang steht ein kostenloses Gespräch, der Digital-Check ist der zweite Schritt. Jeder Schritt danach ist ' +
+      'eine eigene Entscheidung, und die treffen Sie mit dem Ergebnis in der Hand.',
     items: [
       {
         number: '01',
-        title: 'Ein Gespräch',
+        title: 'Erst ein Gespräch',
         sub: 'Dreißig Minuten, kostenlos',
         body:
-          'Vorher sprechen wir miteinander. Sie erzählen mir, wo es hakt, und ich sage Ihnen, ob sich ein ' +
-          'Digital-Check für Sie lohnt.',
+          'Sie erzählen mir, wo es bei Ihnen hakt, und ich sage Ihnen ehrlich, ob sich ein Digital-Check für Sie ' +
+          'lohnt.',
       },
       {
         number: '02',
@@ -151,21 +153,8 @@ export const digitalCheckDe: DigitalCheckText = {
           'Ich schaue mir an, wie es bei Ihnen läuft. Sie bekommen das schriftliche Ergebnis und, wenn es passt, ' +
           'ein Angebot für den ersten Schritt.',
       },
-      {
-        number: '03',
-        title: 'Ein erstes Projekt',
-        sub: 'Meistens zwei bis vier Wochen',
-        body:
-          'Eine Sache, ein fester Preis, ein fester Termin. Wir beginnen mit dem, was Sie am meisten Zeit kostet.',
-      },
-      {
-        number: '04',
-        title: 'Betrieb und Pflege',
-        sub: 'Monatlich',
-        body:
-          'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
-          'Zahlen, was es Ihnen gebracht hat.',
-      },
+      // Then the way the home page tells it after the digital check, numbered on from here.
+      ...firstStepsDe.steps.slice(1).map((step, i) => ({ ...step, number: `0${i + 3}` })),
     ],
   },
   questions: {
@@ -188,8 +177,8 @@ export const digitalCheckDe: DigitalCheckText = {
       {
         question: 'Kommen Sie zu uns, oder geht das auch aus der Ferne?',
         answer:
-          'Beides geht. Ob ich zu Ihnen in den Betrieb komme oder wir den Tag aus der Ferne machen, besprechen wir ' +
-          'vorher im Gespräch.',
+          'In der Regel komme ich zu Ihnen in den Betrieb. Wenn es besser passt, machen wir den Tag aus der Ferne. ' +
+          'Das besprechen wir vorher im Gespräch.',
       },
       {
         question: 'Muss ich mir dafür den ganzen Tag freihalten?',

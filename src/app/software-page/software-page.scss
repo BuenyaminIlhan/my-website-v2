@@ -111,6 +111,9 @@
   color: var(--sx-muted);
 }
 
+/* The text link of a step (the digital check), as on the home page. */
+.sw-step__link { margin-top: 6px; }
+
 /* ── Assistants and questions: heading left, content right from 900px ── */
 .sw-split { @include parts.split; }
 .sw-split__heading { margin: 22px 0 0; }

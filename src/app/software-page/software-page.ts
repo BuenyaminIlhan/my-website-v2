@@ -92,7 +92,7 @@ export type LinkedCard = SoftwareCard & { toForm: boolean; path: string | null }
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SoftwarePage {
-  private readonly lang = inject(LangService);
+  protected readonly lang = inject(LangService);
   private readonly seo = inject(SeoService);
   private readonly inquiry = inject(InquiryService);
 

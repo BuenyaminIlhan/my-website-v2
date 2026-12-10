@@ -1,4 +1,5 @@
 import type { DigitalCheckText } from '../../digital-check-page/digital-check-page';
+import { firstStepsEn } from './first-steps.en';
 
 export const digitalCheckEn: DigitalCheckText = {
   name: 'Digital check',
@@ -59,8 +60,9 @@ export const digitalCheckEn: DigitalCheckText = {
     eyebrow: 'The day',
     heading: 'How the day goes',
     lead:
-      'At your premises or remotely. I look at how information moves around your business today: enquiries, ' +
-      'jobs, appointments and materials. On paper, over the phone, on WhatsApp and in Excel.',
+      'As a rule I come to your business. If it suits you better, we do the day remotely. I look at how ' +
+      'information moves around your business today: enquiries, jobs, appointments and materials. On paper, over ' +
+      'the phone, on WhatsApp and in Excel.',
     items: [
       {
         number: '01',
@@ -125,42 +127,29 @@ export const digitalCheckEn: DigitalCheckText = {
   },
   path: {
     eyebrowNumber: '04',
-    eyebrow: 'Afterwards',
-    heading: 'What happens next',
+    eyebrow: 'Step by step',
+    heading: 'From our first conversation to everyday running',
     lead:
-      'The digital check is a beginning, not an end. Every step after it is a decision of its own, and you make ' +
-      'it with the result in your hand.',
+      'It starts with a free conversation, and the digital check is the second step. Every step after it is a ' +
+      'decision of its own, and you make it with the results in front of you.',
     items: [
       {
         number: '01',
-        title: 'A conversation',
+        title: 'First, a conversation',
         sub: 'Thirty minutes, free of charge',
         body:
-          'We talk first. You tell me where things get stuck, and I tell you whether a digital check is worth it ' +
-          'for you.',
+          'You tell me where things get stuck, and I tell you honestly whether a digital check is worth it for you.',
       },
       {
         number: '02',
         title: 'The digital check',
-        sub: 'One day with you',
+        sub: 'One day at your business',
         body:
-          'I look at how things run in your business. You get the written result and, where it fits, a quote for ' +
-          'the first step.',
+          'I look at how things run in your business. You get the results in writing and, where it makes sense, ' +
+          'a quote for the first step.',
       },
-      {
-        number: '03',
-        title: 'A first project',
-        sub: 'Usually two to four weeks',
-        body: 'One thing, a fixed price, a fixed date. We start with whatever costs you the most time.',
-      },
-      {
-        number: '04',
-        title: 'Operation and upkeep',
-        sub: 'Monthly',
-        body:
-          'Once it is live, I look after operation, updates and improvements. Every quarter you can see in figures ' +
-          'what it has done for you.',
-      },
+      // Then the way the home page tells it after the digital check, numbered on from here.
+      ...firstStepsEn.steps.slice(1).map((step, i) => ({ ...step, number: `0${i + 3}` })),
     ],
   },
   questions: {
@@ -183,8 +172,8 @@ export const digitalCheckEn: DigitalCheckText = {
       {
         question: 'Do you come to us, or can it be done remotely?',
         answer:
-          'Either works. Whether I come to your premises or we do the day remotely is something we agree on our ' +
-          'call beforehand.',
+          'As a rule I come to your business. If it suits you better, we do the day remotely. We agree on that ' +
+          'on our call beforehand.',
       },
       {
         question: 'Do I have to keep the whole day free?',

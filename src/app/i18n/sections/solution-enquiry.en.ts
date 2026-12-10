@@ -1,4 +1,5 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
+import { firstStepsEn } from './first-steps.en';
 import { safetyEn } from './safety.en';
 
 export const solutionEnquiryEn: SolutionPageText = {
@@ -92,8 +93,8 @@ export const solutionEnquiryEn: SolutionPageText = {
         sub: 'The digital check',
         body:
           'I look at how enquiries reach you today and where they get stuck. Afterwards you have it in writing: ' +
-          'what the assistant should do for you, what is worth doing and what it will cost.',
-        link: { page: 'digital-check', label: 'More about the digital check' },
+          'what the assistant should do for you, what is worth doing and the range its price will fall in.',
+        link: firstStepsEn.steps[0].link,
       },
       {
         number: '02',
@@ -143,8 +144,8 @@ export const solutionEnquiryEn: SolutionPageText = {
       label: 'Worked example, not a measurement',
       text:
         'Say 15 enquiries reach you each week, and complete details save you a quarter of an hour of chasing on ' +
-        'each one. That comes to around 16 hours a month. What it looks like for you is something we measure in ' +
-        'the digital check.',
+        'each one. That comes to around 16 hours a month. How it really works out for you is something we look ' +
+        'at together in the digital check.',
     },
   },
   demo: {
@@ -205,8 +206,9 @@ export const solutionEnquiryEn: SolutionPageText = {
       {
         question: 'How much does the enquiry assistant cost?',
         answer:
-          'That depends on which channels your enquiries come through and what the assistant needs to know. After ' +
-          'our call you get a quote at a fixed price, with a fixed date.',
+          'That depends on which channels your enquiries come through and what the assistant needs to know. You ' +
+          'will know the price range after the digital check. Before we start, you get a quote for a fixed price, ' +
+          'by a fixed date.',
       },
     ],
   },

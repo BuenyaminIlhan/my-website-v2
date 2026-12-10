@@ -20,6 +20,8 @@ import { de } from '../i18n/de';
 import { en } from '../i18n/en';
 import { digitalCheckDe } from '../i18n/sections/digital-check.de';
 import { digitalCheckEn } from '../i18n/sections/digital-check.en';
+import { firstStepsDe } from '../i18n/sections/first-steps.de';
+import { firstStepsEn } from '../i18n/sections/first-steps.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
@@ -162,6 +164,21 @@ describe('DigitalCheckPage', () => {
         steps.map((_, i) => (i === DIGITAL_CHECK_PATH_STEP ? 'step' : null)),
       );
       expect(t.path.items[DIGITAL_CHECK_PATH_STEP].title.toLowerCase()).toContain(t.name.toLowerCase());
+    });
+
+    it('walks the whole way from the free call, with the steps after the check as the home page has them', () => {
+      const home = lang === 'de' ? firstStepsDe : firstStepsEn;
+      expect(t.path.heading).toBe(lang === 'de' ? 'Vom ersten Gespräch bis zum laufenden Betrieb' : 'From our first conversation to everyday running');
+      expect(t.path.items[0].sub).toMatch(lang === 'de' ? /^Dreißig Minuten, kostenlos$/ : /^Thirty minutes, free of charge$/);
+      expect(t.path.items.slice(2).map(s => [s.title, s.sub, s.body])).toEqual(home.steps.slice(1).map(s => [s.title, s.sub, s.body]));
+      expect(t.path.items.map(s => s.number)).toEqual(['01', '02', '03', '04']);
+    });
+
+    it('comes to the business as a rule, as the home page says, and remotely where that suits better', () => {
+      const usual = lang === 'de' ? 'In der Regel komme ich zu Ihnen in den Betrieb.' : 'As a rule I come to your business.';
+      expect(t.day.lead?.startsWith(usual)).toBe(true);
+      const remote = t.questions.items.find(q => /Ferne|remotely/.test(q.question));
+      expect(remote?.answer.startsWith(usual)).toBe(true);
     });
 
     it('says after the result that it belongs to the business', () => {

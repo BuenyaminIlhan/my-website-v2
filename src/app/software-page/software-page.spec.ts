@@ -14,6 +14,8 @@ import { ENQUIRY_ASSISTANT_KEY, SOFTWARE_PAGE_KEY, absoluteUrl, urlPathFor } fro
 import { Lang } from '../i18n/translations';
 import { firstStepsDe } from '../i18n/sections/first-steps.de';
 import { firstStepsEn } from '../i18n/sections/first-steps.en';
+import { contactDe } from '../i18n/sections/contact.de';
+import { contactEn } from '../i18n/sections/contact.en';
 import { referencesStripDe } from '../i18n/sections/references-strip.de';
 import { referencesStripEn } from '../i18n/sections/references-strip.en';
 import { softwareDe } from '../i18n/sections/software.de';
@@ -239,9 +241,25 @@ describe('SoftwarePage', () => {
 
     it('runs a project the way the home page says it starts, after a first conversation', () => {
       const homeSteps = lang === 'de' ? firstStepsDe : firstStepsEn;
-      expect(t.steps.items.slice(1).map(s => [s.title, s.sub, s.body]))
-        .toEqual(homeSteps.steps.map(s => [s.title, s.sub, s.body]));
+      expect(t.steps.items.slice(1).map(s => [s.title, s.sub, s.body, s.link]))
+        .toEqual(homeSteps.steps.map(s => [s.title, s.sub, s.body, s.link]));
       expect(t.steps.items.map(s => s.number)).toEqual(['01', '02', '03', '04']);
+    });
+
+    it('links the digital check step to its page, with the link the home page has there', () => {
+      const steps = Array.from(el.querySelectorAll('#ablauf li'));
+      expect(steps.map(li => li.querySelectorAll('a').length)).toEqual([0, 1, 0, 0]);
+      const link = steps[1].querySelector('a');
+      expect(link?.getAttribute('href')).toBe(lang === 'de' ? '/digital-check' : '/en/digital-check');
+      expect(said(link)).toBe((lang === 'de' ? firstStepsDe : firstStepsEn).steps[0].link?.label);
+      expect(link?.classList.contains('sx-link')).toBe(true);
+    });
+
+    it('promises after the free call what the home page promises, and leaves prices to the digital check', () => {
+      expect(t.contact.lead?.endsWith((lang === 'de' ? contactDe : contactEn).lead.split('. ')[1])).toBe(true);
+      const cost = t.questions.items.find(q => /kostet|cost/.test(q.question))?.answer ?? '';
+      expect(cost).toMatch(lang === 'de' ? /Preisrahmen kennen Sie nach dem Digital-Check/ : /price range after the digital check/);
+      expect(cost).toMatch(lang === 'de' ? /Angebot zum Festpreis, mit festem Termin/ : /quote for a fixed price, by a fixed date/);
     });
 
     it('takes the building blocks the home page names, with the same titles', () => {
