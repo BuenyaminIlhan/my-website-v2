@@ -67,6 +67,14 @@ export class ServicePage implements OnDestroy {
     return this.lang.pagePath('blog') ?? '/' + homePathFor(lang);
   }
 
+  /**
+   * The back link without its leading arrow. The arrow is drawn on its own and hidden from
+   * screen readers; the visible words stay exactly those of the content.
+   */
+  overviewLabel(page: ServicePageContent): string {
+    return page.overviewLink.replace(/^←\s*/, '');
+  }
+
   prefillContact() {
     this.inquiry.projectType.set(PROJECT_TYPE_BY_SLUG[this.slug] ?? '');
   }
