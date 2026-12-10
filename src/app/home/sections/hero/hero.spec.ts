@@ -6,6 +6,7 @@ import { LangService } from '../../../services/lang.service';
 import { heroDe } from '../../../i18n/sections/hero.de';
 import { heroEn } from '../../../i18n/sections/hero.en';
 import { checkDe } from '../../../i18n/sections/check.de';
+import { INTAKE_DEMO } from '../../../intake-demo/intake-demo-switch';
 import { host } from '../../../../testing/fixture';
 
 describe('HomeHero', () => {
@@ -104,5 +105,41 @@ describe('HomeHero', () => {
   it('carries no inline styles, so a strict content policy cannot break the entrance', () => {
     const el = render('de');
     expect(el.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  it('shows no intake demo while its switch is off', () => {
+    const el = render('de');
+    expect(el.querySelector('app-intake-demo')).toBeNull();
+    expect(el.querySelector('.hero__grid--intake, .hero__console--intake')).toBeNull();
+  });
+
+  describe('with the switch for the intake demo on', () => {
+    const renderOn = (lang: 'de' | 'en') => {
+      TestBed.configureTestingModule({ providers: [{ provide: INTAKE_DEMO, useValue: true }] });
+      return render(lang);
+    };
+
+    it.each([
+      ['de', heroDe],
+      ['en', heroEn],
+    ] as const)('shows the demo and its lead instead of the console in %s', (lang, text) => {
+      const el = renderOn(lang);
+      const slot = el.querySelector('[data-slot="console"]');
+      expect(slot?.querySelector('app-intake-demo .intake')).not.toBeNull();
+      expect(el.querySelector('app-site-check')).toBeNull();
+      expect(el.querySelector('.sx-lead')?.textContent).toBe(text.leadIntake);
+      expect(el.querySelector('.sx-eyebrow')?.textContent?.trim()).toBe(text.eyebrow);
+      expect(slot?.classList.contains('hero__console--intake')).toBe(true);
+      expect(el.querySelector('.hero__grid')?.classList.contains('hero__grid--intake')).toBe(true);
+    });
+
+    it('keeps the headline, both buttons and the signal lines aimed at the demo column', () => {
+      const el = renderOn('de');
+      expect(el.querySelectorAll('h1')).toHaveLength(1);
+      expect(buttons(el).map((b) => b.textContent?.trim())).toEqual([heroDe.primary, heroDe.secondary]);
+      expect(el.querySelector('app-signal-lines')?.nextElementSibling?.classList.contains('hero__grid')).toBe(true);
+      expect(el.querySelector('app-intake-demo h1')).toBeNull();
+      expect(el.querySelectorAll('[style]').length).toBe(0);
+    });
   });
 });

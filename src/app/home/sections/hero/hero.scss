@@ -32,6 +32,25 @@
   }
 }
 
+/* With the intake demo: its column is wider (560px, from 1220px 600px), so copy and
+   demo stand side by side only from 1100px; below that the demo sits under the copy,
+   at most 760px wide. The headline shrinks a little to leave the copy its room. */
+.hero__grid--intake {
+  @include bp.up(lg) { grid-template-columns: minmax(0, 1fr); }
+
+  @include bp.up(xl) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    gap: 56px;
+  }
+
+  @include bp.up(xxl) { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); }
+
+  .hero__copy { @include bp.down(xl) { max-width: 680px; } }
+  .hero__title { @include bp.up(xl) { font-size: clamp(40px, 4.9vw, 74px); } }
+}
+
+.hero__console--intake { max-width: 760px; }
+
 .hero__copy {
   padding-top: var(--sx-space-2);
 

@@ -1,7 +1,7 @@
 <section class="hero" id="top">
   <!-- Decorative lines behind the grid, converging on the console column. -->
   <app-signal-lines class="hero__lines" [target]="consoleSlot" />
-  <div class="sx-wrap hero__grid">
+  <div class="sx-wrap hero__grid" [class.hero__grid--intake]="intakeDemo">
     <div class="hero__copy">
       <p class="sx-eyebrow hero__in">
         <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
@@ -13,7 +13,7 @@
           @if (!last) {&ngsp;}
         }
       </h1>
-      <p class="sx-lead hero__lead hero__in hero__in--2">{{ text().lead }}</p>
+      <p class="sx-lead hero__lead hero__in hero__in--2">{{ intakeDemo ? text().leadIntake : text().lead }}</p>
       <div class="hero__cta hero__in hero__in--3">
         <a class="sx-btn sx-btn--solid" [routerLink]="page()" fragment="kontakt">{{ text().primary }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a class="sx-btn sx-btn--line" [routerLink]="page()" fragment="loesungen">{{ text().secondary }}</a>
@@ -21,9 +21,14 @@
     </div>
 
     <!-- The check console. From the start of a run it takes the full width. The
-         signal lines converge on this element. -->
-    <div class="hero__console" data-slot="console" #consoleSlot [class.hero__console--stage]="staged()">
-      <app-site-check (stagedChange)="staged.set($event)" />
+         signal lines converge on this element. With the switch on: the intake demo. -->
+    <div class="hero__console" data-slot="console" #consoleSlot [class.hero__console--stage]="staged()"
+         [class.hero__console--intake]="intakeDemo">
+      @if (intakeDemo) {
+        <app-intake-demo />
+      } @else {
+        <app-site-check (stagedChange)="staged.set($event)" />
+      }
     </div>
   </div>
 
