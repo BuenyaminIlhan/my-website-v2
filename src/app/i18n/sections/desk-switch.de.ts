@@ -20,9 +20,9 @@ export const deskSwitchDe: DeskSwitchText = {
     { icon: 'head', source: 'Im Kopf', text: 'Fliesen nachbestellen' },
   ],
   rows: [
-    { title: 'Anfrage Schmitz', status: 'vollständig, mit Fotos und Maßen' },
-    { title: 'Angebot Bad Schmitz', status: 'Entwurf wartet auf Ihre Freigabe' },
-    { title: 'Rückruf Schmitz', status: 'eingeplant, heute um 9 Uhr' },
-    { title: 'Fliesen', status: 'Bestellung vorbereitet, wartet auf Ihr Okay' },
+    { title: 'Anfrage Schmitz', status: 'vollständig, mit Fotos und Maßen', waiting: false },
+    { title: 'Angebot Bad Schmitz', status: 'Entwurf wartet auf Ihre Freigabe', waiting: true },
+    { title: 'Rückruf Schmitz', status: 'eingeplant, heute um 9 Uhr', waiting: false },
+    { title: 'Fliesen', status: 'Bestellung vorbereitet, wartet auf Ihr Okay', waiting: true },
   ],
 };

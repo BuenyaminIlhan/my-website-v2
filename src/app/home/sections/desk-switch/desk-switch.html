@@ -38,7 +38,7 @@
         @for (row of text().rows; track $index; let i = $index) {
           <li class="row">
             <span class="row-n" aria-hidden="true">0{{ i + 1 }}</span>&ngsp;<span class="row-t">{{ row.title }}</span>&ngsp;<span class="row-s"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-              @if (i === pendingRow) {
+              @if (row.waiting) {
                 <circle class="pd" cx="9" cy="9" r="8" /><circle class="dot" cx="9" cy="9" r="2.5" />
               } @else {
                 <circle class="ring" cx="9" cy="9" r="8" /><path class="ck" d="M5.5 9.2l2.3 2.3 4.7-5" />

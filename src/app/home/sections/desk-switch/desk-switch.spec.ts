@@ -101,10 +101,22 @@ describe('HomeDeskSwitch', () => {
   });
 
   it('words the sorted rows so that sending and ordering stay with the owner', () => {
-    expect(deskSwitchDe.rows[2]).toEqual({ title: 'Rückruf Schmitz', status: 'eingeplant, heute um 9 Uhr' });
-    expect(deskSwitchDe.rows[3]).toEqual({ title: 'Fliesen', status: 'Bestellung vorbereitet, wartet auf Ihr Okay' });
-    expect(deskSwitchEn.rows[2]).toEqual({ title: 'Call back', status: 'scheduled for 9 am today' });
-    expect(deskSwitchEn.rows[3]).toEqual({ title: 'Tiles', status: 'order prepared, waiting for your okay' });
+    expect(deskSwitchDe.rows[2]).toEqual({ title: 'Rückruf Schmitz', status: 'eingeplant, heute um 9 Uhr', waiting: false });
+    expect(deskSwitchDe.rows[3]).toEqual({ title: 'Fliesen', status: 'Bestellung vorbereitet, wartet auf Ihr Okay', waiting: true });
+    expect(deskSwitchEn.rows[2]).toEqual({ title: 'Call Schmitz back', status: 'scheduled for 9 am today', waiting: false });
+    expect(deskSwitchEn.rows[3]).toEqual({ title: 'Tiles', status: 'order prepared, waiting for your okay', waiting: true });
+  });
+
+  it.each(['de', 'en'] as const)('marks the waiting rows with the dot and the done rows with the tick in %s', lang => {
+    const el = render(lang);
+    const rows = Array.from(list(el).querySelectorAll('li.row'));
+    expect(rows.map(r => r.querySelectorAll('.pd').length)).toEqual([0, 1, 0, 1]);
+    expect(rows.map(r => r.querySelectorAll('.ck').length)).toEqual([1, 0, 1, 0]);
+    const text = lang === 'de' ? deskSwitchDe : deskSwitchEn;
+    expect(text.rows.map(r => r.waiting)).toEqual([false, true, false, true]);
+    rows.forEach((r, i) => {
+      if (text.rows[i].waiting) expect(squash(r.textContent)).toMatch(/wartet|waiting/);
+    });
   });
 
   it('sends each note to the row named in the prototype', () => {
@@ -114,12 +126,13 @@ describe('HomeDeskSwitch', () => {
     expect(targets).toEqual([...NOTE_TARGETS]);
   });
 
-  it('draws decorative icons only: five source icons, three checks and one pending dot', () => {
+  it('draws decorative icons only: five source icons, two checks and two pending dots', () => {
     const el = render();
     expect(el.querySelectorAll('.note svg[aria-hidden="true"]').length).toBe(5);
     expect(el.querySelectorAll('.row svg[aria-hidden="true"]').length).toBe(4);
-    expect(el.querySelectorAll('.row .ck').length).toBe(3);
+    expect(el.querySelectorAll('.row .ck').length).toBe(2);
     expect(el.querySelectorAll('.row:nth-child(2) .pd').length).toBe(1);
+    expect(el.querySelectorAll('.row:nth-child(4) .pd').length).toBe(1);
     expect(el.querySelectorAll('svg:not([aria-hidden="true"])').length).toBe(0);
   });
 

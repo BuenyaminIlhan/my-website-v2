@@ -13,6 +13,8 @@ export interface DeskNote {
 export interface DeskRow {
   title: string;
   status: string;
+  /** True while the job waits for the owner: drawn with the amber dot instead of the tick. */
+  waiting: boolean;
 }
 
 /** Texts of the desk switch ("Heute / Mit Softlyx"). Both languages share this shape. */
@@ -35,7 +37,7 @@ export interface DeskSwitchText {
   listLabel: string;
   /** Exactly five notes, in the order of the prototype (their places live in the stylesheet). */
   notes: readonly [DeskNote, DeskNote, DeskNote, DeskNote, DeskNote];
-  /** Exactly four rows; the second one is the one still waiting. */
+  /** Exactly four rows; the second and the fourth wait for the owner. */
   rows: readonly [DeskRow, DeskRow, DeskRow, DeskRow];
 }
 
@@ -59,9 +61,9 @@ export const deskSwitchEn: DeskSwitchText = {
     { icon: 'head', source: 'In your head', text: 'Reorder the tiles' },
   ],
   rows: [
-    { title: 'Schmitz enquiry', status: 'complete, with photos and measurements' },
-    { title: 'Schmitz quote', status: 'draft waiting for your approval' },
-    { title: 'Call back', status: 'scheduled for 9 am today' },
-    { title: 'Tiles', status: 'order prepared, waiting for your okay' },
+    { title: 'Schmitz enquiry', status: 'complete, with photos and measurements', waiting: false },
+    { title: 'Schmitz quote', status: 'draft waiting for your approval', waiting: true },
+    { title: 'Call Schmitz back', status: 'scheduled for 9 am today', waiting: false },
+    { title: 'Tiles', status: 'order prepared, waiting for your okay', waiting: true },
   ],
 };

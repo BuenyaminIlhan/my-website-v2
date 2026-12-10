@@ -11,8 +11,6 @@ export type DeskMode = 'heute' | 'mit';
 
 /** Row each note flies to, in note order (the prototype's data-to). The stylesheet reads it. */
 export const NOTE_TARGETS = [2, 0, 2, 1, 3] as const;
-/** The one row that is still waiting (amber dot instead of a check mark). */
-export const PENDING_ROW = 1;
 /** Share of the desk that must be visible before the one automatic switch. */
 export const AUTO_THRESHOLD = 0.55;
 /** Pause after the desk came into view, so the visitor sees the mess first. */
@@ -39,7 +37,6 @@ export const REPLAY_DELAY_MS = 900;
 export class HomeDeskSwitch {
   readonly text = sectionText({ de: deskSwitchDe, en: deskSwitchEn });
   readonly targets = NOTE_TARGETS;
-  readonly pendingRow = PENDING_ROW;
 
   readonly mode = signal<DeskMode>('heute');
   readonly view = signal<DeskMode>('heute');
