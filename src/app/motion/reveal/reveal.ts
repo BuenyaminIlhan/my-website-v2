@@ -7,6 +7,9 @@ export const REVEAL_PENDING_CLASS = 'sx-reveal--pending';
 export const REVEAL_IN_CLASS = 'sx-reveal--in';
 export const REVEAL_STEP_ATTRIBUTE = 'data-sx-reveal-step';
 const MAX_STEP = 5;
+/** Length of the slide-in and of one stagger step; keep in step with styles/_next-base.scss. */
+export const REVEAL_DURATION_MS = 1000;
+export const REVEAL_STEP_MS = 90;
 
 /** Anything that is not a number from 0 to 5 counts as 0; larger numbers are capped. */
 function toStep(value: unknown): number {
@@ -40,11 +43,15 @@ export class Reveal {
   private readonly doc = inject(DOCUMENT);
   private readonly observer = inject(RevealObserver);
   private readonly prefersReducedMotion = inject(REDUCED_MOTION);
+  private tidy: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     // Browser only (never runs on the server); skipped if destroyed before the first render.
     afterNextRender(() => this.setUp());
-    inject(DestroyRef).onDestroy(() => this.observer.unobserve(this.host));
+    inject(DestroyRef).onDestroy(() => {
+      this.observer.unobserve(this.host);
+      if (this.tidy !== null) clearTimeout(this.tidy);
+    });
   }
 
   private setUp(): void {
@@ -59,5 +66,13 @@ export class Reveal {
   private show(): void {
     this.host.classList.remove(REVEAL_PENDING_CLASS);
     this.host.classList.add(REVEAL_IN_CLASS);
+    // The transition and its delay must not outlive the slide-in: left on the element
+    // they would slow down its own hover and focus effects for good.
+    const over = REVEAL_DURATION_MS + this.step() * REVEAL_STEP_MS + 50;
+    this.tidy = setTimeout(() => {
+      this.tidy = null;
+      this.host.classList.remove(REVEAL_IN_CLASS);
+      this.host.removeAttribute(REVEAL_STEP_ATTRIBUTE);
+    }, over);
   }
 }

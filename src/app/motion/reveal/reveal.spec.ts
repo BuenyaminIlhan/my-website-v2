@@ -105,6 +105,36 @@ describe('Reveal', () => {
       expect(fake.observed.has(el('below'))).toBe(false);
     });
 
+    it('drops the transition class and the stagger once the slide-in is over', async () => {
+      const { el } = await render();
+      vi.useFakeTimers();
+      try {
+        FakeObserver.instances[0].report(el('step2'), true);
+        vi.advanceTimersByTime(1000 + 2 * 90);
+        expect(el('step2').classList.contains('sx-reveal--in')).toBe(true);
+        vi.advanceTimersByTime(60);
+        expect(el('step2').className).toBe('');
+        expect(el('step2').hasAttribute('data-sx-reveal-step')).toBe(false);
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('leaves no timer behind when the element goes while it slides in', async () => {
+      const { fixture, el } = await render();
+      vi.useFakeTimers();
+      try {
+        FakeObserver.instances[0].report(el('late'), true);
+        expect(vi.getTimerCount()).toBe(1);
+        fixture.componentInstance.shown.set(false);
+        fixture.detectChanges();
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('reads the layout once per element, at setup only', async () => {
       const { el } = await render();
       const reads = vi.mocked(HTMLElement.prototype.getBoundingClientRect).mock.calls.length;
