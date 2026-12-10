@@ -88,11 +88,13 @@ describe('SiteFooter', () => {
     expect(first?.textContent?.trim()).toBe(texts.footer.software);
   });
 
-  it('names the footer entry like the menu entry and the section', () => {
-    expect(shellDe.footer.software).toBe(shellDe.header.software);
-    expect(shellEn.footer.software).toBe(shellEn.header.software);
-    expect(shellDe.footer.software).toBe('Software & Apps');
-    expect(shellEn.footer.software).toBe('Software & apps');
+  it('names the overview page apart from the menu entry, which leads to a section of the home page', () => {
+    // One name for two targets confused: "Software & Apps" in the header jumps to the
+    // home section, the footer entry opens the page with every service.
+    expect(shellDe.footer.software).not.toBe(shellDe.header.software);
+    expect(shellEn.footer.software).not.toBe(shellEn.header.software);
+    expect(shellDe.footer.software).toBe('Alle Leistungen im Überblick');
+    expect(shellEn.footer.software).toBe('All services at a glance');
   });
 
   it('links the legal pages, the guide and the page for tradespeople in German', () => {

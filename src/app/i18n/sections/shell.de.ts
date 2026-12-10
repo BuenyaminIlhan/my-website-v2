@@ -16,7 +16,7 @@ export interface ShellText {
     tagline: string;
     noTracking: string;
     servicesGroup: string;
-    /** First entry of the services group: the page about software and apps. */
+    /** First entry of the services group: the page about software and apps, named for what it shows. */
     software: string;
     moreGroup: string;
     legalGroup: string;
@@ -42,7 +42,7 @@ export const shellDe: ShellText = {
     tagline: 'Software, die mitdenkt. Aus Siegburg bei Köln und Bonn.',
     noTracking: 'Diese Website kommt ohne Cookies und ohne Tracking aus.',
     servicesGroup: 'Leistungen',
-    software: 'Software & Apps',
+    software: 'Alle Leistungen im Überblick',
     moreGroup: 'Mehr',
     legalGroup: 'Rechtliches',
     guide: 'Ratgeber',

@@ -18,7 +18,7 @@ export const shellEn: ShellText = {
     tagline: 'Software that thinks ahead. From Siegburg, near Cologne and Bonn.',
     noTracking: 'This website works without cookies and without tracking.',
     servicesGroup: 'Services',
-    software: 'Software & apps',
+    software: 'All services at a glance',
     moreGroup: 'More',
     legalGroup: 'Legal',
     guide: 'Guide',
