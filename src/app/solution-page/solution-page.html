@@ -44,7 +44,7 @@
     <ul class="sp-grid">
       @for (task of text().tasks.items; track task.title; let i = $index) {
         <li class="sp-card" [sxReveal]="i">
-          <span class="sx-mono sp-card__num" aria-hidden="true">0{{ i + 1 }}</span>
+          <span class="sx-mono sp-card__num" aria-hidden="true">0{{ i + 1 }}</span>&ngsp;
           <h3 class="sx-h3 sp-card__title">{{ task.title }}</h3>&ngsp;
           <p class="sp-text">{{ task.body }}</p>
         </li>

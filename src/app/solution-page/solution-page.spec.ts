@@ -139,6 +139,13 @@ describe('SolutionPage', () => {
       });
     });
 
+    it('keeps the number of a task card apart from its title', () => {
+      // The number is hidden from screen readers, but search engines and copy and paste
+      // read the plain text: "01Er antwortet sofort" would run two words together.
+      const card = el.querySelector('.sp-card');
+      expect(card?.textContent?.replace(/\s+/g, ' ').trim().startsWith(`01 ${t.tasks.items[0].title}`)).toBe(true);
+    });
+
     it('keeps real spaces between pieces that sit side by side', () => {
       const step = el.querySelector('#ablauf li');
       const first = t.steps.items[0];
