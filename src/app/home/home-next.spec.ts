@@ -40,6 +40,13 @@ describe('HomeNext', () => {
     expect(hero?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-references-strip');
   });
 
+  it('mounts the desk switch between the references strip and the solutions', () => {
+    const desk = host(fixture).querySelector('app-home-desk-switch');
+    expect(desk?.querySelector('section#ablauf')).not.toBeNull();
+    expect(desk?.previousElementSibling?.tagName.toLowerCase()).toBe('app-home-references-strip');
+    expect(desk?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-solutions');
+  });
+
   it('mounts the solutions section with both jump targets', () => {
     const el = host(fixture);
     expect(el.querySelector('app-home-solutions section#loesungen')).not.toBeNull();
