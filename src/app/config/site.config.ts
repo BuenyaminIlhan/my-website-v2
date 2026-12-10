@@ -24,12 +24,14 @@
  * with it, because browsers cache a permanent redirect. The redirect is a URL move
  * only, never a language or IP sniff.
  *
- * features: switches for parts that are built but not released. All start off, and
+ * features: switches for parts that are built but not released. They start off, and
  * switching one on is a release decision, made on purpose in this file and in
  * site.config.spec.ts together (the spec fails until both agree).
  *   chat      - the chat window on the site.
  *   siteCheck - the real website check in the hero console (instead of the example).
  *   demos     - the live demos on the solution pages.
+ *   helpPanel - the "Questions?" button at the bottom right with its small window of fixed
+ *               answers (shell/help-panel). It is no chat; it says so itself. It is on.
  */
 export const SITE_CONFIG = {
   brandName: 'Softlyx',
@@ -43,6 +45,7 @@ export const SITE_CONFIG = {
     chat: false,
     siteCheck: false,
     demos: false,
+    helpPanel: true,
   },
 } as const;
 

@@ -174,6 +174,16 @@ export const KI_ALLOWLIST: readonly KiAllowance[] = [
     phrase: 'Where an AI replies, it says so.',
     reason: 'The safety section promises that answers from the technology are labelled as such.',
   },
+  {
+    file: 'help-panel.de.ts',
+    phrase: 'Hier antwortet noch keine KI.',
+    reason: 'The help panel must say plainly that it is no AI chat; the visitor would otherwise take the button for one.',
+  },
+  {
+    file: 'help-panel.en.ts',
+    phrase: 'No AI answers here yet.',
+    reason: 'The help panel must say plainly that it is no AI chat; the visitor would otherwise take the button for one.',
+  },
 ];
 
 export const TEXT_RULE_CONFIG: TextRuleConfig = {
