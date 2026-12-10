@@ -243,7 +243,10 @@ describe('SolutionPage', () => {
       expect(said(el)).not.toContain(solutionEnquiryDe.demo.lead);
     });
 
-    it('takes the switch from SITE_CONFIG, where it is off', () => {
+    it('takes the switch from SITE_CONFIG, off until the owner turns it on (change this test with it)', () => {
+      // On purpose: unfinished work stays off until the owner switches it on. Whoever
+      // turns features.demos on changes this expectation in the same commit, so the
+      // switch never flips by accident.
       expect(TestBed.inject(SOLUTION_DEMOS)).toBe(SITE_CONFIG.features.demos);
       expect(SITE_CONFIG.features.demos).toBe(false);
     });

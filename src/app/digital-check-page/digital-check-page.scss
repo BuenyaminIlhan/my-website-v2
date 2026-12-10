@@ -27,10 +27,15 @@
 /* The lead under a heading in the left column of a split part. */
 .dc-split-lead { margin: 20px 0 0; }
 
-/* The way afterwards: four steps in one row once there is room for them. The step
-   that is this page carries an amber line instead of the hairline. */
+/* The whole way: four steps in one row once there is room for them. The step that is
+   this page carries a much stronger amber line instead of the hairline, so it stands
+   out by more than colour; less padding keeps its text level with the others. */
 .dc-path {
   @include bp.up(lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-  > [aria-current='step'] { border-top-color: var(--sx-amber); }
+  > [aria-current='step'] {
+    padding-top: 21px;
+    border-top-width: 4px;
+    border-top-color: var(--sx-amber);
+  }
 }

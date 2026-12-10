@@ -25,6 +25,7 @@ import { firstStepsEn } from '../i18n/sections/first-steps.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
+import { compiledCss } from '../../testing/compiled-css';
 
 /** Text of an element with runs of white space folded, as a reader would hear it. */
 const said = (el: Element | null): string => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -296,5 +297,16 @@ describe('digital check routes', () => {
     expect(route?.data).toEqual({ lang, pageKey: DIGITAL_CHECK_KEY });
     expect(route?.canActivate?.length).toBe(1);
     expect(await (route?.loadComponent as () => Promise<unknown>)()).toBe(DigitalCheckPage);
+  });
+});
+
+describe('digital check look', () => {
+  it('marks the current step of the way by more than colour: a much stronger line, text kept in place', () => {
+    const css = compiledCss('src/app/digital-check-page/digital-check-page.scss');
+    const marked = /\.dc-path>\[aria-current=step\]\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(marked).toContain('border-top-width:4px');
+    expect(marked).toContain('border-top-color:var(--sx-amber)');
+    // The text starts 25px below the top of every row: 1px line + 24px, here 4px + 21px.
+    expect(marked).toContain('padding-top:21px');
   });
 });
