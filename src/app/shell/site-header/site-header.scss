@@ -106,8 +106,11 @@ a { color: inherit; text-decoration: none; }
   &:hover::after { transform: scaleX(1); }
 }
 
-/* Language switch: mono codes, the current one in amber with a bar. */
+/* Language switch: mono codes, the current one in amber with a bar. Two copies
+   (see site-header.html): .lang--row after the menu, shown on wide windows, and
+   .lang--bar before the menu button, shown where the menu button is. */
 .lang { display: flex; align-items: center; }
+.lang--bar { display: none; }
 
 .lang-opt {
   position: relative;
@@ -173,8 +176,9 @@ a { color: inherit; text-decoration: none; }
 
   /* The language switch sits between wordmark and menu button; the panel is
      taken out of the flow, so only these three share the bar. */
-  .lang { order: 1; margin-left: auto; }
-  .menu-btn { display: inline-flex; order: 2; }
+  .lang--bar { display: flex; margin-left: auto; }
+  .lang--row { display: none; }
+  .menu-btn { display: inline-flex; }
 
   .nav {
     position: absolute;

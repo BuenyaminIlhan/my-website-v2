@@ -9,7 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DOCUMENT, Location } from '@angular/common';
+import { DOCUMENT, Location, NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -31,7 +31,7 @@ const COMPACT_AFTER_PX = 24;
  */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink],
+  imports: [NgTemplateOutlet, RouterLink],
   templateUrl: './site-header.html',
   styleUrl: './site-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +91,20 @@ export class SiteHeader {
 
   toggleMenu(): void {
     this.menuOpen.update(open => !open);
+  }
+
+  /**
+   * The focus leaving the header for the page closes an open menu: Tab past its
+   * last entry, Shift+Tab past the wordmark. Otherwise the panel stayed open over
+   * the page while the focus was in it. Without a new target (the window lost the
+   * focus, a click on no control) the menu stays as it is.
+   */
+  @HostListener('focusout', ['$event'])
+  onFocusOut(event: FocusEvent): void {
+    if (!this.menuOpen()) return;
+    const next = event.relatedTarget;
+    const bar = this.host.nativeElement.querySelector('.hdr');
+    if (next instanceof Node && !bar?.contains(next)) this.menuOpen.set(false);
   }
 
   /** Escape closes an open menu and hands the focus back to the button. */

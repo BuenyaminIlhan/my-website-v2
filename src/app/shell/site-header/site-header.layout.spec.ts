@@ -26,6 +26,16 @@ describe('site header layout', () => {
     expect(narrow.inside).not.toBe('');
   });
 
+  it('shows one copy of the language switch at a time: before the menu button on narrow windows, after the menu on wide ones', () => {
+    expect(narrow.outside).toMatch(/\.lang--bar\{[^}]*display:none/);
+    expect(narrow.inside).toMatch(/\.lang--bar\{[^}]*display:flex/);
+    expect(narrow.inside).toMatch(/\.lang--row\{[^}]*display:none/);
+  });
+
+  it('does not reorder the bar: the order on screen is the order of the markup, so Tab follows it', () => {
+    expect(css).not.toMatch(/[{;]order:/);
+  });
+
   it('never breaks a menu entry or the contact button onto a second line', () => {
     expect(narrow.outside).toMatch(/\.nl\{[^}]*white-space:nowrap/);
     expect(narrow.outside).toMatch(/\.nav \.sx-btn\{[^}]*white-space:nowrap/);

@@ -1,8 +1,15 @@
 <a class="skip-link" [routerLink]="currentPath()" fragment="main-content" (click)="onSkip()">{{ text().header.skip }}</a>
 
+<!-- Markup order is Tab order, and it follows the picture in both layouts. Wide:
+     wordmark, menu, language switch (.lang--row). Narrow: wordmark, language switch
+     (.lang--bar), menu button, then the menu panel. The two places of the switch
+     swap with the menu, which no single order allows, so the switch is written
+     twice and the stylesheet shows one copy at a time. -->
 <header class="hdr" [class.is-compact]="compact()">
   <div class="hdr-in">
     <a class="wm" [routerLink]="homePath()" [attr.aria-label]="text().header.wordmarkLabel" (click)="onLink()">softlyx<span class="caret" aria-hidden="true">_</span></a>
+
+    <ng-container *ngTemplateOutlet="langSwitch; context: { $implicit: 'bar' }" />
 
     <button class="menu-btn" type="button" aria-controls="site-nav"
             [attr.aria-expanded]="menuOpen()" (click)="toggleMenu()">
@@ -19,12 +26,18 @@
       <a class="sx-btn sx-btn--amber-line sx-btn--sm" [routerLink]="homePath()" fragment="kontakt" (click)="onLink()">{{ text().header.contact }}</a>
     </nav>
 
-    <div class="lang" role="group" [attr.aria-label]="text().header.languageLabel">
-      @for (item of languages(); track item.code) {
-        <a class="lang-opt" [routerLink]="item.path" [attr.lang]="item.code" [attr.hreflang]="item.code"
-           [class.is-current]="item.current" [attr.aria-current]="item.current ? 'page' : null"
-           (click)="onLink()">{{ item.code.toUpperCase() }}</a>&ngsp;
-      }
-    </div>
+    <ng-container *ngTemplateOutlet="langSwitch; context: { $implicit: 'row' }" />
   </div>
 </header>
+
+<!-- The hreflang hint is given once, on the copy of the wide row. -->
+<ng-template #langSwitch let-place>
+  <div class="lang lang--{{ place }}" role="group" [attr.aria-label]="text().header.languageLabel">
+    @for (item of languages(); track item.code) {
+      <a class="lang-opt" [routerLink]="item.path" [attr.lang]="item.code"
+         [attr.hreflang]="place === 'row' ? item.code : null"
+         [class.is-current]="item.current" [attr.aria-current]="item.current ? 'page' : null"
+         (click)="onLink()">{{ item.code.toUpperCase() }}</a>&ngsp;
+    }
+  </div>
+</ng-template>
