@@ -54,10 +54,19 @@ describe('HomeNext', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
-  it('mounts the first steps after the solutions, as a list of three', () => {
+  it('mounts the savings example between the solutions and the first steps', () => {
     const el = host(fixture);
-    const solutions = el.querySelector('app-home-solutions');
-    expect(solutions?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-first-steps');
+    const calc = el.querySelector('app-home-savings-calc');
+    expect(calc?.previousElementSibling?.tagName.toLowerCase()).toBe('app-home-solutions');
+    expect(calc?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-first-steps');
+    expect(calc?.querySelectorAll('input[type="range"]').length).toBe(2);
+    expect(el.querySelectorAll('h1').length).toBe(1);
+  });
+
+  it('mounts the first steps after the savings example, as a list of three', () => {
+    const el = host(fixture);
+    const calc = el.querySelector('app-home-savings-calc');
+    expect(calc?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-first-steps');
     expect(el.querySelectorAll('section#weg').length).toBe(1);
     expect(el.querySelectorAll('section#weg ol.steps > li').length).toBe(3);
     expect(el.querySelectorAll('h1').length).toBe(1);
