@@ -87,6 +87,53 @@ test('the self-test verdict names every size that missed a marker', () => {
   assert.deepEqual(unreported(bySize, ['layout-self-test', 'hero__console']), ['b: layout-self-test']);
 });
 
+/* The references page: two projects with a laptop, a tablet and a phone each. */
+function devicePage(visible, overrides = {}) {
+  const project = who => ({ who, total: 3, visible, outside: [] });
+  return cleanPage({
+    devices: { missing: null, projects: [project('li.rf-project Zephir'), project('li.rf-project HausVio')], ...overrides },
+  });
+}
+const narrow = { at: '/referenzen 390×844', width: 390, home: false };
+const wide = { at: '/referenzen 1280×800', width: 1280, home: false };
+
+test('one device per project below 640px and the whole line-up from there on is fine', () => {
+  assert.deepEqual(judge(devicePage(1), null, narrow), []);
+  assert.deepEqual(judge(devicePage(3), null, wide), []);
+  assert.deepEqual(judge(devicePage(1), null, { ...narrow, width: 639 }), []);
+  assert.deepEqual(judge(devicePage(3), null, { ...wide, width: 640 }), []);
+});
+
+test('the guard for the devices can fail: a built defect is reported at the edge of 640px', () => {
+  /* The line-up on a phone: three devices where one is expected. */
+  const crowded = judge(devicePage(3), null, narrow).join('\n');
+  assert.match(crowded, /li\.rf-project Zephir shows 3 devices below 640px \(expected exactly 1\)/);
+  assert.match(crowded, /li\.rf-project HausVio shows 3 devices below 640px/);
+  /* No device at all is as wrong as too many. */
+  assert.match(judge(devicePage(0), null, narrow).join(), /shows 0 devices below 640px/);
+  /* 639 is still the phone layout, 640 already the wide one. */
+  assert.match(judge(devicePage(3), null, { ...narrow, width: 639 }).join(), /below 640px/);
+  assert.match(judge(devicePage(1), null, { ...wide, width: 640 }).join(), /shows 1 of its 3 devices from 640px on/);
+});
+
+test('a device that leaves the box of its line-up is reported, at any width', () => {
+  const page = devicePage(3);
+  page.devices.projects[1].outside = ['div.rf-device'];
+  assert.match(judge(page, null, wide).join(), /HausVio: div\.rf-device sticks out of its line-up/);
+  const phone = devicePage(1);
+  phone.devices.projects[0].outside = ['div.rf-device'];
+  assert.match(judge(phone, null, narrow).join(), /Zephir: div\.rf-device sticks out/);
+});
+
+test('a devices check that finds nothing is blind, and says so', () => {
+  const page = devicePage(1, { missing: '.rf-project', projects: [] });
+  assert.match(judge(page, null, narrow).join(), /nothing matches \.rf-project, the check is blind/);
+});
+
+test('pages without a devices check are not judged on devices', () => {
+  assert.deepEqual(judge(cleanPage({ devices: null }), null, narrow), []);
+});
+
 test('a jump target under the header is reported', () => {
   const fine = { id: 'weg', settled: true, top: 60, header: 68, text: { who: 'p', top: 157 } };
   assert.deepEqual(judgeJump(fine, '/ 390×844'), [], 'a section counts by its words, its padding may sit under the header');

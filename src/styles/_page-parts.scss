@@ -1,8 +1,8 @@
 // Parts that the pages below the home page share: the solution pages, the digital
-// check and the software page. The one place for their rules. Emits no CSS until a
+// check, the software page and the references page. The one place for their rules. Emits no CSS until a
 // component includes a mixin, so every page carries only what it uses. The pages use
 // the same class names for these parts (sp- = sub page); a class with a page's own
-// prefix (sol-, dc-, sw-) belongs to that page alone. From src/app/<page>/<page>.scss:
+// prefix (sol-, dc-, sw-, rf-) belongs to that page alone. From src/app/<page>/<page>.scss:
 //
 //   @use '../../styles/page-parts' as parts;
 //
@@ -56,6 +56,16 @@
   font-size: var(--sx-fs-text);
   line-height: 1.6;
   color: var(--sx-soft);
+}
+
+// A small muted label in capitals: the name of a fact, the caption of a list. Use it
+// with the mono face (.sx-mono).
+@mixin label {
+  margin: 0;
+  font-size: var(--sx-fs-eyebrow);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
 }
 
 // A list without bullets and indent.

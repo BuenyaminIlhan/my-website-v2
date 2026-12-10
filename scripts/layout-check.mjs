@@ -47,6 +47,9 @@ const VIEWPORTS = [
   [2560, 1440],
 ];
 
+/* The picture frames of one project on the references page. */
+const DEVICES = { project: '.rf-project', box: '.rf-devices', device: '.rf-device' };
+
 /* Both locales: labels differ in width between German and English, so a
    breakpoint validated only in German proves nothing. One route per
    narrow-container class (.legal-page, .service-page, .blog-page): measuring
@@ -68,6 +71,8 @@ const ROUTES = [
   { path: '/wissens-assistent' },
   { path: '/digital-check' },
   { path: '/software-und-apps' },
+  /* The references page: below 640px one device per project, from there on the line-up. */
+  { path: '/referenzen', devices: DEVICES },
 ];
 
 /* Jumps to sections of the home page, at the sizes around the header's two
@@ -154,6 +159,7 @@ async function measureOne(browser, base, route, [width, height], selfTest) {
     containers: CONTAINERS,
     parts: route.home ? [...HOME_PARTS, ...EVERY_PAGE_PARTS] : EVERY_PAGE_PARTS,
     labels: LABELS,
+    devices: route.devices ?? null,
   };
   let m, menu;
   try {

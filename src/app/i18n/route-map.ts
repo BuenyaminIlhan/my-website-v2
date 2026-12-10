@@ -11,6 +11,7 @@ export const DIGITAL_CHECK_KEY = 'digital-check' satisfies PageKey;
 export const ENQUIRY_ASSISTANT_KEY = 'anfrage-assistent' satisfies PageKey;
 export const OFFICE_ASSISTANT_KEY = 'buero-assistent' satisfies PageKey;
 export const KNOWLEDGE_ASSISTANT_KEY = 'wissens-assistent' satisfies PageKey;
+export const REFERENCES_PAGE_KEY = 'referenzen' satisfies PageKey;
 
 /**
  * Pages that exist but are closed to search engines: the page sets noindex, and

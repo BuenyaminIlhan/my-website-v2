@@ -22,6 +22,7 @@ export const shellEn: ShellText = {
     moreGroup: 'More',
     legalGroup: 'Legal',
     guide: 'Guide',
+    references: 'Projects',
     turkishSite: 'Türkçe',
   },
 };

@@ -94,6 +94,29 @@ function homeRules(m, at) {
   return out;
 }
 
+/** Narrower than this, a project shows one device; from it on, the whole line-up. */
+export const DEVICE_LINEUP_FROM = 640;
+
+/**
+ * The device pictures of the references page (`measureDevices`). Below 640px each
+ * project shows exactly one device, from 640px every device it has; and at every
+ * width no shown device leaves the box of its line-up.
+ */
+function deviceRules(d, at, width) {
+  if (d.missing) return [`${at}: devices: nothing matches ${d.missing}, the check is blind`];
+  const out = [];
+  for (const p of d.projects) {
+    if (width < DEVICE_LINEUP_FROM && p.visible !== 1) {
+      out.push(`${at}: ${p.who} shows ${p.visible} devices below ${DEVICE_LINEUP_FROM}px (expected exactly 1)`);
+    }
+    if (width >= DEVICE_LINEUP_FROM && p.visible !== p.total) {
+      out.push(`${at}: ${p.who} shows ${p.visible} of its ${p.total} devices from ${DEVICE_LINEUP_FROM}px on`);
+    }
+    for (const who of p.outside) out.push(`${at}: ${p.who}: ${who} sticks out of its line-up`);
+  }
+  return out;
+}
+
 function menuRules(mm, at) {
   if (!mm) return [];
   const out = [];
@@ -118,6 +141,7 @@ export function judge(m, menu, ctx) {
     ...pageRules(m, at),
     ...headerRules(header, at),
     ...(ctx.home ? homeRules(m, at) : []),
+    ...(m.devices ? deviceRules(m.devices, at, ctx.width) : []),
     ...menuRules(menu, at),
   ];
 }

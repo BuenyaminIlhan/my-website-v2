@@ -21,6 +21,12 @@
   color: var(--sx-muted);
 }
 
+.refs__more {
+  margin: 0;
+
+  @include bp.up(sm) { grid-column: 2; }
+}
+
 .refs__list {
   display: grid;
   gap: 14px;

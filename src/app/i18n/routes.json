@@ -15,6 +15,7 @@
     "buero-assistent":          { "de": "buero-assistent", "en": "office-assistant" },
     "wissens-assistent":        { "de": "wissens-assistent", "en": "knowledge-assistant" },
     "digital-check":            { "de": "digital-check", "en": "digital-check" },
-    "software-und-apps":        { "de": "software-und-apps", "en": "software-and-apps" }
+    "software-und-apps":        { "de": "software-und-apps", "en": "software-and-apps" },
+    "referenzen":               { "de": "referenzen", "en": "projects" }
   }
 }

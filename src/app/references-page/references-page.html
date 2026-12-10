@@ -1,0 +1,100 @@
+<!-- Sections that carry an id are jump targets: they never carry sxReveal themselves.
+     A revealed element waits 22px lower, so a jump measured there lands wrong. -->
+<section class="sp-head" aria-labelledby="h-referenzen">
+  <div class="sx-wrap">
+    <p class="sx-eyebrow">
+      <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().head.eyebrow }}
+    </p>
+    <h1 class="sp-head__title" id="h-referenzen">{{ text().head.title }}</h1>
+    <p class="sx-lead sp-head__lead">{{ text().head.lead }}</p>
+    <ng-container *ngTemplateOutlet="actions" />
+  </div>
+</section>
+
+<section class="sx-section" id="projekte" aria-labelledby="h-projekte">
+  <div class="sx-wrap">
+    <div class="sx-section__head" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().projects.eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().projects.eyebrow }}
+      </p>
+      <h2 class="sx-h2" id="h-projekte">{{ text().projects.heading }}</h2>
+      <p class="sx-lead">{{ text().projects.lead }}</p>
+    </div>
+    <ul class="rf-list">
+      @for (project of projects(); track project.id; let i = $index) {
+        <li class="sp-card rf-project" [sxReveal]="i">
+          <span class="sx-mono sp-card__num" aria-hidden="true">0{{ i + 1 }}</span>&ngsp;
+          <h3 class="sx-h3 sp-card__title rf-project__name">{{ project.name }}</h3>&ngsp;
+          <p class="sx-mono rf-project__kind">{{ project.kind }}</p>&ngsp;
+          <div class="rf-stage">
+            <!-- One device per project on a phone, see references-page.scss. Below the
+                 fold, so every picture loads lazily. -->
+            <div class="rf-devices" [class.rf-devices--phone]="project.hasPhone">
+              @for (device of project.devices; track device.kind) {
+                <div class="rf-device rf-device--{{ device.kind }}">
+                  <div class="rf-screen">
+                    <img [src]="device.src" [alt]="device.alt" [attr.width]="device.width" [attr.height]="device.height"
+                         loading="lazy" decoding="async" />
+                  </div>
+                  @if (device.kind === 'laptop') {
+                    <span class="rf-laptop-base" aria-hidden="true"></span>
+                  }
+                </div>
+              }
+            </div>
+            <p class="rf-note">{{ project.note }}</p>
+          </div>&ngsp;
+          <dl class="sp-grid rf-facts">
+            @for (fact of project.facts; track fact.label) {
+              <div class="sp-row">
+                <dt class="sx-mono rf-fact__label">{{ fact.label }}</dt>&ngsp;
+                <dd class="sp-text rf-fact__text">{{ fact.text }}</dd>
+              </div>&ngsp;
+            }
+          </dl>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+@if (reviewUrl(); as url) {
+  <section class="sx-section" id="bewertungen" aria-labelledby="h-bewertungen">
+    <div class="sx-wrap">
+      <div class="sx-section__head" sxReveal>
+        <p class="sx-eyebrow">
+          <span class="sx-eyebrow__num">02</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().reviews.eyebrow }}
+        </p>
+        <h2 class="sx-h2" id="h-bewertungen">{{ text().reviews.heading }}</h2>
+        <p class="sx-lead">{{ text().reviews.lead }}</p>
+      </div>
+      <!-- Shared parts only: this block has no rules of its own, so that with no address set
+           the page ships nothing of it, not even a selector in its stylesheet. -->
+      <div class="sp-card" sxReveal>
+        <p class="sx-h3 sp-card__title">{{ text().reviews.empty }}</p>&ngsp;
+        <a class="sx-btn sx-btn--line" [href]="url" target="_blank" rel="noopener">{{ text().reviews.cta }}</a>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="sx-section" id="kontakt" aria-labelledby="h-kontakt">
+  <div class="sx-wrap" sxReveal>
+    <p class="sx-eyebrow">
+      <span class="sx-eyebrow__num">{{ contactNumber() }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().contact.eyebrow }}
+    </p>
+    <h2 class="sx-h2 sp-close__heading" id="h-kontakt">{{ text().contact.heading }}</h2>
+    <p class="sx-lead sp-head__lead">{{ text().contact.lead }}</p>
+    <ng-container *ngTemplateOutlet="actions" />
+  </div>
+</section>
+
+<!-- The two actions, in the head and at the end: the enquiry form on the home page and WhatsApp. -->
+<ng-template #actions>
+  <div class="sp-cta">
+    <a class="sx-btn sx-btn--solid" [routerLink]="home()" fragment="contact">{{ text().actions.primary }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    @if (whatsappHref(); as href) {
+      <a class="sx-btn sx-btn--line" [href]="href" target="_blank" rel="noopener">{{ text().actions.secondary }}</a>
+    }
+  </div>
+</ng-template>

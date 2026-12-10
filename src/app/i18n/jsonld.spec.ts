@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
-import { buildServicePageGraph, buildSiteGraph, e164 } from './jsonld';
+import { buildReferencesGraph, buildServicePageGraph, buildSiteGraph, e164 } from './jsonld';
 import { homePathFor, PageKey } from './route-map';
 import { de } from './de';
 import { en } from './en';
@@ -267,5 +267,22 @@ describe('service area in the site texts', () => {
     const steps = de.servicePages['website-fuer-handwerker'].sections?.find(s => s.ordered)?.list ?? [];
     expect(steps[0]).toContain('persönlich');
     expect(namesArea('de', steps[0])).toBe(true);
+  });
+});
+
+describe('buildReferencesGraph', () => {
+  const projects = [{ name: 'A', description: 'one' }, { name: 'B', description: 'two' }];
+
+  it('gives a breadcrumb and a numbered list of the projects, and nothing about ratings', () => {
+    const graph = buildReferencesGraph('en', 'referenzen', { name: 'Projects', projects });
+    const nodes = (graph as { '@graph': Record<string, unknown>[] })['@graph'];
+    expect(nodes.map(n => n['@type'])).toEqual(['BreadcrumbList', 'ItemList']);
+    const list = nodes[1] as unknown as { itemListElement: { position: number; item: { name: string } }[] };
+    expect(list.itemListElement.map(i => [i.position, i.item.name])).toEqual([[1, 'A'], [2, 'B']]);
+    expect(JSON.stringify(graph)).not.toMatch(/review|rating|price/i);
+  });
+
+  it('refuses a page without a URL in that locale', () => {
+    expect(() => buildReferencesGraph('en', 'blog', { name: 'x', projects })).toThrow(/no URL/);
   });
 });

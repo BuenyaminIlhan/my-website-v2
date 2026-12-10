@@ -149,6 +149,25 @@ function projectsNode(): object {
 
 const HOME_CRUMB: Record<Lang, string> = { de: 'Startseite', en: 'Home' };
 
+/** Home, then the page itself: the breadcrumb Google can show instead of the bare URL. */
+function breadcrumb(lang: Lang, name: string, url: string): object {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: HOME_CRUMB[lang], item: absoluteUrl(homePathFor(lang)) },
+      { '@type': 'ListItem', position: 2, name, item: url },
+    ],
+  };
+}
+
+/** The address of a page in a locale; a page without one is a routing bug, so this throws. */
+function pageUrl(lang: Lang, key: PageKey, who: string): string {
+  // Falling back to '' would name the home page as this page and the last crumb.
+  const path = urlPathFor(key, lang);
+  if (path === undefined) throw new Error(`${who}: page "${key}" has no URL in locale "${lang}"`);
+  return absoluteUrl(path);
+}
+
 /** One part of a service that is offered on its own; url only where it has a page. */
 export interface ServicePart {
   name: string;
@@ -184,22 +203,12 @@ function partsCatalog(name: string, parts: readonly ServicePart[]): object {
  * and Google no longer reads FAQ markup (SPEC 3.1).
  */
 export function buildServiceGraph(lang: Lang, key: PageKey, service: ServiceSummary): object {
-  // A page without a URL in this locale is a routing bug. Falling back to '' would
-  // name the home page as this service and the last crumb: break the prerender instead.
-  const path = urlPathFor(key, lang);
-  if (path === undefined) throw new Error(`buildServiceGraph: page "${key}" has no URL in locale "${lang}"`);
-  const url = absoluteUrl(path);
+  const url = pageUrl(lang, key, 'buildServiceGraph');
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: HOME_CRUMB[lang], item: absoluteUrl(homePathFor(lang)) },
-          { '@type': 'ListItem', position: 2, name: service.name, item: url },
-        ],
-      },
+      breadcrumb(lang, service.name, url),
       {
         '@type': 'Service',
         name: service.name,
@@ -209,6 +218,45 @@ export function buildServiceGraph(lang: Lang, key: PageKey, service: ServiceSumm
         provider: serviceRef(),
         areaServed: ['DE'],
         ...(service.parts ? partsCatalog(service.name, service.parts) : {}),
+      },
+    ],
+  };
+}
+
+/** One project of the references page: its name and the one line that says what it is. */
+export interface ReferenceSummary {
+  name: string;
+  description: string;
+}
+
+/**
+ * JSON-LD @graph of the references page: the breadcrumb and a plain list of the projects,
+ * each with its name and one line. No ratings, no stars and no review markup: the page
+ * shows none, and markup for something the visitor cannot see is exactly what search
+ * engines penalise.
+ */
+export function buildReferencesGraph(lang: Lang, key: PageKey, page: { name: string; projects: readonly ReferenceSummary[] }): object {
+  const url = pageUrl(lang, key, 'buildReferencesGraph');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumb(lang, page.name, url),
+      {
+        '@type': 'ItemList',
+        name: page.name,
+        url,
+        inLanguage: lang,
+        itemListElement: page.projects.map((project, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: {
+            '@type': 'SoftwareApplication',
+            name: project.name,
+            description: project.description,
+            applicationCategory: 'BusinessApplication',
+            author: serviceRef(),
+          },
+        })),
       },
     ],
   };

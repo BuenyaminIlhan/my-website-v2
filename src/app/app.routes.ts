@@ -2,8 +2,8 @@ import { Route, Routes } from '@angular/router';
 import { Lang } from './i18n/translations';
 import { langGuard } from './i18n/lang.guard';
 import {
-  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, SOFTWARE_PAGE_KEY,
-  requiredSlug, slugFor,
+  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, REFERENCES_PAGE_KEY,
+  SOFTWARE_PAGE_KEY, requiredSlug, slugFor,
 } from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
 
@@ -49,6 +49,7 @@ const SOLUTION_KEYS = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_AS
 const loadSolutionPage = () => import('./solution-page/solution-page').then(m => m.SolutionPage);
 const loadDigitalCheckPage = () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage);
 const loadSoftwarePage = () => import('./software-page/software-page').then(m => m.SoftwarePage);
+const loadReferencesPage = () => import('./references-page/references-page').then(m => m.ReferencesPage);
 
 function localServiceRoutes(lang: Lang): Routes {
   return LOCAL_SERVICE_KEYS.flatMap(key => {
@@ -82,6 +83,7 @@ function pageRoutes(lang: Lang): Routes {
     ...SOLUTION_KEYS.map(key => pageRoute(key, lang, loadSolutionPage)),
     pageRoute(DIGITAL_CHECK_KEY, lang, loadDigitalCheckPage),
     pageRoute(SOFTWARE_PAGE_KEY, lang, loadSoftwarePage),
+    pageRoute(REFERENCES_PAGE_KEY, lang, loadReferencesPage),
   ];
 }
 

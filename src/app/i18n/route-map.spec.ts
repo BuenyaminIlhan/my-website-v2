@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
-  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, SOFTWARE_PAGE_KEY, absoluteUrl,
-  isNoindex, pagePathFor, slugFor, urlPathFor, urlPathsFor, blogArticleUrlPath, blogArticleUrlPaths,
+  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, REFERENCES_PAGE_KEY,
+  SOFTWARE_PAGE_KEY, absoluteUrl, isNoindex, pagePathFor, slugFor, urlPathFor, urlPathsFor, blogArticleUrlPath,
+  blogArticleUrlPaths,
 } from './route-map';
 import { SUPPORTED_LOCALES } from './translations';
 import { SITE_CONFIG } from '../config/site.config';
@@ -73,9 +74,22 @@ describe('route-map', () => {
     });
 
     it('knows the pages code links to by name in every locale', () => {
-      for (const key of [SOFTWARE_PAGE_KEY, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY] as const) {
+      const everywhere = [
+        SOFTWARE_PAGE_KEY, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY,
+        REFERENCES_PAGE_KEY,
+      ] as const;
+      for (const key of everywhere) {
         for (const lang of SUPPORTED_LOCALES) expect(pagePathFor(key, lang), `${key} in ${lang}`).not.toBeNull();
       }
+    });
+  });
+
+  describe('references page', () => {
+    it('has its own address in each language, built from one key', () => {
+      expect(REFERENCES_PAGE_KEY).toBe('referenzen');
+      expect(urlPathFor(REFERENCES_PAGE_KEY, 'de')).toBe('referenzen');
+      expect(urlPathFor(REFERENCES_PAGE_KEY, 'en')).toBe('en/projects');
+      expect(urlPathsFor(REFERENCES_PAGE_KEY)).toEqual({ de: 'referenzen', en: 'en/projects' });
     });
   });
 

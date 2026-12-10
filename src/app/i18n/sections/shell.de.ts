@@ -21,6 +21,8 @@ export interface ShellText {
     moreGroup: string;
     legalGroup: string;
     guide: string;
+    /** The page with all references, first in the "more" group. */
+    references: string;
     turkishSite: string;
   };
 }
@@ -46,6 +48,7 @@ export const shellDe: ShellText = {
     moreGroup: 'Mehr',
     legalGroup: 'Rechtliches',
     guide: 'Ratgeber',
+    references: 'Referenzen',
     turkishSite: 'Türkçe',
   },
 };

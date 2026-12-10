@@ -102,8 +102,8 @@ ng test
 `scripts/layout-check.mjs` misst die gerenderten Seiten in einem echten Browser bei
 23 Fenstergrößen von 320×720 bis 2560×1440: die Startseite auf Deutsch und Englisch und
 je eine Seite jeder anderen Seitenart (Datenschutz, Leistungsseite kurz und lang, Blog),
-dazu die fünf Unterseiten im neuen Aussehen auf Deutsch (Anfrage-Assistent, Büro-Assistent,
-Wissens-Assistent, Digital-Check, Software und Apps).
+dazu die sechs Unterseiten im neuen Aussehen auf Deutsch (Anfrage-Assistent, Büro-Assistent,
+Wissens-Assistent, Digital-Check, Software und Apps, Referenzen).
 Sie schlägt fehl, sobald etwas breiter ist als die Seite, Text aus seinem Kasten läuft,
 die feste Kopfzeile den Anfang des Inhalts verdeckt, die Kopfzeile auf dem Handy nicht in
 eine Zeile passt, das Handymenü Links abschneidet oder ein benanntes Teil der Startseite
@@ -112,7 +112,10 @@ Anfrageformulars, Drehregler, Fußzeile) über den Rand ragt. Ein Selektor, der 
 findet, ist selbst ein Fehler: so schaltet sich keine Regel still ab. Dazu kommen Sprünge
 auf der Startseite (Klick auf den Kopfzeilen-Link zu `#weg`, Aufruf mit `#contact` in der
 Adresse) bei sieben Größen: Ist das weiche Scrollen zur Ruhe gekommen, darf die Kopfzeile
-weder die ersten Worte des Ziels noch die Oberkante des Anfrageformulars verdecken. Die
+weder die ersten Worte des Ziels noch die Oberkante des Anfrageformulars verdecken. Auf der
+Referenzen-Seite prüft eine eigene Regel die Gerätebilder: unter 640 Pixel zeigt jedes Projekt
+genau ein Gerät, ab 640 Pixel alle, und bei jeder Breite bleibt jedes gezeigte Gerät im Kasten
+seiner Gerätereihe (Messung `measureDevices`, Regel `deviceRules`, Gegenprobe im Regeltest). Die
 Seite ist nur dunkel, es wird kein Theme umgeschaltet. Aufbau: `scripts/lib/layout-probe*.mjs` misst im Browser,
 `scripts/lib/layout-rules.mjs` bewertet (Tests: `node --test scripts/layout-rules.test.mjs`),
 `scripts/lib/browser-*.mjs` steuert den Browser.

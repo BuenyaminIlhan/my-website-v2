@@ -60,6 +60,33 @@ export function measureHero(h) {
   };
 }
 
+/**
+ * The device pictures of the references page. Per project: how many of its devices
+ * are shown, how many there are, and which shown ones leave the box of the line-up.
+ * `sel` names the selectors of a project, its line-up and one device; a selector
+ * that matches nothing comes back as `missing`, so the check cannot go blind.
+ */
+export function measureDevices(h, sel) {
+  const projects = [...document.querySelectorAll(sel.project)];
+  if (!projects.length) return { missing: sel.project, projects: [] };
+  const miss = [];
+  const out = projects.map(project => {
+    const box = project.querySelector(sel.box);
+    const all = [...project.querySelectorAll(sel.device)];
+    if (!box) miss.push(sel.box);
+    if (!all.length) miss.push(sel.device);
+    const shown = all.filter(h.shown);
+    const b = box ? h.rect(box) : null;
+    const outside = !b ? [] : shown.filter(d => {
+      const r = h.rect(d);
+      return r.left < b.left - 0.5 || r.right > b.right + 0.5 || r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5;
+    }).map(d => h.label(d));
+    const name = project.querySelector('h3')?.textContent.trim() ?? '';
+    return { who: h.label(project) + ' ' + name, total: all.length, visible: shown.length, outside };
+  });
+  return { missing: miss[0] ?? null, projects: out };
+}
+
 /** Everything measured on one loaded page at one size, menu closed. */
 export function measurePage(h, lib, opts) {
   return {
@@ -69,6 +96,7 @@ export function measurePage(h, lib, opts) {
     parts: lib.measureParts(h, opts.parts),
     labels: lib.measureLabels(h, opts.labels),
     header: lib.measureHeader(h),
+    devices: opts.devices ? lib.measureDevices(h, opts.devices) : null,
     desk: opts.home ? lib.measureDesk(h) : null,
     hero: opts.home ? lib.measureHero(h) : null,
   };
@@ -169,7 +197,7 @@ export async function measureJump(h, lib, opts) {
 
 const LIB = [
   measureSweep, measureColumns, measureContainers, measureParts, measureLabels, measureDesk,
-  measureHeader, measureHero,
+  measureHeader, measureHero, measureDevices,
 ];
 
 /**

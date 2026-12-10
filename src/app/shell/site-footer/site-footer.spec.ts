@@ -88,6 +88,22 @@ describe('SiteFooter', () => {
     expect(first?.textContent?.trim()).toBe(texts.footer.software);
   });
 
+  it.each([
+    ['de', shellDe, '/referenzen', ['/referenzen', '/blog']],
+    ['en', shellEn, '/en/projects', ['/en/projects']],
+  ] as const)('opens the "more" group in %s with the references page', (lang, texts, path, expected) => {
+    create(lang);
+    const links = Array.from(el().querySelectorAll<HTMLAnchorElement>('nav[aria-labelledby="ftr-more"] li a:not(.site-switch)'));
+    expect(links.map(a => a.getAttribute('href'))).toEqual(expected);
+    expect(links[0].getAttribute('href')).toBe(path);
+    expect(links[0].textContent?.trim()).toBe(texts.footer.references);
+  });
+
+  it('names the references page "Referenzen" and "Projects"', () => {
+    expect(shellDe.footer.references).toBe('Referenzen');
+    expect(shellEn.footer.references).toBe('Projects');
+  });
+
   it('names the overview page apart from the menu entry, which leads to a section of the home page', () => {
     // One name for two targets confused: "Software & Apps" in the header jumps to the
     // home section, the footer entry opens the page with every service.
