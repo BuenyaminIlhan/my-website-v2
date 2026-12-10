@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RingGauge } from '../../shared/ring-gauge/ring-gauge';
+import { CheckAssistant } from '../check-assistant/check-assistant';
 import { REDUCED_MOTION } from '../../motion/reduced-motion';
 import { sectionText } from '../../i18n/sections/section-text';
 import { checkResultDe } from '../../i18n/sections/check-result.de';
@@ -32,7 +33,7 @@ const GAUGE_STEP_MS = 140;
  */
 @Component({
   selector: 'app-check-result',
-  imports: [RingGauge],
+  imports: [RingGauge, CheckAssistant],
   templateUrl: './check-result.html',
   styleUrl: './check-result.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

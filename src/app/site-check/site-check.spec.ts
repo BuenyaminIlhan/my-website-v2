@@ -388,3 +388,45 @@ describe('SiteCheck', () => {
     });
   });
 });
+
+describe('restart with the example assistant', () => {
+  let fixture: ComponentFixture<SiteCheck>;
+  let el: HTMLElement;
+
+  const settle = () => TestBed.tick();
+  const click = (selector: string) => {
+    const button = el.querySelector<HTMLButtonElement>(selector);
+    if (!button) throw new Error(`no ${selector}`);
+    button.click();
+    settle();
+  };
+  const bubbles = () => el.querySelectorAll('.chat-log__bubble:not(.chat-log__typing)').length;
+  const chips = () => el.querySelectorAll('.chat-log__chip').length;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: CHECK_REDUCED_MOTION, useValue: () => true }],
+    });
+    TestBed.inject(LangService).applyRoute('de', 'vorschau');
+    fixture = TestBed.createComponent(SiteCheck);
+    TestBed.tick();
+    el = host(fixture);
+    document.body.appendChild(el);
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    el.remove();
+  });
+
+  it('starts the next run with the greeting and all three questions again', () => {
+    click('button[type="submit"]');
+    expect([bubbles(), chips()]).toEqual([1, 3]);
+    click('.chat-log__chip');
+    expect(chips()).toBe(2);
+    expect(bubbles()).toBeGreaterThan(1);
+    click('.check__restart');
+    click('button[type="submit"]');
+    expect([bubbles(), chips()]).toEqual([1, 3]);
+  });
+});

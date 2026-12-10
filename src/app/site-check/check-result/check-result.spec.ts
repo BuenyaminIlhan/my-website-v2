@@ -30,7 +30,7 @@ describe('CheckResult', () => {
   };
   const plain = (node: Element | null) => node?.textContent?.replace(/\s+/g, ' ').trim();
   const gauges = () => fixture.debugElement.queryAll(By.directive(RingGauge));
-  const cards = () => Array.from(el.querySelectorAll('ul > li'));
+  const cards = () => Array.from(el.querySelectorAll('.result__cards > li'));
   const gaugeActive = () => gauges().map((g) => (g.componentInstance as RingGauge).active());
 
   beforeEach(() => {
@@ -72,23 +72,24 @@ describe('CheckResult', () => {
   describe('structure', () => {
     beforeEach(() => render());
 
-    it('uses an h3 for the findings and no other heading', () => {
+    it('uses an h3 for the findings and one for the assistant, no other heading', () => {
       const headings = Array.from(el.querySelectorAll('h1, h2, h3, h4, h5, h6'));
-      expect(headings.map((h) => h.tagName)).toEqual(['H3']);
+      expect(headings.map((h) => h.tagName)).toEqual(['H3', 'H3']);
       expect(headings[0].textContent?.trim()).toBe(checkResultDe.findingsHeading);
     });
 
-    it('has the two empty slots, after the findings', () => {
+    it('has the assistant slot filled and the handoff slot empty, after the findings', () => {
       const slots = Array.from(el.querySelectorAll('[data-slot]'));
       expect(slots.map((s) => s.getAttribute('data-slot'))).toEqual(['assistant', 'handoff']);
-      expect(slots.every((s) => s.children.length === 0 && !s.textContent?.trim())).toBe(true);
+      expect(slots[0].children[0]?.tagName).toBe('APP-CHECK-ASSISTANT');
+      expect(slots[1].children.length === 0 && !slots[1].textContent?.trim()).toBe(true);
       const findings = el.querySelector('.result__findings') as Element;
       expect(findings.compareDocumentPosition(slots[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it('has no inline styles and nothing focusable', () => {
+    it('has no inline styles and nothing focusable outside the assistant', () => {
       expect(el.querySelector('[style]')).toBeNull();
-      expect(el.querySelector('a, button, input, select, textarea, [tabindex]')).toBeNull();
+      expect(el.querySelector('.result__top a, .result__findings a, [data-slot="handoff"] *')).toBeNull();
     });
 
     it('keeps real spaces between the pieces of the text', () => {

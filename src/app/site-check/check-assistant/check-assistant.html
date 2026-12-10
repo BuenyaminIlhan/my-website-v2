@@ -1,0 +1,30 @@
+<div class="assistant__head">
+  <h3 class="assistant__heading">
+    <span class="sx-eyebrow assistant__badge">{{ text().badge }}</span>&ngsp;<span>{{ text().heading }}</span>
+  </h3>
+  <p class="assistant__lead">{{ text().lead }}</p>
+</div>
+
+<div class="assistant__grid">
+  <app-chat-log
+    class="assistant__chat"
+    [messages]="messages()"
+    [pending]="pending()"
+    [suggestions]="open()"
+    [labels]="text().labels"
+    (suggestionChosen)="ask($event)"
+    (answerDone)="settle($event)"
+  />
+  <div class="assistant__panel">
+    <p class="assistant__title">{{ text().panelTitle }}</p>&ngsp;
+    @for (group of text().groups; track group.title) {
+      <p class="assistant__group">{{ group.title }}</p>&ngsp;
+      <ul class="assistant__chips" [attr.aria-label]="group.title">
+        @for (item of group.items; track item) {
+          <li class="assistant__chip">{{ item }}</li>&ngsp;
+        }
+      </ul>&ngsp;
+    }
+    <p class="assistant__foot">{{ text().panelFoot }}</p>
+  </div>
+</div>
