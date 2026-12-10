@@ -195,7 +195,9 @@ Lauf zählt beides am Ende auf, und `diff` nennt solche Zeilen und endet mit Exi
 statt 0, denn sie sind auf beiden Seiten gleich und sagen nichts. Beide Messungen eines
 Vergleichs müssen aus demselben Browser in derselben Hauptversion stammen; `diff` lehnt
 eine Mischung mit Exit-Code 2 ab. Jeder Lauf startet seinen Browser mit einem frischen
-Profil im Temp-Ordner, das beim Schließen wieder entfernt wird, und auf einem Anschluss,
+Profil im Temp-Ordner, das beim Schließen wieder entfernt wird (auch bei Strg+C oder SIGTERM:
+Browser und Treiber werden beendet, bevor der Ordner verschwindet; bei Firefox liegt auch das
+geckodriver-Profil in diesem Ordner), und auf einem Anschluss,
 den das System frei vergibt; so hängt sich die Prüfung nie an einen Browser, der noch von
 einem früheren Lauf läuft. Ein Browser ohne Sandbox wird nie gestartet. Auf dem Linux-Rechner
 ohne Chrome:
@@ -208,7 +210,7 @@ node scripts/button-style-check.mjs diff before.json after.json
 
 Ein Lauf über alle 20 Adressen dauert in Firefox etwa anderthalb Minuten. Dass die
 Prüfung anschlägt, wurde am 2026-12-10 mit einer Kopie des gebauten CSS gezeigt: eine
-geänderte Polsterung an `.btn-primary`, ein Buchstabenabstand nur bei `.btn-ghost:hover`
+geänderte Polsterung an `.sx-btn--solid`, ein Buchstabenabstand nur bei `.sx-btn--line:hover`
 und eine Deckkraft nur bei `.sx-btn--line:hover::before` kamen alle drei im `diff` an,
 und sonst nichts. Die reinen Regeln (Namen der Messungen, Vergleich, Zusammenfassung)
 stehen in `scripts/lib/button-rules.mjs` und sind über
@@ -216,12 +218,10 @@ stehen in `scripts/lib/button-rules.mjs` und sind über
 
 Two things it covers that reading the diff does not:
 
-- **`:hover`.** A component rule only wins the properties it *declares*. The wizard's small
-  button declared no hover `transform`, so while it was also called `.btn-ghost` the global
-  base silently handed it a 2px jump its own `transition` does not even list. A sweep of
-  resting state alone calls that "identical". The button is `.btn-quiet` now — renaming it
-  is what removed the trap, and `contact-wizard.spec.ts` pins the name so it cannot drift
-  back.
+- **`:hover`.** A component rule only wins the properties it *declares*; the rest, hover
+  included, still comes from the shared `.sx-btn` base in `styles/_next-base.scss`. A sweep of
+  resting state alone calls a changed hover "identical". The guard applies hover for real and
+  reads the `::before` layer where the variants paint it.
 - **No stand-ins any more.** The guard once injected stand-ins for the enquiry form's old
   success and error screens (`.btn-submit`, `.btn-next`, `.btn-back`, `.error-msg`,
   `.success-msg`), which appear on no prerendered route. Those global classes are gone:

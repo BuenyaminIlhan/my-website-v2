@@ -22,17 +22,15 @@
  * build itself, so no separate preview server is needed. `diff` exits 1 on any
  * difference; both modes exit 2 when they could not measure or compare.
  *
- * Why it exists: the buttons were consolidated into one global base in
- * styles.scss, and reading the diff was NOT enough to see what that changed.
- * What hid from plain inspection is `:hover`. A component rule only wins the
- * properties it DECLARES. The wizard's small button declared no hover
- * `transform`, so while it was also called `.btn-ghost` the global base handed
- * it a 2px jump its own `transition` does not even list. A sweep of resting
- * state alone reports "identical" and is wrong. Hover is really applied, not
- * inferred from the stylesheets, and `::before` is read too: the new building
- * blocks paint their hover there. (Stand-ins for the enquiry form's old success
- * and error screens were injected here once; they went with the global classes
- * they measured.)
+ * Why it exists: every button shares one base (`.sx-btn` and its variants in
+ * styles/_next-base.scss), and reading the diff of that CSS does not show what
+ * it changed on a page. A component rule only wins the properties it DECLARES;
+ * everything else, hover included, still comes from the base. So a component
+ * that tunes `.sx-btn` (the enquiry form dims `.sx-btn:disabled`) keeps the base's
+ * hover and `::before` layer for the properties it never mentions. A sweep of
+ * resting state alone reports "identical" and is wrong. Hover is really applied,
+ * not inferred from the stylesheets, and `::before` is read too: the variants
+ * paint their hover there.
  *
  * Every measurement waits: the buttons carry transitions, so measuring straight
  * after a page load or a hover reads the running animation. That produced a

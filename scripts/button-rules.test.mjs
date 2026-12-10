@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 
 import {
   META_KEY, PROPS, PSEUDO_PROPS, compareSweeps, engineOf, formatComparison, markedRow,
-  neverReported, normaliseClass, pickProps, rowKey, summarise,
+  neverReported, pickProps, rowKey, summarise,
 } from './lib/button-rules.mjs';
 import { emptyPoint, readStyles } from './lib/button-page.mjs';
 
-const at = { route: '/blog/x', hover: false, index: 3, nodeName: 'A', id: '', cls: 'btn-primary btn-compact' };
+const at = { route: '/blog/x', hover: false, index: 3, nodeName: 'A', id: '', cls: 'sx-btn sx-btn--solid' };
 
 /* A sweep in which every listed property shows up once. */
 function fullSweep(browser = 'Firefox 159.0 (geckodriver)') {
@@ -19,10 +19,9 @@ function fullSweep(browser = 'Firefox 159.0 (geckodriver)') {
 }
 
 test('a measurement is named by route, state, position, tag and id or classes', () => {
-  assert.equal(rowKey(at), '/blog/x|rest|3|A|btn-primary');
+  assert.equal(rowKey(at), '/blog/x|rest|3|A|sx-btn sx-btn--solid');
   assert.equal(rowKey({ ...at, hover: true, id: 'cta' }, '::before'),
     '/blog/x|hover|3|A|cta::before');
-  assert.equal(normaliseClass('btn-primary btn-compact'), 'btn-primary');
 });
 
 test('empty and unknown values are left out of a row', () => {
@@ -167,13 +166,13 @@ test('the pointer parks on a point that touches no measured element', () => {
 
 test('the summary groups changes by element and state across routes', () => {
   const changes = [
-    { key: '/blog/a|rest|0|A|btn-primary', prop: 'font-family' },
-    { key: '/blog/b|rest|0|A|btn-primary', prop: 'border-top-left-radius' },
-    { key: '/blog/b|hover|0|A|btn-primary::before', prop: 'opacity' },
+    { key: '/blog/a|rest|0|A|sx-btn sx-btn--solid', prop: 'font-family' },
+    { key: '/blog/b|rest|0|A|sx-btn sx-btn--solid', prop: 'border-top-left-radius' },
+    { key: '/blog/b|hover|0|A|sx-btn sx-btn--solid::before', prop: 'opacity' },
   ];
   assert.deepEqual(summarise(changes), [
-    { who: 'A btn-primary (rest)', routes: ['/blog/a', '/blog/b'], props: ['border-top-left-radius', 'font-family'] },
-    { who: 'A btn-primary::before (hover)', routes: ['/blog/b'], props: ['opacity'] },
+    { who: 'A sx-btn sx-btn--solid (rest)', routes: ['/blog/a', '/blog/b'], props: ['border-top-left-radius', 'font-family'] },
+    { who: 'A sx-btn sx-btn--solid::before (hover)', routes: ['/blog/b'], props: ['opacity'] },
   ]);
 });
 

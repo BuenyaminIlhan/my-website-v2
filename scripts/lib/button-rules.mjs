@@ -52,15 +52,9 @@ export const SELECTOR = '.sx-btn, .sx-link';
 /* Results carry the browser under this key; it is not a measurement. */
 export const META_KEY = '#meta';
 
-/* The class list is part of the identity of a measured element, but
-   `btn-compact` is a class an earlier refactor added — keeping it in the key
-   would make every one of those buttons look like a removed element plus an
-   added one instead of the same button before and after. */
-export const normaliseClass = cls => cls.replace(/ ?btn-compact/, '').trim();
-
 /** Name of one measurement: route, state, position, tag, id or classes, part. */
 export function rowKey({ route, hover, index, nodeName, id, cls }, pseudo = '') {
-  const name = id || normaliseClass(cls ?? '');
+  const name = id || (cls ?? '').trim();
   return `${route}|${hover ? 'hover' : 'rest'}|${index}|${nodeName}|${name}${pseudo}`;
 }
 
