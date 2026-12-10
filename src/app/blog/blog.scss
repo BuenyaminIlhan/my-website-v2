@@ -16,22 +16,8 @@
 
 /* ── Head ── */
 /* The way back, set like the eyebrow but quiet, so it does not compete with the title.
-   44px high to be easy to hit. */
-.bl-back {
-  display: inline-flex;
-  min-height: 44px;
-  margin-bottom: 20px;
-  color: var(--sx-muted);
-  text-decoration: none;
-
-  &:hover { color: var(--sx-text); }
-
-  &:focus-visible {
-    outline: 2px solid var(--sx-amber);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-}
+   Its text is one piece, so the gap between parts that the mixin adds changes nothing. */
+.bl-back { @include parts.back-link; }
 
 .bl-meta { display: block; @include parts.label; }
 
@@ -41,13 +27,12 @@
 .bl-title {
   margin-top: 20px;
   font-size: var(--sx-fs-h2);
-  hyphens: manual;
-  overflow-wrap: normal;
+  @include parts.whole-words;
 
   @include bp.down(sm) { font-size: clamp(28px, 8.5vw, 36px); }
 }
 
-.bl-h2 { hyphens: manual; overflow-wrap: normal; }
+.bl-h2 { @include parts.whole-words; }
 
 /* ── Index: one card per article ── */
 .bl-list {
@@ -59,10 +44,7 @@
 
 .bl-card {
   display: block;
-  padding: clamp(24px, 2.6vw, 34px);
-  border: 1px solid var(--sx-line);
-  border-radius: var(--sx-radius-lg);
-  background: var(--sx-surface);
+  @include parts.card-surface;
   color: inherit;
   text-decoration: none;
   transition: border-color .3s var(--sx-ease);
@@ -75,25 +57,18 @@
   }
 }
 
-.bl-card__title { margin: 14px 0 10px; hyphens: manual; overflow-wrap: normal; }
+.bl-card__title { margin: 14px 0 10px; @include parts.whole-words; }
 
 .bl-card__more {
   display: inline-block;
   margin-top: 18px;
   font-size: var(--sx-fs-eyebrow);
   letter-spacing: .08em;
-  color: var(--sx-amber);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  @include parts.link-look;
 }
 
 /* ── Article body: the measure of text, list, table and the closing part ── */
-.bl-body { max-width: 52em; }
-
-.bl-p { max-width: 40em; margin-top: 20px; }
-.bl-body > .bl-p:first-child { margin-top: 0; }
-.bl-body > * + :not(.bl-p) { margin-top: 28px; }
+@include parts.prose('.bl-body', '.bl-p');
 
 /* The arrow of a list point is drawn here, not written into the markup: the words of
    the article stay exactly its own. */
@@ -102,19 +77,11 @@
 .bl-points > li::before {
   content: '→';
   content: '→' / '';
-  flex: 0 0 auto;
-  color: var(--sx-amber);
-  font-family: var(--sx-font-mono);
+  @include parts.point-mark;
 }
 
 @include parts.data-table('.bl-table');
 .bl-see { @include parts.see-also; margin-top: 0; }
 
 /* The closing button may take two lines on a phone instead of running out of its box. */
-.bl-cta .sx-btn {
-  max-width: 100%;
-  padding-block: 14px;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.25;
-}
+.bl-cta .sx-btn { @include parts.wrapping-button; }

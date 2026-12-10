@@ -107,15 +107,19 @@
 
 // ── Cards and steps ──
 
+// The box of a card: padding, hairline, rounded corners, quiet surface. For a card
+// that is a link (the blog index) and so needs its own extras around it.
+@mixin card-surface {
+  padding: clamp(24px, 2.6vw, 34px);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-surface);
+}
+
 // A card on a quiet surface. $block is its class, e.g. '.sp-card'; the parts are
 // $block__num (small number, hidden from screen readers) and $block__title.
 @mixin card($block) {
-  #{$block} {
-    padding: clamp(24px, 2.6vw, 34px);
-    border: 1px solid var(--sx-line);
-    border-radius: var(--sx-radius-lg);
-    background: var(--sx-surface);
-  }
+  #{$block} { @include card-surface; }
 
   #{$block}__num {
     font-size: 11px;
@@ -126,15 +130,18 @@
   #{$block}__title { margin: 14px 0 10px; }
 }
 
+// The small amber number of a step or a moment.
+@mixin step-number {
+  margin: 0;
+  font-size: var(--sx-fs-eyebrow);
+  letter-spacing: .08em;
+  color: var(--sx-amber);
+}
+
 // The text of a step, usually inside a row: $block__num (amber), $block__title,
 // $block__sub (small mono line) and $block__link (text link under the step).
 @mixin steps($block) {
-  #{$block}__num {
-    margin: 0;
-    font-size: var(--sx-fs-eyebrow);
-    letter-spacing: .08em;
-    color: var(--sx-amber);
-  }
+  #{$block}__num { @include step-number; }
 
   #{$block}__title { margin: 14px 0 0; }
 
@@ -252,6 +259,13 @@
 
 // ── Long-form text, points and tables (the service pages) ──
 
+// The amber arrow in front of a point.
+@mixin point-mark {
+  flex: 0 0 auto;
+  color: var(--sx-amber);
+  font-family: var(--sx-font-mono);
+}
+
 // A list of points: one hairline row each, an amber arrow before the text. $block is
 // the class of the list; $block__mark is the arrow (decorative, aria-hidden).
 @mixin points($block) {
@@ -272,11 +286,7 @@
     }
   }
 
-  #{$block}__mark {
-    flex: 0 0 auto;
-    color: var(--sx-amber);
-    font-family: var(--sx-font-mono);
-  }
+  #{$block}__mark { @include point-mark; }
 }
 
 // An ordered list as hairline rows with a mono number. The number is drawn by CSS and
@@ -308,12 +318,18 @@
   }
 }
 
-// A link inside running text: amber and underlined, so colour is not the only signal.
-@mixin text-link {
+// The look of a link in running text: amber and underlined, so colour is not the only
+// signal. Without states: for a label inside a link that already has them (a card).
+@mixin link-look {
   color: var(--sx-amber);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+}
+
+// A link inside running text: the look above, plus hover and keyboard focus.
+@mixin text-link {
+  @include link-look;
 
   &:hover { color: var(--sx-amber-hi); }
 
@@ -412,6 +428,44 @@
   }
 }
 
+// A word is never broken in the middle: no hyphenation except a soft hyphen written
+// into the text, and no break inside a word. For titles and headings.
+@mixin whole-words {
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+
+// A title whose longest word must fit a 320px window ("Datenschutz", "Modernisierung"
+// at the shared size are wider): whole words, and a smaller size on phones.
+@mixin phone-title {
+  @include whole-words;
+
+  @include bp.down(sm) { font-size: clamp(32px, 10vw, 40px); }
+}
+
+// A button at the end of an article or service page whose label is long: on a phone it
+// may take two lines instead of running out of its box.
+@mixin wrapping-button {
+  max-width: 100%;
+  padding-block: 14px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+// The text column of a long page: $body is the class of the column, $p that of its
+// paragraphs. Paragraphs keep a reading measure; everything else in the column is
+// spaced 28px from what precedes it.
+@mixin prose($body, $p) {
+  #{$body} { max-width: 52em; }
+
+  #{$p} { max-width: 40em; margin-top: 20px; }
+
+  #{$body} > #{$p}:first-child { margin-top: 0; }
+
+  #{$body} > * + :not(#{$p}) { margin-top: 28px; }
+}
+
 // A page of long legal text. $block is its class, e.g. '.lg'; the parts are $block__back,
 // $block__title, $block__note (the remark that the German text is authoritative) and
 // $block__doc, which holds the sections: h2 opens one under a hairline, h3 and h4 are
@@ -427,10 +481,7 @@
   #{$block}__title {
     @include page-title;
     margin-top: 20px;
-    hyphens: manual;
-    overflow-wrap: normal;
-
-    @include bp.down(sm) { font-size: clamp(32px, 10vw, 40px); }
+    @include phone-title;
   }
 
   #{$block}__note {

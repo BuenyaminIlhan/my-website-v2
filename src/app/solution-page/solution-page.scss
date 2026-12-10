@@ -31,12 +31,7 @@
   > li { @include parts.row; }
 }
 
-.sol-day__time {
-  margin: 0;
-  font-size: var(--sx-fs-eyebrow);
-  letter-spacing: .08em;
-  color: var(--sx-amber);
-}
+.sol-day__time { @include parts.step-number; }
 
 .sol-day__text {
   margin: 12px 0 0;

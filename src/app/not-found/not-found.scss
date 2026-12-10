@@ -1,4 +1,3 @@
-@use '../../styles/breakpoints' as bp;
 @use '../../styles/page-parts' as parts;
 
 /* The error page in the shared look of the relaunch: the page head of the sub-pages,
@@ -25,12 +24,9 @@
 .er__title {
   @include parts.page-title;
   margin-top: 24px;
-  hyphens: manual;
-  overflow-wrap: normal;
-
   /* Syne is wide: the shared size floor is too large for the longest word of the
      title on a 320px window. Smaller on phones only. */
-  @include bp.down(sm) { font-size: clamp(32px, 10vw, 40px); }
+  @include parts.phone-title;
 }
 
 .er__lead { @include parts.page-lead; }

@@ -50,13 +50,7 @@
   @include bp.up(sm) { grid-template-columns: auto 1fr; align-items: baseline; }
 }
 
-.sw-refs__label {
-  margin: 0;
-  font-size: var(--sx-fs-eyebrow);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--sx-muted);
-}
+.sw-refs__label { @include parts.label; }
 
 .sw-refs__list {
   @include parts.list;

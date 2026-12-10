@@ -1,4 +1,3 @@
-@use '../../styles/breakpoints' as bp;
 @use '../../styles/page-parts' as parts;
 
 /* The service pages in the shared look of the relaunch: sx-* classes, --sx-* tokens and
@@ -22,30 +21,17 @@
    of every page ("Modernisierung") fits a 320px window. */
 .sv-title {
   margin-top: 20px;
-  hyphens: manual;
-  overflow-wrap: normal;
-
   /* Syne is wide: "Modernisierung" at the 40px floor of the shared size is 30px wider
      than a 320px window. Smaller on phones only. */
-  @include bp.down(sm) { font-size: clamp(32px, 10vw, 40px); }
+  @include parts.phone-title;
 }
 
 /* The closing button carries a longer label than the buttons of the other pages
    ("Kostenloses Erstgespräch vereinbaren"): on a phone it may take two lines. */
-.service-cta .sx-btn {
-  max-width: 100%;
-  padding-block: 14px;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.25;
-}
+.service-cta .sx-btn { @include parts.wrapping-button; }
 
 /* ── Body: the measure of text, lists, table and questions ── */
-.sv-body { max-width: 52em; }
-
-.sv-p { max-width: 40em; margin-top: 20px; }
-.sv-body > .sv-p:first-child { margin-top: 0; }
-.sv-body > * + :not(.sv-p) { margin-top: 28px; }
+@include parts.prose('.sv-body', '.sv-p');
 
 @include parts.points('.sv-points');
 .sv-steps { @include parts.counted; }
