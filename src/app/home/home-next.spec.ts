@@ -56,6 +56,14 @@ describe('HomeNext', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
+  it('mounts the safety section after the first steps, without an id', () => {
+    const el = host(fixture);
+    const steps = el.querySelector('app-home-first-steps');
+    expect(steps?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-safety');
+    expect(el.querySelectorAll('app-home-safety li').length).toBe(3);
+    expect(el.querySelectorAll('h1').length).toBe(1);
+  });
+
   it('closes the page to search engines and points the canonical at its own address', () => {
     expect(robots()).toBe('noindex, nofollow');
     expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href)
