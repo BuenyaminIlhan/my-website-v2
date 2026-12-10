@@ -1,11 +1,12 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
+import { safetyEn } from './safety.en';
 
 export const solutionEnquiryEn: SolutionPageText = {
   name: 'Enquiry assistant',
   metaTitle: 'Enquiry assistant for your business | Softlyx',
   metaDescription:
-    'The enquiry assistant takes in customer enquiries, asks for whatever is missing and drafts your reply. You ' +
-    'check it and send it. For businesses in Siegburg, Cologne and Bonn.',
+    'The enquiry assistant takes in enquiries, asks for whatever is missing and drafts your reply. For ' +
+    'businesses in Siegburg, Cologne and Bonn.',
   head: {
     eyebrow: 'Enquiry assistant',
     title: 'Enquiries that reach you complete',
@@ -159,17 +160,13 @@ export const solutionEnquiryEn: SolutionPageText = {
     heading: 'What stays with you',
     items: [
       {
-        title: 'Nothing goes out without your say-so',
-        body: 'The assistant prepares. Sending, confirming, ordering: that stays with you.',
+        title: 'Nothing binding without your say-so',
+        body:
+          'The assistant answers the usual questions itself, from what you have approved. Quotes, appointments and ' +
+          'promises only go out once you send them.',
       },
-      {
-        title: 'Everything in writing',
-        body: 'You get it documented: what is stored, who has access and how you can take your data with you.',
-      },
-      {
-        title: 'Honestly labelled',
-        body: 'Where an AI replies, it says so. Your customers always know where they stand.',
-      },
+      // The other two are the home page's own promises, taken over as they are.
+      ...safetyEn.statements.slice(1),
     ],
   },
   questions: {

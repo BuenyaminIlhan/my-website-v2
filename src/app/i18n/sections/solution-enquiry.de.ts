@@ -1,11 +1,12 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
+import { safetyDe } from './safety.de';
 
 export const solutionEnquiryDe: SolutionPageText = {
   name: 'Anfrage-Assistent',
   metaTitle: 'Anfrage-Assistent für Ihren Betrieb | Softlyx',
   metaDescription:
-    'Der Anfrage-Assistent nimmt Kundenanfragen entgegen, fragt nach, was fehlt, und bereitet Ihre Antwort vor. ' +
-    'Sie prüfen und schicken ab. Für Betriebe in Siegburg, Köln und Bonn.',
+    'Der Anfrage-Assistent nimmt Anfragen entgegen, fragt nach, was fehlt, und bereitet Ihre Antwort vor. Für ' +
+    'Betriebe in Siegburg, Köln und Bonn.',
   head: {
     eyebrow: 'Anfrage-Assistent',
     title: 'Anfragen, die vollständig bei Ihnen ankommen',
@@ -162,18 +163,13 @@ export const solutionEnquiryDe: SolutionPageText = {
     heading: 'Was bei Ihnen bleibt',
     items: [
       {
-        title: 'Nichts geht ohne Ihr Okay raus',
-        body: 'Der Assistent bereitet vor. Abschicken, zusagen, bestellen: Das bleibt bei Ihnen.',
-      },
-      {
-        title: 'Alles schriftlich',
+        title: 'Verbindliches nur mit Ihrem Okay',
         body:
-          'Sie bekommen dokumentiert, was gespeichert wird, wer Zugriff hat und wie Sie Ihre Daten wieder mitnehmen.',
+          'Übliche Fragen beantwortet der Assistent selbst, aus dem, was Sie freigegeben haben. Angebote, Termine ' +
+          'und Zusagen gehen erst raus, wenn Sie sie abschicken.',
       },
-      {
-        title: 'Ehrlich gekennzeichnet',
-        body: 'Wo eine KI antwortet, steht das auch da. Ihre Kunden wissen immer, woran sie sind.',
-      },
+      // The other two are the home page's own promises, taken over as they are.
+      ...safetyDe.statements.slice(1),
     ],
   },
   questions: {

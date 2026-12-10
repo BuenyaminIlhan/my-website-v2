@@ -179,10 +179,25 @@ describe('SolutionPage', () => {
       expect(json).not.toMatch(/FAQPage|Question|"price|"offers/);
     });
 
-    it('promises in its safety part what the home page promises, and nothing else', () => {
+    it('never claims that nothing goes out without an okay, since the assistant answers itself', () => {
+      // The page says the assistant replies straight away; "nothing goes out without
+      // your okay" from the home page would contradict that here.
+      const shown = said(el);
+      expect(shown).not.toContain((lang === 'de' ? safetyDe : safetyEn).statements[0].title);
+      expect(shown).not.toMatch(lang === 'de' ? /nichts geht ohne/i : /nothing goes out without/i);
+    });
+
+    it('binds quotes, appointments and promises to the okay in its first safety point', () => {
+      const first = t.safety.items[0];
+      expect(first.title).toBe(lang === 'de' ? 'Verbindliches nur mit Ihrem Okay' : 'Nothing binding without your say-so');
+      expect(first.body).toMatch(lang === 'de' ? /Angebote, Termine und Zusagen gehen erst raus/ : /Quotes, appointments and promises/);
+    });
+
+    it('takes its second and third safety point from the home page itself, not as copies', () => {
       const home = lang === 'de' ? safetyDe : safetyEn;
-      expect(t.safety.items.map(p => p.title)).toEqual(home.statements.map(s => s.title));
-      expect(t.safety.items.slice(1).map(p => p.body)).toEqual(home.statements.slice(1).map(s => s.body));
+      expect(t.safety.items.length).toBe(3);
+      expect(t.safety.items[1]).toBe(home.statements[1]);
+      expect(t.safety.items[2]).toBe(home.statements[2]);
     });
 
     it('starts the way the home page says it starts', () => {
@@ -277,11 +292,23 @@ describe('SolutionPage', () => {
 
 describe('solution page texts', () => {
   it.each([
-    ['solution-enquiry.de.ts', solutionEnquiryDe],
-    ['solution-enquiry.en.ts', solutionEnquiryEn],
-  ] as const)('%s follows the text rules and is scanned with the section files', (file, t) => {
+    ['solution-enquiry.de.ts', solutionEnquiryDe, safetyDe],
+    ['solution-enquiry.en.ts', solutionEnquiryEn, safetyEn],
+  ] as const)('%s follows the text rules and is scanned with the section files', (file, t, home) => {
     expect(TEXT_SCAN.some(target => target.dir === 'src/app/i18n/sections' && target.extensions.includes('.ts'))).toBe(true);
-    expect(checkText(file, JSON.stringify(t), TEXT_RULE_CONFIG)).toEqual([]);
+    // The safety points taken from the home page are checked with the home page's file.
+    const own = { ...t, safety: { ...t.safety, items: t.safety.items.filter(p => !home.statements.some(s => s === p)) } };
+    expect(checkText(file, JSON.stringify(own), TEXT_RULE_CONFIG)).toEqual([]);
+  });
+
+  it.each([
+    ['de', solutionEnquiryDe],
+    ['en', solutionEnquiryEn],
+  ] as const)('keeps the %s description short enough for a search result, with the place', (_, t) => {
+    expect(t.metaDescription.length).toBeLessThanOrEqual(155);
+    expect(t.metaDescription).toContain('Siegburg');
+    expect(t.metaDescription).not.toMatch(/prüfen und schicken ab|check it and send it/i);
+    expect(t.metaTitle).toMatch(/\| Softlyx$/);
   });
 
   it('marks the example calculation as an example in both languages', () => {
