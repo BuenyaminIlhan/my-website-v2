@@ -33,7 +33,9 @@ export const solutionEnquiryEn: SolutionPageText = {
     moments: [
       {
         time: '07:40',
-        text: 'Your phone rings on site. Your hands are full and you cannot answer. Nobody leaves a message.',
+        text:
+          'On site, you see on your phone an enquiry that came in through your website last night. Your hands are ' +
+          'full. The earliest you can reply is this evening.',
       },
       {
         time: '12:30',
@@ -73,8 +75,8 @@ export const solutionEnquiryEn: SolutionPageText = {
       {
         title: 'It sorts what comes in',
         body:
-          'Enquiries from your website, by email and through messages end up in one place, sorted by type and ' +
-          'urgency. You can see at a glance what still needs an answer today.',
+          'Enquiries from your website, and if you wish those by email and through messages as well, end up in one ' +
+          'place, sorted by type and urgency. You can see at a glance what still needs an answer today.',
       },
       {
         title: 'It drafts your reply',
@@ -124,7 +126,9 @@ export const solutionEnquiryEn: SolutionPageText = {
     items: [
       {
         title: 'No enquiry gets left behind',
-        body: 'Even the one from Saturday evening gets a reply and is waiting for you, complete, on Monday.',
+        body:
+          'Even the one that comes in through your website on Saturday evening gets a reply and is waiting for you, ' +
+          'complete, on Monday.',
       },
       {
         title: 'Less chasing on the phone',
@@ -135,7 +139,7 @@ export const solutionEnquiryEn: SolutionPageText = {
       {
         title: 'Customers are not kept waiting',
         body:
-          'Anyone who gets in touch hears back straight away and knows what happens next, without waiting for the ' +
+          'Anyone who gets in touch through your website hears back straight away and knows what happens next, without waiting for the ' +
           'next working day.',
       },
       {

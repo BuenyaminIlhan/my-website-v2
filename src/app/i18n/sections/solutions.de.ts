@@ -11,9 +11,9 @@ export const solutionsDe: SolutionsText = {
       label: '01 Anfragen',
       title: 'Keine Anfrage bleibt liegen',
       body:
-        'Kunden schreiben abends, am Wochenende, zwischen zwei Terminen. Ihr Assistent antwortet sofort, stellt die ' +
-        'richtigen Rückfragen und legt Ihnen morgens eine vollständige Anfrage hin. Sie entscheiden in Ruhe, wen Sie ' +
-        'zurückrufen.',
+        'Kunden schreiben Ihnen über die Website, abends, am Wochenende, zwischen zwei Terminen. Ihr Assistent ' +
+        'antwortet sofort, stellt die richtigen Rückfragen und legt Ihnen morgens eine vollständige Anfrage hin. Sie ' +
+        'entscheiden in Ruhe, wen Sie zurückrufen.',
       example:
         'Ein Kunde fragt um 21:40 Uhr nach einer Badsanierung. Zwei Minuten später hat er eine Antwort, und Sie haben ' +
         'am Morgen Maße, Fotos und Wunschtermin.',

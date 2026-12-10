@@ -35,8 +35,8 @@ export const solutionEnquiryDe: SolutionPageText = {
       {
         time: '07:40',
         text:
-          'Auf der Baustelle klingelt das Telefon. Sie haben die Hände voll und können nicht rangehen. Eine ' +
-          'Nachricht hinterlässt niemand.',
+          'Auf der Baustelle sehen Sie auf dem Handy eine Anfrage, die gestern Abend über Ihre Website kam. Sie ' +
+          'haben die Hände voll. Antworten können Sie frühestens heute Abend.',
       },
       {
         time: '12:30',
@@ -76,8 +76,8 @@ export const solutionEnquiryDe: SolutionPageText = {
       {
         title: 'Er sortiert, was reinkommt',
         body:
-          'Anfragen von der Website, per Mail und aus Nachrichten landen an einer Stelle, sortiert nach Art und ' +
-          'Dringlichkeit. Sie sehen auf einen Blick, was heute noch eine Antwort braucht.',
+          'Anfragen von der Website, auf Wunsch auch per Mail und aus Nachrichten, landen an einer Stelle, sortiert ' +
+          'nach Art und Dringlichkeit. Sie sehen auf einen Blick, was heute noch eine Antwort braucht.',
       },
       {
         title: 'Er bereitet Ihre Antwort vor',
@@ -128,7 +128,9 @@ export const solutionEnquiryDe: SolutionPageText = {
     items: [
       {
         title: 'Keine Anfrage bleibt liegen',
-        body: 'Auch die Anfrage vom Samstagabend bekommt eine Antwort und liegt am Montag vollständig vor.',
+        body:
+          'Auch die Anfrage, die am Samstagabend über Ihre Website kommt, bekommt eine Antwort und liegt am Montag ' +
+          'vollständig vor.',
       },
       {
         title: 'Weniger hinterhertelefonieren',
@@ -139,7 +141,7 @@ export const solutionEnquiryDe: SolutionPageText = {
       {
         title: 'Ihre Kunden warten nicht',
         body:
-          'Wer anfragt, bekommt sofort eine Antwort und weiß, wie es weitergeht. Nicht erst am nächsten Werktag.',
+          'Wer über Ihre Website anfragt, bekommt sofort eine Antwort und weiß, wie es weitergeht. Nicht erst am nächsten Werktag.',
       },
       {
         title: 'Sie entscheiden in Ruhe',

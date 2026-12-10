@@ -35,9 +35,9 @@ export const solutionsEn: SolutionsText = {
       label: '01 Enquiries',
       title: 'No enquiry gets left behind',
       body:
-        'Customers write in the evening, at the weekend, between two appointments. Your assistant replies straight ' +
-        'away, asks the right follow-up questions and has a complete enquiry waiting for you in the morning. You ' +
-        'decide in your own time who to call back.',
+        'Customers write to you through your website, in the evening, at the weekend, between two appointments. ' +
+        'Your assistant replies straight away, asks the right follow-up questions and has a complete enquiry ' +
+        'waiting for you in the morning. You decide in your own time who to call back.',
       example:
         'A customer asks about a bathroom renovation at 9.40 in the evening. Two minutes later they have a reply, ' +
         'and in the morning you have the measurements, the photos and their preferred date.',

@@ -147,6 +147,18 @@ describe('what each solution page promises', () => {
   });
 
   it.each([
+    ['de', solutionEnquiryDe, /über Ihre Website/, /auf Wunsch auch per Mail/],
+    ['en', solutionEnquiryEn, /through your website/, /if you wish those by email/],
+  ] as const)('the enquiry assistant starts on the website, mail and messages only come later (%s)', (_, t, website, later) => {
+    // It takes no phone calls, so no moment of the day may hinge on a ringing phone.
+    expect(t.problem.moments.map(m => m.text).join(' ')).not.toMatch(/klingelt|rings/);
+    expect(t.tasks.items[2].body).toMatch(later);
+    // "No enquiry gets left behind" and "customers are not kept waiting" need the scope right below them.
+    expect(t.benefits.items[0].body).toMatch(website);
+    expect(t.benefits.items[2].body).toMatch(website);
+  });
+
+  it.each([
     ['de', solutionOfficeDe],
     ['en', solutionOfficeEn],
   ] as const)('the office assistant prepares drafts and the business sends them (%s)', (lang, t) => {
