@@ -91,7 +91,7 @@ export const de: LangTranslations = {
     },
     'website-optimierung': {
       metaTitle: 'Website-Optimierung & SEO: bestehende Seite modernisieren | Softlyx',
-      metaDescription: 'Langsame Ladezeiten, veraltetes Design oder schlechte Google-Platzierung? Ich analysiere und modernisiere bestehende Websites, für bessere Rankings und mehr Anfragen.',
+      metaDescription: 'Langsame Ladezeiten, veraltetes Design oder schlechte Google-Platzierung? Ich analysiere und modernisiere Ihre Website, für bessere Rankings und mehr Anfragen.',
       eyebrow: 'Leistung 03',
       h1: 'Website-Optimierung & Modernisierung',
       lead: 'Ihre bestehende Website wirkt in die Jahre gekommen oder lädt zu langsam? Das lässt sich beheben.',
@@ -110,7 +110,7 @@ export const de: LangTranslations = {
     },
     'sorglos-paket': {
       metaTitle: 'All-in-One Sorglos-Paket: Website-Betreuung aus einer Hand | Softlyx',
-      metaDescription: 'Komplettbetreuung für Ihre Website: von Konzept über Design und Entwicklung bis zu laufender Pflege und Updates. Alles aus einer Hand, ein persönlicher Ansprechpartner.',
+      metaDescription: 'Komplettbetreuung für Ihre Website: von Konzept, Design und Entwicklung bis zu Pflege und Updates. Alles aus einer Hand, mit einem persönlichen Ansprechpartner.',
       eyebrow: 'Leistung 04',
       h1: 'All-in-One Sorglos-Paket',
       lead: 'Sie kümmern sich um Ihr Geschäft, ich kümmere mich um Ihren Webauftritt.',
@@ -133,7 +133,7 @@ export const de: LangTranslations = {
   meta: {
     homeTitle: 'Software, die mitdenkt, für Ihren Betrieb | Softlyx',
     homeDesc: 'Software, die Anfragen entgegennimmt, Angebote vorbereitet und festhält, was heute auf Zetteln steht. Für Betriebe in Siegburg, Köln und Bonn.',
-    blogTitle: 'Blog: Websites & digitale Tipps für Unternehmen | Softlyx',
+    blogTitle: 'Ratgeber: Websites & digitale Tipps für Unternehmen | Softlyx',
     blogDesc: 'Ehrliche Antworten auf die Fragen, die sich Unternehmen vor dem Website-Projekt stellen: von Kosten über Baukasten-Vergleiche bis SEO. Ohne Fachchinesisch.',
     legalTitle: 'Impressum | Softlyx',
     legalDesc: 'Impressum von Softlyx, Web- und App-Entwicklung aus Siegburg.',

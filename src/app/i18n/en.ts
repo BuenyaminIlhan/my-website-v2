@@ -84,7 +84,7 @@ export const en: LangTranslations = {
     },
     'website-optimierung': {
       metaTitle: 'Website Optimisation & SEO: Modernise Your Site | Softlyx',
-      metaDescription: 'Slow loading times, dated design or poor Google rankings? I analyse and modernise existing websites, for better rankings and more inquiries.',
+      metaDescription: 'Slow loading times, dated design or poor Google rankings? I analyse and modernise existing websites, for better rankings and more enquiries.',
       eyebrow: 'Service 03',
       h1: 'Website optimisation & modernisation',
       lead: 'Your current website feels dated or loads too slowly? That can be fixed.',
@@ -124,7 +124,7 @@ export const en: LangTranslations = {
   meta: {
     homeTitle: 'Software that thinks ahead, for your business | Softlyx',
     homeDesc: 'Software that takes enquiries, prepares quotes and keeps track of what is still on paper today. For businesses in Siegburg, Cologne and Bonn.',
-    blogTitle: 'Blog: Websites & digital tips for businesses | Softlyx',
+    blogTitle: 'Guide: Websites & digital tips for businesses | Softlyx',
     blogDesc: 'Honest answers to the questions businesses ask before commissioning a website: from costs to SEO. No jargon.',
     legalTitle: 'Legal Notice | Softlyx',
     legalDesc: 'Legal notice of Softlyx, web & app development based in Siegburg.',
