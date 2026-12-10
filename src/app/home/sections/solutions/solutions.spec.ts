@@ -5,6 +5,8 @@ import { LangService } from '../../../services/lang.service';
 import { REDUCED_MOTION } from '../../../motion/reduced-motion';
 import { solutionsDe } from '../../../i18n/sections/solutions.de';
 import { solutionsEn } from '../../../i18n/sections/solutions.en';
+import { voiceNoteDe } from '../../../i18n/sections/voice-note.de';
+import { voiceNoteEn } from '../../../i18n/sections/voice-note.en';
 import { host } from '../../../../testing/fixture';
 import { stubIntersectionObserver, IntersectionObserverStub } from '../../../../testing/browser-stubs';
 
@@ -58,7 +60,17 @@ describe('HomeSolutions', () => {
     });
 
     it('leaves the cards unfocusable and without links', () => {
-      expect(el.querySelectorAll('a, button, [tabindex]').length).toBe(0);
+      expect(must(el.querySelector('ul.cards')).querySelectorAll('a, button, [tabindex]').length).toBe(0);
+    });
+
+    it('shows the voice note example after the cards, inside the section', () => {
+      const voice = must(el.querySelector('app-home-voice-note'));
+      expect(el.querySelectorAll('app-home-voice-note').length).toBe(1);
+      expect(must(el.querySelector('section#loesungen')).contains(voice)).toBe(true);
+      expect(voice.previousElementSibling?.matches('ul.cards')).toBe(true);
+      const voiceText = lang === 'de' ? voiceNoteDe : voiceNoteEn;
+      expect(voice.querySelector('h3')?.textContent).toBe(voiceText.heading);
+      expect(voice.querySelectorAll('button').length).toBe(1);
     });
   });
 

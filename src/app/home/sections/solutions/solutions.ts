@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Reveal } from '../../../motion/reveal/reveal';
+import { HomeVoiceNote } from '../voice-note/voice-note';
 import { REDUCED_MOTION } from '../../../motion/reduced-motion';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { solutionsDe } from '../../../i18n/sections/solutions.de';
@@ -9,13 +10,13 @@ import { solutionsEn } from '../../../i18n/sections/solutions.en';
 const CARD_SELECTOR = '.card';
 
 /**
- * The three solution cards. On devices with a mouse a soft light follows the pointer
+ * The three solution cards, followed by the voice note example. On devices with a mouse a soft light follows the pointer
  * inside a card: the pointer position goes to the card as --mx and --my, at most once
  * per frame. Touch devices and visitors with reduced motion get no light.
  */
 @Component({
   selector: 'app-home-solutions',
-  imports: [Reveal],
+  imports: [Reveal, HomeVoiceNote],
   templateUrl: './solutions.html',
   styleUrl: './solutions.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
