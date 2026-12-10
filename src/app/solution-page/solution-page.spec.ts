@@ -129,8 +129,10 @@ describe('SolutionPage', () => {
     });
 
     it('keeps real spaces between pieces that sit side by side', () => {
-      const first = t.steps.items[0];
-      expect(said(el.querySelector('#ablauf li'))).toBe(`${first.number} ${first.title} ${first.sub} ${first.body} ${first.link?.label}`);
+      const [first, check] = t.steps.items;
+      const steps = el.querySelectorAll('#ablauf li');
+      expect(said(steps[0])).toBe(`${first.number} ${first.title} ${first.sub} ${first.body}`);
+      expect(said(steps[1])).toBe(`${check.number} ${check.title} ${check.sub} ${check.body} ${check.link?.label}`);
       Array.from(el.querySelectorAll('#alltag li')).forEach((li, i) =>
         expect(said(li)).toBe(`${t.problem.moments[i].time} ${t.problem.moments[i].text}`));
       const points = [...t.benefits.items, ...t.safety.items];
@@ -171,14 +173,14 @@ describe('SolutionPage', () => {
       expect(json).not.toMatch(/FAQPage|Question|"price|"offers/);
     });
 
-    it('links the first step to the digital check page, under its text, and no other step', () => {
+    it('starts the way with the free call and links the digital check step, under its text, and no other', () => {
       const steps = Array.from(el.querySelectorAll('#ablauf li'));
-      expect(steps.map(li => li.querySelectorAll('a').length)).toEqual([1, 0, 0]);
-      const link = steps[0].querySelector('a');
+      expect(steps.map(li => li.querySelectorAll('a').length)).toEqual([0, 1, 0, 0]);
+      const link = steps[1].querySelector('a');
       expect(link?.getAttribute('href')).toBe(lang === 'de' ? '/digital-check' : '/en/digital-check');
-      expect(said(link)).toBe(t.steps.items[0].link?.label);
+      expect(said(link)).toBe(t.steps.items[1].link?.label);
       expect(link?.classList.contains('sx-link')).toBe(true);
-      expect(link?.previousElementSibling?.textContent).toBe(t.steps.items[0].body);
+      expect(link?.previousElementSibling?.textContent).toBe(t.steps.items[1].body);
     });
 
     it('names the technology at most once, shows no price and never the owner', () => {

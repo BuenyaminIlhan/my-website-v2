@@ -20,6 +20,8 @@ import * as digitalCheckDe from './digital-check.de';
 import * as digitalCheckEn from './digital-check.en';
 import * as firstStepsDe from './first-steps.de';
 import * as firstStepsEn from './first-steps.en';
+import * as firstCallDe from './first-call.de';
+import * as firstCallEn from './first-call.en';
 import * as heroDe from './hero.de';
 import * as heroEn from './hero.en';
 import * as questionsDe from './questions.de';
@@ -76,6 +78,8 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'desk-switch.en.ts': deskSwitchEn,
   'digital-check.de.ts': digitalCheckDe,
   'digital-check.en.ts': digitalCheckEn,
+  'first-call.de.ts': firstCallDe,
+  'first-call.en.ts': firstCallEn,
   'first-steps.de.ts': firstStepsDe,
   'first-steps.en.ts': firstStepsEn,
   'hero.de.ts': heroDe,

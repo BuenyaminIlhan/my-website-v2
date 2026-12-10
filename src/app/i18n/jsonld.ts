@@ -25,9 +25,19 @@ const OFFER_SECTIONS: Record<Lang, { solutions: SolutionsText; software: Softwar
   en: { solutions: solutionsEn, software: softwareEn },
 };
 
-function offersOf(lang: Lang): { name: string; description: string }[] {
+/** The address of a page an offer has, from the route map; nothing where it has none. */
+function offerUrl(page: PageKey | undefined, lang: Lang): { url?: string } {
+  const path = page === undefined ? undefined : urlPathFor(page, lang);
+  return path === undefined ? {} : { url: absoluteUrl(path) };
+}
+
+function offersOf(lang: Lang): { name: string; description: string; url?: string }[] {
   const { solutions, software } = OFFER_SECTIONS[lang];
-  return [...solutions.cards, ...software.cards].map(card => ({ name: card.title, description: card.body }));
+  return [
+    // Each solution has a page of its own, so its offer carries that page's address.
+    ...solutions.cards.map(card => ({ name: card.title, description: card.body, ...offerUrl(card.link?.page, lang) })),
+    ...software.cards.map(card => ({ name: card.title, description: card.body })),
+  ];
 }
 
 /** The German home page — the address every own-site reference below points at. */

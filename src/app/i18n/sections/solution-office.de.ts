@@ -1,6 +1,8 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
 import { contactDe } from './contact.de';
 import { firstStepsDe } from './first-steps.de';
+import { firstCallDe } from './first-call.de';
+import { afterFirstCall, firstCallStep } from './first-call.en';
 import { safetyDe } from './safety.de';
 
 // No example calculation: the offer concept names figures for the enquiry assistant
@@ -95,27 +97,35 @@ export const solutionOfficeDe: SolutionPageText = {
     eyebrow: firstStepsDe.eyebrow,
     heading: firstStepsDe.heading,
     items: [
-      {
-        ...firstStepsDe.steps[0],
-        body:
-          'Ich schaue mir an, wie bei Ihnen aus einem Aufmaß ein Angebot wird und wo Notizen, Berichte und Belege ' +
-          'von Hand abgetippt werden. Danach haben Sie schriftlich, womit der Assistent anfangen soll, was sich ' +
-          'lohnt und in welchem Rahmen sich der Preis bewegt.',
-      },
-      {
-        ...firstStepsDe.steps[1],
-        body:
-          'Ich baue die Funktion in Ihre App oder Web-App ein und verbinde sie mit Ihrer Preisliste und Ihren ' +
-          'Vorlagen. Gibt es noch keine Software, auf der sie aufsetzen kann, gehört sie zum Projekt. Vor dem ' +
-          'Start zeige ich Ihrem Team, wie es geht.',
-      },
-      {
-        ...firstStepsDe.steps[2],
-        body:
-          'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
-          'Zahlen, wie lange es vom Termin bis zum verschickten Angebot dauert und wie viele Stunden Schreibarbeit ' +
-          'pro Woche noch anfallen.',
-      },
+      firstCallStep(
+        firstCallDe,
+        'Sie erzählen mir, wie Angebote, Berichte und Belege heute bei Ihnen entstehen. Ich sage Ihnen ehrlich, ' +
+          'ob sich der Büro-Assistent für Sie lohnt.',
+      ),
+      // Then the way the home page tells it, numbered on from here.
+      ...afterFirstCall([
+        {
+          ...firstStepsDe.steps[0],
+          body:
+            'Ich schaue mir an, wie bei Ihnen aus einem Aufmaß ein Angebot wird und wo Notizen, Berichte und Belege ' +
+            'von Hand abgetippt werden. Danach haben Sie schriftlich, womit der Assistent anfangen soll, was sich ' +
+            'lohnt und in welchem Rahmen sich der Preis bewegt.',
+        },
+        {
+          ...firstStepsDe.steps[1],
+          body:
+            'Ich baue die Funktion in Ihre App oder Web-App ein und verbinde sie mit Ihrer Preisliste und Ihren ' +
+            'Vorlagen. Gibt es noch keine Software, auf der sie aufsetzen kann, gehört sie zum Projekt. Vor dem ' +
+            'Start zeige ich Ihrem Team, wie es geht.',
+        },
+        {
+          ...firstStepsDe.steps[2],
+          body:
+            'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
+            'Zahlen, wie lange es vom Termin bis zum verschickten Angebot dauert und wie viele Stunden Schreibarbeit ' +
+            'pro Woche noch anfallen.',
+        },
+      ]),
     ],
   },
   benefits: {

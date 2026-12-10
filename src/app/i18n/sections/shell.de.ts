@@ -44,7 +44,7 @@ export const shellDe: ShellText = {
     tagline: 'Software, die mitdenkt. Aus Siegburg bei Köln und Bonn.',
     noTracking: 'Diese Website kommt ohne Cookies und ohne Tracking aus.',
     servicesGroup: 'Leistungen',
-    software: 'Alle Leistungen im Überblick',
+    software: 'Software und Apps im Überblick',
     moreGroup: 'Mehr',
     legalGroup: 'Rechtliches',
     guide: 'Ratgeber',

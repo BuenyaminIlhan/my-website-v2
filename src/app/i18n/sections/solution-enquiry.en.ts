@@ -1,6 +1,7 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
 import { contactEn } from './contact.en';
 import { firstStepsEn } from './first-steps.en';
+import { afterFirstCall, firstCallEn, firstCallStep } from './first-call.en';
 import { safetyEn } from './safety.en';
 
 export const solutionEnquiryEn: SolutionPageText = {
@@ -88,24 +89,32 @@ export const solutionEnquiryEn: SolutionPageText = {
     eyebrow: firstStepsEn.eyebrow,
     heading: firstStepsEn.heading,
     items: [
-      {
-        ...firstStepsEn.steps[0],
-        body:
-          'I look at how enquiries reach you today and where they get stuck. Afterwards you have it in writing: ' +
-          'what the assistant should do for you, what is worth doing and the range its price will fall in.',
-      },
-      {
-        ...firstStepsEn.steps[1],
-        body:
-          'I set up the assistant with your own content and build it into your website. Before it goes live, we ' +
-          'test it together with real questions from your working day.',
-      },
-      {
-        ...firstStepsEn.steps[2],
-        body:
-          'Once it is live, I look after operation, updates and improvements. Every quarter you can see in figures ' +
-          'how many enquiries it has answered and how many of them reached you complete.',
-      },
+      firstCallStep(
+        firstCallEn,
+        'You tell me how enquiries reach you today and which ones get left behind. I tell you honestly ' +
+          'whether the enquiry assistant is worth it for you.',
+      ),
+      // Then the way the home page tells it, numbered on from here.
+      ...afterFirstCall([
+        {
+          ...firstStepsEn.steps[0],
+          body:
+            'I look at how enquiries reach you today and where they get stuck. Afterwards you have it in writing: ' +
+            'what the assistant should do for you, what is worth doing and the range its price will fall in.',
+        },
+        {
+          ...firstStepsEn.steps[1],
+          body:
+            'I set up the assistant with your own content and build it into your website. Before it goes live, we ' +
+            'test it together with real questions from your working day.',
+        },
+        {
+          ...firstStepsEn.steps[2],
+          body:
+            'Once it is live, I look after operation, updates and improvements. Every quarter you can see in figures ' +
+            'how many enquiries it has answered and how many of them reached you complete.',
+        },
+      ]),
     ],
   },
   benefits: {

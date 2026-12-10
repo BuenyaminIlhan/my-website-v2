@@ -1,6 +1,8 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
 import { contactDe } from './contact.de';
 import { firstStepsDe } from './first-steps.de';
+import { firstCallDe } from './first-call.de';
+import { afterFirstCall, firstCallStep } from './first-call.en';
 import { safetyDe } from './safety.de';
 
 // No example calculation: the offer concept names figures for the enquiry assistant
@@ -94,26 +96,35 @@ export const solutionKnowledgeDe: SolutionPageText = {
     eyebrow: firstStepsDe.eyebrow,
     heading: firstStepsDe.heading,
     items: [
-      {
-        ...firstStepsDe.steps[0],
-        body:
-          'Ich schaue mir an, wo bei Ihnen Preislisten, Anleitungen, Aufträge und Absprachen liegen und welche ' +
-          'Fragen immer wieder bei Ihnen landen. Danach haben Sie schriftlich, welche Unterlagen der Assistent ' +
-          'kennen soll, was sich lohnt und in welchem Rahmen sich der Preis bewegt.',
-      },
-      {
-        ...firstStepsDe.steps[1],
-        body:
-          'Ich sichte Ihre Unterlagen, lese sie ein und richte die Zugriffsrechte ein, dazu eine Oberfläche für ' +
-          'Handy und Büro. Beim Wissens-Assistenten sind es meist drei bis vier Wochen. Vor dem Start testen wir ' +
-          'ihn mit echten Fragen aus Ihrem Team.',
-      },
-      {
-        ...firstStepsDe.steps[2],
-        body:
-          'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
-          'Zahlen, wie viele Fragen er beantwortet hat und wie oft Ihr Team trotzdem noch bei Ihnen nachfragen musste.',
-      },
+      firstCallStep(
+        firstCallDe,
+        'Sie erzählen mir, wo Ihr Team heute nach Antworten sucht und wen es dafür anruft. Ich sage Ihnen ' +
+          'ehrlich, ob sich der Wissens-Assistent für Sie lohnt.',
+      ),
+      // Then the way the home page tells it, numbered on from here.
+      ...afterFirstCall([
+        {
+          ...firstStepsDe.steps[0],
+          body:
+            'Ich schaue mir an, wo bei Ihnen Preislisten, Anleitungen, Aufträge und Absprachen liegen und welche ' +
+            'Fragen immer wieder bei Ihnen landen. Danach haben Sie schriftlich, welche Unterlagen der Assistent ' +
+            'kennen soll, was sich lohnt und in welchem Rahmen sich der Preis bewegt.',
+        },
+        {
+          ...firstStepsDe.steps[1],
+          // Its own line: the offer concept gives this assistant three to four weeks.
+          sub: 'Meist drei bis vier Wochen',
+          body:
+            'Ich sichte Ihre Unterlagen, lese sie ein und richte die Zugriffsrechte ein, dazu eine Oberfläche für ' +
+            'Handy und Büro. Vor dem Start testen wir ihn mit echten Fragen aus Ihrem Team.',
+        },
+        {
+          ...firstStepsDe.steps[2],
+          body:
+            'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
+            'Zahlen, wie viele Fragen er beantwortet hat und wie oft Ihr Team trotzdem noch bei Ihnen nachfragen musste.',
+        },
+      ]),
     ],
   },
   benefits: {
@@ -163,8 +174,13 @@ export const solutionKnowledgeDe: SolutionPageText = {
           'Der Wissens-Assistent ist für Ihren Betrieb da, nicht für die Öffentlichkeit. Fragen stellen kann nur, ' +
           'wen Sie dafür freischalten, und wer worauf zugreifen darf, legen wir beim Einrichten gemeinsam fest.',
       },
-      // The other two are the home page's own promises, taken over as they are.
-      ...safetyDe.statements.slice(1),
+      // The home page's "everything in writing", taken over as it is. Its third promise is
+      // about customers and does not fit a tool for the own team: this page has its own.
+      safetyDe.statements[1],
+      {
+        title: 'Immer mit Quelle',
+        body: 'Ihr Team sieht bei jeder Antwort, woher sie stammt, und kann selbst nachsehen.',
+      },
     ],
   },
   questions: {

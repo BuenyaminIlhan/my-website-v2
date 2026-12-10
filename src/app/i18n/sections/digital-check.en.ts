@@ -1,5 +1,6 @@
 import type { DigitalCheckText } from '../../digital-check-page/digital-check-page';
 import { firstStepsEn } from './first-steps.en';
+import { firstCallEn, firstCallStep } from './first-call.en';
 
 export const digitalCheckEn: DigitalCheckText = {
   name: 'Digital check',
@@ -128,18 +129,15 @@ export const digitalCheckEn: DigitalCheckText = {
   path: {
     eyebrowNumber: '04',
     eyebrow: 'Step by step',
-    heading: 'From our first conversation to everyday running',
+    heading: 'From our first conversation to day-to-day running',
     lead:
       'It starts with a free conversation, and the digital check is the second step. Every step after it is a ' +
       'decision of its own, and you make it with the results in front of you.',
     items: [
-      {
-        number: '01',
-        title: 'First, a conversation',
-        sub: 'Thirty minutes, free of charge',
-        body:
-          'You tell me where things get stuck, and I tell you honestly whether a digital check is worth it for you.',
-      },
+      firstCallStep(
+        firstCallEn,
+        'You tell me where things get stuck, and I tell you honestly whether a digital check is worth it for you.',
+      ),
       {
         number: '02',
         title: 'The digital check',

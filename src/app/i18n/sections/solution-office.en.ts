@@ -1,6 +1,7 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
 import { contactEn } from './contact.en';
 import { firstStepsEn } from './first-steps.en';
+import { afterFirstCall, firstCallEn, firstCallStep } from './first-call.en';
 import { safetyEn } from './safety.en';
 
 // No worked example: the offer concept names figures for the enquiry assistant only,
@@ -97,27 +98,35 @@ export const solutionOfficeEn: SolutionPageText = {
     eyebrow: firstStepsEn.eyebrow,
     heading: firstStepsEn.heading,
     items: [
-      {
-        ...firstStepsEn.steps[0],
-        body:
-          'I look at how a measuring visit turns into a quote at your business today, and where notes, reports and ' +
-          'receipts are typed up by hand. Afterwards you have it in writing: where the assistant should start, ' +
-          'what is worth doing and the range its price will fall in.',
-      },
-      {
-        ...firstStepsEn.steps[1],
-        body:
-          'I build the feature into your app or web app and connect it to your price list and templates. If there ' +
-          'is no software yet for it to sit on, that becomes part of the project. Before it goes live, I show your ' +
-          'team how it works.',
-      },
-      {
-        ...firstStepsEn.steps[2],
-        body:
-          'Once it is live, I look after operation, updates and improvements. Every quarter you can see in figures ' +
-          'how long it takes from the visit to the quote being sent, and how many hours of paperwork are still ' +
-          'left each week.',
-      },
+      firstCallStep(
+        firstCallEn,
+        'You tell me how quotes, reports and receipts come together in your business today. I tell you honestly ' +
+          'whether the office assistant is worth it for you.',
+      ),
+      // Then the way the home page tells it, numbered on from here.
+      ...afterFirstCall([
+        {
+          ...firstStepsEn.steps[0],
+          body:
+            'I look at how a measuring visit turns into a quote at your business today, and where notes, reports and ' +
+            'receipts are typed up by hand. Afterwards you have it in writing: where the assistant should start, ' +
+            'what is worth doing and the range its price will fall in.',
+        },
+        {
+          ...firstStepsEn.steps[1],
+          body:
+            'I build the feature into your app or web app and connect it to your price list and templates. If there ' +
+            'is no software yet for it to sit on, that becomes part of the project. Before it goes live, I show your ' +
+            'team how it works.',
+        },
+        {
+          ...firstStepsEn.steps[2],
+          body:
+            'Once it is live, I look after operation, updates and improvements. Every quarter you can see in figures ' +
+            'how long it takes from the visit to the quote being sent, and how many hours of paperwork are still ' +
+            'left each week.',
+        },
+      ]),
     ],
   },
   benefits: {

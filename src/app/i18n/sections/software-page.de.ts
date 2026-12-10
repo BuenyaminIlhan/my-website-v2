@@ -1,5 +1,7 @@
 import type { SoftwarePageText } from '../../software-page/software-page';
 import { firstStepsDe } from './first-steps.de';
+import { firstCallDe } from './first-call.de';
+import { afterFirstCall, firstCallStep } from './first-call.en';
 
 export const softwarePageDe: SoftwarePageText = {
   name: 'Software & Apps',
@@ -73,16 +75,13 @@ export const softwarePageDe: SoftwarePageText = {
     eyebrow: 'Der Weg',
     heading: 'So läuft ein Projekt ab',
     items: [
-      {
-        number: '01',
-        title: 'Erst ein Gespräch',
-        sub: 'Dreißig Minuten, kostenlos',
-        body:
-          'Sie erzählen mir, wo es bei Ihnen hakt. Ich höre zu, frage nach und sage Ihnen ehrlich, ob und wie ich ' +
+      firstCallStep(
+        firstCallDe,
+        'Sie erzählen mir, wo es bei Ihnen hakt. Ich höre zu, frage nach und sage Ihnen ehrlich, ob und wie ich ' +
           'helfen kann.',
-      },
+      ),
       // Then the way the home page tells it, link included, numbered on from here.
-      ...firstStepsDe.steps.map((step, i) => ({ ...step, number: `0${i + 2}` })),
+      ...afterFirstCall(firstStepsDe.steps),
     ],
   },
   assistants: {

@@ -2,7 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
 import { buildReferencesGraph, buildServicePageGraph, buildSiteGraph, e164 } from './jsonld';
-import { homePathFor, PageKey } from './route-map';
+import {
+  ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, absoluteUrl, homePathFor, PageKey, urlPathFor,
+} from './route-map';
 import { de } from './de';
 import { en } from './en';
 import { Lang, LangTranslations } from './translations';
@@ -21,7 +23,7 @@ const T: Record<Lang, LangTranslations> = { de, en };
 interface Catalogue {
   '@id': string;
   name: string;
-  itemListElement: { '@type': string; itemOffered: { '@type': string; name: string; description: string } }[];
+  itemListElement: { '@type': string; itemOffered: { '@type': string; name: string; description: string; url?: string } }[];
 }
 
 /** Reads one node out of the @graph. A missing node is a broken graph, not a test case. */
@@ -149,11 +151,22 @@ describe('buildSiteGraph', () => {
     for (const lang of ['de', 'en'] as Lang[]) {
       const [solutions, software] = sections[lang];
       const offered = catalogueOf(lang).itemListElement.map(e => e.itemOffered);
-      expect(offered).toEqual([...solutions.cards, ...software.cards].map(card => ({
-        '@type': 'Service', name: card.title, description: card.body,
-      })));
+      expect(offered.map(({ name, description }) => ({ name, description }))).toEqual(
+        [...solutions.cards, ...software.cards].map(card => ({ name: card.title, description: card.body })),
+      );
+      expect(offered.every(o => o['@type'] === 'Service')).toBe(true);
       expect(offered).toHaveLength(6);
     }
+  });
+
+  it('gives each of the three solutions the address of its own page, taken from the route map', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const urls = catalogueOf(lang).itemListElement.slice(0, 3).map(e => e.itemOffered.url);
+      const pages: PageKey[] = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY];
+      expect(urls).toEqual(pages.map(page => absoluteUrl(urlPathFor(page, lang) ?? '')));
+      expect(urls.every(url => url?.startsWith(`${BASE}/`) && url.endsWith('/'))).toBe(true);
+    }
+    expect(catalogueOf('en').itemListElement[0].itemOffered.url).toBe(`${BASE}/en/enquiry-assistant/`);
   });
 
   it('names no price, no price specification and no currency anywhere in the graph', () => {

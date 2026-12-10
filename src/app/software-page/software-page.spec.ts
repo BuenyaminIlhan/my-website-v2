@@ -14,6 +14,8 @@ import { ENQUIRY_ASSISTANT_KEY, SOFTWARE_PAGE_KEY, absoluteUrl, urlPathFor } fro
 import { Lang } from '../i18n/translations';
 import { firstStepsDe } from '../i18n/sections/first-steps.de';
 import { firstStepsEn } from '../i18n/sections/first-steps.en';
+import { firstCallDe } from '../i18n/sections/first-call.de';
+import { firstCallEn } from '../i18n/sections/first-call.en';
 import { contactDe } from '../i18n/sections/contact.de';
 import { contactEn } from '../i18n/sections/contact.en';
 import { referencesStripDe } from '../i18n/sections/references-strip.de';
@@ -238,6 +240,9 @@ describe('SoftwarePage', () => {
       expect(t.steps.items.slice(1).map(s => [s.title, s.sub, s.body, s.link]))
         .toEqual(homeSteps.steps.map(s => [s.title, s.sub, s.body, s.link]));
       expect(t.steps.items.map(s => s.number)).toEqual(['01', '02', '03', '04']);
+      // The free call is the shared first step of every sub-page: title and line from its own file.
+      const call = lang === 'de' ? firstCallDe : firstCallEn;
+      expect([t.steps.items[0].title, t.steps.items[0].sub]).toEqual([call.title, call.sub]);
     });
 
     it('links the digital check step to its page, with the link the home page has there', () => {

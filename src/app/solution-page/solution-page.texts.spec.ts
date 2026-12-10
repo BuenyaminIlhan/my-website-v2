@@ -5,6 +5,8 @@ import { safetyDe } from '../i18n/sections/safety.de';
 import { safetyEn } from '../i18n/sections/safety.en';
 import { firstStepsDe } from '../i18n/sections/first-steps.de';
 import { firstStepsEn } from '../i18n/sections/first-steps.en';
+import { firstCallDe } from '../i18n/sections/first-call.de';
+import { firstCallEn } from '../i18n/sections/first-call.en';
 import { contactDe } from '../i18n/sections/contact.de';
 import { contactEn } from '../i18n/sections/contact.en';
 import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
@@ -32,15 +34,30 @@ const source = (file: string): string =>
   fs.readFileSync(`${nodeProcess.cwd()}/src/app/i18n/sections/${file}`, 'utf8').replace(/'\s*\+\s*'/g, '');
 
 const HOME = {
-  de: { safety: safetyDe, steps: firstStepsDe, contact: contactDe },
-  en: { safety: safetyEn, steps: firstStepsEn, contact: contactEn },
+  de: { safety: safetyDe, steps: firstStepsDe, contact: contactDe, call: firstCallDe },
+  en: { safety: safetyEn, steps: firstStepsEn, contact: contactEn, call: firstCallEn },
 } as const;
+
+/**
+ * What each page takes from the home page where it fits and replaces where it does
+ * not. The knowledge assistant is a tool for the own team: the home page's promise
+ * about customers ("honestly labelled") does not fit it, and its build takes three to
+ * four weeks, not two to four.
+ */
+const OWN: Record<string, { safetyFromHome: number[]; buildLine?: Record<Lang, string> }> = {
+  'anfrage-assistent': { safetyFromHome: [1, 2] },
+  'buero-assistent': { safetyFromHome: [1, 2] },
+  'wissens-assistent': {
+    safetyFromHome: [1],
+    buildLine: { de: 'Meist drei bis vier Wochen', en: 'Usually three to four weeks' },
+  },
+};
 
 /** The home page texts a solution page shows word for word: they must come from the home page files. */
 function homeLiterals(lang: Lang): string[] {
-  const { safety, steps, contact } = HOME[lang];
+  const { safety, steps, contact, call } = HOME[lang];
   return [
-    steps.heading,
+    steps.heading, call.title, call.sub,
     ...steps.steps.flatMap(s => [s.title, s.sub, s.link?.label ?? '']),
     ...safety.statements.slice(1).flatMap(s => [s.title, s.body]),
     contact.primary, contact.secondary,
@@ -67,19 +84,24 @@ describe.each(SOLUTION_PAGE_ROWS)('texts of %s in %s', (_, lang, page) => {
     expect(t.metaTitle.startsWith(t.name)).toBe(true);
   });
 
-  it('take the steps of the home page from its file: heading, number, title, line and link', () => {
+  it('start with the free call, then take the steps of the home page from its file', () => {
     expect(t.steps.heading).toBe(home.steps.heading);
     expect(t.steps.eyebrow).toBe(home.steps.eyebrow);
-    expect(t.steps.items.map(s => [s.number, s.title, s.sub, s.link])).toEqual(
-      home.steps.steps.map(s => [s.number, s.title, s.sub, s.link]),
+    expect(t.steps.items.map(s => s.number)).toEqual(['01', '02', '03', '04']);
+    expect([t.steps.items[0].title, t.steps.items[0].sub, t.steps.items[0].link]).toEqual([home.call.title, home.call.sub, undefined]);
+    const own = OWN[page.key].buildLine?.[lang];
+    expect(t.steps.items.slice(1).map(s => [s.title, s.sub, s.link])).toEqual(
+      home.steps.steps.map((s, i) => [s.title, i === 1 && own ? own : s.sub, s.link]),
     );
   });
 
-  it('take the second and third safety point from the home page itself and write their own first one', () => {
+  it('take from the home page the safety points that fit the page and write their own for the rest', () => {
+    const fromHome = OWN[page.key].safetyFromHome;
     expect(t.safety.items.length).toBe(3);
-    expect(t.safety.items[1]).toBe(home.safety.statements[1]);
-    expect(t.safety.items[2]).toBe(home.safety.statements[2]);
-    expect(t.safety.items[0].title).not.toBe(home.safety.statements[0].title);
+    t.safety.items.forEach((item, i) => {
+      if (fromHome.includes(i)) expect(item).toBe(home.safety.statements[i]);
+      else expect(home.safety.statements.map(s => s.title)).not.toContain(item.title);
+    });
     expect(t.safety.eyebrow).toBe(home.safety.eyebrow);
   });
 
@@ -97,7 +119,7 @@ describe.each(SOLUTION_PAGE_ROWS)('texts of %s in %s', (_, lang, page) => {
     const cost = t.questions.items.find(q => /kostet|cost/.test(q.question))?.answer ?? '';
     expect(cost).toMatch(lang === 'de' ? /Preisrahmen kennen Sie nach dem Digital-Check/ : /price range after the digital check/);
     expect(cost).toMatch(lang === 'de' ? /Angebot zum Festpreis, mit festem Termin/ : /quote for a fixed price, by a fixed date/);
-    expect(t.steps.items[0].body).toMatch(lang === 'de' ? /in welchem Rahmen sich der Preis bewegt/ : /range its price/);
+    expect(t.steps.items[1].body).toMatch(lang === 'de' ? /in welchem Rahmen sich der Preis bewegt/ : /range its price/);
     expect(JSON.stringify(t)).not.toMatch(/\d+ ?(€|Euro|EUR)/i);
   });
 
@@ -148,6 +170,18 @@ describe('what each solution page promises', () => {
     // It answers the team itself, so the home page's promise about approval would be wrong here.
     expect(shown).not.toMatch(lang === 'de' ? /nichts geht ohne/i : /nothing goes out without/i);
     expect(t.safety.items[0].body).toMatch(lang === 'de' ? /freischalten/ : /give access to/);
+  });
+
+  it.each([
+    ['de', solutionKnowledgeDe, { customers: 'Ihre Kunden wissen immer', source: 'Immer mit Quelle', weeks: 'Meist drei bis vier Wochen' }],
+    ['en', solutionKnowledgeEn, { customers: 'customers always know', source: 'Always with its source', weeks: 'Usually three to four weeks' }],
+  ] as const)('the knowledge assistant promises a source instead of a word to customers, and names its own build time (%s)', (_, t, { customers, source, weeks }) => {
+    // A tool for the own team: no promise about customers, but one about the source.
+    expect(allTexts(t).join(' ')).not.toContain(customers);
+    expect(t.safety.items[2].title).toBe(source);
+    // Its build line is its own, and the body no longer says the same in other words.
+    expect(t.steps.items[2].sub).toBe(weeks);
+    expect(t.steps.items[2].body).not.toMatch(/drei bis vier Wochen|three to four weeks/);
   });
 
   it('marks the one example calculation as an example and leaves it out where the concept names no figures', () => {

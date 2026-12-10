@@ -1,6 +1,7 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
 import { contactEn } from './contact.en';
 import { firstStepsEn } from './first-steps.en';
+import { afterFirstCall, firstCallEn, firstCallStep } from './first-call.en';
 import { safetyEn } from './safety.en';
 
 // No worked example: the offer concept names figures for the enquiry assistant only,
@@ -95,26 +96,35 @@ export const solutionKnowledgeEn: SolutionPageText = {
     eyebrow: firstStepsEn.eyebrow,
     heading: firstStepsEn.heading,
     items: [
-      {
-        ...firstStepsEn.steps[0],
-        body:
-          'I look at where your price lists, manuals, jobs and agreements are kept, and which questions keep ' +
-          'landing on your desk. Afterwards you have it in writing: which records the assistant should know, what ' +
-          'is worth doing and the range its price will fall in.',
-      },
-      {
-        ...firstStepsEn.steps[1],
-        body:
-          'I go through your records, read them in and set up who can see what, along with a screen for phone and ' +
-          'office. For the knowledge assistant, allow three to four weeks as a rule. Before it goes live, we test ' +
-          'it with real questions from your team.',
-      },
-      {
-        ...firstStepsEn.steps[2],
-        body:
-          'Once it is live, I look after operation, updates and improvements. Every quarter you can see in figures ' +
-          'how many questions it has answered and how often your team still had to come to you.',
-      },
+      firstCallStep(
+        firstCallEn,
+        'You tell me where your team looks for answers today and who they ring for them. I tell you honestly ' +
+          'whether the knowledge assistant is worth it for you.',
+      ),
+      // Then the way the home page tells it, numbered on from here.
+      ...afterFirstCall([
+        {
+          ...firstStepsEn.steps[0],
+          body:
+            'I look at where your price lists, manuals, jobs and agreements are kept, and which questions keep ' +
+            'landing on your desk. Afterwards you have it in writing: which records the assistant should know, what ' +
+            'is worth doing and the range its price will fall in.',
+        },
+        {
+          ...firstStepsEn.steps[1],
+          // Its own line: the offer concept gives this assistant three to four weeks.
+          sub: 'Usually three to four weeks',
+          body:
+            'I go through your records, read them in and set up who can see what, along with a screen for phone and ' +
+            'office. Before it goes live, we test it with real questions from your team.',
+        },
+        {
+          ...firstStepsEn.steps[2],
+          body:
+            'Once it is live, I look after operation, updates and improvements. Every quarter you can see in figures ' +
+            'how many questions it has answered and how often your team still had to come to you.',
+        },
+      ]),
     ],
   },
   benefits: {
@@ -164,8 +174,13 @@ export const solutionKnowledgeEn: SolutionPageText = {
           'The knowledge assistant is there for your business, not for the public. Only the people you give access ' +
           'to can ask it anything, and we agree together who may see what when it is set up.',
       },
-      // The other two are the home page's own promises, taken over as they are.
-      ...safetyEn.statements.slice(1),
+      // The home page's "everything in writing", taken over as it is. Its third promise is
+      // about customers and does not fit a tool for the own team: this page has its own.
+      safetyEn.statements[1],
+      {
+        title: 'Always with its source',
+        body: 'With every answer, your team sees where it comes from and can look it up for themselves.',
+      },
     ],
   },
   questions: {

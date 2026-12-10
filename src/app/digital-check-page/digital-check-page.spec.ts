@@ -23,6 +23,8 @@ import { digitalCheckDe } from '../i18n/sections/digital-check.de';
 import { digitalCheckEn } from '../i18n/sections/digital-check.en';
 import { firstStepsDe } from '../i18n/sections/first-steps.de';
 import { firstStepsEn } from '../i18n/sections/first-steps.en';
+import { firstCallDe } from '../i18n/sections/first-call.de';
+import { firstCallEn } from '../i18n/sections/first-call.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
@@ -173,7 +175,10 @@ describe('DigitalCheckPage', () => {
 
     it('walks the whole way from the free call, with the steps after the check as the home page has them', () => {
       const home = lang === 'de' ? firstStepsDe : firstStepsEn;
-      expect(t.path.heading).toBe(lang === 'de' ? 'Vom ersten Gespräch bis zum laufenden Betrieb' : 'From our first conversation to everyday running');
+      expect(t.path.heading).toBe(lang === 'de' ? 'Vom ersten Gespräch bis zum laufenden Betrieb' : 'From our first conversation to day-to-day running');
+      // The free call is the shared first step of every sub-page: title and line from its own file.
+      const call = lang === 'de' ? firstCallDe : firstCallEn;
+      expect([t.path.items[0].title, t.path.items[0].sub]).toEqual([call.title, call.sub]);
       expect(t.path.items[0].sub).toMatch(lang === 'de' ? /^Dreißig Minuten, kostenlos$/ : /^Thirty minutes, free of charge$/);
       expect(t.path.items.slice(2).map(s => [s.title, s.sub, s.body])).toEqual(home.steps.slice(1).map(s => [s.title, s.sub, s.body]));
       expect(t.path.items.map(s => s.number)).toEqual(['01', '02', '03', '04']);

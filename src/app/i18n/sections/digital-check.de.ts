@@ -1,5 +1,7 @@
 import type { DigitalCheckText } from '../../digital-check-page/digital-check-page';
 import { firstStepsDe } from './first-steps.de';
+import { firstCallDe } from './first-call.de';
+import { firstCallStep } from './first-call.en';
 
 export const digitalCheckDe: DigitalCheckText = {
   name: 'Digital-Check',
@@ -137,14 +139,11 @@ export const digitalCheckDe: DigitalCheckText = {
       'Am Anfang steht ein kostenloses Gespräch, der Digital-Check ist der zweite Schritt. Jeder Schritt danach ist ' +
       'eine eigene Entscheidung, und die treffen Sie mit dem Ergebnis in der Hand.',
     items: [
-      {
-        number: '01',
-        title: 'Erst ein Gespräch',
-        sub: 'Dreißig Minuten, kostenlos',
-        body:
-          'Sie erzählen mir, wo es bei Ihnen hakt, und ich sage Ihnen ehrlich, ob sich ein Digital-Check für Sie ' +
+      firstCallStep(
+        firstCallDe,
+        'Sie erzählen mir, wo es bei Ihnen hakt, und ich sage Ihnen ehrlich, ob sich ein Digital-Check für Sie ' +
           'lohnt.',
-      },
+      ),
       {
         number: '02',
         title: 'Der Digital-Check',

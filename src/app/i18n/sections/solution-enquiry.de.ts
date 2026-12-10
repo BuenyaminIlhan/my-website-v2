@@ -1,6 +1,8 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
 import { contactDe } from './contact.de';
 import { firstStepsDe } from './first-steps.de';
+import { firstCallDe } from './first-call.de';
+import { afterFirstCall, firstCallStep } from './first-call.en';
 import { safetyDe } from './safety.de';
 
 export const solutionEnquiryDe: SolutionPageText = {
@@ -90,25 +92,33 @@ export const solutionEnquiryDe: SolutionPageText = {
     eyebrow: firstStepsDe.eyebrow,
     heading: firstStepsDe.heading,
     items: [
-      {
-        ...firstStepsDe.steps[0],
-        body:
-          'Ich schaue mir an, wie Anfragen heute bei Ihnen ankommen und wo sie hängen bleiben. Danach haben Sie ' +
-          'schriftlich, was der Assistent für Sie tun soll, was sich lohnt und in welchem Rahmen sich der Preis ' +
-          'bewegt.',
-      },
-      {
-        ...firstStepsDe.steps[1],
-        body:
-          'Ich richte den Assistenten mit Ihren Inhalten ein und baue ihn in Ihre Website ein. Vor dem Start testen ' +
-          'wir ihn gemeinsam mit echten Fragen aus Ihrem Alltag.',
-      },
-      {
-        ...firstStepsDe.steps[2],
-        body:
-          'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
-          'Zahlen, wie viele Anfragen er beantwortet hat und wie viele davon vollständig bei Ihnen ankamen.',
-      },
+      firstCallStep(
+        firstCallDe,
+        'Sie erzählen mir, wie Anfragen heute bei Ihnen ankommen und welche davon liegen bleiben. Ich sage Ihnen ' +
+          'ehrlich, ob sich der Anfrage-Assistent für Sie lohnt.',
+      ),
+      // Then the way the home page tells it, numbered on from here.
+      ...afterFirstCall([
+        {
+          ...firstStepsDe.steps[0],
+          body:
+            'Ich schaue mir an, wie Anfragen heute bei Ihnen ankommen und wo sie hängen bleiben. Danach haben Sie ' +
+            'schriftlich, was der Assistent für Sie tun soll, was sich lohnt und in welchem Rahmen sich der Preis ' +
+            'bewegt.',
+        },
+        {
+          ...firstStepsDe.steps[1],
+          body:
+            'Ich richte den Assistenten mit Ihren Inhalten ein und baue ihn in Ihre Website ein. Vor dem Start testen ' +
+            'wir ihn gemeinsam mit echten Fragen aus Ihrem Alltag.',
+        },
+        {
+          ...firstStepsDe.steps[2],
+          body:
+            'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
+            'Zahlen, wie viele Anfragen er beantwortet hat und wie viele davon vollständig bei Ihnen ankamen.',
+        },
+      ]),
     ],
   },
   benefits: {

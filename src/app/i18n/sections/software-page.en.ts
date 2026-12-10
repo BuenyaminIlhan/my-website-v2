@@ -1,5 +1,6 @@
 import type { SoftwarePageText } from '../../software-page/software-page';
 import { firstStepsEn } from './first-steps.en';
+import { afterFirstCall, firstCallEn, firstCallStep } from './first-call.en';
 
 export const softwarePageEn: SoftwarePageText = {
   name: 'Software & apps',
@@ -73,16 +74,13 @@ export const softwarePageEn: SoftwarePageText = {
     eyebrow: 'Step by step',
     heading: 'How a project runs',
     items: [
-      {
-        number: '01',
-        title: 'First, a conversation',
-        sub: 'Thirty minutes, free of charge',
-        body:
-          'You tell me where things keep getting stuck. I listen, ask questions and tell you honestly whether I can ' +
+      firstCallStep(
+        firstCallEn,
+        'You tell me where things keep getting stuck. I listen, ask questions and tell you honestly whether I can ' +
           'help, and how.',
-      },
+      ),
       // Then the way the home page tells it, link included, numbered on from here.
-      ...firstStepsEn.steps.map((step, i) => ({ ...step, number: `0${i + 2}` })),
+      ...afterFirstCall(firstStepsEn.steps),
     ],
   },
   assistants: {
