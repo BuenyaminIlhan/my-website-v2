@@ -55,6 +55,12 @@ export function phaseOf(flow: FlowId, step: number): number {
   return FLOW_TIMING[flow].phases.filter((first) => first <= step).length - 1;
 }
 
+/** How long the AI reads, in ms: from reaching the first reading step to the step after the last. */
+export function readingMs(flow: FlowId): number {
+  const { delays, reading } = FLOW_TIMING[flow];
+  return delays.slice(reading[0] + 1, reading[1] + 1).reduce((sum, ms) => sum + ms, 0);
+}
+
 /** Whether the AI is reading at this step. */
 export function isReading(flow: FlowId, step: number): boolean {
   const [first, end] = FLOW_TIMING[flow].reading;
