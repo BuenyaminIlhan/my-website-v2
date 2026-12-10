@@ -5,6 +5,7 @@ import { newHomePath } from '../../../i18n/new-home';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { heroDe } from '../../../i18n/sections/hero.de';
 import { heroEn } from '../../../i18n/sections/hero.en';
+import { SignalLines } from '../../../motion/signal-lines/signal-lines';
 
 /**
  * Top of the new home page: eyebrow, the page's only h1, lead, two buttons and a
@@ -12,7 +13,7 @@ import { heroEn } from '../../../i18n/sections/hero.en';
  */
 @Component({
   selector: 'app-home-hero',
-  imports: [RouterLink],
+  imports: [RouterLink, SignalLines],
   templateUrl: './hero.html',
   styleUrl: './hero.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

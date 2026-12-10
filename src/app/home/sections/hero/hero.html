@@ -1,5 +1,6 @@
 <section class="hero" id="top">
-  <!-- Room for the background line canvas (a later task), behind the grid. -->
+  <!-- Decorative lines behind the grid, converging on the console column. -->
+  <app-signal-lines class="hero__lines" [target]="consoleSlot" />
   <div class="sx-wrap hero__grid">
     <div class="hero__copy">
       <p class="sx-eyebrow hero__in">
@@ -20,7 +21,7 @@
     </div>
 
     <!-- Placeholder: the check console (a later task) renders into this column. -->
-    <div class="hero__console" data-slot="console"></div>
+    <div class="hero__console" data-slot="console" #consoleSlot></div>
   </div>
 
   <div class="sx-wrap hero__ruler" aria-hidden="true">

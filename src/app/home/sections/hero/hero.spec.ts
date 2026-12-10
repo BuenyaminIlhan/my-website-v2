@@ -63,6 +63,17 @@ describe('HomeHero', () => {
     expect(slot?.children.length).toBe(0);
   });
 
+  it('draws the decorative signal lines behind the grid', () => {
+    const el = render('de');
+    const lines = el.querySelector('app-signal-lines.hero__lines');
+    expect(lines).not.toBeNull();
+    expect(lines?.nextElementSibling?.classList.contains('hero__grid')).toBe(true);
+    const canvases = el.querySelectorAll('canvas');
+    expect(canvases.length).toBe(1);
+    expect(canvases[0].getAttribute('aria-hidden')).toBe('true');
+    expect(canvases[0].closest('app-signal-lines')).toBe(lines);
+  });
+
   it('carries no inline styles, so a strict content policy cannot break the entrance', () => {
     const el = render('de');
     expect(el.querySelectorAll('[style]').length).toBe(0);
