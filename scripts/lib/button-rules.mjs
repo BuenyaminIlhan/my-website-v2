@@ -112,8 +112,10 @@ export function engineOf(meta) {
 }
 
 function sameEngine(before, after) {
-  /* Sweeps without the note (older files) are taken as is. */
-  if (!before[META_KEY] || !after[META_KEY]) return true;
+  /* Two sweeps without the note are old baselines and are taken as is. A note on
+     one side only means an unknown browser on the other: not comparable. */
+  if (!before[META_KEY] && !after[META_KEY]) return true;
+  if (!before[META_KEY] || !after[META_KEY]) return false;
   const engine = engineOf(before[META_KEY]);
   return engine !== null && engine === engineOf(after[META_KEY]);
 }
@@ -132,7 +134,7 @@ export function compareSweeps(before, after) {
     }
   }
   return {
-    browsers: [before[META_KEY]?.browser, after[META_KEY]?.browser],
+    browsers: [before[META_KEY]?.browser ?? 'unknown', after[META_KEY]?.browser ?? 'unknown'],
     sameEngine: sameEngine(before, after),
     total: keys(before).length,
     onlyBefore: keys(before).filter(k => !(k in after)),

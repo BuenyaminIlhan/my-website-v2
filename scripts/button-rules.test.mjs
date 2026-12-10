@@ -87,9 +87,24 @@ test('sweeps from two engines or two major versions are refused, two minor versi
   assert.equal(compareSweeps(fullSweep('Firefox 159.0.1 (geckodriver)'), fullSweep()).sameEngine, true);
   // A note without a version (older Chrome sweeps) cannot vouch for one.
   assert.equal(compareSweeps(fullSweep('Chrome (DevTools protocol)'), fullSweep('Chrome (DevTools protocol)')).sameEngine, false);
+  // A note on one side only is an unknown browser, not "the same": refused like a mismatch.
   const old = fullSweep();
   delete old[META_KEY];
-  assert.equal(compareSweeps(old, fullSweep()).sameEngine, true);
+  for (const [before, after] of [[old, fullSweep()], [fullSweep(), old]]) {
+    const one = compareSweeps(before, after);
+    assert.equal(one.sameEngine, false);
+    const report = formatComparison(one, "a", "b");
+    assert.equal(report.code, 2);
+    assert.match(report.lines.join("\n"), /unknown/);
+  }
+});
+
+test("two sweeps without any note are old baselines and still compare", () => {
+  const a = fullSweep();
+  const b = fullSweep();
+  delete a[META_KEY];
+  delete b[META_KEY];
+  assert.equal(compareSweeps(a, b).sameEngine, true);
 });
 
 test('the engine is the browser name and its major version', () => {
