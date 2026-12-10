@@ -1,0 +1,52 @@
+<section class="sx-section" id="ablauf" aria-labelledby="h-ablauf">
+  <div class="sx-wrap">
+    <div class="top" sxReveal>
+      <div class="sx-section__head">
+        <p class="sx-eyebrow">
+          <span class="sx-eyebrow__num">{{ text().eyebrowNumber }}</span><span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+        </p>
+        <h2 class="sx-h2" id="h-ablauf">{{ text().heading }}</h2>
+        <p class="sx-lead">{{ text().lead }}</p>
+      </div>
+      <div class="sw" role="group" [attr.aria-label]="text().switchLabel" [attr.data-mode]="mode()">
+        <span class="sw-ind" aria-hidden="true"></span>
+        <button type="button" aria-controls="ablauf-desk" [attr.aria-pressed]="mode() === 'heute'" (click)="choose('heute')">{{ text().today }}</button>
+        <button type="button" aria-controls="ablauf-desk" [attr.aria-pressed]="mode() === 'mit'" (click)="choose('mit')">{{ text().withSoftlyx }}</button>
+      </div>
+    </div>
+
+    <!-- One attribute drives everything: data-mode. Places, targets and stagger are in the stylesheet. -->
+    <div class="desk" id="ablauf-desk" sxReveal="1" [attr.data-mode]="view()" #desk>
+      <p class="desk-k k1" id="ablauf-desk-k" aria-hidden="true">{{ text().deskCaption }}</p>
+      <p class="desk-k k2" aria-hidden="true">{{ text().listCaption }}</p>
+      <ul class="notes" aria-labelledby="ablauf-desk-k" [attr.aria-hidden]="hiddenFor('heute')">
+        @for (note of text().notes; track $index; let i = $index) {
+          <li class="note" [class.paper]="note.icon === 'note'" [class.head]="note.icon === 'head'" [attr.data-to]="targets[i]">
+            <span class="src"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+              @switch (note.icon) {
+                @case ('note') { <path d="M3 1.5h6l2.5 2.5v8.5h-8.5z" /> }
+                @case ('whatsapp') { <path d="M12.5 7a5.5 5.5 0 0 1-8 4.9L1.5 12.5l.8-2.8A5.5 5.5 0 1 1 12.5 7z" /> }
+                @case ('phone') { <path d="M4.5 1.5l1.5 3-1.5 1a7 7 0 0 0 3.5 3.5l1-1.5 3 1.5v2a1.5 1.5 0 0 1-1.5 1.5A10 10 0 0 1 1 3a1.5 1.5 0 0 1 1.5-1.5z" /> }
+                @case ('mail') { <rect x="1.5" y="3" width="11" height="8" rx="1" /><path d="M2 3.5l5 4 5-4" /> }
+                @case ('head') { <circle class="dash" cx="7" cy="7" r="5.5" /> }
+              }
+            </svg>{{ note.source }}</span>&ngsp;<span class="txt">{{ note.text }}</span>
+          </li>
+        }
+      </ul>
+      <ol class="list" [attr.aria-label]="text().listLabel" [attr.aria-hidden]="hiddenFor('mit')">
+        @for (row of text().rows; track $index; let i = $index) {
+          <li class="row">
+            <span class="row-n" aria-hidden="true">0{{ i + 1 }}</span>&ngsp;<span class="row-t">{{ row.title }}</span>&ngsp;<span class="row-s"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+              @if (i === pendingRow) {
+                <circle class="pd" cx="9" cy="9" r="8" /><circle class="dot" cx="9" cy="9" r="2.5" />
+              } @else {
+                <circle class="ring" cx="9" cy="9" r="8" /><path class="ck" d="M5.5 9.2l2.3 2.3 4.7-5" />
+              }
+            </svg>{{ row.status }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
