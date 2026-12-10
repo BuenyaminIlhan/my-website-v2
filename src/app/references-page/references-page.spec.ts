@@ -340,6 +340,8 @@ describe('references page look', () => {
 
   it('hyphenates only long compounds: a short word wraps whole instead of being cut in a wide column', () => {
     expect(css()).toMatch(/\.rf-fact__text\{[^}]*hyphens:auto[^}]*hyphenate-limit-chars:16 6 6/);
+    // Safari does not know hyphenate-limit-chars: it reads the older longhands (6 + 6 letters at least).
+    expect(css()).toMatch(/\.rf-fact__text\{[^}]*-webkit-hyphenate-limit-before:6[^}]*-webkit-hyphenate-limit-after:6/);
   });
 
   it('ships no rule for the review invitation: with no address set, not even a selector is left of it', () => {

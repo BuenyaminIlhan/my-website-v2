@@ -52,10 +52,14 @@
   margin: 0;
   /* Long German compounds ("Wohnungseigentümergemeinschaften") are wider than a half column.
      Only such words are divided: a word under 16 letters wraps whole, so a wide column
-     never shows "so-fort". A browser that does not know the limit hyphenates as before. */
+     never shows "so-fort". Chrome and Firefox read hyphenate-limit-chars. Safari does not
+     know it and reads the older longhands: 6 letters before and 6 after the hyphen, so a
+     word needs 12 (a little less strict, but short words stay whole there too). */
   overflow-wrap: break-word;
   hyphens: auto;
   hyphenate-limit-chars: 16 6 6;
+  -webkit-hyphenate-limit-before: 6;
+  -webkit-hyphenate-limit-after: 6;
 }
 
 /* ── Devices: laptop, tablet and phone on one baseline ── */
