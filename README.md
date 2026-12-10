@@ -97,6 +97,67 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+### Layoutprüfung (`npm run test:layout`)
+
+`scripts/layout-check.mjs` misst die gerenderten Seiten in einem echten Browser bei
+23 Fenstergrößen von 320×720 bis 2560×1440: die Startseite auf Deutsch und Englisch und
+je eine Seite jeder anderen Seitenart (Datenschutz, Leistungsseite kurz und lang, Blog).
+Sie schlägt fehl, sobald etwas breiter ist als die Seite, Text aus seinem Kasten läuft,
+die feste Kopfzeile den Anfang des Inhalts verdeckt, die Kopfzeile auf dem Handy nicht in
+eine Zeile passt, das Handymenü Links abschneidet oder ein benanntes Teil der Startseite
+(Prüfkonsole, Umschalter mit Schreibtisch, Karten, Schieberegler, erster Schritt des
+Anfrageformulars, Drehregler, Fußzeile) über den Rand ragt. Ein Selektor, der nichts mehr
+findet, ist selbst ein Fehler: so schaltet sich keine Regel still ab. Dazu kommen Sprünge
+auf der Startseite (Klick auf den Kopfzeilen-Link zu `#weg`, Aufruf mit `#contact` in der
+Adresse) bei sechs Größen: Ist das weiche Scrollen zur Ruhe gekommen, darf die Kopfzeile
+weder die ersten Worte des Ziels noch die Oberkante des Anfrageformulars verdecken. Die
+Seite ist nur dunkel, es wird kein Theme umgeschaltet. Aufbau: `scripts/lib/layout-probe*.mjs` misst im Browser,
+`scripts/lib/layout-rules.mjs` bewertet (Tests: `node --test scripts/layout-rules.test.mjs`),
+`scripts/lib/browser-*.mjs` steuert den Browser.
+
+Erwartet einen gebauten Stand (`npm run build`) und läuft nie gleichzeitig mit einem Bau
+oder mit `guardian verify`, sonst verschieben sich die Messwerte.
+
+```bash
+npm run test:layout                                    # gegen einen Server auf http://localhost:4401
+npm run test:layout -- http://localhost:8080           # andere Adresse
+npm run test:layout -- --serve dist/my-website-v2/browser   # startet selbst einen kleinen Server
+npm run test:layout -- --self-test --serve dist/my-website-v2/browser
+LAYOUT_WIDTHS=900,1000 LAYOUT_ROUTES=/,/en npm run test:layout -- --serve dist/my-website-v2/browser
+```
+
+Die letzte Zeile ist ein Teil-Lauf für die Arbeit an einer Stelle: nur die genannten
+Breiten und Adressen. Er sagt das am Ende selbst und ersetzt den vollen Lauf nicht.
+
+**Browser.** Gibt es Chrome (`CHROME_PATH` oder die üblichen Orte), misst die Prüfung wie
+bisher über das DevTools-Protokoll. Sonst, oder mit `LAYOUT_BROWSER=firefox`, nimmt sie
+Firefox über geckodriver und das WebDriver-Protokoll. Pfade: `GECKODRIVER_PATH` und
+`FIREFOX_PATH`; ohne sie sucht sie unter anderem
+`/snap/firefox/current/usr/lib/firefox/geckodriver` und den neuesten Firefox in
+`~/.cache/ms-playwright/firefox-*/firefox/firefox`. Firefox bekommt ein eigenes leeres
+Heimatverzeichnis im Temp-Ordner (`LAYOUT_FIREFOX_HOME` zum Ändern). Auf dem Linux-Rechner
+ohne Chrome reicht eine Zeile:
+
+```bash
+npm run build && LAYOUT_BROWSER=firefox npm run test:layout -- --serve dist/my-website-v2/browser
+```
+
+**Schmale Breiten in Firefox.** Ein Firefox-Fenster wird nicht schmaler als etwa 500 px,
+weder über die Fenstergröße noch über Startargumente. Unter dieser Grenze lädt die
+Prüfung die Seite in einen Rahmen (iframe) mit genau der verlangten Größe und misst darin;
+Medienabfragen, feste Positionierung und `innerWidth` richten sich dort nach dem Rahmen.
+Die Ausgabe zeigt pro Zeile `window` oder `frame`. Vor jeder Messung prüft das Skript,
+dass die Seite wirklich die verlangte Breite und Höhe hat, und bricht sonst mit Exit-Code 2
+ab. Überlagernde Bildlaufleisten sind eingeschaltet, damit die Seite so breit ist wie das
+Fenster, wie bei Chrome mit `--hide-scrollbars`.
+
+**Selbsttest.** `--self-test` lädt die Startseite bei 390×844 und 1366×768, setzt zwei
+absichtliche Fehler (ein Kasten breiter als die Seite in `<main>`, die Prüfkonsole breiter
+als die Seite) und besteht nur, wenn die Prüfung beide bei jeder Größe meldet.
+
+Exit-Codes: 0 ohne Verstoß, 1 bei Verstößen (oder einem Selbsttest ohne Meldung), 2 wenn
+nicht gemessen werden konnte.
+
 ### Button style guard (`npm run test:buttons`)
 
 `scripts/button-style-check.mjs` is not an invariant check like the layout and contrast
