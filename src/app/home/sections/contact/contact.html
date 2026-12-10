@@ -32,8 +32,10 @@
       </div>
     </div>
 
-    <div class="contact__panel" id="contact" sxReveal>
-      <app-contact-wizard />
+    <!-- The jump target stays still and the form inside it is revealed: an element that
+         still waits to be revealed sits lower, so a jump from another page landed too low. -->
+    <div class="contact__panel" id="contact">
+      <app-contact-wizard sxReveal />
     </div>
   </div>
 </section>

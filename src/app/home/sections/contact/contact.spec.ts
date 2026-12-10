@@ -44,6 +44,13 @@ describe('HomeContact', () => {
       expect(el.querySelectorAll('app-contact-wizard').length).toBe(1);
     });
 
+    it('keeps the jump target still and reveals the form inside it', () => {
+      // An element that still waits to be revealed sits lower than its final place:
+      // a jump from another page measured that place and landed behind the header.
+      expect(el.querySelector('#contact')?.hasAttribute('sxreveal')).toBe(false);
+      expect(el.querySelector('#contact > app-contact-wizard')?.hasAttribute('sxreveal')).toBe(true);
+    });
+
     it('points the first action at the form on this page', () => {
       const primary = el.querySelector<HTMLAnchorElement>('.sx-btn--solid');
       expect(primary?.textContent?.trim()).toBe(text.primary);
