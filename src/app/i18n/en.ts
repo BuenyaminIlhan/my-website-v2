@@ -32,19 +32,6 @@ export const en: LangTranslations = {
       },
     ],
   },
-  portfolio: {
-    label: 'Selected work', title: 'My portfolio',
-    sub: 'A selection of my projects — see for yourself what your solution could look like.',
-    demo: 'Live Demo', pitch: 'Pitch', github: 'GitHub', liveProduct: 'Live product',
-    responsive: 'Runs on desktop, tablet and phone — the same app, usable everywhere.',
-  },
-  reviews: {
-    label: 'Google reviews',
-    title: 'Reviews',
-    sub: 'Honest feedback matters more to me than a pretty score — write how the collaboration really went.',
-    empty: 'No reviews yet — be the first voice.',
-    cta: 'Review on Google',
-  },
   contact: {
     name: 'Your name', email: 'Your email', topic: 'Project type', topicGeneral: 'General inquiry', message: 'Your message',
     namePh: 'John Doe', emailPh: 'john@example.com', messagePh: 'Tell me about your project...',

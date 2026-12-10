@@ -9,7 +9,8 @@
  * must match the Google Business Profile and the legal notice; empty = no telephone.
  *
  * googleReviewUrl: paste the Google Business profile review link here to make
- * the reviews section appear. While it is empty the section renders nothing.
+ * the invitation to a review appear on the references page. While it is empty the
+ * page ships nothing of it.
  *
  * baseUrl: the site's one address (softlyx.de since 2026-10-16); canonical, hreflang,
  * structured data, the sitemap and the form endpoint derive from it. The README section

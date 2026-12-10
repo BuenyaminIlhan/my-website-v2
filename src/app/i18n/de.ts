@@ -33,19 +33,6 @@ export const de: LangTranslations = {
       },
     ],
   },
-  portfolio: {
-    label: 'Ausgewählte Projekte', title: 'Mein Portfolio',
-    sub: 'Eine Auswahl meiner Projekte — sehen Sie selbst, wie Ihre Lösung aussehen könnte.',
-    demo: 'Live-Demo', pitch: 'Pitch', github: 'GitHub', liveProduct: 'Live im Einsatz',
-    responsive: 'Läuft auf Desktop, Tablet und Smartphone — dieselbe App, überall bedienbar.',
-  },
-  reviews: {
-    label: 'Google-Bewertungen',
-    title: 'Bewertungen',
-    sub: 'Ehrliches Feedback ist mir wichtiger als eine hübsche Zahl — schreiben Sie, wie die Zusammenarbeit wirklich war.',
-    empty: 'Noch keine Bewertungen — werden Sie die erste Stimme.',
-    cta: 'Auf Google bewerten',
-  },
   contact: {
     name: 'Ihr Name', email: 'Ihre E-Mail', topic: 'Projektart', topicGeneral: 'Allgemeine Anfrage', message: 'Ihre Nachricht',
     namePh: 'Max Mustermann', emailPh: 'max@beispiel.de', messagePh: 'Erzählen Sie mir von Ihrem Projekt...',

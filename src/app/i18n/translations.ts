@@ -78,9 +78,7 @@ export type ProjectTypeKey =
 export interface LangTranslations {
   nav:       { cta: string };
   offers:    { items: OfferItem[] };
-  reviews:   { label: string; title: string; sub: string; empty: string; cta: string };
   servicePages: Record<string, ServicePageContent>;
-  portfolio: { label: string; title: string; sub: string; demo: string; pitch: string; github: string; liveProduct: string; responsive: string };
   contact:   { name: string; email: string; topic: string; topicGeneral: string; message: string; namePh: string; emailPh: string; messagePh: string; send: string; sending: string; successTitle: string; successSub: string; sendAnother: string; error: string; privacyNote: { text: string; linkLabel: string } };
   notFound:  { title: string; sub: string; home: string; contact: string };
   footer:    { legal: string; privacy: string; back: string; craftsmenLink?: string };

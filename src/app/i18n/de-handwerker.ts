@@ -92,7 +92,7 @@ export const handwerkerPage: ServicePageContent = {
         'Launch & Betreuung — getestet und startklar; auf Wunsch mit Pflege, Updates und schnellen Antworten.',
       ],
     },
-    // portfolio.ts: Zephir ("täglich im Einsatz").
+    // The references page (references-page.de.ts): Zephir ("täglich im Einsatz").
     {
       h2: 'Beispiele aus dem Handwerk',
       paragraphs: [
