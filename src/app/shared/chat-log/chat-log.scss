@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+.chat-log {
+  display: grid;
+  gap: var(--sx-space-6);
+}
+
+// The log scrolls inside itself; the page behind it stays where it is.
+.chat-log__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sx-space-3);
+  max-height: min(60vh, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-log__bubble {
+  max-width: 88%;
+  padding: 11px 15px;
+  border-radius: var(--sx-radius-md);
+  font-size: var(--sx-fs-ui);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-log__bubble--assistant {
+  align-self: flex-start;
+  border-bottom-left-radius: 5px;
+  background: #1d1d1d;
+  color: var(--sx-text);
+}
+
+.chat-log__bubble--visitor {
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+  background: var(--sx-amber);
+  color: var(--sx-ink);
+}
+
+.chat-log__typing {
+  display: inline-flex;
+  gap: 5px;
+  padding: 15px 16px;
+
+  span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sx-muted);
+  }
+}
+
+.chat-log__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sx-space-2);
+}
+
+.chat-log__chip {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: var(--sx-radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: var(--sx-fs-small);
+  line-height: 1.35;
+  text-align: left;
+  color: var(--sx-text);
+  cursor: pointer;
+
+  &:hover:not(:disabled) { border-color: var(--sx-amber); }
+  &:active:not(:disabled) { transform: scale(0.97); }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-log__bubble {
+    animation: chat-log-in 0.5s var(--sx-ease) both;
+  }
+
+  .chat-log__chip {
+    transition: transform 0.4s var(--sx-ease), opacity 0.3s;
+  }
+
+  .chat-log__typing span {
+    animation: chat-log-dot 1.1s var(--sx-ease) infinite;
+
+    &:nth-child(2) { animation-delay: 0.15s; }
+    &:nth-child(3) { animation-delay: 0.3s; }
+  }
+}
+
+@keyframes chat-log-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes chat-log-dot {
+  0%, 70%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+
+  35% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
