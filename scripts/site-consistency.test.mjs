@@ -8,7 +8,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { readBaseUrl } from './site-config-reader.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -120,4 +120,21 @@ test('the page shell carries the texts of the new home page, not the old offer',
     assert.match(content(attr, name) ?? '', /Software, die mitdenkt/, name);
   }
   assert.doesNotMatch(html.slice(0, html.indexOf('</head>')), /[–—]/, 'a dash in the head');
+});
+
+test('nothing in the sources refers to the removed IP endpoint, and the file is gone', () => {
+  // The privacy policy no longer names it and no page calls it, so the endpoint must not
+  // ship. A reference coming back would bring the endpoint back with it.
+  const gone = 'public/api/ip.php';
+  assert.equal(existsSync(new URL(`../${gone}`, import.meta.url)), false, `${gone} still exists`);
+  const hits = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true })) {
+      const path = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(path);
+      else if (/\.(ts|html|scss|css|json|mjs|js|php|txt|xml|webmanifest)$|^\.htaccess$/.test(entry.name) && /api\/ip(\.php)?\b/.test(read(path))) hits.push(path);
+    }
+  };
+  for (const dir of ['src', 'public']) walk(dir);
+  assert.deepEqual(hits, [], 'files that still refer to api/ip.php');
 });
