@@ -68,6 +68,24 @@ describe('BlogIndex', () => {
     expect(hrefs).toEqual(articlesFor('de').map(a => '/' + blogArticleUrlPath(a.id, 'de')));
   });
 
+  it('names every card link by its title alone, with an id that is unique per card', () => {
+    const fixture = TestBed.createComponent(BlogIndex);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const cards = Array.from(root.querySelectorAll('a.bl-card'));
+    const articles = fixture.componentInstance.articles();
+    expect(cards).toHaveLength(articles.length);
+    const ids = cards.map(card => card.getAttribute('aria-labelledby'));
+    expect(new Set(ids).size).toBe(cards.length);
+    cards.forEach((card, i) => {
+      const label = root.querySelector(`#${ids[i]}`);
+      expect(label?.tagName).toBe('H2');
+      expect(card.contains(label)).toBe(true);
+      expect(label?.textContent?.trim()).toBe(articles[i].content.title);
+    });
+  });
+
   it('names every region once: the list does not reuse the heading that already names the head', () => {
     const fixture = TestBed.createComponent(BlogIndex);
     fixture.detectChanges();
