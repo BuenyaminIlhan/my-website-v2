@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { Home } from './home';
 import { LangService } from '../services/lang.service';
@@ -143,14 +143,11 @@ describe('Home', () => {
   });
 
   it('lets the language switch move between the two home pages', () => {
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const lang = TestBed.inject(LangService);
 
-    lang.switchTo('en');
-    expect(navigate).toHaveBeenLastCalledWith('/en');
+    expect(lang.pathIn('en')).toBe('/en');
     lang.applyRoute('en', 'home');
-    lang.switchTo('de');
-    expect(navigate).toHaveBeenLastCalledWith('/');
+    expect(lang.pathIn('de')).toBe('/');
   });
 });
 

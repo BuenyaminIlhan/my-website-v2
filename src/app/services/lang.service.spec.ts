@@ -1,19 +1,13 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
-import { Router } from '@angular/router';
 import { LangService } from './lang.service';
 
 describe('LangService', () => {
   let service: LangService;
-  let navigateByUrl: ReturnType<typeof vi.fn>;
   let document: Document;
 
   beforeEach(() => {
-    navigateByUrl = vi.fn();
-    TestBed.configureTestingModule({
-      providers: [{ provide: Router, useValue: { navigateByUrl } }],
-    });
     service = TestBed.inject(LangService);
     document = TestBed.inject(DOCUMENT);
     localStorage.clear();
@@ -53,10 +47,10 @@ describe('LangService', () => {
 
     it('swaps the translation bundle the rest of the app reads', () => {
       service.applyRoute('de', 'home');
-      expect(service.t().nav.contact).toBe('Kontakt');
+      expect(service.t().nav.cta).toBe('Projekt anfragen');
 
       service.applyRoute('en', 'home');
-      expect(service.t().nav.contact).toBe('Contact');
+      expect(service.t().nav.cta).toBe('Start a project');
     });
   });
 
@@ -90,47 +84,24 @@ describe('LangService', () => {
     });
   });
 
-  describe('switchTo', () => {
-    it('navigates to the same page in the target locale', () => {
+  describe('pathIn', () => {
+    it('leads to the same page in the target locale', () => {
       service.applyRoute('de', 'website-erstellen-lassen');
 
-      service.switchTo('en');
-
-      expect(navigateByUrl).toHaveBeenCalledWith('/en/website-development');
+      expect(service.pathIn('en')).toBe('/en/website-development');
     });
 
-    it('leaves a blog article for the English home — no article has an English counterpart', () => {
+    it('leaves a blog article for the English home, no article has an English counterpart', () => {
       service.applyRoute('de', 'blog', 'website-kosten-handwerker');
 
-      service.switchTo('en');
-
-      expect(navigateByUrl).toHaveBeenCalledWith('/en');
+      expect(service.pathIn('en')).toBe('/en');
     });
 
     it('falls back to the locale home when the page has no counterpart there', () => {
-      // The blog does not exist in English — do not 404 the visitor.
+      // The blog does not exist in English, do not 404 the visitor.
       service.applyRoute('de', 'blog');
 
-      service.switchTo('en');
-
-      expect(navigateByUrl).toHaveBeenCalledWith('/en');
-    });
-
-    it('remembers the chosen language for the next visit', () => {
-      service.applyRoute('de', 'home');
-
-      service.switchTo('en');
-
-      expect(localStorage.getItem('lang')).toBe('en');
-    });
-
-    it('does nothing when the target locale is already active', () => {
-      service.applyRoute('de', 'home');
-
-      service.switchTo('de');
-
-      expect(navigateByUrl).not.toHaveBeenCalled();
-      expect(localStorage.getItem('lang')).toBeNull();
+      expect(service.pathIn('en')).toBe('/en');
     });
   });
 });

@@ -2,13 +2,9 @@ import { LangTranslations } from './translations';
 
 export const en: LangTranslations = {
   nav: {
-    
-    contact: 'Contact', cta: 'Start a project', 
+    cta: 'Start a project', 
   },
   offers: {
-    
-    
-    
     items: [
       {
         title: 'Websites that sell',
@@ -35,13 +31,6 @@ export const en: LangTranslations = {
         slug: 'sorglos-paket',
       },
     ],
-    
-    
-    
-    
-    
-    
-    
   },
   portfolio: {
     label: 'Selected work', title: 'My portfolio',
@@ -57,27 +46,18 @@ export const en: LangTranslations = {
     cta: 'Review on Google',
   },
   contact: {
-    
-    
     name: 'Your name', email: 'Your email', topic: 'Project type', topicGeneral: 'General inquiry', message: 'Your message',
     namePh: 'John Doe', emailPh: 'john@example.com', messagePh: 'Tell me about your project...',
     send: 'Send message', sending: 'Sending…',
     successTitle: 'Message received!', successSub: 'Thank you for your trust. I will get back to you as soon as possible.',
     sendAnother: 'Send another', error: 'Something went wrong. Please email me directly at mail@ilhan-buenyamin.com.',
-    
-    
-    
-    
     privacyNote: {
       text: 'I only use and store your details to handle your enquiry. More in the',
       linkLabel: 'privacy policy',
     },
   },
   footer: {
-    legal: 'Legal notice', privacy: 'Privacy policy', back: '← Back', 
-    contactTitle: 'Contact', location: 'Siegburg near Cologne/Bonn',
-    noTracking: 'This website respects your privacy — no cookies, no tracking.',
-    tagline: 'Web & App Development',
+    legal: 'Legal notice', privacy: 'Privacy policy', back: '← Back',
   },
   notFound: {
     title: 'Page not found',
@@ -186,7 +166,6 @@ export const en: LangTranslations = {
   whatsapp: {
     aria: 'Chat on WhatsApp',
     prefill: 'Hello, I would like to talk about a web project.',
-    cta: 'Chat on WhatsApp',
     short: 'WhatsApp',
   },
   wizard: {

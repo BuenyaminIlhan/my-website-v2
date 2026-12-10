@@ -76,14 +76,14 @@ export type ProjectTypeKey =
   | 'assistant' | 'digitalCheck' | 'website' | 'webApp' | 'mobileApp' | 'optimization' | 'maintenance' | 'other';
 
 export interface LangTranslations {
-  nav:       { contact: string; cta: string };
+  nav:       { cta: string };
   offers:    { items: OfferItem[] };
   reviews:   { label: string; title: string; sub: string; empty: string; cta: string };
   servicePages: Record<string, ServicePageContent>;
   portfolio: { label: string; title: string; sub: string; demo: string; pitch: string; github: string; liveProduct: string; responsive: string };
   contact:   { name: string; email: string; topic: string; topicGeneral: string; message: string; namePh: string; emailPh: string; messagePh: string; send: string; sending: string; successTitle: string; successSub: string; sendAnother: string; error: string; privacyNote: { text: string; linkLabel: string } };
   notFound:  { title: string; sub: string; home: string; contact: string };
-  footer:    { legal: string; privacy: string; back: string; contactTitle: string; location: string; noTracking: string; tagline: string; craftsmenLink?: string };
+  footer:    { legal: string; privacy: string; back: string; craftsmenLink?: string };
   meta: {
     homeTitle: string; homeDesc: string;
     blogTitle: string; blogDesc: string;
@@ -92,7 +92,7 @@ export interface LangTranslations {
     notFoundTitle: string; notFoundDesc: string;
   };
   blogUi: { eyebrow: string; h1: string; sub: string; minRead: string; readMore: string; backToAll: string; cta: string };
-  whatsapp: { aria: string; prefill: string; cta: string; short: string };
+  whatsapp: { aria: string; prefill: string; short: string };
   wizard: {
     steps: string[];
     typeTitle: string;

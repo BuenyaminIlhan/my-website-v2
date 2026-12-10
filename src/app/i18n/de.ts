@@ -3,13 +3,9 @@ import { handwerkerPage } from './de-handwerker';
 
 export const de: LangTranslations = {
   nav: {
-    
-    contact: 'Kontakt', cta: 'Projekt anfragen', 
+    cta: 'Projekt anfragen', 
   },
   offers: {
-    
-    
-    
     items: [
       {
         title: 'Websites, die verkaufen',
@@ -36,13 +32,6 @@ export const de: LangTranslations = {
         slug: 'sorglos-paket',
       },
     ],
-    
-    
-    
-    
-    
-    
-    
   },
   portfolio: {
     label: 'Ausgewählte Projekte', title: 'Mein Portfolio',
@@ -58,27 +47,18 @@ export const de: LangTranslations = {
     cta: 'Auf Google bewerten',
   },
   contact: {
-    
-    
     name: 'Ihr Name', email: 'Ihre E-Mail', topic: 'Projektart', topicGeneral: 'Allgemeine Anfrage', message: 'Ihre Nachricht',
     namePh: 'Max Mustermann', emailPh: 'max@beispiel.de', messagePh: 'Erzählen Sie mir von Ihrem Projekt...',
     send: 'Nachricht senden', sending: 'Wird gesendet…',
     successTitle: 'Nachricht erhalten!', successSub: 'Vielen Dank für Ihr Vertrauen. Ich melde mich so schnell wie möglich bei Ihnen.',
     sendAnother: 'Weitere Nachricht', error: 'Etwas ist schiefgelaufen. Schreiben Sie mir gern direkt an mail@ilhan-buenyamin.com.',
-    
-    
-    
-    
     privacyNote: {
       text: 'Ihre Angaben verwende und speichere ich nur, um Ihre Anfrage zu bearbeiten. Mehr dazu in der',
       linkLabel: 'Datenschutzerklärung',
     },
   },
   footer: {
-    legal: 'Impressum', privacy: 'Datenschutz', back: '← Zurück', 
-    contactTitle: 'Kontakt', location: 'Siegburg bei Köln/Bonn',
-    noTracking: 'Diese Website respektiert Ihre Privatsphäre — keine Cookies, kein Tracking.',
-    tagline: 'Web- & App-Entwicklung',
+    legal: 'Impressum', privacy: 'Datenschutz', back: '← Zurück',
     craftsmenLink: 'Website für Handwerker',
   },
   notFound: {
@@ -195,7 +175,6 @@ export const de: LangTranslations = {
   whatsapp: {
     aria: 'Per WhatsApp schreiben',
     prefill: 'Hallo, ich möchte über ein Web-Projekt sprechen.',
-    cta: 'WhatsApp schreiben',
     short: 'WhatsApp',
   },
   wizard: {

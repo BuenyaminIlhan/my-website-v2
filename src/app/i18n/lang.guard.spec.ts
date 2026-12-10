@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { runInInjectionContext, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, provideRouter } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot, provideRouter } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { langGuard } from './lang.guard';
 import { LangService } from '../services/lang.service';
@@ -56,13 +56,10 @@ describe('langGuard', () => {
   });
 
   it('passes the article id on; without an English translation the switch falls back to the English home', () => {
-    const navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     run({ lang: 'de', pageKey: 'blog', articleId: 'website-kosten-handwerker' });
 
-    lang.switchTo('en');
-
     expect(blogArticleUrlPath('website-kosten-handwerker', 'en')).toBeUndefined();
-    expect(navigateByUrl).toHaveBeenCalledWith('/en');
+    expect(lang.pathIn('en')).toBe('/en');
   });
 
   it('works without an article id on ordinary pages', () => {

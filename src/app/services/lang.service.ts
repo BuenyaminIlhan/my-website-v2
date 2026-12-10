@@ -1,7 +1,5 @@
-import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { Router } from '@angular/router';
 import { Lang, LangTranslations, SUPPORTED_LOCALES } from '../i18n/translations';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
@@ -19,9 +17,7 @@ interface RouteContext {
 
 @Injectable({ providedIn: 'root' })
 export class LangService {
-  private platformId = inject(PLATFORM_ID);
   private document = inject(DOCUMENT);
-  private router = inject(Router);
 
   readonly locales = SUPPORTED_LOCALES;
   readonly current = signal<Lang>('de');
@@ -67,14 +63,5 @@ export class LangService {
     if (ctx?.articleId) path = blogArticleUrlPath(ctx.articleId, target);
     else if (ctx) path = urlPathFor(ctx.pageKey, target);
     return '/' + (path ?? homePathFor(target));
-  }
-
-  /** Navigates to the equivalent page in another locale (falls back to that locale's home). */
-  switchTo(target: Lang) {
-    if (target === this.current()) return;
-    void this.router.navigateByUrl(this.pathIn(target));
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('lang', target);
-    }
   }
 }
