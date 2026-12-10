@@ -340,6 +340,10 @@ describe('references page look', () => {
     expect(css()).not.toContain('max-width:640px');
   });
 
+  it('hyphenates only long compounds: a short word wraps whole instead of being cut in a wide column', () => {
+    expect(css()).toMatch(/\.rf-fact__text\{[^}]*hyphens:auto[^}]*hyphenate-limit-chars:16 6 6/);
+  });
+
   it('ships no rule for the review invitation: with no address set, not even a selector is left of it', () => {
     expect(css()).not.toMatch(/review|bewert/i);
   });

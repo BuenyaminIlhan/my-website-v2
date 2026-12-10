@@ -50,9 +50,12 @@
 .rf-fact__label { @include parts.label; margin-bottom: 10px; }
 .rf-fact__text {
   margin: 0;
-  /* Long German compounds ("Wohnungseigentümergemeinschaften") are wider than a half column. */
+  /* Long German compounds ("Wohnungseigentümergemeinschaften") are wider than a half column.
+     Only such words are divided: a word under 16 letters wraps whole, so a wide column
+     never shows "so-fort". A browser that does not know the limit hyphenates as before. */
   overflow-wrap: break-word;
   hyphens: auto;
+  hyphenate-limit-chars: 16 6 6;
 }
 
 /* ── Devices: laptop, tablet and phone on one baseline ── */
