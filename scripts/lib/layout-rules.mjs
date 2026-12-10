@@ -27,6 +27,8 @@ function pageRules(m, at) {
   if (sweep.sideways > 0) out.push(`${at}: the page scrolls sideways by ${sweep.sideways}px`);
   for (const b of sweep.box) out.push(`${at}: ${b.who} by ${b.px}px`);
   for (const t of sweep.text) out.push(`${at}: ${t.who}, ${t.px}px of it cannot be seen`);
+  /* A probe that matched no column measured nothing: that is not a pass. */
+  if (columns.count === 0) out.push(`${at}: the content measure found no content column (.sx-section, .sx-wrap), so it measured nothing`);
   if (columns.widest.px > MAX_MEASURE) {
     out.push(`${at}: ${columns.widest.who} content is ${columns.widest.px}px wide (max ${MAX_MEASURE}), the page lost its margin`);
   }

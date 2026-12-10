@@ -11,7 +11,7 @@ import { fileFor } from './lib/static-server.mjs';
 function cleanPage(overrides = {}) {
   return {
     sweep: { sideways: 0, box: [], text: [] },
-    columns: { widest: { px: 1200, who: 'div.sx-wrap' }, narrowest: { share: 0.9, px: 1200, who: 'section' }, gutter: { px: 72, who: 'div.sx-wrap' } },
+    columns: { count: 4, widest: { px: 1200, who: 'div.sx-wrap' }, narrowest: { share: 0.9, px: 1200, who: 'section' }, gutter: { px: 72, who: 'div.sx-wrap' } },
     containers: null,
     parts: { outside: [], missing: [] },
     labels: [],
@@ -32,6 +32,13 @@ const ctx = { at: '/ 320×720', width: 320, home: true };
 
 test('a clean page has no violations', () => {
   assert.deepEqual(judge(cleanPage(), null, ctx), []);
+});
+
+test('a content measure that found no column at all is a violation, not a pass', () => {
+  const page = cleanPage({ columns: { count: 0, widest: { px: 0, who: null }, narrowest: null, gutter: null } });
+  const out = judge(page, null, ctx);
+  assert.equal(out.length, 1);
+  assert.match(out[0], /found no content column/);
 });
 
 test('the viewport must be exactly the asked size', () => {

@@ -148,17 +148,19 @@ export function measureSweep(h) {
 }
 
 /**
- * Content measure. `.section-padding` (legal and blog pages, not-found) and
- * `.sx-section` / `.sx-wrap` (the home page, the sub-pages, header and footer)
- * are the content columns.
+ * Content measure. `.sx-section` / `.sx-wrap` (every page, header and footer
+ * included) are the content columns. `count` says how many were found: zero means
+ * the selector names a class the pages no longer use, and the rules report that.
  */
 export function measureColumns(h) {
   const edge = h.edge();
   let widest = { px: 0, who: null };
   let narrowest = { share: Infinity, px: null, who: null };
   let gutter = { px: Infinity, who: null };
-  for (const el of document.querySelectorAll('.section-padding, .sx-section, .sx-wrap')) {
+  let count = 0;
+  for (const el of document.querySelectorAll('.sx-section, .sx-wrap')) {
     if (!h.shown(el)) continue;
+    count++;
     const cs = getComputedStyle(el);
     const box = el.getBoundingClientRect();
     const inner = box.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -176,6 +178,7 @@ export function measureColumns(h) {
     }
   }
   return {
+    count,
     widest,
     narrowest: narrowest.share === Infinity ? null : narrowest,
     gutter: gutter.px === Infinity ? null : gutter,
