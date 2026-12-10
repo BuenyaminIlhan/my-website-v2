@@ -55,6 +55,18 @@ export interface ExternalAlternate {
   href: string;
 }
 
+/**
+ * JSON for a <script> element. JSON.stringify leaves "<" alone, so a text with
+ * "</script>" would end the element and what follows would be parsed as markup. The
+ * three characters are written as \u escapes, which JSON.parse reads back unchanged.
+ */
+function serializeJsonLd(data: object): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private meta = inject(Meta);
@@ -136,7 +148,7 @@ export class SeoService {
     const script = this.document.createElement('script');
     script.id = 'page-jsonld';
     script.type = 'application/ld+json';
-    script.textContent = JSON.stringify(data);
+    script.textContent = serializeJsonLd(data);
     this.document.head.appendChild(script);
   }
 

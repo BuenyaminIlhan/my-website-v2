@@ -240,6 +240,18 @@ describe('SeoService', () => {
       expect(JSON.parse(script.textContent)).toEqual({ '@type': 'BlogPosting', headline: 'Test' });
     });
 
+    it('cannot be broken out of by a text that closes the script element', () => {
+      const graph = { headline: '</script><img src=x onerror=1> & <b>', nested: ['<!--', '>'] };
+
+      service.setJsonLd(graph);
+
+      const script = document.getElementById('page-jsonld') as HTMLScriptElement;
+      const text = script.textContent ?? '';
+      expect(text).not.toMatch(/[<>&]/);
+      expect(JSON.parse(text)).toEqual(graph);
+      expect(document.head.querySelector('img')).toBeNull();
+    });
+
     it('keeps a single slot — a second call replaces the first', () => {
       service.setJsonLd({ headline: 'First' });
       service.setJsonLd({ headline: 'Second' });
