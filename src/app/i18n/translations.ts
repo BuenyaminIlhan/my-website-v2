@@ -12,8 +12,6 @@ export const SUPPORTED_LOCALES: Lang[] = ['de', 'en'];
 
 export interface OfferItem {
   title: string;
-  desc: string;
-  points: string[];
   /** Content key — identical across locales; the localized URL comes from the route map. */
   slug: string;
 }

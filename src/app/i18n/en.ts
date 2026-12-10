@@ -8,26 +8,18 @@ export const en: LangTranslations = {
     items: [
       {
         title: 'Websites that sell',
-        desc: 'Your website is your digital storefront. I create modern, fast, search-engine-optimised websites that turn visitors into customers and make your brand unmistakable.',
-        points: ['Individual design instead of templates', 'SEO & fast loading included', 'Flawless on every device'],
         slug: 'website-erstellen-lassen',
       },
       {
         title: 'Business web apps',
-        desc: 'Digitise processes, save time, grow: I develop web applications tailored precisely to the way you work, from internal tools to full customer platforms.',
-        points: ['Custom features for your workflows', 'Modern, future-proof technology', 'Scalable & maintainable'],
         slug: 'web-app-entwicklung',
       },
       {
         title: 'Optimisation & modernisation',
-        desc: 'Does your current website feel dated or load too slowly? I analyse it, optimise it and bring it up to date. The aim: better rankings, more enquiries and a fresh look.',
-        points: ['Performance analysis', 'SEO optimisation', 'Redesign with substance'],
         slug: 'website-optimierung',
       },
       {
         title: 'All-in-one care-free package',
-        desc: 'You focus on your business, I take care of your web presence: from the first idea through design and development to maintenance and updates. All from a single source.',
-        points: ['Concept to launch', 'Ongoing support & updates', 'One personal contact'],
         slug: 'sorglos-paket',
       },
     ],

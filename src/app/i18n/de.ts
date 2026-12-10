@@ -9,26 +9,18 @@ export const de: LangTranslations = {
     items: [
       {
         title: 'Websites, die verkaufen',
-        desc: 'Ihre Website ist Ihr digitales Schaufenster. Ich gestalte moderne, schnelle und suchmaschinenoptimierte Websites, die aus Besuchern Kunden machen und Ihre Marke unverwechselbar zeigen.',
-        points: ['Individuelles Design statt Vorlage', 'SEO & schnelle Ladezeiten inklusive', 'Perfekt auf jedem Gerät'],
         slug: 'website-erstellen-lassen',
       },
       {
         title: 'Business-Web-Apps',
-        desc: 'Prozesse digitalisieren, Zeit sparen, wachsen: Ich entwickle Webanwendungen, die genau auf Ihre Abläufe zugeschnitten sind, vom internen Werkzeug bis zur Kundenplattform.',
-        points: ['Maßgeschneiderte Funktionen', 'Moderne, zukunftssichere Technologie', 'Skalierbar & wartbar'],
         slug: 'web-app-entwicklung',
       },
       {
         title: 'Optimierung & Modernisierung',
-        desc: 'Ihre bestehende Website wirkt in die Jahre gekommen oder lädt zu langsam? Ich analysiere, optimiere und modernisiere sie. Das Ziel: bessere Rankings, mehr Anfragen und ein frischer Auftritt.',
-        points: ['Performance-Analyse', 'SEO-Optimierung', 'Redesign mit Substanz'],
         slug: 'website-optimierung',
       },
       {
         title: 'All-in-One Sorglos-Paket',
-        desc: 'Sie kümmern sich um Ihr Geschäft, ich mich um Ihren Webauftritt. Von der ersten Idee über Design und Entwicklung bis zu Pflege und Updates bekommen Sie alles aus einer Hand.',
-        points: ['Vom Konzept bis zum Launch', 'Laufende Betreuung & Updates', 'Ein persönlicher Ansprechpartner'],
         slug: 'sorglos-paket',
       },
     ],
