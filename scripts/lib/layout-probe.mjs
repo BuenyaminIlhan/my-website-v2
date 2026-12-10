@@ -252,7 +252,7 @@ export function measureDesk(h) {
 
 /**
  * The intake demo in the hero, where it is rendered: its stage must hold the whole
- * scene (wide: a fixed height; narrow: as tall as the scene), so nothing of the
+ * scene (wide: at least 392px; narrow: as tall as the scene), so nothing of the
  * picture is cut off. Null where the demo is not on the page.
  */
 export function measureIntake(h) {

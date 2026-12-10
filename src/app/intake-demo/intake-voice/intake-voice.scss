@@ -2,6 +2,7 @@
 
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   align-content: start;
   min-width: 0;
@@ -13,6 +14,7 @@
 
 .voice {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 9px;
   padding: 12px;
   border: 1px solid var(--sx-line);
@@ -37,7 +39,8 @@
   path { fill: currentColor; }
 }
 
-.wave { flex: 1; min-width: 0; height: 32px; }
+/* A width of its own: an SVG otherwise asks for 300px and pushes the box wide. */
+.wave { flex: 1; min-width: 0; width: 100%; height: 32px; }
 .wave__rest rect { fill: var(--sx-line-2); }
 .wave__done rect { fill: var(--sx-amber); }
 

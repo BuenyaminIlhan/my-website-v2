@@ -127,7 +127,8 @@ const CONTAINERS = [
   '.calc', '.inst', '.res', '.steps', '.safe', '.safe__list', '.soft', '.about', '.faq',
   '.contact', '.contact__cta', '.check__field', '.type-grid', '.wizard-progress', '.ftr-in',
   'app-intake-demo .trades', 'app-intake-demo .flows', 'app-intake-demo .rail', 'app-intake-demo .scene',
-  'app-intake-demo .rec__grid',
+  'app-intake-demo .rec__grid', 'app-intake-demo app-intake-paper', 'app-intake-demo app-intake-chat',
+  'app-intake-demo app-intake-voice', 'app-intake-demo app-intake-record', 'app-intake-demo .voice__player',
 ];
 
 /* Buttons, chips and switches whose words must stay inside the pill. */

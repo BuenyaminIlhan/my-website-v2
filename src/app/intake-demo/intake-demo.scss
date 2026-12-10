@@ -2,7 +2,7 @@
 
 /* Frame of the demo "Eingang wird Vorgang" (docs/entwurf/entwurf-3b, part A): head,
    choices, step rail, stage, foot. The pictures style themselves. Wide (the demo's
-   own width from 470px): two columns on a stage of fixed height, so nothing jumps
+   own width from 470px): two columns on a stage of at least 392px, so nothing jumps
    when a choice changes the picture. Narrow: one column, and the stage is as tall as
    the picture shown, so no empty space is left under a short one. The choices and the
    step rail style themselves (intake-choices). */
@@ -107,7 +107,9 @@
 }
 
 @container intake (min-width: 470px) {
-  .stage { height: 392px; }
+  /* At least the draft's 392px, so the frame keeps its height between scenes; a
+     scene that needs more (a tight column around 610px) grows it instead of being cut. */
+  .stage { min-height: 392px; }
   .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
