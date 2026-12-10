@@ -23,7 +23,7 @@ describe('help panel texts', () => {
     expect(helpPanelDe.items.map(i => i.question)).toEqual([
       'Was kostet das?',
       'Wir sind kein Handwerksbetrieb. Passt das trotzdem?',
-      'Wie fängt man an?',
+      'Wie fangen wir an?',
     ]);
     expect(helpPanelEn.items[0].question).toBe('How much does it cost?');
     expect(helpPanelEn.items[2].question).toBe('How do we get started?');
@@ -32,6 +32,7 @@ describe('help panel texts', () => {
   it('labels the button as the draft does and says plainly that no AI answers yet', () => {
     expect([helpPanelButtonDe.open, helpPanelButtonDe.close]).toEqual(['Fragen?', 'Schließen']);
     expect([helpPanelButtonEn.open, helpPanelButtonEn.close]).toEqual(['Questions?', 'Close']);
+    expect(helpPanelButtonDe.loadError).toBe('Das Fenster ließ sich nicht laden. Schreiben Sie mir gern direkt.');
     expect(helpPanelDe.foot).toContain('noch keine KI');
     expect(helpPanelEn.foot).toContain('No AI answers here yet');
   });

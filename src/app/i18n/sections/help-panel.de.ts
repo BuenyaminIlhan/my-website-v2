@@ -11,7 +11,7 @@ export const helpPanelDe: HelpPanelText = {
   items: [
     questionsDe.items[0],
     questionsDe.items[4],
-    { question: 'Wie fängt man an?', answer: firstStepsDe.firstCallBody },
+    { question: 'Wie fangen wir an?', answer: firstStepsDe.firstCallBody },
   ],
   waysLabel: 'Lieber direkt',
   request: 'Anfrage schreiben',
