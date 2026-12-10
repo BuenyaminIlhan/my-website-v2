@@ -11,6 +11,9 @@
  *
  *   npm run test:contrast
  *
+ * The enquiry form error line is `.wz-error`, measured on the compiled CSS; a
+ * target class that no stylesheet paints fails the run.
+ *
  * Exits non-zero when a checked pair falls under its threshold or when the file
  * moved far enough that the guard can no longer find what it is meant to measure.
  * Silence is not a pass here: a rule it cannot locate is reported, never skipped.
@@ -24,6 +27,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
+import { contrast, stripComments, rulesOf, declaration, checkErrorClass } from './lib/contrast-rules.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -31,109 +35,13 @@ const styles = read('src/styles.scss');
 
 const fail = [];
 
-const channels = (hex) => {
-  const h = hex.replace('#', '');
-  const full = h.length === 3 ? [...h].map((c) => c + c).join('') : h;
-  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
-};
-
-const luminance = (hex) =>
-  channels(hex)
-    .map((v) => {
-      const c = v / 255;
-      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-    })
-    .reduce((sum, c, i) => sum + [0.2126, 0.7152, 0.0722][i] * c, 0);
-
-const contrast = (a, b) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
-
-/* Both comment forms. Sass' `//` survived an earlier version, which meant a
-   commented-out `// --danger: #ff4444;` was counted as a real declaration and
-   failed a clean tree — and, worse, could have been the value read as shipped.
-   The URL guard keeps `https://…` from being eaten as a line comment. */
-const BLOCK_COMMENT = new RegExp('[/][*][^]*?[*][/]', 'g');
-const LINE_COMMENT = new RegExp('(^|[^:])[/][/].*', 'gm');
-const stripComments = (css) => css.replace(BLOCK_COMMENT, '').replace(LINE_COMMENT, '$1');
-
-/* Every innermost rule as { selectors, declarations }. Grouped selectors are
-   split, so `.visitor-line, .load-line { ... }` is found under either name — a
-   plain "selector followed by a brace" search only ever sees the last one. */
-const RULE = new RegExp('([^{}]+)[{]([^{}]*)[}]', 'g');
-const SPACES = new RegExp('[ ]+', 'g');
-const rulesOf = (css) =>
-  [...stripComments(css).matchAll(RULE)].map((m) => ({
-    selectors: m[1]
-      .split(',')
-      .map((s) => s.trim().replace(SPACES, ' '))
-      .filter(Boolean),
-    declarations: m[2],
-  }));
-
-const declaration = (rules, selector, property) => {
-  const hit = rules
-    .filter((r) => r.selectors.includes(selector))
-    .map((r) => r.declarations.match(new RegExp(property + ':[ ]*([^;]+)')))
-    .filter(Boolean)
-    .pop();
-  return hit ? hit[1].trim() : null;
-};
-
-/* ── The error text ────────────────────────────────────────────────
-   Both form components once hard-coded #ff4444. It is a token now, and this
-   check is what keeps it one: it fails if the token disappears or if any
-   stylesheet writes a literal colour for .error-msg again. The shared global
-   .error-msg rule in styles.scss is gone (no template used it any more; the
-   enquiry form draws its own .wz-error), so the scanner proves itself on a
-   probe below instead of on that rule. */
-/* rulesOf() returns only INNERMOST blocks. The wizard's .error-msg has a nested
-   `a { }`, so its own declarations never appeared there and a literal colour
-   slipped straight past an earlier version of this check — reproduced, exit 0,
-   before this was written. Hence a scanner that walks braces and reads what a
-   rule declares ITSELF, nested children or not. */
-/* Compiled, not read. Three hand-written scanners in a row got this wrong:
-   the first missed a rule with a nested child, the second missed `p.error-msg`
-   because it only accepted the class as the first part of a compound selector,
-   and neither could ever see `.error { &-msg { … } }` — the selector does not
-   exist in the source text at all. Sass resolves nesting, concatenation and
-   grouping for us, and the output has flat selectors and no nested blocks, so
-   the innermost-rule parser above is exact on it. */
+/* Compiled, not read: Sass resolves nesting, concatenation and grouping, so the
+   selectors that come out are flat and exactly what ships. Hand-written scanners
+   on the source text missed `.error { &-msg { … } }` and compound selectors. */
 const compile = (rel) => {
   const css = sass.compile(join(root, rel), { style: 'expanded', loadPaths: [join(root, 'src')] });
   return css.css;
 };
-
-/* Only the LAST compound counts: `.error-msg a` styles the mailto link inside
-   the message, and that one is var(--accent) on purpose. A rule that merely
-   mentions the class is not a rule that paints it. */
-const targetsErrorMsg = (selector) => {
-  const last = selector.split(new RegExp('[\\s>+~]+')).filter(Boolean).pop() ?? '';
-  /* The dot is its own delimiter, so nothing guards the front: `p.error-msg`
-     and `.card.error-msg` both count, while `.form-error-msg` never contains
-     the substring at all. Two earlier versions demanded a non-word character
-     before the dot and therefore missed every compound selector. */
-  return new RegExp('[.]error-msg(?![-\\w])').test(last);
-};
-
-const errorColoursIn = (css) =>
-  rulesOf(css)
-    .filter((rule) => rule.selectors.some(targetsErrorMsg))
-    .flatMap((rule) => [...rule.declarations.matchAll(new RegExp('(^|[\\s;{])color[ ]*:[ ]*([^;}]+)', 'g'))])
-    .map((m) => m[2].trim());
-
-const errorRuleColours = (rel) => errorColoursIn(compile(rel));
-
-/* The tripwire: this scanner must find a colour where one is written. If it
-   cannot, every stylesheet check below would pass by finding nothing, which is
-   exactly how a guard reports success while measuring air. The probe has the
-   shapes earlier versions missed: a compound selector, nesting, a nested child. */
-const PROBE = '.card { p.error-msg { color: red; a { color: blue; } } }';
-const probeColours = errorColoursIn(sass.compileString(PROBE, { style: 'expanded' }).css);
-if (probeColours.join() !== 'red') {
-  fail.push('the .error-msg scanner read ' + JSON.stringify(probeColours) + ' from its probe, expected ["red"]: every check below is meaningless');
-}
 
 /** A custom property declared in the :root block of styles.scss. */
 const rootVar = (name) => {
@@ -165,12 +73,8 @@ if (danger && onSurface && onBg) {
   }
 }
 
-/* Anything that writes the colour itself would sail past the checks above,
-   because those read the shared rule. Every stylesheet in the tree is scanned,
-   not a hand-kept list of two: a third form would otherwise arrive unmeasured,
-   and so would a rule moved into a file nobody thought to add here.
-   Anything that is not var(--danger) is rejected, not just hex — `red` and
-   `rgb(255, 68, 68)` are the same regression spelled differently. */
+/* Every stylesheet in the tree is scanned, not a hand-kept list: a rule moved into
+   a file nobody thought to add here must still be measured. */
 const scssFiles = (dir) =>
   readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
     const rel = dir + '/' + entry.name;
@@ -187,13 +91,8 @@ const sheets = scssFiles('src');
 if (sheets.length < 2) {
   fail.push('the stylesheet scan found ' + sheets.length + ' file(s) under src/ — it is looking in the wrong place');
 }
-for (const rel of sheets) {
-  for (const colour of errorRuleColours(rel)) {
-    if (colour !== 'var(--danger)') {
-      fail.push(rel + ' paints .error-msg with ' + colour + ' — use var(--danger)');
-    }
-  }
-}
+/* Every stylesheet compiled once; the class checks below read what ships. */
+const compiled = sheets.map((rel) => compile(rel));
 
 /* One declaration, or the measurement above is meaningless: a second
    `--danger: ...` later in the file, or a `:host { --danger: ... }` in a
@@ -283,6 +182,19 @@ for (const rel of sheets) {
   }
 }
 
+/* The error line of the enquiry form. Its colour comes from a mixin, so what is
+   read is the compiled output of every stylesheet. Each class named here must
+   be painted by some rule: a class that exists nowhere is a failure, never a
+   silent pass (the old .error-msg check kept passing long after the class was
+   gone). The text sits on any ground, the tightest one decides. */
+const ERROR_CLASSES = ["wz-error"];
+const allCss = compiled.join("\n");
+for (const className of ERROR_CLASSES) {
+  const result = checkErrorClass(allCss, className, nextColours, NEXT_GROUNDS);
+  for (const line of result.lines) console.log("  " + line);
+  fail.push(...result.problems);
+}
+
 /* The filled button is the one pair that is not "text on a surface": ink on
    amber at rest, ink on amber-hi under the hover layer. Which tokens it paints
    with is read from the compiled rules, not assumed. */
@@ -294,7 +206,9 @@ const BUTTON_PAINT = [
 ];
 for (const [selector, property, expected] of BUTTON_PAINT) {
   const value = declaration(nextRules, selector, property);
-  if (value !== expected) {
+  if (value === null) {
+    fail.push("no stylesheet declares "+property+" on "+selector+": the filled-button pair has nothing to measure");
+  } else if (value !== expected) {
     fail.push(selector + ' ' + property + ' is ' + value + ', the filled-button pair below assumes ' + expected);
   }
 }
@@ -320,4 +234,4 @@ if (fail.length) {
   for (const f of fail) console.error('  - ' + f);
   process.exit(1);
 }
-console.log('\nAll checked colours reach 4.5:1: the error text, the old text names and the relaunch palette.');
+console.log('\nAll checked colours reach 4.5:1: the error line, the old text names and the relaunch palette.');

@@ -247,9 +247,11 @@ on `--bg`, 2.83:1 on `--surface`, under the one message that tells a visitor the
 did *not* go out. It is now the `--danger` token: `#ff4444` in `:root`, `#b3261e` in
 `body.light` (5.43:1 on `--surface`, 5.89:1 on `--bg`).
 
-The guard fails if the token disappears or if any stylesheet writes a literal colour for
-`.error-msg` again. The shared global `.error-msg` rule is gone (no template used it any
-more), so the scanner proves itself on a built-in probe instead of on that rule.
+The guard fails if the token disappears. The error line of the enquiry form is
+`.wz-error` (a mixin in `_next-messages.scss`); the guard measures it on the compiled CSS and
+requires a measured `--sx-*` token with 4.5:1 on every ground. A target class that no
+stylesheet paints (renamed, deleted) fails the run instead of passing on nothing. The
+pure parts live in `scripts/lib/contrast-rules.mjs`, tested in `scripts/contrast-rules.test.mjs`.
 
 Since 2026-10-14 it also measures the **footer tagline** next to the logo (`.brand-person`,
 `--dim` on `--bg`, both themes) and fails if an `opacity` lands on `.footer-logo` or the line again — `opacity: 0.7`
