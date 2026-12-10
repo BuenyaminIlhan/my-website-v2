@@ -104,6 +104,15 @@ describe('HelpPanel', () => {
       );
     });
 
+    it('keeps the head fixed and scrolls only the body, which is no extra Tab stop', async () => {
+      await openWindow();
+      const body = el().querySelector('.hp__body') as HTMLElement;
+
+      expect(body.getAttribute('tabindex')).toBe('-1');
+      expect(body.parentElement?.classList.contains('hp')).toBe(true);
+      expect(el().querySelector('.hp__head')?.parentElement).toBe(body.parentElement);
+    });
+
     it('says in the window that no AI answers here yet, and why the window is there', async () => {
       await openWindow();
 
