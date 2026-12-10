@@ -24,6 +24,16 @@ import * as firstCallDe from './first-call.de';
 import * as firstCallEn from './first-call.en';
 import * as heroDe from './hero.de';
 import * as heroEn from './hero.en';
+import * as intakeDemoDe from './intake-demo.de';
+import * as intakeDemoEn from './intake-demo.en';
+import * as intakeDemoBueroDe from './intake-demo-buero.de';
+import * as intakeDemoBueroEn from './intake-demo-buero.en';
+import * as intakeDemoHandelDe from './intake-demo-handel.de';
+import * as intakeDemoHandelEn from './intake-demo-handel.en';
+import * as intakeDemoHandwerkDe from './intake-demo-handwerk.de';
+import * as intakeDemoHandwerkEn from './intake-demo-handwerk.en';
+import * as intakeDemoKurierDe from './intake-demo-kurier.de';
+import * as intakeDemoKurierEn from './intake-demo-kurier.en';
 import * as questionsDe from './questions.de';
 import * as questionsEn from './questions.en';
 import * as referencesPageDe from './references-page.de';
@@ -84,6 +94,16 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'first-steps.en.ts': firstStepsEn,
   'hero.de.ts': heroDe,
   'hero.en.ts': heroEn,
+  'intake-demo.de.ts': intakeDemoDe,
+  'intake-demo.en.ts': intakeDemoEn,
+  'intake-demo-buero.de.ts': intakeDemoBueroDe,
+  'intake-demo-buero.en.ts': intakeDemoBueroEn,
+  'intake-demo-handel.de.ts': intakeDemoHandelDe,
+  'intake-demo-handel.en.ts': intakeDemoHandelEn,
+  'intake-demo-handwerk.de.ts': intakeDemoHandwerkDe,
+  'intake-demo-handwerk.en.ts': intakeDemoHandwerkEn,
+  'intake-demo-kurier.de.ts': intakeDemoKurierDe,
+  'intake-demo-kurier.en.ts': intakeDemoKurierEn,
   'questions.de.ts': questionsDe,
   'questions.en.ts': questionsEn,
   'references-page.de.ts': referencesPageDe,
