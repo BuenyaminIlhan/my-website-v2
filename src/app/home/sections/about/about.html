@@ -1,0 +1,34 @@
+<section class="sx-section" aria-labelledby="h-about">
+  <div class="sx-wrap about">
+    <div class="about__figure" sxReveal>
+      <div class="about__portrait">
+        <i class="about__cm about__cm--a" aria-hidden="true"></i>
+        <i class="about__cm about__cm--b" aria-hidden="true"></i>
+        <i class="about__cm about__cm--c" aria-hidden="true"></i>
+        <i class="about__cm about__cm--d" aria-hidden="true"></i>
+        <picture>
+          <source srcset="assets/img/Profile_2.webp" type="image/webp" />
+          <img
+            src="assets/img/Profile_2.jpg"
+            [alt]="text().portraitAlt"
+            width="1535"
+            height="2126"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </div>
+      <p class="about__caption" aria-hidden="true">
+        <span>{{ text().captions[0] }}</span><span>{{ text().captions[1] }}</span>
+      </p>
+    </div>
+    <div class="about__text" [sxReveal]="1">
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().eyebrowNumber }}</span><span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+      </p>
+      <h2 class="sx-h2 about__heading" id="h-about">{{ text().heading }}</h2>
+      <p class="about__p">{{ text().paragraphs[0] }}</p>
+      <p class="about__p">{{ text().paragraphs[1] }}</p>
+    </div>
+  </div>
+</section>

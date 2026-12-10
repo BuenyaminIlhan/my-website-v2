@@ -1,0 +1,71 @@
+@use '../../../../styles/breakpoints' as bp;
+
+.about {
+  display: grid;
+  gap: clamp(40px, 6vw, 88px);
+  align-items: center;
+
+  @include bp.up(md) { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
+}
+
+.about__figure { min-width: 0; }
+
+.about__portrait {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--sx-line);
+  border-radius: 4px;
+  background: var(--sx-inset);
+
+  picture { display: block; width: 100%; height: 100%; }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    object-fit: cover;
+    object-position: center 20%;
+  }
+}
+
+/* Four amber corner marks sitting just outside the frame. */
+.about__cm {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--sx-amber);
+  pointer-events: none;
+}
+
+.about__cm--a { left: -10px; top: -10px; border-left-width: 1px; border-top-width: 1px; }
+.about__cm--b { right: -10px; top: -10px; border-right-width: 1px; border-top-width: 1px; }
+.about__cm--c { left: -10px; bottom: -10px; border-left-width: 1px; border-bottom-width: 1px; }
+.about__cm--d { right: -10px; bottom: -10px; border-right-width: 1px; border-bottom-width: 1px; }
+
+.about__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 360px;
+  margin: 16px 0 0;
+  font: 500 11px / 1 var(--sx-font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.about__text { min-width: 0; }
+
+.about__heading { margin: 22px 0 0; }
+
+.about__p {
+  max-width: 34em;
+  margin: 22px 0 0;
+  font-size: var(--sx-fs-body);
+  color: var(--sx-soft);
+
+  &:first-of-type { margin-top: 28px; }
+}
