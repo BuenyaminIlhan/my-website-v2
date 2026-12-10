@@ -97,6 +97,29 @@ describe('SiteCheck views', () => {
     });
   });
 
+  describe.each([
+    ['de', 'Das Beispiel läuft'],
+    ['en', 'The example is running'],
+  ] as const)('headings in %s', (lang, running) => {
+    beforeEach(() => render(lang));
+
+    const headings = () =>
+      Array.from(el.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter(node => !node.closest('[data-slot]'));
+
+    it('gives every view one h2; the running one is visually hidden', () => {
+      expect(headings().map(node => node.tagName)).toEqual(['H2']);
+      click('button[type="submit"]');
+      const [heading, ...others] = headings();
+      expect(others).toEqual([]);
+      expect(heading?.tagName).toBe('H2');
+      expect(heading?.classList.contains('sr-only')).toBe(true);
+      expect(heading?.textContent?.trim()).toBe(running);
+      expect(document.activeElement).toBe(q('.check__skip'));
+      click('.check__skip');
+      expect(headings().map(node => node.tagName)).toEqual(['H2']);
+    });
+  });
+
   /**
    * jsdom lays nothing out: the console's box is set by hand. The window is 768px
    * high; a top between 70 and 268px counts as already in place for scrolling.

@@ -16,6 +16,7 @@ export const checkDe: CheckText = {
       'Diese Eingabe enthält Zeichen, die hier nicht funktionieren. Bitte geben Sie eine Webadresse oder einen kurzen Satz ein.',
     previewLabel: 'So läuft das Beispiel ab',
     railLabel: 'Fortschritt des Beispiels',
+    runningHeading: 'Das Beispiel läuft',
     steps: {
       read: 'Lesen',
       measure: 'Messen',

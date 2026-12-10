@@ -28,6 +28,8 @@ export interface CheckFrameText {
   previewLabel: string;
   /** Accessible name of the step rail while running. */
   railLabel: string;
+  /** Heading of the view while the example runs; visually hidden, for assistive tech. */
+  runningHeading: string;
   steps: Readonly<Record<CheckStepId, string>>;
   /** Read out after a finished step on the rail, for assistive tech only. */
   stepDone: string;
@@ -111,6 +113,7 @@ export const checkEn: CheckText = {
     invalid: 'This contains characters that cannot be used here. Please enter a web address or a short sentence.',
     previewLabel: 'How the example works',
     railLabel: 'Progress of the example',
+    runningHeading: 'The example is running',
     steps: {
       read: 'Read',
       measure: 'Measure',

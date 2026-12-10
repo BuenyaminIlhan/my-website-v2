@@ -60,6 +60,7 @@
       }
       @case ('running') {
         <div class="check__view">
+          <h2 class="sr-only">{{ text().runningHeading }}</h2>
           <ol class="check__rail" [attr.aria-label]="text().railLabel" [attr.data-step]="flow.stepIndex()">
             @for (step of flow.steps; track step; let i = $index) {
               <li [attr.aria-current]="flow.stepIndex() === i ? 'step' : null" [class.is-done]="isStepDone(i)">
