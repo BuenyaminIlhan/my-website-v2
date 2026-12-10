@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideLocationMocks } from '@angular/common/testing';
+import { Router, provideRouter } from '@angular/router';
 import { ContactWizard } from './contact-wizard';
+import { presetState } from './form-preset';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
 
 /* Success is announced by one permanent region, and every change of view the
    visitor caused moves the focus to the heading of the new view. */
@@ -34,8 +35,7 @@ describe('ContactWizard announcements and focus', () => {
   beforeEach(() => {
     fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal('fetch', fetchMock);
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    TestBed.inject(InquiryService).projectType.set('');
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideLocationMocks()] });
   });
 
   afterEach(() => {
@@ -76,8 +76,10 @@ describe('ContactWizard announcements and focus', () => {
 
   it('does not move the focus when a project type is preselected elsewhere', async () => {
     create();
-    TestBed.inject(InquiryService).projectType.set(texts().wizard.types[0].key);
+    const type = texts().wizard.types[0].key;
+    await TestBed.inject(Router).navigateByUrl('/#contact', { state: presetState(type) });
     await settle();
+    expect(wizard.projectType()).toBe(type);
     expect(document.activeElement).toBe(document.body);
   });
 

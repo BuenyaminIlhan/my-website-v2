@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, effect, OnDestroy } from '@
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
-import { InquiryService } from '../services/inquiry.service';
+import { PresetState, presetState } from '../contact-wizard/form-preset';
 import { urlPathsFor, PageKey, blogArticleUrlPath, homePathFor } from '../i18n/route-map';
 import { ContentLink, ProjectTypeKey, ServicePageContent } from '../i18n/translations';
 import { buildServicePageGraph } from '../i18n/jsonld';
@@ -16,6 +16,15 @@ const PROJECT_TYPE_BY_SLUG: Record<string, ProjectTypeKey> = {
   'website-fuer-handwerker': 'website',
 };
 
+/**
+ * Navigation state for the link to the enquiry form from the page of a service: the kind
+ * of project the page is about, or undefined (nothing chosen) for one the form lacks.
+ */
+export function contactPresetFor(slug: string): PresetState | undefined {
+  const type = PROJECT_TYPE_BY_SLUG[slug];
+  return type === undefined ? undefined : presetState(type);
+}
+
 @Component({
   selector: 'app-service-page',
   imports: [RouterLink],
@@ -27,9 +36,11 @@ export class ServicePage implements OnDestroy {
   lang = inject(LangService);
   private seo = inject(SeoService);
   private route = inject(ActivatedRoute);
-  private inquiry = inject(InquiryService);
 
   slug = this.route.snapshot.data['slug'] as string;
+
+  /** Navigation state of the main action: the enquiry form starts with this page's kind. */
+  readonly contactPreset = contactPresetFor(this.slug);
 
   /** Undefined where the locale has no such page — the craftsmen page exists in German only. */
   content = (): ServicePageContent | undefined => this.lang.t().servicePages[this.slug];
@@ -73,9 +84,5 @@ export class ServicePage implements OnDestroy {
    */
   overviewLabel(page: ServicePageContent): string {
     return page.overviewLink.replace(/^←\s*/, '');
-  }
-
-  prefillContact() {
-    this.inquiry.projectType.set(PROJECT_TYPE_BY_SLUG[this.slug] ?? '');
   }
 }

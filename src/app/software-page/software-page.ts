@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
-import { InquiryService } from '../services/inquiry.service';
+import { presetState } from '../contact-wizard/form-preset';
 import { SITE_CONFIG } from '../config/site.config';
 import { Lang, ProjectTypeKey } from '../i18n/translations';
 import {
@@ -94,7 +94,6 @@ export type LinkedCard = SoftwareCard & { toForm: boolean; path: string | null }
 export class SoftwarePage {
   protected readonly lang = inject(LangService);
   private readonly seo = inject(SeoService);
-  private readonly inquiry = inject(InquiryService);
 
   readonly text = computed(() => TEXTS[this.lang.current()]);
   readonly references = computed(() => REFERENCES[this.lang.current()]);
@@ -113,6 +112,9 @@ export class SoftwarePage {
   /** The home page in the current language; the enquiry form sits there under #contact. */
   readonly home = computed(() => newHomePath(this.lang.current()));
 
+  /** Navigation state of the app card's link: the enquiry form starts with apps chosen. */
+  readonly appPreset = presetState(APP_PROJECT_TYPE);
+
   /** WhatsApp link with the prefilled message; null while no number is configured. */
   readonly whatsappHref = computed(() =>
     SITE_CONFIG.whatsappNumber ? whatsappLink(SITE_CONFIG.whatsappNumber, this.text().actions.whatsappMessage) : null,
@@ -121,11 +123,6 @@ export class SoftwarePage {
   constructor() {
     effect(() => this.writeHead(this.text(), this.cards(), this.lang.current()));
     inject(DestroyRef).onDestroy(() => this.seo.clearJsonLd());
-  }
-
-  /** Preselects apps in the enquiry form the app card leads to. */
-  prefillApp(): void {
-    this.inquiry.projectType.set(APP_PROJECT_TYPE);
   }
 
   private writeHead(text: SoftwarePageText, cards: readonly LinkedCard[], lang: Lang): void {

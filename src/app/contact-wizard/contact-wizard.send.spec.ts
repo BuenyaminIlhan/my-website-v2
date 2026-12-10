@@ -3,7 +3,6 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ContactWizard } from './contact-wizard';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
 import { MAIL_ENDPOINT, SITE_CONFIG } from '../config/site.config';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
@@ -31,7 +30,6 @@ describe('ContactWizard request and markup', () => {
     fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal('fetch', fetchMock);
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    TestBed.inject(InquiryService).projectType.set('');
   });
 
   afterEach(() => {

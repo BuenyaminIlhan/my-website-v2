@@ -1,10 +1,13 @@
 import {
-  ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, signal, computed, linkedSignal, inject, effect,
+  ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, signal, computed, linkedSignal, inject,
 } from '@angular/core';
+import { Location } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
+import { readPreset } from './form-preset';
 import { MAIL_ENDPOINT, mailtoUrl } from '../config/site.config';
 
 @Component({
@@ -16,7 +19,7 @@ import { MAIL_ENDPOINT, mailtoUrl } from '../config/site.config';
 })
 export class ContactWizard {
   lang = inject(LangService);
-  private inquiry = inject(InquiryService);
+  private location = inject(Location);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private injector = inject(Injector);
 
@@ -41,15 +44,24 @@ export class ContactWizard {
   readonly error       = signal(false);
 
   constructor() {
-    /* A preselection is handed over once: the form takes it and clears it. Held on to,
-       it followed the visitor to every later visit of the form, also from buttons
-       that preselect nothing (header, hero, "book a call" on the software page). */
-    effect(() => {
-      const preset = this.inquiry.projectType();
-      if (!preset) return;
-      this.projectType.set(preset);
-      this.inquiry.projectType.set('');
-    });
+    /* A preselection travels with the navigation that leads here: the link puts it into
+       RouterLink's [state], the router writes it into that one history entry, and the
+       form reads it from the entry it is shown on. An app-wide service held it before:
+       a click with Ctrl, Cmd, Shift or the middle button set it while the browser opened
+       a new tab, and it stayed in this tab for the next visit of the form. Read on every
+       completed navigation, also the ones that only jump to the form on this page and
+       those through Back and Forward; an entry without a preselection leaves the choice
+       alone. On the server Location has no state, so nothing is read there. */
+    this.takePreset();
+    inject(Router).events
+      .pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.takePreset());
+  }
+
+  private takePreset(): void {
+    const known = this.lang.t().wizard.types.map(type => type.key);
+    const preset = readPreset(this.location.getState(), known);
+    if (preset !== null) this.projectType.set(preset);
   }
 
   /** Localized label of the selected project type (goes into the mail as topic). */
@@ -168,7 +180,6 @@ export class ContactWizard {
         this.sent.set(true);
         this.name.set(''); this.email.set(''); this.message.set('');
         this.details.set(''); this.honeypot.set('');
-        this.inquiry.projectType.set('');
         this.focusHeading();
       } else {
         console.error('[contact-wizard] mail endpoint answered', MAIL_ENDPOINT, resp.status);

@@ -28,7 +28,7 @@
           <p class="sp-text">{{ card.body }}</p>&ngsp;
           @if (card.toForm) {
             <!-- Apps have no page of their own: the card leads to the enquiry form, apps preselected. -->
-            <a class="sx-link sw-card__link" [routerLink]="home()" fragment="contact" (click)="prefillApp()">{{ card.link }}</a>
+            <a class="sx-link sw-card__link" [routerLink]="home()" fragment="contact" [state]="appPreset">{{ card.link }}</a>
           } @else {
             <a class="sx-link sw-card__link" [routerLink]="card.path">{{ card.link }}</a>
           }

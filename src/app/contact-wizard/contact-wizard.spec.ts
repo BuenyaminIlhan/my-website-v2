@@ -1,9 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { provideRouter } from '@angular/router';
 import { ContactWizard } from './contact-wizard';
+import { presetState } from './form-preset';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
+import { ProjectTypeKey } from '../i18n/translations';
 import { SITE_CONFIG } from '../config/site.config';
 
 // A literal on purpose: built from SITE_CONFIG it would only repeat the production formula.
@@ -13,7 +16,6 @@ describe('ContactWizard', () => {
   let fixture: ComponentFixture<ContactWizard>;
   let wizard: ContactWizard;
   let lang: LangService;
-  let inquiry: InquiryService;
   let fetchMock: ReturnType<typeof vi.fn>;
 
   const create = () => {
@@ -21,6 +23,9 @@ describe('ContactWizard', () => {
     wizard = fixture.componentInstance;
     fixture.detectChanges();
   };
+
+  /** The history entry the form is shown on, as a link with this preselection writes it. */
+  const arriveWith = (type: ProjectTypeKey) => TestBed.inject(Location).replaceState('/', '', presetState(type));
 
   const sentBody = () => {
     // The component always posts a urlencoded string body.
@@ -32,11 +37,9 @@ describe('ContactWizard', () => {
     fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal('fetch', fetchMock);
 
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideLocationMocks()] });
     lang = TestBed.inject(LangService);
     lang.applyRoute('de', 'home');
-    inquiry = TestBed.inject(InquiryService);
-    inquiry.projectType.set('');
   });
 
   afterEach(() => {
@@ -76,31 +79,32 @@ describe('ContactWizard', () => {
     expect(wizard.step()).toBe(2);
   });
 
+  /* How a preselection reaches the form through links, clicks with modifier keys and
+     Back and Forward: contact-wizard.preset.spec.ts. */
   it('takes over a project type preselected on an offer card', () => {
-    inquiry.projectType.set('optimization');
+    arriveWith('optimization');
     create();
 
     expect(wizard.projectType()).toBe('optimization');
   });
 
-  it('takes a preselection only once, so the next visit without one starts empty', () => {
-    // The preselection is an app-wide signal. Held on to, it followed the visitor: an
-    // app card set it, and a later "book a call" without one still showed the app.
-    inquiry.projectType.set('mobileApp');
+  it('starts empty on the next visit through an entry without a preselection', () => {
+    // An app card preselected apps; a later "book a call" without one must not show them.
+    arriveWith('mobileApp');
     create();
     expect(wizard.projectType()).toBe('mobileApp');
-    expect(inquiry.projectType()).toBe('');
 
     fixture.destroy();
+    TestBed.inject(Location).go('/');
     create();
     expect(wizard.projectType()).toBe('');
   });
 
-  it('keeps the choice made in the form while no new preselection arrives', () => {
+  it('drops a preselection the form does not offer', () => {
+    TestBed.inject(Location).replaceState('/', '', { projectType: 'everything' });
     create();
-    wizard.selectType('website');
-    fixture.detectChanges();
-    expect(wizard.projectType()).toBe('website');
+
+    expect(wizard.projectType()).toBe('');
   });
 
   it('posts the wizard content and clears the form on success', async () => {
@@ -126,7 +130,6 @@ describe('ContactWizard', () => {
     expect(wizard.error()).toBe(false);
     expect(wizard.sending()).toBe(false);
     expect(wizard.name()).toBe('');
-    expect(inquiry.projectType()).toBe('');
   });
 
   it('sends the localized label of the chosen type as the topic', async () => {
@@ -422,7 +425,7 @@ describe('ContactWizard', () => {
   it('puts the tab stop on the type an offer card preselected', () => {
     /* Someone arriving from a service page finds that type already chosen; the
        group must be entered there, not on the first card. */
-    TestBed.inject(InquiryService).projectType.set(lang.t().wizard.types[3].key);
+    arriveWith(lang.t().wizard.types[3].key);
     create();
 
     expect(cardEls()[3].getAttribute('aria-checked')).toBe('true');

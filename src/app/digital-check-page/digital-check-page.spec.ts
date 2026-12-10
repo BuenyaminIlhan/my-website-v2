@@ -10,7 +10,8 @@ import {
   DigitalCheckText,
 } from './digital-check-page';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
+import { presetState } from '../contact-wizard/form-preset';
+import { ContactWizard } from '../contact-wizard/contact-wizard';
 import { SITE_CONFIG } from '../config/site.config';
 import { Reveal } from '../motion/reveal/reveal';
 import { routes } from '../app.routes';
@@ -25,6 +26,7 @@ import { firstStepsEn } from '../i18n/sections/first-steps.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
+import { clickWithModifier, linkStates } from '../../testing/link-state';
 import { compiledCss } from '../../testing/compiled-css';
 
 /** Text of an element with runs of white space folded, as a reader would hear it. */
@@ -103,15 +105,17 @@ describe('DigitalCheckPage', () => {
         expect(said(link)).toBe(t.actions.primary);
         expect(link.getAttribute('href')).toBe(`${home}#contact`);
       }
-      const inquiry = TestBed.inject(InquiryService);
-      inquiry.projectType.set('');
-      // With a modifier key the router leaves the click to the browser (new tab), so the
-      // test has no navigation to an unrouted address; the page's own handler still runs.
-      // The browser's own default (following the link) is stopped as well: jsdom cannot.
-      primaries[0].addEventListener('click', event => event.preventDefault());
-      primaries[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
-      expect(inquiry.projectType()).toBe(DIGITAL_CHECK_PROJECT_TYPE);
+      // The preselection travels with the navigation; how the form reads it:
+      // contact-wizard.preset.spec.ts.
+      expect(linkStates(fixture, 'a.sx-btn--solid')).toEqual([presetState(DIGITAL_CHECK_PROJECT_TYPE), presetState(DIGITAL_CHECK_PROJECT_TYPE)]);
       expect(DIGITAL_CHECK_PROJECT_TYPE).toBe('digitalCheck');
+    });
+
+    it('leaves nothing behind in this tab after a click on the main action with a modifier key', () => {
+      clickWithModifier(el.querySelectorAll<HTMLAnchorElement>('a.sx-btn--solid')[0]);
+      const form = TestBed.createComponent(ContactWizard);
+      form.detectChanges();
+      expect(form.componentInstance.projectType()).toBe('');
     });
 
     it('preselects a kind of project the enquiry form offers, under the name the page uses', () => {

@@ -5,7 +5,8 @@ import { By } from '@angular/platform-browser';
 import { Meta, Title } from '@angular/platform-browser';
 import { SOLUTION_DEMOS, SOLUTION_PROJECT_TYPE, SolutionPage } from './solution-page';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
+import { presetState } from '../contact-wizard/form-preset';
+import { ContactWizard } from '../contact-wizard/contact-wizard';
 import { SITE_CONFIG } from '../config/site.config';
 import { Reveal } from '../motion/reveal/reveal';
 import { PageKey, absoluteUrl } from '../i18n/route-map';
@@ -14,6 +15,7 @@ import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
 import { solutionEnquiryEn } from '../i18n/sections/solution-enquiry.en';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
+import { clickWithModifier, linkStates } from '../../testing/link-state';
 import { SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS, allTexts, said } from '../../testing/solution-pages';
 
 const KEY: PageKey = 'anfrage-assistent';
@@ -81,15 +83,17 @@ describe('SolutionPage', () => {
         expect(said(link)).toBe(t.actions.primary);
         expect(link.getAttribute('href')).toBe(`${home}#contact`);
       }
-      const inquiry = TestBed.inject(InquiryService);
-      inquiry.projectType.set('');
-      // With a modifier key the router leaves the click to the browser (new tab), so the
-      // test has no navigation to an unrouted address; the page's own handler still runs.
-      // The browser's own default (following the link) is stopped as well: jsdom cannot.
-      primaries[1].addEventListener('click', event => event.preventDefault());
-      primaries[1].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
-      expect(inquiry.projectType()).toBe(SOLUTION_PROJECT_TYPE);
+      // The preselection travels with the navigation; how the form reads it:
+      // contact-wizard.preset.spec.ts.
+      expect(linkStates(fixture, 'a.sx-btn--solid')).toEqual([presetState(SOLUTION_PROJECT_TYPE), presetState(SOLUTION_PROJECT_TYPE)]);
       expect(SOLUTION_PROJECT_TYPE).toBe('assistant');
+    });
+
+    it('leaves nothing behind in this tab after a click on the main action with a modifier key', () => {
+      clickWithModifier(el.querySelectorAll<HTMLAnchorElement>('a.sx-btn--solid')[1]);
+      const form = TestBed.createComponent(ContactWizard);
+      form.detectChanges();
+      expect(form.componentInstance.projectType()).toBe('');
     });
 
     it('offers WhatsApp as the quiet second action, in a new tab with the encoded message', () => {

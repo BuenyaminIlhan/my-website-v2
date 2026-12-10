@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { Meta, Title } from '@angular/platform-browser';
 import { APP_PROJECT_TYPE, SOFTWARE_CARD_TARGETS, SoftwarePage, SoftwarePageText } from './software-page';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
+import { presetState } from '../contact-wizard/form-preset';
 import { ContactWizard } from '../contact-wizard/contact-wizard';
 import { SITE_CONFIG } from '../config/site.config';
 import { Reveal } from '../motion/reveal/reveal';
@@ -25,6 +25,7 @@ import { softwarePageEn } from '../i18n/sections/software-page.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
+import { clickWithModifier, linkStates } from '../../testing/link-state';
 import { compiledCss, splitMedia } from '../../testing/compiled-css';
 
 /** Text of an element with runs of white space folded, as a reader would hear it. */
@@ -119,35 +120,27 @@ describe('SoftwarePage', () => {
       const index = t.cards.items.findIndex(c => c.id === 'mobile');
       const link = el.querySelectorAll<HTMLAnchorElement>('#bausteine .sw-card')[index].querySelector('a') as HTMLAnchorElement;
       expect(link.getAttribute('href')).toBe(`${home}#contact`);
-      const inquiry = TestBed.inject(InquiryService);
-      inquiry.projectType.set('');
-      // With a modifier key the router leaves the click to the browser, so the test has no
-      // navigation to an unrouted address; the page's own handler still runs.
-      link.addEventListener('click', event => event.preventDefault());
-      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
-      expect(inquiry.projectType()).toBe(APP_PROJECT_TYPE);
+      // The preselection travels with the navigation; how the form reads it:
+      // contact-wizard.preset.spec.ts.
+      expect(linkStates(fixture, '#bausteine .sw-card a')[index]).toEqual(presetState(APP_PROJECT_TYPE));
       expect(APP_PROJECT_TYPE).toBe('mobileApp');
     });
 
-    it('sends "book a call" to the form without the app a card click preselected earlier', () => {
-      // Order of a real visit: app card, the form, back, "book a call", the form again.
-      const ctrlClick = (link: HTMLAnchorElement) => {
-        link.addEventListener('click', event => event.preventDefault());
-        link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
-      };
-      const formFor = () => {
-        const form = TestBed.createComponent(ContactWizard);
-        form.detectChanges();
-        return form;
-      };
+    it('preselects nothing anywhere else, "book a call" included', () => {
       const index = t.cards.items.findIndex(c => c.id === 'mobile');
-      ctrlClick(el.querySelectorAll('#bausteine .sw-card')[index].querySelector('a') as HTMLAnchorElement);
-      const first = formFor();
-      expect(first.componentInstance.projectType()).toBe(APP_PROJECT_TYPE);
-      first.destroy();
+      const others = linkStates(fixture, 'a[href]').filter(state => state !== undefined);
+      expect(others).toEqual([presetState(APP_PROJECT_TYPE)]);
+      expect(linkStates(fixture, '#bausteine .sw-card a').filter((_, i) => i !== index).every(s => s === undefined)).toBe(true);
+    });
 
-      ctrlClick(el.querySelector<HTMLAnchorElement>('a.sx-btn--solid') as HTMLAnchorElement);
-      expect(formFor().componentInstance.projectType()).toBe('');
+    it('leaves nothing behind in this tab after a click on the app card with a modifier key', () => {
+      // Ctrl-click: the browser opens the form in a new tab. Held in an app-wide service,
+      // the preselection stayed here and showed up at the next visit of the form.
+      const index = t.cards.items.findIndex(c => c.id === 'mobile');
+      clickWithModifier(el.querySelectorAll('#bausteine .sw-card')[index].querySelector('a') as HTMLAnchorElement);
+      const form = TestBed.createComponent(ContactWizard);
+      form.detectChanges();
+      expect(form.componentInstance.projectType()).toBe('');
     });
 
     it('lets both main actions lead to the enquiry form on the home page', () => {

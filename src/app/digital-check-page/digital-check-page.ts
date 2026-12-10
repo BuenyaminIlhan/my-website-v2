@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
-import { InquiryService } from '../services/inquiry.service';
+import { presetState } from '../contact-wizard/form-preset';
 import { SITE_CONFIG } from '../config/site.config';
 import { Lang, ProjectTypeKey } from '../i18n/translations';
 import { DIGITAL_CHECK_KEY, urlPathsFor } from '../i18n/route-map';
@@ -71,13 +71,15 @@ export const DIGITAL_CHECK_PATH_STEP = 1;
 export class DigitalCheckPage {
   private readonly lang = inject(LangService);
   private readonly seo = inject(SeoService);
-  private readonly inquiry = inject(InquiryService);
 
   readonly text = sectionText({ de: digitalCheckDe, en: digitalCheckEn });
   readonly currentStep = DIGITAL_CHECK_PATH_STEP;
 
   /** The home page in the current language; the enquiry form sits there under #contact. */
   readonly home = computed(() => newHomePath(this.lang.current()));
+
+  /** Navigation state of the main action: the enquiry form starts with the digital check chosen. */
+  readonly contactPreset = presetState(DIGITAL_CHECK_PROJECT_TYPE);
 
   /** WhatsApp link with the prefilled message; null while no number is configured. */
   readonly whatsappHref = computed(() =>
@@ -87,11 +89,6 @@ export class DigitalCheckPage {
   constructor() {
     effect(() => this.writeHead(this.text(), this.lang.current()));
     inject(DestroyRef).onDestroy(() => this.seo.clearJsonLd());
-  }
-
-  /** Preselects the digital check in the enquiry form the main action leads to. */
-  prefillContact(): void {
-    this.inquiry.projectType.set(DIGITAL_CHECK_PROJECT_TYPE);
   }
 
   private writeHead(text: DigitalCheckText, lang: Lang): void {
