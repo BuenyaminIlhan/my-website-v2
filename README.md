@@ -202,8 +202,8 @@ Ein Lauf über alle 20 Adressen dauert in Firefox etwa anderthalb Minuten. Dass 
 Prüfung anschlägt, wurde am 2026-12-10 mit einer Kopie des gebauten CSS gezeigt: eine
 geänderte Polsterung an `.btn-primary`, ein Buchstabenabstand nur bei `.btn-ghost:hover`
 und eine Deckkraft nur bei `.sx-btn--line:hover::before` kamen alle drei im `diff` an,
-und sonst nichts. Die reinen Regeln (Namen der Messungen, Vergleich, Zusammenfassung,
-Prüfung des Markups) stehen in `scripts/lib/button-rules.mjs` und sind über
+und sonst nichts. Die reinen Regeln (Namen der Messungen, Vergleich, Zusammenfassung)
+stehen in `scripts/lib/button-rules.mjs` und sind über
 `scripts/button-rules.test.mjs` Teil von `npm run test:head`.
 
 Two things it covers that reading the diff does not:
@@ -214,24 +214,16 @@ Two things it covers that reading the diff does not:
   resting state alone calls that "identical". The button is `.btn-quiet` now — renaming it
   is what removed the trap, and `contact-wizard.spec.ts` pins the name so it cannot drift
   back.
-- **The wizard's success screen.** It appears only after a successful submit, so it is on no
-  prerendered route — and it is exactly where dead CSS was removed. The guard injects a
-  stand-in into the real component subtree carrying its real `_ngcontent` attribute (which
-  is what decides whether component rules apply at all), and **fails** if that injection
-  never succeeds rather than skipping it quietly.
-
-The stand-ins cover the wizard's `.btn-submit`, `.btn-next`, `.btn-back`, `.error-msg`
-(with its mailto link) and the whole success screen — all of which sit behind a wizard step
-or a successful send and appear on no prerendered route. They hang in a rebuilt
-`.wizard` > `.wizard-nav` chain, because parentage decides `display` through blockification.
+- **No stand-ins any more.** The guard once injected stand-ins for the enquiry form's old
+  success and error screens (`.btn-submit`, `.btn-next`, `.btn-back`, `.error-msg`,
+  `.success-msg`), which appear on no prerendered route. Those global classes are gone:
+  the form draws both screens with its own `wz-*` names and the `sx-*` building blocks, and
+  `src/styles/old-buttons.spec.ts` keeps the retired names out of `styles.scss`.
 
 **Three limits worth knowing.**
 
-1. The stand-ins carry the *wizard's* encapsulation attribute, so `website-check`'s side of
-   the shared rules is not covered, and neither is the wizard's own `.privacy-note` (it sits
-   behind step 3 — the `.privacy-note` the sweep measures is the site check's). Both were
-   checked by hand; `.privacy-note` has no component-local remainder at all, so the two
-   resolve identically.
+1. States behind a wizard step or a successful send are on no prerendered route and are
+   not swept.
 2. Only the properties in the script's `PROPS` list are compared. A value that moves between
    rules but is not in that list would make the guard report "no differences" about exactly
    what was lost — extend the list when you move something new.
@@ -247,9 +239,9 @@ on `--bg`, 2.83:1 on `--surface`, under the one message that tells a visitor the
 did *not* go out. It is now the `--danger` token: `#ff4444` in `:root`, `#b3261e` in
 `body.light` (5.43:1 on `--surface`, 5.89:1 on `--bg`).
 
-The guard fails if the token disappears, if the shared `.error-msg` rule stops painting
-from it, or if either form component writes a literal colour for `.error-msg` again. All
-three were verified by deliberately breaking them.
+The guard fails if the token disappears or if any stylesheet writes a literal colour for
+`.error-msg` again. The shared global `.error-msg` rule is gone (no template used it any
+more), so the scanner proves itself on a built-in probe instead of on that rule.
 
 Since 2026-10-14 it also measures the **footer tagline** next to the logo (`.brand-person`,
 `--dim` on `--bg`, both themes) and fails if an `opacity` lands on `.footer-logo` or the line again — `opacity: 0.7`

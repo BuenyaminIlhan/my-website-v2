@@ -2,7 +2,6 @@
 // changes. Sass requires @use before any rule, hence at the very top.
 @use 'styles/next-tokens';
 @use 'styles/next-base';
-@use 'styles/next-messages' as msg;
 
 /* ── Colour variables (the site is dark only) ── */
 :root {
@@ -187,15 +186,14 @@ app-root {
   padding-inline: var(--page-gutter);
 }
 
-/* These three set their own max-width: 860px and therefore must NOT use
+/* These two set their own max-width: 860px and therefore must NOT use
    --page-gutter. Percentage padding resolves against the viewport, not against
    that cap, so the token would exceed 860px past ~2300px and collapse the text
    column to zero width — a privacy policy one word per line. They keep the
    plain gutter and centre themselves, which is also what the cap is for. Must
    stay AFTER .section-padding: same specificity, so source order decides. */
 .legal-page,
-.blog-page,
-.service-page {
+.blog-page {
   padding-inline: clamp(1rem, 8vw, 9rem);
   margin-inline: auto;
 }
@@ -286,10 +284,8 @@ app-root {
   }
 }
 
-/* Old button names in the new look. The older pages (service pages, guides,
-   not-found) still carry `.btn-primary`, `.btn-compact` and `.btn-ghost`; the
-   form names `.btn-submit` and `.btn-next` are kept for the same reason. They
-   are no second copy of the relaunch's buttons: `@extend` adds them to the
+/* Old button names in the new look. The older pages (guides, not-found) still
+   carry `.btn-primary`, `.btn-compact` and `.btn-ghost`. They are no second copy of the relaunch's buttons: `@extend` adds them to the
    rules of `.sx-btn` and its variants in styles/_next-base.scss, so every
    value, the hover layer on `::before` included, exists once and these names
    follow every change made there. (`@extend` works here because next-base is
@@ -306,9 +302,9 @@ app-root {
    included. The wizard's small button once picked up a hover lift that way
    while it was also called `.btn-ghost`. So: before adding a property to the
    building blocks, check every element that carries one of these names, not
-   just the ones listed below. Today that is not-found (wider side padding),
-   and the service pages and guides (a gap above the button). The enquiry form
-   and the check console use the `.sx-*` names themselves and none of these.
+   just the ones listed below. Today that is not-found (wider side padding)
+   and the guides (a gap above the button). The enquiry form and the check
+   console use the `.sx-*` names themselves and none of these.
 
    `.btn-compact` is applied as a second class word next to `.btn-primary` and
    becomes the small variant. `.sx-btn--sm` follows the colour variants in
@@ -330,55 +326,9 @@ app-root {
    they look exactly like `.sx-btn`, because the height still comes from
    `min-height` and the label is centred by the flex box either way. */
 .btn-primary,
-.btn-ghost,
-.btn-submit,
-.btn-next {
+.btn-ghost {
   padding-block: 8px;
   line-height: 1.2;
   text-align: center;
   white-space: normal;
-}
-
-/* `.btn-next` has no consumer today and sits here only because it shares every
-   value with `.btn-submit`. Both names, like `.error-msg` and `.success-msg`
-   below, are generic enough to catch a future component by accident: a new
-   form that wants a different look needs its own name, not an override.
-   Disabled they dim like the enquiry form's buttons (.wizard-nav there). */
-.btn-submit,
-.btn-next {
-  @extend .sx-btn, .sx-btn--solid;
-
-  &:disabled { opacity: .6; cursor: not-allowed; }
-}
-
-/* The messages look like the enquiry form's own (styles/_next-messages.scss
-   holds the values for both). One deliberate difference: the error text stays
-   on `--danger`, which scripts/contrast-check.mjs measures and requires. */
-.error-msg { @include msg.error(var(--danger)); }
-
-.success-msg {
-  @include msg.done;
-
-  .success-icon { @include msg.done-icon; }
-  h3 { @include msg.done-title; }
-  p { @include msg.done-text; }
-}
-
-/* The data-protection line under both forms. This one was byte-for-byte
-   identical in contact-wizard.scss and site-check.scss — not a variant, a
-   copy — so nothing stays behind in either component. */
-.privacy-note {
-  margin: 0 0 1rem;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--muted);
-
-  a {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  a:hover,
-  a:focus-visible { color: var(--text); }
 }

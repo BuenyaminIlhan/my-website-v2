@@ -188,8 +188,7 @@ form { display: flex; flex-direction: column; gap: 24px; }
 }
 
 /* Messages. Their own names, so no global rule reaches them; the values live
-   in styles/_next-messages.scss, which also gives the old global .error-msg and
-   .success-msg this look. */
+   in styles/_next-messages.scss. */
 .wz-note {
   margin: 0;
   font-size: 15px;

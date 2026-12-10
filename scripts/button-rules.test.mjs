@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  META_KEY, PROPS, PSEUDO_PROPS, compareSweeps, formatComparison, markupProblem,
+  META_KEY, PROPS, PSEUDO_PROPS, compareSweeps, formatComparison,
   neverReported, normaliseClass, pickProps, rowKey, summarise,
 } from './lib/button-rules.mjs';
 import { readStyles } from './lib/button-page.mjs';
@@ -20,8 +20,8 @@ function fullSweep(browser = 'Firefox 159.0 (geckodriver)') {
 
 test('a measurement is named by route, state, position, tag and id or classes', () => {
   assert.equal(rowKey(at), '/blog/x|rest|3|A|btn-primary');
-  assert.equal(rowKey({ ...at, hover: true, id: 'synthetic-btn-next' }, '::before'),
-    '/blog/x|hover|3|A|synthetic-btn-next::before');
+  assert.equal(rowKey({ ...at, hover: true, id: 'cta' }, '::before'),
+    '/blog/x|hover|3|A|cta::before');
   assert.equal(normaliseClass('btn-primary btn-compact'), 'btn-primary');
 });
 
@@ -98,14 +98,6 @@ test('the summary groups changes by element and state across routes', () => {
     { who: 'A btn-primary (rest)', routes: ['/blog/a', '/blog/b'], props: ['border-top-left-radius', 'font-family'] },
     { who: 'A btn-primary::before (hover)', routes: ['/blog/b'], props: ['opacity'] },
   ]);
-});
-
-test('the markup check wants a defined ghost or quiet button in the markup', () => {
-  assert.equal(markupProblem('"btn-ghost" .btn-ghost{}'), null);
-  assert.equal(markupProblem('"btn-ghost x" .btn-ghost>span{}'), null);
-  assert.match(markupProblem('"btn-quiet" .btn-ghost{}'), /uses "btn-quiet" but no rule defines it/);
-  assert.match(markupProblem('.btn-ghost{} .btn-quiet{}'), /neither/);
-  assert.match(markupProblem('"btn-ghost" .btn-ghost-x{}'), /uses "btn-ghost"/);
 });
 
 test('the page reader returns element and ::before, without empty values', () => {

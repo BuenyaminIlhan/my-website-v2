@@ -46,20 +46,10 @@ export const PSEUDO_PROPS = [
   'transition-property', 'transition-duration', 'transform',
 ];
 
-/* `.error-msg` and `.success-msg` are in here even though neither is a button:
-   they share the consolidation this guard was built for. `.btn-quiet` is the
-   wizard's former small ghost, named apart from `.btn-ghost` so the global base
-   could not reach it. `.sx-btn` and `.sx-link` are the new building blocks: the
-   enquiry form, the check console, header and home page use them, and a change
-   to the old classes must leave every one of them where it was. */
-export const SELECTOR = '.btn-primary, .btn-ghost, .btn-quiet, .btn-compact, '
-  + '.btn-submit, .btn-next, .btn-whatsapp, '
-  /* The children matter as much as the boxes: .success-icon, the heading and
-     the paragraph all moved into the shared rule once. */
-  + '.error-msg, .error-msg a, .success-msg, '
-  + '.success-msg .success-icon, .success-msg h3, .success-msg p, '
-  + '.privacy-note, .privacy-note a, .btn-back, '
-  + '.sx-btn, .sx-link';
+/* The old global names the older pages still carry, and the new building
+   blocks: the enquiry form, the check console, header and home page use those,
+   and a change to the old classes must leave every one of them where it was. */
+export const SELECTOR = '.btn-primary, .btn-ghost, .btn-compact, .sx-btn, .sx-link';
 
 /* Results carry the browser under this key; it is not a measurement. */
 export const META_KEY = '#meta';
@@ -98,32 +88,6 @@ export function neverReported(result) {
     ...PROPS.filter(p => !seen.element.has(p)),
     ...PSEUDO_PROPS.filter(p => !seen.pseudo.has(p)).map(p => `::before ${p}`),
   ];
-}
-
-/* The stand-in in the sweep picks its class by asking the stylesheet what it
-   defines. If a template uses a class NO rule defines, the stand-in quietly
-   falls back to the other name on both sides of a comparison, and the diff
-   reports "no change" for a button that lost its entire appearance. So: a
-   class the markup uses must be a class the CSS defines, and at least one of
-   the two names must still be in the markup. */
-export function markupProblem(buildText) {
-  let mentions = 0;
-  for (const cls of ['btn-quiet', 'btn-ghost']) {
-    /* Either the whole class attribute or the first of several. Angular emits
-       every static class as its own string, so this sees them individually. */
-    const usedInMarkup = new RegExp('"' + cls + '[ "]').test(buildText);
-    /* A narrower boundary rejected rules that exist only as `.btn-quiet>span`,
-       `.btn-quiet.foo` or inside `:is(…)`. */
-    const definedInCss = new RegExp('[.]' + cls + '(?![\\w-])').test(buildText);
-    if (usedInMarkup) mentions++;
-    if (usedInMarkup && !definedInCss) {
-      return `the markup uses "${cls}" but no rule defines it — the stand-in would measure the wrong button.`;
-    }
-  }
-  if (!mentions) {
-    return 'neither "btn-quiet" nor "btn-ghost" appears in the markup — the stand-in models a button that no longer exists.';
-  }
-  return null;
 }
 
 const engine = meta => (meta?.browser ?? '').split(' ')[0];

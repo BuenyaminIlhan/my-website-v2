@@ -24,21 +24,15 @@
  *
  * Why it exists: the buttons were consolidated into one global base in
  * styles.scss, and reading the diff was NOT enough to see what that changed.
- * Two things hid from plain inspection and both are covered here:
- *
- *   1. `:hover`. A component rule only wins the properties it DECLARES. The
- *      wizard's small button declared no hover `transform`, so while it was
- *      also called `.btn-ghost` the global base handed it a 2px jump its own
- *      `transition` does not even list. A sweep of resting state alone reports
- *      "identical" and is wrong. Hover is really applied, not inferred from the
- *      stylesheets, and `::before` is read too: the new building blocks paint
- *      their hover there.
- *   2. States no prerendered route shows. The wizard's old success screen only
- *      existed after a successful submit. Stand-ins (lib/button-page.mjs) are
- *      injected into the real component subtree carrying its real `_ngcontent`
- *      attribute, which is what decides whether component rules apply at all.
- *      If that injection never succeeds on any route, the run FAILS rather than
- *      quietly skipping it.
+ * What hid from plain inspection is `:hover`. A component rule only wins the
+ * properties it DECLARES. The wizard's small button declared no hover
+ * `transform`, so while it was also called `.btn-ghost` the global base handed
+ * it a 2px jump its own `transition` does not even list. A sweep of resting
+ * state alone reports "identical" and is wrong. Hover is really applied, not
+ * inferred from the stylesheets, and `::before` is read too: the new building
+ * blocks paint their hover there. (Stand-ins for the enquiry form's old success
+ * and error screens were injected here once; they went with the global classes
+ * they measured.)
  *
  * Every measurement waits: the buttons carry transitions, so measuring straight
  * after a page load or a hover reads the running animation. That produced a
@@ -47,19 +41,18 @@
  * tested by button-rules.test.mjs.
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { INJECT } from './lib/button-page.mjs';
 import {
-  META_KEY, SELECTOR, compareSweeps, formatComparison, markupProblem, neverReported, rowKey,
+  META_KEY, SELECTOR, compareSweeps, formatComparison, neverReported, rowKey,
 } from './lib/button-rules.mjs';
 import { startSweeper } from './lib/button-sweepers.mjs';
 import { serveStatic } from './lib/static-server.mjs';
 
 /* Long enough for every transition on a button to have finished after the
-   stand-ins went in. */
-const AFTER_INJECT_MS = 1400;
+   page came up. */
+const AFTER_LOAD_MS = 1400;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function usage() {
@@ -69,22 +62,11 @@ function usage() {
   process.exit(2);
 }
 
-/** Every script, page and stylesheet of the build as one text. */
-function buildText(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return [buildText(full)];
-    return /[.](?:js|html|css)$/.test(entry.name) ? [readFileSync(full, 'utf8')] : [];
-  }).join('\n');
-}
-
-/* One route: load, inject the stand-ins, read every element at rest, then
-   hovered one by one. Returns whether the stand-ins went in and which hovers
-   the pointer could not reach. */
+/* One route: load, read every element at rest, then hovered one by one.
+   Returns which hovers the pointer could not reach. */
 async function sweepRoute(sweeper, url, route, result) {
   await sweeper.open(url);
-  const injected = (await sweeper.evaluate(INJECT)) === 'ok';
-  await sleep(AFTER_INJECT_MS);
+  await sleep(AFTER_LOAD_MS);
 
   const elements = await sweeper.elements(SELECTOR);
   const missed = [];
@@ -99,21 +81,17 @@ async function sweepRoute(sweeper, url, route, result) {
       if (hover) await sweeper.release(el.handle);
     }
   }
-  return { injected, missed };
+  return { missed };
 }
 
 /* Refuses to write a result that measured air: a listed property no node
-   reported, or stand-ins that never went in. */
-function holes(result, injected) {
+   reported. */
+function holes(result) {
   const problems = [];
   const never = neverReported(result);
   if (never.length) {
     problems.push('these properties were never returned for any node: ' + never.join(', '),
       'A listed property the browser does not report is a silent hole — fix the name or drop it.');
-  }
-  if (!injected) {
-    problems.push('the stand-ins were never injected on any route.',
-      'The wizard markup changed, and the states only they show are unmeasured.');
   }
   return problems;
 }
@@ -124,12 +102,6 @@ async function sweep(dist, out) {
     console.error(`No prerendered-routes.json next to ${dist} — is this a production build?`);
     return 2;
   }
-  const problem = markupProblem(buildText(dist));
-  if (problem) {
-    console.error('FAIL: ' + problem);
-    return 1;
-  }
-
   let server;
   let sweeper;
   try {
@@ -144,11 +116,9 @@ async function sweep(dist, out) {
   const routes = Object.keys(JSON.parse(await readFile(routesFile, 'utf8')).routes);
   const result = { [META_KEY]: { browser: sweeper.name } };
   const missed = [];
-  let injected = 0;
   try {
     for (const route of routes) {
       const done = await sweepRoute(sweeper, `${server.url}${route}`, route, result);
-      if (done.injected) injected++;
       missed.push(...done.missed);
     }
   } finally {
@@ -156,7 +126,7 @@ async function sweep(dist, out) {
     await server.close();
   }
 
-  const problems = holes(result, injected);
+  const problems = holes(result);
   if (problems.length) {
     for (const line of problems) console.error('FAIL: ' + line);
     return 1;
@@ -164,7 +134,6 @@ async function sweep(dist, out) {
 
   await writeFile(out, JSON.stringify(result, null, 1));
   console.log(`${sweeper.name}: swept ${routes.length} routes, ${Object.keys(result).length - 1} measurements`);
-  console.log(`Stand-ins injected on ${injected} route(s)`);
   if (missed.length) {
     console.log(`The pointer could not reach ${missed.length} element(s); their hover rows say hover-reached: no:`);
     for (const key of missed.slice(0, 10)) console.log('  ' + key);

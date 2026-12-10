@@ -2,15 +2,14 @@
 // form. Mixins only, and silent comments only, so loading this file adds no CSS
 // to a component's output (same rule as _breakpoints.scss).
 //
-// Two users, one set of values: contact-wizard.scss draws .wz-error and
-// .wz-done with them, and styles.scss gives the old global names .error-msg
-// and .success-msg the same look. From src/app/<component>/<component>.scss:
+// contact-wizard.scss draws .wz-error and .wz-done with them (the old global
+// .error-msg and .success-msg that shared them are gone). From
+// src/app/<component>/<component>.scss:
 //
 //   @use '../../styles/next-messages' as msg;
 //   .wz-error { @include msg.error; }
 //
-// error($text)   box with amber frame; $text is the text colour (the global
-//                .error-msg passes var(--danger), see scripts/contrast-check.mjs)
+// error($text)   box with amber frame; $text is the text colour
 // done           column of icon, title and text
 // done-icon      amber ring with the tick
 // done-title     heading in the display face

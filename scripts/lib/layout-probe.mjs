@@ -148,8 +148,9 @@ export function measureSweep(h) {
 }
 
 /**
- * Content measure. `.section-padding` (service, legal, blog pages) and `.sx-wrap`
- * (the new home page, header and footer) are the content columns.
+ * Content measure. `.section-padding` (legal and blog pages, not-found) and
+ * `.sx-section` / `.sx-wrap` (the home page, the sub-pages, header and footer)
+ * are the content columns.
  */
 export function measureColumns(h) {
   const edge = h.edge();

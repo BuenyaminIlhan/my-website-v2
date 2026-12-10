@@ -1,8 +1,11 @@
 /* Shared classes of the relaunch (docs/entwurf/startseite-entwurf-2.html).
    They read only the --sx-* tokens from _next-tokens.scss.
 
-   Every class starts with sx- so the current site, which styles .btn-primary,
-   .btn-ghost and friends, cannot pick up anything from here by accident.
+   Every class starts with sx-, but that does not keep the old global names
+   apart from these rules: styles.scss adds .btn-primary, .btn-ghost and
+   .btn-compact to the button rules here with @extend, so a change to .sx-btn
+   and its variants also reaches every page that still carries an old name
+   (guides, not-found). Check those too (npm run test:buttons).
 
    Buttons (pill, 52px high; works on <a> and <button>):
      .sx-btn                  base shape; always combine with one variant

@@ -52,7 +52,8 @@ const DEVICES = { project: '.rf-project', box: '.rf-devices', device: '.rf-devic
 
 /* Both locales: labels differ in width between German and English, so a
    breakpoint validated only in German proves nothing. One route per
-   narrow-container class (.legal-page, .service-page, .blog-page): measuring
+   narrow-container class (.legal-page, .blog-page; the service pages carry the
+   sx-* building blocks now, so their route stands for those): measuring
    only the home page is how a privacy policy collapsed to one word per line at
    2300px while the guard reported 39 green combinations. Siblings of each class
    share the same CSS. The long service page has a price table and folding

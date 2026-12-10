@@ -82,11 +82,12 @@ const declaration = (rules, selector, property) => {
 };
 
 /* ── The error text ────────────────────────────────────────────────
-   Both form components once hard-coded #ff4444. It is a token now, under the
-   one message that tells a visitor their enquiry did NOT go out, and this check
-   is what keeps it one: it fails if the
-   token disappears, if the shared rule stops using it, or if either component
-   writes a literal colour for .error-msg again. */
+   Both form components once hard-coded #ff4444. It is a token now, and this
+   check is what keeps it one: it fails if the token disappears or if any
+   stylesheet writes a literal colour for .error-msg again. The shared global
+   .error-msg rule in styles.scss is gone (no template used it any more; the
+   enquiry form draws its own .wz-error), so the scanner proves itself on a
+   probe below instead of on that rule. */
 /* rulesOf() returns only INNERMOST blocks. The wizard's .error-msg has a nested
    `a { }`, so its own declarations never appeared there and a literal colour
    slipped straight past an earlier version of this check — reproduced, exit 0,
@@ -116,21 +117,22 @@ const targetsErrorMsg = (selector) => {
   return new RegExp('[.]error-msg(?![-\\w])').test(last);
 };
 
-const errorRuleColours = (rel) => {
-  return rulesOf(compile(rel))
+const errorColoursIn = (css) =>
+  rulesOf(css)
     .filter((rule) => rule.selectors.some(targetsErrorMsg))
     .flatMap((rule) => [...rule.declarations.matchAll(new RegExp('(^|[\\s;{])color[ ]*:[ ]*([^;}]+)', 'g'))])
     .map((m) => m[2].trim());
-};
 
-/* The tripwire: this scanner must be able to find the shared rule. If it cannot,
-   every component check below would pass by finding nothing — which is exactly
-   how a guard reports success while measuring air. */
-const sharedColours = errorRuleColours('src/styles.scss');
-if (!sharedColours.length) {
-  fail.push('the .error-msg scanner found no colour in styles.scss — the shared rule moved, so every check below is meaningless');
-} else if (!sharedColours.every((c) => c === 'var(--danger)')) {
-  fail.push('.error-msg in styles.scss paints with ' + sharedColours.join(', ') + ', expected var(--danger)');
+const errorRuleColours = (rel) => errorColoursIn(compile(rel));
+
+/* The tripwire: this scanner must find a colour where one is written. If it
+   cannot, every stylesheet check below would pass by finding nothing, which is
+   exactly how a guard reports success while measuring air. The probe has the
+   shapes earlier versions missed: a compound selector, nesting, a nested child. */
+const PROBE = '.card { p.error-msg { color: red; a { color: blue; } } }';
+const probeColours = errorColoursIn(sass.compileString(PROBE, { style: 'expanded' }).css);
+if (probeColours.join() !== 'red') {
+  fail.push('the .error-msg scanner read ' + JSON.stringify(probeColours) + ' from its probe, expected ["red"]: every check below is meaningless');
 }
 
 /** A custom property declared in the :root block of styles.scss. */
@@ -186,10 +188,9 @@ if (sheets.length < 2) {
   fail.push('the stylesheet scan found ' + sheets.length + ' file(s) under src/ — it is looking in the wrong place');
 }
 for (const rel of sheets) {
-  if (rel === 'src/styles.scss') continue;
   for (const colour of errorRuleColours(rel)) {
     if (colour !== 'var(--danger)') {
-      fail.push(rel + ' paints .error-msg with ' + colour + ' — use var(--danger) or leave it to styles.scss');
+      fail.push(rel + ' paints .error-msg with ' + colour + ' — use var(--danger)');
     }
   }
 }
