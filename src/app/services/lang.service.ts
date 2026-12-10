@@ -3,9 +3,10 @@ import { DOCUMENT } from '@angular/common';
 import { Lang, LangTranslations, SUPPORTED_LOCALES } from '../i18n/translations';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
-import { PageKey, urlPathFor, homePathFor, blogArticleUrlPath, pagePathFor } from '../i18n/route-map';
+import { PageKey, blogArticlePagePath, pagePathFor, requiredPagePath } from '../i18n/route-map';
+import { newHomePath } from '../i18n/new-home';
 
-export type { Lang, LangTranslations, OfferItem, ServicePageContent, TestimonialItem } from '../i18n/translations';
+export type { Lang, LangTranslations, OfferItem, ServicePageContent } from '../i18n/translations';
 
 const translations: Record<Lang, LangTranslations> = { de, en };
 
@@ -54,11 +55,9 @@ export class LangService {
     link?.setAttribute('href', lang === 'de' ? 'manifest.json' : `manifest.${lang}.json`);
   }
 
-  /** Prefixes an absolute in-app link ('/blog', '/') with the current locale ('' for de). */
-  link(path: string): string {
-    const lang = this.current();
-    if (lang === 'de') return path;
-    return path === '/' ? `/${lang}` : `/${lang}${path}`;
+  /** In-app path of the home page in the current locale: the one way templates link to it. */
+  homePath(): string {
+    return newHomePath(this.current());
   }
 
   /** In-app path of a page in the current locale, null where it does not exist (see pagePathFor). */
@@ -69,9 +68,9 @@ export class LangService {
   /** In-app path of the current page in a locale, or that locale's home where the page does not exist. */
   pathIn(target: Lang): string {
     const ctx = this.routeCtx();
-    let path: string | undefined;
-    if (ctx?.articleId) path = blogArticleUrlPath(ctx.articleId, target);
-    else if (ctx) path = urlPathFor(ctx.pageKey, target);
-    return '/' + (path ?? homePathFor(target));
+    let path: string | null = null;
+    if (ctx?.articleId) path = blogArticlePagePath(ctx.articleId, target);
+    else if (ctx) path = pagePathFor(ctx.pageKey, target);
+    return path ?? requiredPagePath('home', target);
   }
 }

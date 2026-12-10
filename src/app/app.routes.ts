@@ -3,7 +3,7 @@ import { Lang } from './i18n/translations';
 import { langGuard } from './i18n/lang.guard';
 import {
   DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, REFERENCES_PAGE_KEY,
-  SOFTWARE_PAGE_KEY, requiredSlug, slugFor,
+  SOFTWARE_PAGE_KEY, blogArticleRoutePath, requiredSlug, slugFor,
 } from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
 
@@ -99,12 +99,15 @@ function blogRoutes(lang: Lang): Routes {
       canActivate: [langGuard],
       loadComponent: () => import('./blog/blog-index').then(m => m.BlogIndex),
     },
-    ...articlesFor(lang).map(article => ({
-      path: blogSlug + '/' + article.slugs[lang],
-      data: { lang, pageKey: 'blog', articleId: article.id },
-      canActivate: [langGuard],
-      loadComponent: () => import('./blog/blog-article').then(m => m.BlogArticlePage),
-    })),
+    ...articlesFor(lang).flatMap(article => {
+      const path = blogArticleRoutePath(article.id, lang);
+      return path === undefined ? [] : [{
+        path,
+        data: { lang, pageKey: 'blog', articleId: article.id },
+        canActivate: [langGuard],
+        loadComponent: () => import('./blog/blog-article').then(m => m.BlogArticlePage),
+      }];
+    }),
   ];
 }
 

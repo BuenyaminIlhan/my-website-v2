@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
 import { buildReferencesGraph, buildServicePageGraph, buildSiteGraph, e164 } from './jsonld';
 import {
-  ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, absoluteUrl, homePathFor, PageKey, urlPathFor,
+  ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, absoluteUrl, PageKey, urlPathFor,
 } from './route-map';
 import { de } from './de';
 import { en } from './en';
@@ -254,7 +254,7 @@ describe('buildSiteGraph', () => {
       title: 'Home',
       description: 'd',
       lang: 'en',
-      paths: { de: '', en: homePathFor('en') },
+      paths: { de: '', en: 'en' },
     });
     const canonicalHref = document.head
       .querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href;

@@ -80,19 +80,17 @@ describe('LangService', () => {
     });
   });
 
-  describe('link', () => {
-    it('leaves German links unprefixed', () => {
+  describe('homePath', () => {
+    it('is the German home page without a prefix', () => {
       service.applyRoute('de', 'home');
 
-      expect(service.link('/')).toBe('/');
-      expect(service.link('/blog')).toBe('/blog');
+      expect(service.homePath()).toBe('/');
     });
 
-    it('prefixes other locales without leaving a trailing slash on the root', () => {
+    it('is the home page of the current locale, without a trailing slash after the prefix', () => {
       service.applyRoute('en', 'home');
 
-      expect(service.link('/')).toBe('/en');
-      expect(service.link('/blog')).toBe('/en/blog');
+      expect(service.homePath()).toBe('/en');
     });
   });
 

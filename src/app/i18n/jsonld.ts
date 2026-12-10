@@ -1,5 +1,5 @@
 import { Lang, ServicePageContent } from './translations';
-import { absoluteUrl, homePathFor, PageKey, urlPathFor } from './route-map';
+import { absoluteUrl, PageKey, requiredPagePath, urlPathFor } from './route-map';
 import { SITE_CONFIG } from '../config/site.config';
 import { solutionsDe } from './sections/solutions.de';
 import { SolutionsText, solutionsEn } from './sections/solutions.en';
@@ -41,7 +41,7 @@ function offersOf(lang: Lang): { name: string; description: string; url?: string
 }
 
 /** The German home page — the address every own-site reference below points at. */
-const HOME_URL = absoluteUrl(homePathFor('de'));
+const HOME_URL = absoluteUrl(requiredPagePath('home', 'de'));
 
 /** The logo wordmark, given to search engines as an alternate spelling of the brand. */
 const BRAND_WORDMARK = 'softlyx_';
@@ -164,7 +164,7 @@ function breadcrumb(lang: Lang, name: string, url: string): object {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: HOME_CRUMB[lang], item: absoluteUrl(homePathFor(lang)) },
+      { '@type': 'ListItem', position: 1, name: HOME_CRUMB[lang], item: absoluteUrl(requiredPagePath('home', lang)) },
       { '@type': 'ListItem', position: 2, name, item: url },
     ],
   };
@@ -284,7 +284,7 @@ export function buildServicePageGraph(lang: Lang, key: PageKey, page: ServicePag
 export function buildSiteGraph(lang: Lang): object {
   // The catalogue's @id is derived from this URL, so it has to be the same one
   // SeoService writes as the canonical link on the page, hence the shared helper.
-  const homeUrl = absoluteUrl(homePathFor(lang));
+  const homeUrl = absoluteUrl(requiredPagePath('home', lang));
 
   return {
     '@context': 'https://schema.org',

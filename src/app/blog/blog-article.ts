@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnDestroy } from '@angular/
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { defaultOgImage, SeoService } from '../services/seo.service';
-import { absoluteUrl, blogArticleUrlPaths, blogArticleUrlPath, homePathFor } from '../i18n/route-map';
+import { absoluteUrl, blogArticleUrlPaths, blogArticlePagePath, requiredPagePath } from '../i18n/route-map';
 import { articleById, articleContent, BlogArticleContent } from './blog-data';
 import { serviceRef } from '../i18n/jsonld';
 
@@ -26,7 +26,7 @@ export class BlogArticlePage implements OnDestroy {
 
   constructor() {
     const currentLang = this.lang.current();
-    const path = blogArticleUrlPath(this.articleId, currentLang) ?? homePathFor(currentLang);
+    const path = blogArticlePagePath(this.articleId, currentLang) ?? requiredPagePath('home', currentLang);
     // Same address the canonical link and the hreflang alternates of this page carry.
     const url = absoluteUrl(path);
     this.seo.update({

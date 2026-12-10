@@ -4,8 +4,8 @@
     <h1 class="er__title" id="h-not-found">{{ lang.t().notFound.title }}</h1>
     <p class="sx-lead er__lead">{{ lang.t().notFound.sub }}</p>
     <div class="er__actions">
-      <a [routerLink]="lang.link('/')" class="sx-btn sx-btn--solid">{{ lang.t().notFound.home }}</a>
-      <a [routerLink]="lang.link('/')" fragment="contact" class="sx-btn sx-btn--line">{{ lang.t().notFound.contact }}</a>
+      <a [routerLink]="lang.homePath()" class="sx-btn sx-btn--solid">{{ lang.t().notFound.home }}</a>
+      <a [routerLink]="lang.homePath()" fragment="contact" class="sx-btn sx-btn--line">{{ lang.t().notFound.contact }}</a>
     </div>
   </div>
 </section>

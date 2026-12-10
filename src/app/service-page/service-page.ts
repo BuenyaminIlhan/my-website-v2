@@ -3,7 +3,7 @@ import { RouterLink, ActivatedRoute } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
 import { PresetState, presetState } from '../contact-wizard/form-preset';
-import { urlPathsFor, PageKey, blogArticleUrlPath, homePathFor } from '../i18n/route-map';
+import { urlPathsFor, PageKey, blogArticlePagePath } from '../i18n/route-map';
 import { ContentLink, ProjectTypeKey, ServicePageContent } from '../i18n/translations';
 import { buildServicePageGraph } from '../i18n/jsonld';
 
@@ -70,12 +70,11 @@ export class ServicePage implements OnDestroy {
   /** In-app address of a content link: a page of routes.json or a blog article. */
   linkPath(link: ContentLink): string | null {
     if (link.page !== undefined) return this.lang.pagePath(link.page);
-    const lang = this.lang.current();
-    const article = blogArticleUrlPath(link.article, lang);
-    if (article !== undefined) return '/' + article;
+    const article = blogArticlePagePath(link.article, this.lang.current());
+    if (article !== null) return article;
     // An article without a version in this locale falls back to the blog index, or, on
     // purpose, to the home page of the same locale where it has no blog at all (English).
-    return this.lang.pagePath('blog') ?? '/' + homePathFor(lang);
+    return this.lang.pagePath('blog') ?? this.lang.homePath();
   }
 
   /**

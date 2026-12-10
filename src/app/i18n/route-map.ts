@@ -97,11 +97,6 @@ export function requiredPagePath(key: PageKey, lang: Lang): string {
   return path;
 }
 
-/** Home path of a locale — '' for German, the locale prefix otherwise. Always defined, unlike urlPathFor. */
-export function homePathFor(lang: Lang): string {
-  return urlPathFor('home', lang) ?? (lang === 'de' ? '' : lang);
-}
-
 /** URL paths of a page in every locale where it exists — input for canonical + hreflang. */
 export function urlPathsFor(key: PageKey): Partial<Record<Lang, string>> {
   const paths: Partial<Record<Lang, string>> = {};
@@ -118,6 +113,28 @@ export function blogArticleUrlPath(articleId: string, lang: Lang): string | unde
   const blogBase = urlPathFor('blog', lang);
   if (slug === undefined || blogBase === undefined) return undefined;
   return blogBase + '/' + slug;
+}
+
+/**
+ * Path of a blog article inside the route tree of its locale ('blog/<slug>', no locale
+ * prefix, no leading slash), as the router's `path` wants it. Undefined where the article
+ * has no version in that locale.
+ */
+export function blogArticleRoutePath(articleId: string, lang: Lang): string | undefined {
+  const entry = blogRegistry.articles.find(a => a.id === articleId);
+  const slug = entry ? (entry.slugs as Partial<Record<Lang, string>>)[lang] : undefined;
+  const blogSlug = slugFor('blog', lang);
+  return slug === undefined || blogSlug === undefined ? undefined : `${blogSlug}/${slug}`;
+}
+
+/**
+ * In-app path of a blog article with its leading slash ('/blog/…'), or null where the
+ * article does not exist in that locale: a link bound to null renders without an
+ * address, it never becomes '/undefined'.
+ */
+export function blogArticlePagePath(articleId: string, lang: Lang): string | null {
+  const path = blogArticleUrlPath(articleId, lang);
+  return path === undefined ? null : '/' + path;
 }
 
 export function blogArticleUrlPaths(articleId: string): Partial<Record<Lang, string>> {

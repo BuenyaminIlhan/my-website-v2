@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, REFERENCES_PAGE_KEY,
   SOFTWARE_PAGE_KEY, absoluteUrl, isNoindex, pagePathFor, requiredPagePath, slugFor, urlPathFor, urlPathsFor,
-  blogArticleUrlPath, blogArticleUrlPaths,
+  blogArticleUrlPath, blogArticleUrlPaths, blogArticlePagePath, blogArticleRoutePath,
 } from './route-map';
 import { SUPPORTED_LOCALES } from './translations';
 import { SITE_CONFIG } from '../config/site.config';
@@ -121,6 +121,29 @@ describe('route-map', () => {
       const paths = urlPathsFor('blog');
       expect(paths).toEqual({ de: 'blog' });
       expect('en' in paths).toBe(false);
+    });
+  });
+
+  describe('blogArticleRoutePath', () => {
+    it('is the article path inside its locale tree, without the locale prefix', () => {
+      expect(blogArticleRoutePath('website-kosten-handwerker', 'de'))
+        .toBe('blog/was-kostet-eine-website-fuer-handwerker');
+    });
+
+    it('is undefined where the article has no version in the locale', () => {
+      expect(blogArticleRoutePath('website-kosten-handwerker', 'en')).toBeUndefined();
+    });
+  });
+
+  describe('blogArticlePagePath', () => {
+    it('is the article path with a leading slash', () => {
+      expect(blogArticlePagePath('website-kosten-handwerker', 'de'))
+        .toBe('/blog/was-kostet-eine-website-fuer-handwerker');
+    });
+
+    it('is null, never "/undefined", where the article has no version or does not exist', () => {
+      expect(blogArticlePagePath('website-kosten-handwerker', 'en')).toBeNull();
+      expect(blogArticlePagePath('does-not-exist', 'de')).toBeNull();
     });
   });
 

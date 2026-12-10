@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, effect, computed } from '@a
 import { RouterLink } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
-import { blogArticleUrlPath, urlPathsFor } from '../i18n/route-map';
+import { blogArticlePagePath, urlPathsFor } from '../i18n/route-map';
 import { articlesFor } from './blog-data';
 
 @Component({
@@ -30,8 +30,7 @@ export class BlogIndex {
    * every other address; null (a link without address) where it has no version here.
    */
   articlePath(id: string): string | null {
-    const path = blogArticleUrlPath(id, this.lang.current());
-    return path === undefined ? null : '/' + path;
+    return blogArticlePagePath(id, this.lang.current());
   }
 
   constructor() {
