@@ -42,6 +42,8 @@ const VIEWPORTS = [
      switches between menu button and navigation. 1000 is the tightest width of
      the navigation row, so the German row is judged there. */
   [999, 900], [1000, 768], [1001, 900],
+  /* 1099/1100: with the intake demo on, copy and demo go side by side here. */
+  [1099, 900], [1100, 900],
   [1181, 900], [1245, 900], [1291, 900],
   [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080],
   /* Beyond every content cap: without one the measure just kept growing,
@@ -90,7 +92,14 @@ const JUMPS = [{ id: 'weg', click: true }, { id: 'contact', click: false, edge: 
    selector must match, or the run reports the check as blind. */
 const HOME_PARTS = [
   ['check console', '.hero__console', true],
-  ['check console form', '.check__form', true],
+  /* The hero shows either the check console or the intake demo
+     (SITE_CONFIG.features.intakeDemo): each is required where the other is absent. */
+  ['check console form', '.check__form', { unless: 'app-intake-demo' }],
+  ['intake demo', 'app-intake-demo .intake', { unless: 'app-site-check' }],
+  ['intake demo stage', 'app-intake-demo .stage', { unless: 'app-site-check' }],
+  ['intake demo record', 'app-intake-demo .rec', { unless: 'app-site-check' }],
+  ['intake demo trade', 'app-intake-demo .trade', { unless: 'app-site-check' }],
+  ['intake demo flow', 'app-intake-demo .flow', { unless: 'app-site-check' }],
   ['references', '.refs__list', true],
   ['desk switch', '#ablauf .sw', true],
   ['desk', '#ablauf .desk', true],
@@ -117,10 +126,13 @@ const CONTAINERS = [
   '.hero__grid', '.hero__cta', '.refs__in', '.refs__list', '#ablauf .top', '.cards', '.voice',
   '.calc', '.inst', '.res', '.steps', '.safe', '.safe__list', '.soft', '.about', '.faq',
   '.contact', '.contact__cta', '.check__field', '.type-grid', '.wizard-progress', '.ftr-in',
+  'app-intake-demo .trades', 'app-intake-demo .flows', 'app-intake-demo .rail', 'app-intake-demo .scene',
+  'app-intake-demo .rec__grid',
 ];
 
 /* Buttons, chips and switches whose words must stay inside the pill. */
-const LABELS = 'button, .sx-btn, .lang-opt, .nl, .chip, .type-card, .check__badge, .card__label, [class*="__chip"]';
+const LABELS = 'button, .sx-btn, .lang-opt, .nl, .chip, .type-card, .check__badge, .card__label, [class*="__chip"], ' +
+  'app-intake-demo .rail li, app-intake-demo .rec__app, app-intake-demo .rec__badge, app-intake-demo .go__btn';
 
 /* Deliberately empty. An allowlist here was used once to ship a real,
    visible defect as green (the clipped contact headline at 320 px), so
