@@ -3,8 +3,9 @@
 @use 'styles/next-tokens';
 @use 'styles/next-base';
 
-/* ── Theme variables ── */
+/* ── Colour variables (the site is dark only) ── */
 :root {
+  color-scheme: dark;
   --bg:           #0d0d0d;
   --surface:      #141414;
   --border:       #1a1a1a;
@@ -15,10 +16,9 @@
   --accent:       #ff9900;
   --accent-h:     #ffb033;
   --brand:        #ff9d1f;
-  /* Error text. Dark keeps the original #ff4444 — measured 5.70:1 on --bg and
-     5.41:1 on --surface, which passes. Light needs its own value: the same red
-     reached only 3.07:1 on --bg and 2.83:1 on --surface there, under a message
-     that tells a visitor their enquiry did NOT go out. See body.light below. */
+  /* Error text: #ff4444 measures 5.70:1 on --bg and 5.41:1 on --surface, which
+     passes, under a message that tells a visitor their enquiry did NOT go out.
+     Guarded by scripts/contrast-check.mjs. */
   --danger:       #ff4444;
   --bg-glass:     rgba(13, 13, 13, 0.92);
   --bg-overlay:   rgba(13, 13, 13, 0.88);
@@ -31,26 +31,6 @@
      the page container (.section-padding, .stats-row) and WRONG for anything
      inside a narrower box — see the note at .legal-page below. */
   --page-gutter: max(clamp(1rem, 8vw, 9rem), (100% - 1440px) / 2);
-}
-
-body.light {
-  --bg:           #f5f3ee;
-  --surface:      #eceae3;
-  --border:       #d8d5cc;
-  --border-2:     #c5c2b8;
-  --text:         #0d0d0d;
-  --muted:        #666666;
-  --dim:          #6e6e6e;
-  --accent:       #9c5f00;
-  --accent-h:     #b06a00;
-  --brand:        #a86a0e;
-  /* 5.43:1 on --surface, 5.89:1 on --bg. --surface is the tighter of the two
-     grounds for dark text, so that is the number to keep above 4.5. #c62828
-     would also pass at 4.67:1 and was rejected: 0.17 of slack is gone the next
-     time a surface is nudged. Guarded by scripts/contrast-check.mjs. */
-  --danger:       #b3261e;
-  --bg-glass:     rgba(245, 243, 238, 0.92);
-  --bg-overlay:   rgba(245, 243, 238, 0.88);
 }
 
 /* Font faces */
@@ -94,7 +74,12 @@ body.light {
   padding: 0;
 }
 
-html { scroll-behavior: smooth; }
+/* The ground is dark from the first paint, before any script runs: this rule sits
+   in the inlined critical styles, so the canvas never shows white. */
+html {
+  scroll-behavior: smooth;
+  background-color: var(--sx-bg);
+}
 
 /* ── Accessibility ── */
 a:focus-visible,
@@ -154,7 +139,6 @@ body {
   color: var(--text);
   font-family: "Overpass", sans-serif;
   overflow-x: hidden;
-  transition: background-color 300ms ease, color 300ms ease;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -173,7 +157,6 @@ app-root {
   flex: 1;
   min-height: 100vh;
   background-color: var(--bg);
-  transition: background-color 300ms ease;
 }
 
 .page-content {

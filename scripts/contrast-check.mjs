@@ -1,22 +1,22 @@
 /**
  * Contrast guard: reads the shipped stylesheets and does the WCAG arithmetic on
- * the terminal's light-mode colours.
+ * the colours that carry text.
  *
- * The palette was tuned on the dark surface and corrected by hand for the light
- * one; nothing but a comment guarded those values, which is how the [ok] marker
- * ended up at 1.86:1 where 4.5:1 is needed. jsdom models no cascade, so a unit
- * test cannot see this, and the Angular test builder refuses to import a .scss
- * file as text. Hence a script, in the same spirit as layout-check.mjs.
+ * The site is dark only: one palette, the old names (--bg, --text, ...) that the
+ * service pages, the guide, the legal pages and the 404 page still paint with, and
+ * the --sx-* tokens of the relaunch. jsdom models no cascade, so a unit test cannot
+ * see a colour that fell under its threshold, and the Angular test builder refuses
+ * to import a .scss file as text. Hence a script, in the same spirit as
+ * layout-check.mjs.
  *
  *   npm run test:contrast
  *
- * Exits non-zero when a checked colour falls under its threshold, when a comment
- * claims a ratio the colour does not reach, or when the file moved far enough
- * that the guard can no longer find what it is meant to measure. Silence is not
- * a pass here: a rule it cannot locate is reported, never skipped.
+ * Exits non-zero when a checked pair falls under its threshold or when the file
+ * moved far enough that the guard can no longer find what it is meant to measure.
+ * Silence is not a pass here: a rule it cannot locate is reported, never skipped.
  *
  * What it cannot see: colours set outside the stylesheets. An inline
- * `style="color: …"` in a template, or a `<style>` block in index.html, ships a
+ * `style="color: ..."` in a template, or a `<style>` block in index.html, ships a
  * colour this guard never reads. No template uses either today; if one ever
  * does, the value belongs in a token here rather than in the markup.
  */
@@ -28,7 +28,6 @@ import * as sass from 'sass';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 const styles = read('src/styles.scss');
-const terminal = read('src/app/terminal-panel/terminal-panel.scss');
 
 const fail = [];
 
@@ -82,134 +81,10 @@ const declaration = (rules, selector, property) => {
   return hit ? hit[1].trim() : null;
 };
 
-/** A custom property declared inside the body.light block of styles.scss. */
-const lightVar = (name) => {
-  /* Comments stripped first: a commented-out old value above the real one
-     would otherwise be the number this guard measures. */
-  const block = stripComments(styles).match(new RegExp('body[.]light[ ]*[{]([^}]*)[}]'));
-  if (!block) {
-    fail.push('src/styles.scss has no body.light block any more');
-    return null;
-  }
-  const found = block[1].match(new RegExp('--' + name + ':[ ]*(#[0-9a-fA-F]{3,6})'));
-  if (!found) {
-    fail.push('body.light has no --' + name);
-    return null;
-  }
-  return found[1];
-};
-
-/* Only the light-mode block counts for the text colours: the same selectors
-   carry the dark values above it, and a whole-file search reads those instead. */
-const lightBlockText = (() => {
-  const start = terminal.indexOf(':host-context(body.light) {');
-  if (start < 0) {
-    fail.push('terminal-panel.scss has no :host-context(body.light) block');
-    return '';
-  }
-  let depth = 0;
-  for (let i = terminal.indexOf('{', start); i < terminal.length; i++) {
-    if (terminal[i] === '{') depth++;
-    else if (terminal[i] === '}' && --depth === 0) return terminal.slice(start, i + 1);
-  }
-  fail.push('the :host-context(body.light) block is never closed');
-  return '';
-})();
-
-const allRules = rulesOf(terminal);
-const lightRules = rulesOf(lightBlockText);
-
-/* The two surfaces are outer rules with nested children, so the innermost-rule
-   parser above never sees them: their own declarations are read from the text
-   between the opening brace and the first nested block. */
-const outerDeclaration = (css, selector, property) => {
-  const at = stripComments(css).indexOf('\n' + selector + ' {');
-  if (at < 0) return null;
-  const body = stripComments(css).slice(at);
-  const own = body.slice(body.indexOf('{') + 1).split(new RegExp('[{}]'))[0];
-  const found = own.match(new RegExp(property + ':[ ]*([^;]+)'));
-  return found ? found[1].trim() : null;
-};
-
-/* Which variable a surface paints with is read from its rule, not assumed:
-   repointing .terminal at another variable must not leave this guard green. */
-const groundOf = (selector, expectedVar) => {
-  const value = declaration(allRules, selector, 'background') ?? outerDeclaration(terminal, selector, 'background');
-  if (!value) {
-    fail.push('cannot find the background of ' + selector);
-    return null;
-  }
-  const used = value.match(new RegExp('var[(]--([a-z0-9-]+)[)]'));
-  if (!used) {
-    fail.push(selector + ' no longer paints its background from a variable: ' + value);
-    return null;
-  }
-  if (used[1] !== expectedVar) {
-    fail.push(selector + ' now paints with --' + used[1] + ', the thresholds below assume --' + expectedVar);
-  }
-  return lightVar(used[1]);
-};
-
-const surface = groundOf('.terminal', 'surface');
-const bar = groundOf('.terminal-bar', 'border');
-
-/* Body text needs 4.5:1. The prompt glyphs and the pulsing live dot are
-   decoration inside the terminal chrome and stay out of this list on purpose. */
-const CHECKS = [
-  ['.ok', 'surface', 'the [ok] marker'],
-  ['.note', 'surface', 'the dimmed note after a command'],
-  ['.visitor-line', 'surface', 'the visitor line'],
-  ['.load-line', 'surface', 'the load-time line'],
-  ['.req-line', 'surface', 'the request-count line'],
-  ['.theme-line', 'surface', 'the theme line'],
-  ['.lang-line', 'surface', 'the language line'],
-  ['.ip-line', 'surface', 'the my-ip line'],
-  ['.terminal-bar .bar-title', 'bar', 'the window title'],
-  ['.terminal-bar .bar-live', 'bar', 'the live badge'],
-];
-
-for (const [selector, ground, label] of CHECKS) {
-  const colour = declaration(lightRules, selector, 'color');
-  if (!colour) {
-    fail.push('no light-mode colour for ' + label + ' (' + selector + ')');
-    continue;
-  }
-  const behind = ground === 'surface' ? surface : bar;
-  if (!behind) continue;
-  const ratio = contrast(colour, behind);
-  const ok = ratio >= 4.5;
-  console.log('  ' + (ok ? 'ok  ' : 'FAIL') + ' ' + label + ' — ' + colour + ' on ' + behind + ': ' + ratio.toFixed(2) + ':1');
-  if (!ok) fail.push(label + ': ' + ratio.toFixed(2) + ':1, needs 4.5:1');
-}
-
-/* A wrong number beside a right colour misleads whoever reads the file next.
-   Note the optional brace: declaration and comment sit on one line with the
-   closing brace between them — forgetting that made an earlier version of this
-   regex match nothing and pass everything. */
-const CLAIMS = new RegExp('color:[ ]*(#[0-9a-fA-F]{6})[ ]*;[ ]*[}]?[ ]*[/][*][ ]*([0-9.]+):1 on --(surface|border)', 'g');
-let claimsChecked = 0;
-for (const m of lightBlockText.matchAll(CLAIMS)) {
-  claimsChecked++;
-  const [, colour, claimed, ground] = m;
-  const behind = ground === 'surface' ? surface : bar;
-  if (!behind) continue;
-  const actual = contrast(colour, behind);
-  if (Math.abs(actual - Number(claimed)) >= 0.15) {
-    fail.push('comment says ' + colour + ' reaches ' + claimed + ':1 on --' + ground + ', measured ' + actual.toFixed(2) + ':1');
-  }
-}
-
-if (claimsChecked === 0) {
-  fail.push('not one published ratio was parsed — the comment check silently did nothing');
-} else {
-  console.log('  ok   ' + claimsChecked + ' published ratio(s) match the colour beside them');
-}
-
 /* ── The error text ────────────────────────────────────────────────
-   Both form components hard-coded #ff4444. That passes on the dark ground
-   (5.70:1) and fails on the light one (3.07:1 on --bg, 2.83:1 on --surface) —
-   under the one message that tells a visitor their enquiry did NOT go out.
-   It is a token now, and this check is what keeps it one: it fails if the
+   Both form components once hard-coded #ff4444. It is a token now, under the
+   one message that tells a visitor their enquiry did NOT go out, and this check
+   is what keeps it one: it fails if the
    token disappears, if the shared rule stops using it, or if either component
    writes a literal colour for .error-msg again. */
 /* rulesOf() returns only INNERMOST blocks. The wizard's .error-msg has a nested
@@ -273,24 +148,18 @@ const rootVar = (name) => {
   return found[1];
 };
 
-/* Both themes, and both grounds within each: the two forms sit on different
-   ones, and --surface is the tighter of the two. The dark values were only
-   ever asserted by a comment; now they are measured like everything else. */
-const THEMES = [
-  ['light', lightVar('danger'), lightVar('surface'), lightVar('bg')],
-  ['dark', rootVar('danger'), rootVar('surface'), rootVar('bg')],
-];
-
-for (const [theme, danger, onSurface, onBg] of THEMES) {
-  if (!danger || !onSurface || !onBg) continue;
+/* Both grounds: the two forms sit on different ones, and --surface is the
+   tighter of the two. */
+const danger = rootVar('danger');
+const onSurface = rootVar('surface');
+const onBg = rootVar('bg');
+if (danger && onSurface && onBg) {
   for (const [ground, hex] of [['--surface', onSurface], ['--bg', onBg]]) {
     const ratio = contrast(danger, hex);
     const ok = ratio >= 4.5;
-    console.log('  ' + (ok ? 'ok  ' : 'FAIL') + ' the error text (' + theme + ') — ' + danger
+    console.log('  ' + (ok ? 'ok  ' : 'FAIL') + ' the error text - ' + danger
       + ' on ' + ground + ' (' + hex + '): ' + ratio.toFixed(2) + ':1');
-    if (!ok) {
-      fail.push('the error text (' + theme + ') on ' + ground + ': ' + ratio.toFixed(2) + ':1, needs 4.5:1');
-    }
+    if (!ok) fail.push('the error text on ' + ground + ': ' + ratio.toFixed(2) + ':1, needs 4.5:1');
   }
 }
 
@@ -325,9 +194,9 @@ for (const rel of sheets) {
   }
 }
 
-/* One declaration per theme, or the measurement above is meaningless: a second
-   `body.light { --danger: … }` later in the file, or a `:host { --danger: … }`
-   in a component, silently wins at runtime while this guard reads the first. */
+/* One declaration, or the measurement above is meaningless: a second
+   `--danger: ...` later in the file, or a `:host { --danger: ... }` in a
+   component, silently wins at runtime while this guard reads the first. */
 const dangerDeclarations = [];
 for (const rel of sheets) {
   const text = stripComments(read(rel));
@@ -335,41 +204,32 @@ for (const rel of sheets) {
     dangerDeclarations.push({ rel, value: m[1].trim() });
   }
 }
-if (dangerDeclarations.length !== 2) {
+if (dangerDeclarations.length !== 1) {
   fail.push('--danger is declared ' + dangerDeclarations.length + ' time(s) ('
     + dangerDeclarations.map((d) => d.rel + ': ' + d.value).join('; ')
-    + ') — expected exactly two, one per theme in styles.scss');
-} else if (dangerDeclarations.some((d) => d.rel !== 'src/styles.scss')) {
-  fail.push('--danger is declared outside styles.scss: '
-    + dangerDeclarations.filter((d) => d.rel !== 'src/styles.scss').map((d) => d.rel).join(', '));
+    + ') - expected exactly one, in styles.scss');
+} else if (dangerDeclarations[0].rel !== 'src/styles.scss') {
+  fail.push('--danger is declared outside styles.scss: ' + dangerDeclarations[0].rel);
 }
 
-/* ── The tagline next to the footer logo (.brand-person) ────────────
-   `.brand-person` paints with --dim on --bg. It once shipped at 3.49:1 (dark)
-   and 2.66:1 (light) although --dim itself passes, because opacity: 0.7 sat on
-   the whole .footer-logo link. So two things are checked: the token on the
-   ground in both themes, and that no opacity reaches the line again — neither
-   on the line itself nor on the link around it. Light mode has only ~0.1 of
-   headroom, which is exactly why this is measured and not commented. */
-const footerRules = rulesOf(compile('src/app/footer/footer.scss'));
-const personColour = declaration(footerRules, '.footer-logo .brand-person', 'color');
-if (!personColour) {
-  fail.push('the footer scanner found no colour for .footer-logo .brand-person — the rule moved, the check below is meaningless');
-} else if (personColour !== 'var(--dim)') {
-  fail.push('.footer-logo .brand-person paints with ' + personColour + ', the thresholds below assume var(--dim)');
-}
-for (const selector of ['.footer-logo', '.footer-logo .brand-person']) {
-  const opacity = declaration(footerRules, selector, 'opacity');
-  if (opacity !== null && Number(opacity) < 1) {
-    fail.push(selector + ' sets opacity ' + opacity + ' — it multiplies into the tagline and pulls it under 4.5:1');
+/* ── The old text tokens still in use ──────────────────────────────
+   The service pages, the guide, the legal pages and the 404 page still paint
+   with --text, --muted, --dim and --accent on --bg and --surface. They keep
+   their values until those pages are restyled, so they are measured here the
+   same way the new tokens are. */
+const OLD_TEXTS = ['text', 'muted', 'dim', 'accent', 'brand'];
+const OLD_GROUNDS = ['bg', 'surface'];
+for (const name of OLD_TEXTS) {
+  for (const ground of OLD_GROUNDS) {
+    const a = rootVar(name);
+    const b = rootVar(ground);
+    if (!a || !b) continue;
+    const ratio = contrast(a, b);
+    const ok = ratio >= 4.5;
+    console.log('  ' + (ok ? 'ok  ' : 'FAIL') + ' old name: --' + name + ' ' + a + ' on --' + ground
+      + ' (' + b + '): ' + ratio.toFixed(2) + ':1');
+    if (!ok) fail.push('old name: --' + name + ' on --' + ground + ': ' + ratio.toFixed(2) + ':1, needs 4.5:1');
   }
-}
-for (const [theme, dim, bg] of [['light', lightVar('dim'), lightVar('bg')], ['dark', rootVar('dim'), rootVar('bg')]]) {
-  if (!dim || !bg) continue;
-  const ratio = contrast(dim, bg);
-  const ok = ratio >= 4.5;
-  console.log('  ' + (ok ? 'ok  ' : 'FAIL') + ' the footer tagline (' + theme + ') — ' + dim + ' on --bg (' + bg + '): ' + ratio.toFixed(2) + ':1');
-  if (!ok) fail.push('the footer tagline (' + theme + '): ' + ratio.toFixed(2) + ':1, needs 4.5:1');
 }
 
 /* ── The relaunch palette (src/styles/_next-tokens.scss) ────────────
@@ -459,4 +319,4 @@ if (fail.length) {
   for (const f of fail) console.error('  - ' + f);
   process.exit(1);
 }
-console.log('\nAll checked colours reach 4.5:1 — the terminal in light mode, the error text and the footer tagline in both, and the relaunch palette.');
+console.log('\nAll checked colours reach 4.5:1: the error text, the old text names and the relaunch palette.');

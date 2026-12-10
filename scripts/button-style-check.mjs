@@ -5,7 +5,8 @@
  * Unlike the other guards in here this one is not an invariant check — there is
  * no "correct" padding it could assert. It compares TWO BUILDS: sweep the one
  * you started from, sweep the one you produced, diff the numbers. Anything that
- * moved shows up with route, theme, state and property.
+ * moved shows up with route, state and property. The site is dark only, so there is
+ * one palette and no theme to switch.
  *
  *   # build the baseline somewhere else, e.g. from a worktree on main
  *   node scripts/button-style-check.mjs sweep <distBrowserDir> before.json
@@ -33,9 +34,11 @@
  *      component rules apply at all. If that injection never succeeds on any
  *      route, the run FAILS rather than quietly skipping it.
  *
- * Theme switching waits: the buttons carry `transition: background .15s` and
- * friends, so measuring straight after toggling `body.light` reads the running
- * animation. That produced a full set of phantom differences once.
+ * Every measurement waits: the buttons carry `transition: background .15s` and
+ * friends, so measuring straight after a page load or a forced hover reads the
+ * running animation. That produced a full set of phantom differences once.
+ * (Sweeps made before the site went dark carry a theme part in their keys and
+ * cannot be compared with new ones: take a new baseline.)
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -350,38 +353,34 @@ async function sweep(dist, out) {
     const inj = await send('Runtime.evaluate', { expression: INJECT, returnByValue: true });
     if (inj.result.value === 'ok') injected++;
 
-    for (const theme of ['dark', 'light']) {
-      await send('Runtime.evaluate',
-        { expression: `document.body.classList.toggle('light', ${theme === 'light'})` });
-      /* Long enough for every transition on a button to have finished. */
-      await sleep(1400);
+    /* Long enough for every transition on a button to have finished. */
+    await sleep(1400);
 
-      const doc = await send('DOM.getDocument', { depth: -1 });
-      const { nodeIds } = await send('DOM.querySelectorAll',
-        { nodeId: doc.root.nodeId, selector: SELECTOR });
+    const doc = await send('DOM.getDocument', { depth: -1 });
+    const { nodeIds } = await send('DOM.querySelectorAll',
+      { nodeId: doc.root.nodeId, selector: SELECTOR });
 
-      for (let i = 0; i < nodeIds.length; i++) {
-        const nodeId = nodeIds[i];
-        const desc = await send('DOM.describeNode', { nodeId });
-        const attrs = desc.node.attributes ?? [];
-        const ci = attrs.indexOf('class');
-        const idi = attrs.indexOf('id');
-        const name = idi >= 0 ? attrs[idi + 1] : NORMALISE(ci >= 0 ? attrs[ci + 1] : '');
+    for (let i = 0; i < nodeIds.length; i++) {
+      const nodeId = nodeIds[i];
+      const desc = await send('DOM.describeNode', { nodeId });
+      const attrs = desc.node.attributes ?? [];
+      const ci = attrs.indexOf('class');
+      const idi = attrs.indexOf('id');
+      const name = idi >= 0 ? attrs[idi + 1] : NORMALISE(ci >= 0 ? attrs[ci + 1] : '');
 
-        for (const hover of [false, true]) {
-          await send('CSS.forcePseudoState',
-            { nodeId, forcedPseudoClasses: hover ? ['hover'] : [] });
-          if (hover) await sleep(650);
-          const { computedStyle } = await send('CSS.getComputedStyleForNode', { nodeId });
-          const style = {};
-          for (const p of PROPS) {
-            const entry = computedStyle.find(c => c.name === p);
-            if (entry) style[p] = entry.value;
-          }
-          result[`${route}|${theme}|${hover ? 'hover' : 'rest'}|${i}|${desc.node.nodeName}|${name}`] = style;
+      for (const hover of [false, true]) {
+        await send('CSS.forcePseudoState',
+          { nodeId, forcedPseudoClasses: hover ? ['hover'] : [] });
+        if (hover) await sleep(650);
+        const { computedStyle } = await send('CSS.getComputedStyleForNode', { nodeId });
+        const style = {};
+        for (const p of PROPS) {
+          const entry = computedStyle.find(c => c.name === p);
+          if (entry) style[p] = entry.value;
         }
-        await send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+        result[`${route}|${hover ? 'hover' : 'rest'}|${i}|${desc.node.nodeName}|${name}`] = style;
       }
+      await send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
     }
   }
 
