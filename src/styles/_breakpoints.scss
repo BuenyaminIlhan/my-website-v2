@@ -19,8 +19,8 @@
 @use 'sass:map';
 
 $sm: 700px;  // grids go from one column to several
-$md: 900px;  // two-column sections; below it the header menu collapses
-$lg: 1000px; // hero copy and console side by side
+$md: 900px;  // two-column sections
+$lg: 1000px; // hero copy and console side by side; below it the header menu collapses
 
 $all: (
   sm: $sm,

@@ -109,7 +109,7 @@ eine Zeile passt, das Handymenü Links abschneidet oder ein benanntes Teil der S
 Anfrageformulars, Drehregler, Fußzeile) über den Rand ragt. Ein Selektor, der nichts mehr
 findet, ist selbst ein Fehler: so schaltet sich keine Regel still ab. Dazu kommen Sprünge
 auf der Startseite (Klick auf den Kopfzeilen-Link zu `#weg`, Aufruf mit `#contact` in der
-Adresse) bei sechs Größen: Ist das weiche Scrollen zur Ruhe gekommen, darf die Kopfzeile
+Adresse) bei sieben Größen: Ist das weiche Scrollen zur Ruhe gekommen, darf die Kopfzeile
 weder die ersten Worte des Ziels noch die Oberkante des Anfrageformulars verdecken. Die
 Seite ist nur dunkel, es wird kein Theme umgeschaltet. Aufbau: `scripts/lib/layout-probe*.mjs` misst im Browser,
 `scripts/lib/layout-rules.mjs` bewertet (Tests: `node --test scripts/layout-rules.test.mjs`),

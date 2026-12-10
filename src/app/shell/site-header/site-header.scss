@@ -68,10 +68,16 @@ a { color: inherit; text-decoration: none; }
 
 @keyframes caret-blink { 50% { opacity: 0; } }
 
+/* The German row (four entries and "Gespräch vereinbaren") needs about 880px of
+   bar. The gap gives way first; below the lg breakpoint the menu button takes
+   over (see the end of this file). Nothing in the row may break onto a second
+   line: a row that does not fit must show as an overflow, not as a taller bar. */
 .nav {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: clamp(22px, 2.6vw, 34px);
+
+  .sx-btn { white-space: nowrap; }
 }
 
 .nl {
@@ -79,6 +85,7 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  white-space: nowrap;
   color: var(--sx-soft);
   font-size: var(--sx-fs-small);
 
@@ -157,7 +164,8 @@ a { color: inherit; text-decoration: none; }
   &[aria-expanded="true"] b:last-child { transform: translateY(-2.5px) rotate(-45deg); }
 }
 
-@include bp.down(md) {
+/* Below lg, not md: between 900 and 1000px the German row does not fit. */
+@include bp.down(lg) {
   .hdr-in { gap: var(--sx-space-2); }
 
   /* The language switch sits between wordmark and menu button; the panel is

@@ -33,10 +33,12 @@ const VIEWPORTS = [
      sampling: 700 is where the new grids go from one column to several. */
   [610, 900], [699, 900], [701, 900],
   [639, 900], [640, 900],
-  /* 899/900: the header switches between phone menu and navigation, and the
-     two-column sections start. 910 and 1001 are old witnesses kept as widths. */
+  /* 899/900: the two-column sections start. 910 and 1001 are old witnesses
+     kept as widths. */
   [899, 900], [900, 900], [910, 900],
-  /* 999/1000: hero copy and check console go side by side. */
+  /* 999/1000: hero copy and check console go side by side, and the header
+     switches between menu button and navigation. 1000 is the tightest width of
+     the navigation row, so the German row is judged there. */
   [999, 900], [1000, 768], [1001, 900],
   [1181, 900], [1245, 900], [1291, 900],
   [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080],
@@ -64,7 +66,7 @@ const ROUTES = [
 /* Jumps to sections of the home page, at the sizes around the header's two
    layouts: a click on a header link, and a load with the fragment in the URL
    (links from other pages and from outside land that way). */
-const JUMP_SIZES = [[320, 720], [390, 844], [899, 900], [900, 900], [1366, 768], [2560, 1440]];
+const JUMP_SIZES = [[320, 720], [390, 844], [900, 900], [999, 900], [1000, 768], [1366, 768], [2560, 1440]];
 const JUMPS = [{ id: 'weg', click: true }, { id: 'contact', click: false, edge: true }];
 
 /* Parts of the new home page that must sit fully inside the page. Every
