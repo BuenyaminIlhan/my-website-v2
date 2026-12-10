@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { helpPanelDe } from './help-panel.de';
 import { helpPanelEn } from './help-panel.en';
+import { helpPanelButtonDe } from './help-panel-button.de';
+import { helpPanelButtonEn } from './help-panel-button.en';
 import { questionsDe } from './questions.de';
 import { questionsEn } from './questions.en';
 import { firstStepsDe } from './first-steps.de';
@@ -28,8 +30,8 @@ describe('help panel texts', () => {
   });
 
   it('labels the button as the draft does and says plainly that no AI answers yet', () => {
-    expect([helpPanelDe.open, helpPanelDe.close]).toEqual(['Fragen?', 'Schließen']);
-    expect([helpPanelEn.open, helpPanelEn.close]).toEqual(['Questions?', 'Close']);
+    expect([helpPanelButtonDe.open, helpPanelButtonDe.close]).toEqual(['Fragen?', 'Schließen']);
+    expect([helpPanelButtonEn.open, helpPanelButtonEn.close]).toEqual(['Questions?', 'Close']);
     expect(helpPanelDe.foot).toContain('noch keine KI');
     expect(helpPanelEn.foot).toContain('No AI answers here yet');
   });

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { sectionText } from '../../i18n/sections/section-text';
-import { helpPanelDe } from '../../i18n/sections/help-panel.de';
-import { helpPanelEn } from '../../i18n/sections/help-panel.en';
+import { helpPanelButtonDe } from '../../i18n/sections/help-panel-button.de';
+import { helpPanelButtonEn } from '../../i18n/sections/help-panel-button.en';
 import { HelpPanelContent } from './help-panel-content';
 import { HELP_PANEL } from './help-panel.token';
 
@@ -31,7 +31,7 @@ export class HelpPanel {
   private readonly button = viewChild<ElementRef<HTMLButtonElement>>('fab');
 
   readonly enabled = inject(HELP_PANEL);
-  readonly text = sectionText({ de: helpPanelDe, en: helpPanelEn });
+  readonly text = sectionText({ de: helpPanelButtonDe, en: helpPanelButtonEn });
   readonly open = signal(false);
 
   toggle(): void {

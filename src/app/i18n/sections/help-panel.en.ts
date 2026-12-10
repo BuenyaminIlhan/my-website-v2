@@ -1,11 +1,8 @@
 import { questionsEn, type QuestionItem } from './questions.en';
 import { firstStepsEn } from './first-steps.en';
 
-/** Texts of the help panel (button "Questions?" and its window). Both languages share this shape. */
+/** Texts of the help panel's window (the button's labels are in help-panel-button.en.ts). Both languages share this shape. */
 export interface HelpPanelText {
-  /** Label of the button while the window is closed, and while it is open. */
-  open: string;
-  close: string;
   /** Accessible name of the close button inside the window. */
   closeLabel: string;
   title: string;
@@ -25,8 +22,6 @@ export interface HelpPanelText {
  * Only the label of the third question is new.
  */
 export const helpPanelEn: HelpPanelText = {
-  open: 'Questions?',
-  close: 'Close',
   closeLabel: 'Close window',
   title: 'Questions for softlyx',
   hint: 'Our assistant is being set up. Until then you will find short answers here and the direct way to me.',
