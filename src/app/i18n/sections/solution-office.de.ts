@@ -113,6 +113,8 @@ export const solutionOfficeDe: SolutionPageText = {
         },
         {
           ...firstStepsDe.steps[1],
+          // Its own line: with the software built in, two to four weeks would not hold.
+          sub: 'Mit festem Termin',
           body:
             'Ich baue die Funktion in Ihre App oder Web-App ein und verbinde sie mit Ihrer Preisliste und Ihren ' +
             'Vorlagen. Gibt es noch keine Software, auf der sie aufsetzen kann, gehört sie zum Projekt. Vor dem ' +

@@ -42,14 +42,18 @@ const HOME = {
  * What each page takes from the home page where it fits and replaces where it does
  * not. The knowledge assistant is a tool for the own team: the home page's promise
  * about customers ("honestly labelled") does not fit it, and its build takes three to
- * four weeks, not two to four.
+ * four weeks, not two to four. The office assistant may bring a whole application with
+ * it, so its build line names no weeks at all.
  */
 const OWN: Record<string, { safetyFromHome: number[]; buildLine?: Record<Lang, string> }> = {
   'anfrage-assistent': { safetyFromHome: [1, 2] },
-  'buero-assistent': { safetyFromHome: [1, 2] },
+  'buero-assistent': {
+    safetyFromHome: [1, 2],
+    buildLine: { de: 'Mit festem Termin', en: 'With a fixed date' },
+  },
   'wissens-assistent': {
     safetyFromHome: [1],
-    buildLine: { de: 'Meist drei bis vier Wochen', en: 'Usually three to four weeks' },
+    buildLine: { de: 'Meistens drei bis vier Wochen', en: 'Usually three to four weeks' },
   },
 };
 
@@ -185,7 +189,7 @@ describe('what each solution page promises', () => {
   });
 
   it.each([
-    ['de', solutionKnowledgeDe, { customers: 'Ihre Kunden wissen immer', source: 'Immer mit Quelle', weeks: 'Meist drei bis vier Wochen' }],
+    ['de', solutionKnowledgeDe, { customers: 'Ihre Kunden wissen immer', source: 'Immer mit Quelle', weeks: 'Meistens drei bis vier Wochen' }],
     ['en', solutionKnowledgeEn, { customers: 'customers always know', source: 'Always with its source', weeks: 'Usually three to four weeks' }],
   ] as const)('the knowledge assistant promises a source instead of a word to customers, and names its own build time (%s)', (_, t, { customers, source, weeks }) => {
     // A tool for the own team: no promise about customers, but one about the source.

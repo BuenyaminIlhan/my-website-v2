@@ -113,7 +113,7 @@ export const solutionKnowledgeDe: SolutionPageText = {
         {
           ...firstStepsDe.steps[1],
           // Its own line: the offer concept gives this assistant three to four weeks.
-          sub: 'Meist drei bis vier Wochen',
+          sub: 'Meistens drei bis vier Wochen',
           body:
             'Ich sichte Ihre Unterlagen, lese sie ein und richte die Zugriffsrechte ein, dazu eine Oberfläche für ' +
             'Handy und Büro. Vor dem Start testen wir ihn mit echten Fragen aus Ihrem Team.',

@@ -114,6 +114,8 @@ export const solutionOfficeEn: SolutionPageText = {
         },
         {
           ...firstStepsEn.steps[1],
+          // Its own line: with the software built in, two to four weeks would not hold.
+          sub: 'With a fixed date',
           body:
             'I build the feature into your app or web app and connect it to your price list and templates. If there ' +
             'is no software yet for it to sit on, that becomes part of the project. Before it goes live, I show your ' +
