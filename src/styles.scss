@@ -125,6 +125,26 @@ select:focus-visible,
   }
 }
 
+/* The visitor's own pause (footer switch, app/motion/motion-pause.ts). A media query
+   cannot be switched by script, so this follows the marker on <html>. Every
+   animation, endless ones too, jumps to its last frame and stays there: entrances
+   end fully shown, blinks and spins end where they rest, the pulse rings end
+   invisible. Running transitions are cancelled, which shows their end values at
+   once. Scripts stop themselves: REDUCED_MOTION answers true while paused. */
+html[data-motion="paused"] {
+  scroll-behavior: auto;
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: forwards !important;
+    transition: none !important;
+  }
+}
+
 body {
   background-color: var(--bg);
   color: var(--text);
