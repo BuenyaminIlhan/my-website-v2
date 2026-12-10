@@ -84,7 +84,7 @@ app-site-check { display: block; }
   color: var(--sx-muted);
 }
 
-.check__brand { white-space: nowrap; }
+.check__brand { flex-wrap: nowrap; white-space: nowrap; }
 .check__brand-name::after { content: "_"; color: var(--sx-amber); }
 
 .check__live {
@@ -105,7 +105,7 @@ app-site-check { display: block; }
   }
 }
 
-/* Status and skip stay on one line; a long step name is cut, never wrapped. */
+/* Status and skip share one line; on phones the status gets a row of its own (below). */
 .check__meta {
   flex-wrap: nowrap;
   min-width: 0;
@@ -309,6 +309,15 @@ app-site-check { display: block; }
   .check__preview { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
   /* Four columns are too narrow for the names; the status line names the step. */
   .check__step-name { position: absolute; clip-path: inset(50%); }
+
+  /* So from the start of a run the status line gets a full-width row under brand and
+     skip and may wrap, with room for two lines throughout: nothing below moves.
+     Where brand and skip do not fit side by side, skip wraps instead of overlapping. */
+  .check:not([data-state='idle']) {
+    .check__meta { display: contents; }
+    .check__brand { min-height: 44px; }
+    .check__status { order: 1; flex-basis: 100%; min-height: 2.6em; white-space: normal; }
+  }
 }
 
 /* ── Done: the badge sits in the heading, so the example label is read with it ── */
