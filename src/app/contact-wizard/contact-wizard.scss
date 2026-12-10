@@ -1,4 +1,5 @@
 @use '../../styles/breakpoints' as bp;
+@use '../../styles/next-messages' as msg;
 
 /* The form paints its own ground and text colour from the --sx-* tokens (which
    are global), so it reads the same on the old page and in the new section. */
@@ -186,8 +187,9 @@ form { display: flex; flex-direction: column; gap: 24px; }
   .sx-btn:disabled { opacity: .6; cursor: not-allowed; }
 }
 
-/* Messages. Their own names: the old global .error-msg, .success-msg and
-   .privacy-note still style the old site check. */
+/* Messages. Their own names, so no global rule reaches them; the values live
+   in styles/_next-messages.scss, which also gives the old global .error-msg and
+   .success-msg this look. */
 .wz-note {
   margin: 0;
   font-size: 15px;
@@ -198,38 +200,11 @@ form { display: flex; flex-direction: column; gap: 24px; }
   a:hover { color: var(--sx-text); }
 }
 
-.wz-error {
-  margin: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--sx-amber);
-  border-radius: var(--sx-radius-sm);
-  font-size: 15px;
-  color: var(--sx-text);
-
-  a { color: var(--sx-amber); text-decoration: underline; text-underline-offset: 3px; }
-}
-
-.wz-done {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sx-space-6);
-}
-
-.wz-done__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--sx-amber);
-  border-radius: 50%;
-  font-size: 20px;
-  color: var(--sx-amber);
-}
-
-.wz-done__title { margin: 0; font: 600 var(--sx-fs-h3) / 1.2 var(--sx-font-display); }
-.wz-done__text { margin: 0; color: var(--sx-soft); }
+.wz-error { @include msg.error; }
+.wz-done { @include msg.done; }
+.wz-done__icon { @include msg.done-icon; }
+.wz-done__title { @include msg.done-title; }
+.wz-done__text { @include msg.done-text; }
 
 @include bp.down(sm) {
   .type-grid { grid-template-columns: minmax(0, 1fr); }
