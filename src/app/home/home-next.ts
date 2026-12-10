@@ -3,6 +3,7 @@ import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
 import { isNoindex, urlPathsFor } from '../i18n/route-map';
 import { SITE_CONFIG } from '../config/site.config';
+import { HomeHero } from './sections/hero/hero';
 
 /**
  * The new home page while it is being built, served at /vorschau/ and /en/vorschau/.
@@ -12,7 +13,9 @@ import { SITE_CONFIG } from '../config/site.config';
  */
 @Component({
   selector: 'app-home-next',
+  imports: [HomeHero],
   templateUrl: './home-next.html',
+  styleUrl: './home-next.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeNext {

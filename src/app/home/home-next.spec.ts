@@ -28,10 +28,11 @@ describe('HomeNext', () => {
     document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"], meta').forEach(el => el.remove());
   });
 
-  it('renders an empty, marked container without a headline yet', () => {
+  it('renders the marked container with the hero and its single h1', () => {
     const el = host(fixture);
     expect(el.querySelector('[data-preview="home-next"]')).not.toBeNull();
-    expect(el.querySelector('h1')).toBeNull();
+    expect(el.querySelector('app-home-hero section#top')).not.toBeNull();
+    expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
   it('closes the page to search engines and points the canonical at its own address', () => {

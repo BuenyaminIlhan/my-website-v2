@@ -1,0 +1,65 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { HomeHero } from './hero';
+import { LangService } from '../../../services/lang.service';
+import { heroDe } from '../../../i18n/sections/hero.de';
+import { heroEn } from '../../../i18n/sections/hero.en';
+import { host } from '../../../../testing/fixture';
+
+describe('HomeHero', () => {
+  let fixture: ComponentFixture<HomeHero>;
+
+  const render = (lang: 'de' | 'en') => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.inject(LangService).applyRoute(lang, 'vorschau');
+    fixture = TestBed.createComponent(HomeHero);
+    fixture.detectChanges();
+    return host(fixture);
+  };
+
+  const buttons = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLAnchorElement>('.sx-btn'));
+
+  describe.each([
+    ['de', heroDe, '/vorschau'],
+    ['en', heroEn, '/en/vorschau'],
+  ] as const)('in %s', (lang, text, path) => {
+    let el: HTMLElement;
+    beforeEach(() => { el = render(lang); });
+
+    it('has one h1 with the full headline', () => {
+      const h1s = el.querySelectorAll('h1');
+      expect(h1s.length).toBe(1);
+      expect(h1s[0].textContent).toBe(text.lines.join('') + text.stop);
+      expect(h1s[0].querySelectorAll('.hero__line').length).toBe(3);
+    });
+
+    it('shows eyebrow and lead', () => {
+      expect(el.querySelector('.sx-eyebrow')?.textContent?.trim()).toBe(text.eyebrow);
+      expect(el.querySelector('.sx-lead')?.textContent).toBe(text.lead);
+    });
+
+    it('links both buttons to sections of the preview page, not to the home page', () => {
+      const [primary, secondary] = buttons(el);
+      expect(primary.textContent?.trim()).toBe(text.primary);
+      expect(secondary.textContent?.trim()).toBe(text.secondary);
+      expect(primary.getAttribute('href')).toBe(`${path}#kontakt`);
+      expect(secondary.getAttribute('href')).toBe(`${path}#loesungen`);
+    });
+
+    it('hides the ruler from assistive tech', () => {
+      const ruler = el.querySelector('.hero__ruler');
+      expect(ruler?.getAttribute('aria-hidden')).toBe('true');
+      expect(ruler?.textContent).toContain(text.rulerLeft);
+      expect(ruler?.textContent).toContain(text.rulerRight);
+    });
+  });
+
+  it('is the top section and reserves an empty place for the console', () => {
+    const el = render('de');
+    expect(el.querySelector('section#top')).not.toBeNull();
+    const slot = el.querySelector('[data-slot="console"]');
+    expect(slot).not.toBeNull();
+    expect(slot?.children.length).toBe(0);
+  });
+});

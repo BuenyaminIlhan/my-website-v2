@@ -1,0 +1,118 @@
+@use '../../../../styles/breakpoints' as bp;
+
+.hero {
+  position: relative;
+  padding: calc(var(--sx-hdr) + clamp(40px, 7vw, 104px)) var(--sx-pad) clamp(40px, 5vw, 64px);
+  overflow: clip;
+}
+
+.hero__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 56px;
+
+  @include bp.up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+    gap: 72px 64px;
+    align-items: start;
+  }
+}
+
+.hero__copy {
+  padding-top: var(--sx-space-2);
+
+  @include bp.down(lg) { max-width: 680px; }
+}
+
+/* Nothing in the column yet: it must not add a gap below the copy on phones. */
+.hero__console:empty { display: none; }
+
+.hero__title {
+  margin: 30px 0 0;
+  font: 600 var(--sx-fs-h1) / .98 var(--sx-font-display);
+  letter-spacing: -.038em;
+}
+
+/* The mask: the line sits inside it and slides up out of the lower edge. */
+.hero__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .12em;
+  margin-bottom: -.12em;
+
+  > span { display: block; }
+}
+
+.hero__stop { color: var(--sx-amber); }
+
+.hero__lead {
+  margin: 30px 0 0;
+  max-width: 31em;
+}
+
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sx-space-5);
+  margin-top: 40px;
+}
+
+.hero__ruler {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(56px, 7vw, 96px);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sx-space-6);
+  padding-top: var(--sx-space-5);
+  font: 500 11px / 1.4 var(--sx-font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+  }
+
+  &::before {
+    height: 7px;
+    border-top: 1px solid var(--sx-line);
+    background: repeating-linear-gradient(90deg, var(--sx-line) 0 1px, transparent 1px 12px);
+  }
+
+  &::after {
+    height: 11px;
+    background: repeating-linear-gradient(90deg, var(--sx-line-2) 0 1px, transparent 1px 96px);
+  }
+}
+
+/* Entrance. Started by the stylesheet itself; without it, or with reduced motion,
+   everything simply stands there. Only transform and opacity move, and the
+   headline is never hidden: the mask alone clips it until it has slid up. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__line > span {
+    animation: hero-line-up .75s var(--sx-ease) both;
+    animation-delay: calc(.05s + var(--i) * .08s);
+  }
+
+  .hero__in {
+    animation: hero-fade-up 1.1s var(--sx-ease) both;
+    animation-delay: var(--d);
+  }
+}
+
+@keyframes hero-line-up {
+  from { transform: translate3d(0, 112%, 0); }
+  to { transform: none; }
+}
+
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: none; }
+}
