@@ -1,4 +1,8 @@
-<app-header></app-header>
+@if (newHeader()) {
+  <app-site-header></app-site-header>
+} @else {
+  <app-header></app-header>
+}
 <main class="page-content" id="main-content">
   <router-outlet></router-outlet>
 </main>
