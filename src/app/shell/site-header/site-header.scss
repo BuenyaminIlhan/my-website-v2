@@ -55,11 +55,15 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: -.01em;
 }
 
-/* Decorative cursor; it only blinks where motion is welcome. */
-.caret { color: var(--sx-amber); }
+/* Decorative cursor; it only blinks where motion is welcome. The animation is
+   declared outside the media query on purpose (see testing/keyframe-scope.ts). */
+.caret {
+  color: var(--sx-amber);
+  animation: caret-blink 1.1s steps(1) infinite;
+}
 
-@media (prefers-reduced-motion: no-preference) {
-  .caret { animation: caret-blink 1.1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
 }
 
 @keyframes caret-blink { 50% { opacity: 0; } }
