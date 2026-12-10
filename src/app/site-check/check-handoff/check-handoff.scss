@@ -1,0 +1,92 @@
+@use '../../../styles/breakpoints' as bp;
+
+:host {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  padding: clamp(18px, 3vw, 40px);
+  border: 1px solid rgba(255, 157, 31, 0.28);
+  border-radius: 18px;
+  background: var(--sx-inset);
+  overflow: hidden;
+
+  @include bp.up(md) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.handoff__intro,
+.handoff__box { min-width: 0; }
+
+.sx-eyebrow { margin: 0 0 16px; }
+
+.handoff__heading {
+  margin: 0;
+  font: 600 clamp(26px, 2.8vw, 38px) / 1.1 var(--sx-font-display);
+  letter-spacing: -0.026em;
+  color: var(--sx-text);
+}
+
+.handoff__lead {
+  max-width: 30em;
+  margin: 14px 0 0;
+  font-size: 17px;
+  color: var(--sx-soft);
+}
+
+.handoff__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+
+  @include bp.down(sm) {
+    .sx-btn {
+      width: 100%;
+      padding: 12px 18px;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+    }
+  }
+}
+
+.handoff__box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: 14px;
+  background: rgba(13, 13, 13, 0.6);
+}
+
+.handoff__label {
+  margin: 0;
+  font: 500 11px / 1.3 var(--sx-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.handoff__message {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--sx-text);
+  overflow-wrap: anywhere;
+}
+
+.handoff__copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.handoff__feedback {
+  margin: 0;
+  font-size: 14px;
+  color: var(--sx-soft);
+}

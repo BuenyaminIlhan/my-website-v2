@@ -3,6 +3,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { CheckResult } from './check-result';
+import { CheckFlow } from '../check-flow';
 import { CHECK_EXAMPLE_SCORES } from '../check-example';
 import { RingGauge } from '../../shared/ring-gauge/ring-gauge';
 import { REDUCED_MOTION } from '../../motion/reduced-motion';
@@ -19,6 +20,7 @@ describe('CheckResult', () => {
   const render = (lang: 'de' | 'en' = 'de', platform?: string) => {
     TestBed.configureTestingModule({
       providers: [
+        CheckFlow,
         { provide: REDUCED_MOTION, useValue: () => reduced },
         ...(platform ? [{ provide: PLATFORM_ID, useValue: platform }] : []),
       ],
@@ -72,24 +74,26 @@ describe('CheckResult', () => {
   describe('structure', () => {
     beforeEach(() => render());
 
-    it('uses an h3 for the findings and one for the assistant, no other heading', () => {
+    it('uses an h3 for the findings, the assistant and the hand-over and no other heading', () => {
       const headings = Array.from(el.querySelectorAll('h1, h2, h3, h4, h5, h6'));
-      expect(headings.map((h) => h.tagName)).toEqual(['H3', 'H3']);
+      expect(headings.map((h) => h.tagName)).toEqual(['H3', 'H3', 'H3']);
       expect(headings[0].textContent?.trim()).toBe(checkResultDe.findingsHeading);
     });
 
-    it('has the assistant slot filled and the handoff slot empty, after the findings', () => {
+    it('has the assistant and the hand-over in their slots, after the findings', () => {
       const slots = Array.from(el.querySelectorAll('[data-slot]'));
       expect(slots.map((s) => s.getAttribute('data-slot'))).toEqual(['assistant', 'handoff']);
       expect(slots[0].children[0]?.tagName).toBe('APP-CHECK-ASSISTANT');
-      expect(slots[1].children.length === 0 && !slots[1].textContent?.trim()).toBe(true);
+      expect(slots[1].querySelector('app-check-handoff')).not.toBeNull();
       const findings = el.querySelector('.result__findings') as Element;
       expect(findings.compareDocumentPosition(slots[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it('has no inline styles and nothing focusable outside the assistant', () => {
+    it('has no inline styles and nothing focusable outside the assistant and the hand-over', () => {
       expect(el.querySelector('[style]')).toBeNull();
-      expect(el.querySelector('.result__top a, .result__findings a, [data-slot="handoff"] *')).toBeNull();
+      const outside = Array.from(el.querySelectorAll('a, button, input, select, textarea, [tabindex]'))
+        .filter((node) => !node.closest('app-check-assistant, app-check-handoff'));
+      expect(outside).toEqual([]);
     });
 
     it('keeps real spaces between the pieces of the text', () => {
