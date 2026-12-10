@@ -17,6 +17,7 @@ import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
 import { clickWithModifier, linkStates } from '../../testing/link-state';
 import { SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS, allTexts, said } from '../../testing/solution-pages';
+import { compiledCss } from '../../testing/compiled-css';
 
 const KEY: PageKey = 'anfrage-assistent';
 
@@ -257,5 +258,15 @@ describe('SolutionPage', () => {
       providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { data: { pageKey: 'legal' } } } }],
     });
     expect(() => TestBed.createComponent(SolutionPage)).toThrow(/no texts for page "legal"/);
+  });
+});
+
+describe('solution page look', () => {
+  it('sets its four steps two by two, then all four in one row: never three with one left alone', () => {
+    const css = compiledCss('src/app/solution-page/solution-page.scss');
+    const columns = [...css.matchAll(/\.sol-steps\{grid-template-columns:repeat\((\d+),/g)].map(match => Number(match[1]));
+    expect(columns).toEqual([2, 4]);
+    expect(css).toMatch(/@media\(min-width: ?1000px\)\{\.sol-steps\{grid-template-columns:repeat\(4,/);
+    expect(SOLUTION_PAGE_CASES.every(page => page.texts.de.steps.items.length === 4 && page.texts.en.steps.items.length === 4)).toBe(true);
   });
 });
