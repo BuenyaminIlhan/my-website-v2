@@ -23,7 +23,7 @@ export interface SolutionsText {
 export const solutionsEn: SolutionsText = {
   eyebrowNumber: '02',
   eyebrow: 'Solutions',
-  heading: 'Three things that keep your back free',
+  heading: 'Three things that take the pressure off',
   exampleLabel: 'For example',
   cards: [
     {
@@ -31,30 +31,30 @@ export const solutionsEn: SolutionsText = {
       label: '01 Enquiries',
       title: 'No enquiry gets left behind',
       body:
-        'Customers write in the evening, at the weekend, between two appointments. Your assistant answers straight away, ' +
-        'asks the right follow-up questions and leaves you a complete enquiry in the morning. You decide in peace ' +
-        'whom to call back.',
+        'Customers write in the evening, at the weekend, between two appointments. Your assistant replies straight ' +
+        'away, asks the right follow-up questions and has a complete enquiry waiting for you in the morning. You ' +
+        'decide in your own time who to call back.',
       example:
-        'A customer asks about a bathroom renovation at 9:40 pm. Two minutes later they have an answer, and in the ' +
-        'morning you have the measurements, photos and the date they want.',
+        'A customer asks about a bathroom renovation at 9.40 in the evening. Two minutes later they have a reply, ' +
+        'and in the morning you have the measurements, the photos and their preferred date.',
     },
     {
       icon: 'quotes',
       label: '02 Quotes',
-      title: 'Quotes on the same day',
+      title: 'Quotes out the same day',
       body:
-        'You speak the measurements into your phone or take a few photos. From that comes a draft quote in your own ' +
-        'layout, with your own rates. You read it through, change what you want to change and send it off.',
-      example: 'Whoever sends their quote on the same day is often the first in. And the evening is yours again.',
+        'You dictate the measurements into your phone or take a few photos. That becomes a draft quote in your own ' +
+        'layout, with your own prices. You read it through, change whatever you like and send it off.',
+      example: 'Send your quote the same day and you are often the first to reply. And the evening is yours again.',
     },
     {
       icon: 'knowledge',
       label: '03 Knowledge',
       title: 'Knowledge that stays in the business',
       body:
-        'Which tiles did the Schmitz family get? What was the arrangement on the warranty for the last job? Your team ' +
-        'asks, and the software answers from your own documents.',
-      example: 'Even when the colleague who knew is on holiday.',
+        'Which tiles did the Schmitz family choose? How was the warranty handled on the last job? Your team asks, ' +
+        'and the software answers from your own records.',
+      example: 'Even when the colleague who knew is away on holiday.',
     },
   ],
 };

@@ -52,7 +52,7 @@ describe('HomeSolutions', () => {
         expect(li.querySelector('.card__label')?.textContent).toBe(card.label);
         expect(li.querySelector('h3')?.textContent).toBe(card.title);
         expect(li.querySelector('.card__body')?.textContent).toBe(card.body);
-        expect(li.querySelector('.card__example')?.textContent).toBe(exampleLabel + card.example);
+        expect(li.querySelector('.card__example')?.textContent).toBe(exampleLabel + ' ' + card.example);
         expect(li.querySelectorAll('svg[aria-hidden="true"]').length).toBe(1);
       });
     });
