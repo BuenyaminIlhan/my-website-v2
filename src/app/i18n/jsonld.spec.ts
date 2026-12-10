@@ -1,17 +1,30 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
-import { buildServicePageGraph, buildSiteGraph, e164 } from './jsonld';
-import { homePathFor, PageKey } from './route-map';
+import { buildReferencesGraph, buildServicePageGraph, buildSiteGraph, e164 } from './jsonld';
+import {
+  ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, absoluteUrl, PageKey, urlPathFor,
+} from './route-map';
 import { de } from './de';
 import { en } from './en';
 import { Lang, LangTranslations } from './translations';
 import { SeoService } from '../services/seo.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { namesOwner } from '../../testing/owner-name';
+import { checkRule } from '../../testing/text-rules';
+import { solutionsDe } from './sections/solutions.de';
+import { solutionsEn } from './sections/solutions.en';
+import { softwareDe } from './sections/software.de';
+import { softwareEn } from './sections/software.en';
 
 const BASE = SITE_CONFIG.baseUrl;
 const T: Record<Lang, LangTranslations> = { de, en };
+
+interface Catalogue {
+  '@id': string;
+  name: string;
+  itemListElement: { '@type': string; itemOffered: { '@type': string; name: string; description: string; url?: string } }[];
+}
 
 /** Reads one node out of the @graph. A missing node is a broken graph, not a test case. */
 function nodeOf(graph: object, type: string): Record<string, string> {
@@ -35,8 +48,11 @@ describe('buildSiteGraph', () => {
       .forEach(el => el.remove());
   });
 
-  /** The per-locale home URL the graph is anchored on, read from the FAQ node's @id. */
-  const homeOf = (lang: Lang) => nodeOf(buildSiteGraph(lang, T[lang]), 'FAQPage')['@id'].replace(/#faq$/, '');
+  /** The offer catalogue of a locale; its @id carries the home URL the graph is anchored on. */
+  const catalogueOf = (lang: Lang) =>
+    (nodeOf(buildSiteGraph(lang), 'ProfessionalService') as unknown as { hasOfferCatalog: Catalogue }).hasOfferCatalog;
+
+  const homeOf = (lang: Lang) => catalogueOf(lang)['@id'].replace(/#offers$/, '');
 
   for (const lang of ['de', 'en'] as Lang[]) {
     it(`names the ${lang} home page in the form the server serves`, () => {
@@ -47,7 +63,7 @@ describe('buildSiteGraph', () => {
   it('keeps the owner\'s name out of everything Google shows (user decision 2026-10-14)', () => {
     for (const lang of ['de', 'en'] as Lang[]) {
       const t = T[lang];
-      expect(namesOwner(JSON.stringify(buildSiteGraph(lang, t)))).toBe(false);
+      expect(namesOwner(JSON.stringify(buildSiteGraph(lang)))).toBe(false);
       for (const [key, page] of Object.entries(t.servicePages)) {
         expect(namesOwner(JSON.stringify(buildServicePageGraph(lang, key as PageKey, page)))).toBe(false);
         expect(namesOwner(page.metaTitle + page.metaDescription)).toBe(false);
@@ -85,7 +101,7 @@ describe('buildSiteGraph', () => {
   });
 
   it('gives the business the full address and the number for voice calls', () => {
-    const service = nodeOf(buildSiteGraph('de', de), 'ProfessionalService') as unknown as {
+    const service = nodeOf(buildSiteGraph('de'), 'ProfessionalService') as unknown as {
       address: Record<string, string>;
       telephone: string;
     };
@@ -99,15 +115,88 @@ describe('buildSiteGraph', () => {
     expect(service.telephone).not.toBe(`+${SITE_CONFIG.whatsappNumber}`);
   });
 
+  it('names the places the owner visits as its service area, in every language', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const service = nodeOf(buildSiteGraph(lang), 'ProfessionalService') as unknown as {
+        areaServed: { '@type': string; name: string }[];
+      };
+      // Literal on purpose: it has to equal the service area of the Business Profile.
+      expect(service.areaServed).toEqual([
+        { '@type': 'City', name: 'Siegburg' },
+        { '@type': 'City', name: 'Köln' },
+        { '@type': 'City', name: 'Bonn' },
+        { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
+      ]);
+    }
+  });
+
+  it('keeps nationwide delivery on the service pages: only the visits are regional', () => {
+    const page = de.servicePages['website-erstellen-lassen'];
+    const nodes = (buildServicePageGraph('de', 'website-erstellen-lassen', page) as
+      { '@graph': Record<string, unknown>[] })['@graph'];
+    expect(nodes.find(n => n['@type'] === 'Service')?.['areaServed']).toEqual(['DE']);
+  });
+
+  it('carries no markup for questions: the questions section stays plain page content', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const json = JSON.stringify(buildSiteGraph(lang));
+      expect(json).not.toContain('FAQPage');
+      expect(json).not.toContain('"Question"');
+      expect(json).not.toContain('#faq');
+    }
+  });
+
+  it('offers the three solutions and the three kinds of software of the home page, in that order', () => {
+    const sections = { de: [solutionsDe, softwareDe], en: [solutionsEn, softwareEn] } as const;
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const [solutions, software] = sections[lang];
+      const offered = catalogueOf(lang).itemListElement.map(e => e.itemOffered);
+      expect(offered.map(({ name, description }) => ({ name, description }))).toEqual(
+        [...solutions.cards, ...software.cards].map(card => ({ name: card.title, description: card.body })),
+      );
+      expect(offered.every(o => o['@type'] === 'Service')).toBe(true);
+      expect(offered).toHaveLength(6);
+    }
+  });
+
+  it('gives each of the three solutions the address of its own page, taken from the route map', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const urls = catalogueOf(lang).itemListElement.slice(0, 3).map(e => e.itemOffered.url);
+      const pages: PageKey[] = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY];
+      expect(urls).toEqual(pages.map(page => absoluteUrl(urlPathFor(page, lang) ?? '')));
+      expect(urls.every(url => url?.startsWith(`${BASE}/`) && url.endsWith('/'))).toBe(true);
+    }
+    expect(catalogueOf('en').itemListElement[0].itemOffered.url).toBe(`${BASE}/en/enquiry-assistant/`);
+  });
+
+  it('names no price, no price specification and no currency anywhere in the graph', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const json = JSON.stringify(buildSiteGraph(lang));
+      expect(json).not.toMatch(/"price/i);
+      expect(json).not.toContain('PriceSpecification');
+      expect(json).not.toContain('Currency');
+      expect(checkRule('currency', json), lang).toEqual([]);
+    }
+  });
+
+  it('describes the business in the plain voice of the site: no dashes, no talk of AI', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const json = JSON.stringify(buildSiteGraph(lang));
+      expect(checkRule('dash', json), lang).toEqual([]);
+      expect(checkRule('ki', json), lang).toEqual([]);
+      expect(catalogueOf(lang).name).toBe(lang === 'de' ? 'Software für Ihren Betrieb' : 'Software for your business');
+    }
+  });
+
   it('names the business exactly like its Business Profile, in every language', () => {
-    for (const [lang, t] of [['de', de], ['en', en]] as [Lang, LangTranslations][]) {
-      expect(nodeOf(buildSiteGraph(lang, t), 'ProfessionalService')['name']).toBe('Softlyx');
-      expect(nodeOf(buildSiteGraph(lang, t), 'ProfessionalService')['logo']).toBe(`${BASE}/brand/avatar-square-dark.svg`);
+    for (const lang of ['de', 'en'] as Lang[]) {
+      expect(nodeOf(buildSiteGraph(lang), 'ProfessionalService')['name']).toBe('Softlyx');
+      expect(nodeOf(buildSiteGraph(lang), 'ProfessionalService')['logo']).toBe(`${BASE}/brand/avatar-square-dark.svg`);
     }
   });
 
   it('publishes no person: every reference points at the business node', () => {
-    const graph = buildSiteGraph('de', de) as { '@graph': Record<string, unknown>[] };
+    const graph = buildSiteGraph('de') as { '@graph': Record<string, unknown>[] };
     expect(graph['@graph'].map(n => n['@type'])).not.toContain('Person');
     expect(graph['@graph'].map(n => n['@type'])).not.toContain('ProfilePage');
     // A reference to #person would now point at nothing.
@@ -126,8 +215,8 @@ describe('buildSiteGraph', () => {
       { '@graph': Record<string, unknown>[] })['@graph'];
     const provider = nodes.find(n => n['@type'] === 'Service')?.['provider'] as Record<string, string>;
 
-    expect(provider['@id']).toBe(nodeOf(buildSiteGraph('de', de), 'ProfessionalService')['@id']);
-    expect(provider['name']).toBe(nodeOf(buildSiteGraph('de', de), 'ProfessionalService')['name']);
+    expect(provider['@id']).toBe(nodeOf(buildSiteGraph('de'), 'ProfessionalService')['@id']);
+    expect(provider['name']).toBe(nodeOf(buildSiteGraph('de'), 'ProfessionalService')['name']);
   });
 
   it('refuses to build a service page graph for a page without a URL in that locale', () => {
@@ -137,19 +226,26 @@ describe('buildSiteGraph', () => {
   });
 
   it('names the site after the brand, which is what people search for', () => {
-    const site = nodeOf(buildSiteGraph('de', de), 'WebSite');
+    const site = nodeOf(buildSiteGraph('de'), 'WebSite');
 
     expect(site['name']).toBe('Softlyx');
   });
 
   it('lists HausVio and Zephir as the projects, numbered without gaps', () => {
-    const list = nodeOf(buildSiteGraph('de', de), 'ItemList') as unknown as {
+    const list = nodeOf(buildSiteGraph('de'), 'ItemList') as unknown as {
       itemListElement: { position: number; item: { name: string } }[];
     };
 
     expect(list.itemListElement.map(e => e.item.name)).toEqual(['HausVio', 'Zephir']);
     expect(list.itemListElement.map(e => e.position)).toEqual([1, 2]);
   });
+
+  it.each([['de', 'Referenzen'], ['en', 'Projects']] as const)(
+    'names the list of projects as the site names its references in %s, not "Portfolio"', (lang, name) => {
+      const list = nodeOf(buildSiteGraph(lang), 'ItemList');
+
+      expect(list['name']).toBe(name);
+    });
 
   it('agrees with the canonical link SeoService writes for the same page', () => {
     // Drift detector, not a revert detector: both sides read the same helper, so
@@ -165,11 +261,48 @@ describe('buildSiteGraph', () => {
       title: 'Home',
       description: 'd',
       lang: 'en',
-      paths: { de: '', en: homePathFor('en') },
+      paths: { de: '', en: 'en' },
     });
     const canonicalHref = document.head
       .querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href;
 
     expect(homeOf('en')).toBe(canonicalHref);
+  });
+});
+
+/**
+ * The texts that promise visits name the same places as areaServed above: the Business
+ * Profile is a service-area business, and Google compares profile and site.
+ */
+describe('service area in the site texts', () => {
+  const PLACES: Record<Lang, string[]> = {
+    de: ['Siegburg', 'Köln', 'Bonn', 'Rhein-Sieg-Kreis'],
+    en: ['Siegburg', 'Cologne', 'Bonn', 'Rhein-Sieg district'],
+  };
+
+  /** Every place, in whatever grammatical form the sentence needs ("im Rhein-Sieg-Kreis"). */
+  const namesArea = (lang: Lang, text: string) => PLACES[lang].every(place => text.includes(place));
+
+  it('offers the first meeting in person in the service area on the craftsmen page', () => {
+    const steps = de.servicePages['website-fuer-handwerker'].sections?.find(s => s.ordered)?.list ?? [];
+    expect(steps[0]).toContain('persönlich');
+    expect(namesArea('de', steps[0])).toBe(true);
+  });
+});
+
+describe('buildReferencesGraph', () => {
+  const projects = [{ name: 'A', description: 'one' }, { name: 'B', description: 'two' }];
+
+  it('gives a breadcrumb and a numbered list of the projects, and nothing about ratings', () => {
+    const graph = buildReferencesGraph('en', 'referenzen', { name: 'Projects', projects });
+    const nodes = (graph as { '@graph': Record<string, unknown>[] })['@graph'];
+    expect(nodes.map(n => n['@type'])).toEqual(['BreadcrumbList', 'ItemList']);
+    const list = nodes[1] as unknown as { itemListElement: { position: number; item: { name: string } }[] };
+    expect(list.itemListElement.map(i => [i.position, i.item.name])).toEqual([[1, 'A'], [2, 'B']]);
+    expect(JSON.stringify(graph)).not.toMatch(/review|rating|price/i);
+  });
+
+  it('refuses a page without a URL in that locale', () => {
+    expect(() => buildReferencesGraph('en', 'blog', { name: 'x', projects })).toThrow(/no URL/);
   });
 });

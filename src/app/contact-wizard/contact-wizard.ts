@@ -1,9 +1,14 @@
-import { ChangeDetectionStrategy, Component, signal, computed, linkedSignal, inject, effect } from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, signal, computed, linkedSignal, inject,
+} from '@angular/core';
+import { Location } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
-import { SITE_CONFIG } from '../config/site.config';
+import { readPreset } from './form-preset';
+import { MAIL_ENDPOINT, mailtoUrl } from '../config/site.config';
 
 @Component({
   selector: 'app-contact-wizard',
@@ -14,7 +19,9 @@ import { SITE_CONFIG } from '../config/site.config';
 })
 export class ContactWizard {
   lang = inject(LangService);
-  private inquiry = inject(InquiryService);
+  private location = inject(Location);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private injector = inject(Injector);
 
   readonly step        = signal<1 | 2 | 3>(1);
   readonly projectType = signal<string>('');
@@ -26,7 +33,6 @@ export class ContactWizard {
     const index = this.lang.t().wizard.types.findIndex(t => t.key === this.projectType());
     return index < 0 ? 0 : index;
   });
-  readonly budget      = signal<string>('');
   readonly timeline    = signal<string>('');
   readonly details     = signal('');
   readonly name        = signal('');
@@ -38,10 +44,31 @@ export class ContactWizard {
   readonly error       = signal(false);
 
   constructor() {
-    effect(() => {
-      const preset = this.inquiry.projectType();
-      if (preset) this.projectType.set(preset);
-    });
+    /* A preselection travels with the navigation that leads here: the link puts it into
+       RouterLink's [state], the router writes it into that one history entry, and the
+       form reads it from the entry it is shown on. An app-wide service held it before:
+       a click with Ctrl, Cmd, Shift or the middle button set it while the browser opened
+       a new tab, and it stayed in this tab for the next visit of the form. Read on every
+       completed navigation, also the ones that only jump to the form on this page and
+       those through Back and Forward; an entry without a preselection leaves the choice
+       alone. Rule: a preselection is taken only as long as the visitor has not chosen a
+       kind of project in this form themself (selectType). Once they have, no navigation,
+       Back and Forward included, changes it until the form is started again (reset()).
+       On the server Location has no state, so nothing is read there. */
+    this.takePreset();
+    inject(Router).events
+      .pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.takePreset());
+  }
+
+  /** True once the visitor picked a kind of project here; cleared by reset(). */
+  private chosenByVisitor = false;
+
+  private takePreset(): void {
+    if (this.chosenByVisitor) return;
+    const known = this.lang.t().wizard.types.map(type => type.key);
+    const preset = readPreset(this.location.getState(), known);
+    if (preset !== null) this.projectType.set(preset);
   }
 
   /** Localized label of the selected project type (goes into the mail as topic). */
@@ -50,9 +77,26 @@ export class ContactWizard {
     return type?.label ?? this.lang.t().contact.topicGeneral;
   });
 
+  /** Text of the permanent status region: empty until the enquiry was sent. */
+  readonly announcement = computed(() => {
+    const c = this.lang.t().contact;
+    return this.sent() ? `${c.successTitle}. ${c.successSub}` : '';
+  });
+
+  /* The focused control disappears with every change of view; without this the
+     focus falls back to the page. Runs only after a change the visitor caused,
+     and afterNextRender never runs on the server. */
+  private focusHeading() {
+    afterNextRender(() => {
+      this.host.nativeElement.querySelector<HTMLElement>('h3[tabindex="-1"]')?.focus();
+    }, { injector: this.injector });
+  }
+
   selectType(key: string) {
+    this.chosenByVisitor = true;
     this.projectType.set(key);
     this.step.set(2);
+    this.focusHeading();
   }
 
   /* A radiogroup normally selects as the arrow key moves. It must not here:
@@ -97,10 +141,12 @@ export class ContactWizard {
 
   next() {
     this.step.update(s => (s < 3 ? ((s + 1) as 2 | 3) : s));
+    this.focusHeading();
   }
 
   back() {
     this.step.update(s => (s > 1 ? ((s - 1) as 1 | 2) : s));
+    this.focusHeading();
   }
 
   /** Mailto fallback with the wizard content prefilled, shown when sending fails. */
@@ -108,15 +154,12 @@ export class ContactWizard {
     const t = this.lang.t();
     const lines = [
       `${t.contact.topic}: ${this.typeLabel()}`,
-      this.budget() ? `${t.wizard.budgetLabel}: ${this.budget()}` : '',
       this.timeline() ? `${t.wizard.timelineLabel}: ${this.timeline()}` : '',
       '',
       this.details(),
       this.message(),
     ].filter(Boolean);
-    const subject = encodeURIComponent(t.nav.cta + ' — ' + this.typeLabel());
-    const body = encodeURIComponent(lines.join('\n'));
-    return `mailto:${SITE_CONFIG.email}?subject=${subject}&body=${body}`;
+    return mailtoUrl(`${t.nav.cta}: ${this.typeLabel()}`, lines);
   });
 
   async send() {
@@ -125,7 +168,7 @@ export class ContactWizard {
     this.error.set(false);
 
     try {
-      const resp = await fetch('https://ilhan-buenyamin.com/send_mail/send_mail.php', {
+      const resp = await fetch(MAIL_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -133,12 +176,11 @@ export class ContactWizard {
           name: this.name(),
           email: this.email(),
           topic: this.typeLabel(),
-          budget: this.budget(),
           timeline: this.timeline(),
           scope: this.details(),
           message: this.message(),
           lang: this.lang.current(),
-          website: this.honeypot(),
+          hp_contact_ref: this.honeypot(),
         }).toString(),
       });
 
@@ -146,11 +188,13 @@ export class ContactWizard {
         this.sent.set(true);
         this.name.set(''); this.email.set(''); this.message.set('');
         this.details.set(''); this.honeypot.set('');
-        this.inquiry.projectType.set('');
+        this.focusHeading();
       } else {
+        console.error('[contact-wizard] mail endpoint answered', MAIL_ENDPOINT, resp.status);
         this.error.set(true);
       }
-    } catch {
+    } catch (err) {
+      console.error('[contact-wizard] mail endpoint unreachable', MAIL_ENDPOINT, err);
       this.error.set(true);
     } finally {
       this.sending.set(false);
@@ -160,8 +204,9 @@ export class ContactWizard {
   reset() {
     this.sent.set(false);
     this.step.set(1);
+    this.chosenByVisitor = false;
     this.projectType.set('');
-    this.budget.set('');
     this.timeline.set('');
+    this.focusHeading();
   }
 }

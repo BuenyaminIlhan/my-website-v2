@@ -1,0 +1,44 @@
+<div class="chat-log">
+  <!-- A polite log. Only additions are announced. An assistant bubble holds the complete
+       text once for assistive technology (sr-only) and the typed-so-far text for the eye
+       (aria-hidden), so a new answer is read once as a whole, never letter by letter.
+       The bubble keeps its place when the parent moves the answer into `messages` (same
+       id), so it is not announced a second time. Text is only ever interpolated. -->
+  <div
+    #scroller
+    class="chat-log__scroll"
+    role="log"
+    aria-live="polite"
+    aria-relevant="additions"
+    tabindex="0"
+    [attr.aria-label]="labels().log ?? null"
+  >
+    @for (item of items(); track item.id) {
+      @if (item.from === 'assistant') {
+        <div class="chat-log__bubble chat-log__bubble--assistant">
+          <span class="sr-only">{{ labels().assistant }}: {{ item.text }}</span>
+          <span class="chat-log__text" aria-hidden="true">{{ item.shown }}</span>
+        </div>
+      } @else {
+        <div class="chat-log__bubble chat-log__bubble--visitor">
+          <span class="sr-only">{{ labels().visitor }}: </span>
+          <span class="chat-log__text">{{ item.text }}</span>
+        </div>
+      }
+    }
+    @if (showDots()) {
+      <div class="chat-log__bubble chat-log__bubble--assistant chat-log__typing" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    }
+  </div>
+  @if (suggestions().length > 0) {
+    <div class="chat-log__chips">
+      @for (suggestion of suggestions(); track suggestion.id) {
+        <button #chip type="button" class="chat-log__chip" [disabled]="busy()" (click)="choose(suggestion, chip)">
+          {{ suggestion.label }}
+        </button>
+      }
+    </div>
+  }
+</div>

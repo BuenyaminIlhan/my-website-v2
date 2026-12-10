@@ -1,58 +1,80 @@
-<article class="blog-page article section-padding">
-  <a [routerLink]="lang.pagePath('blog')" class="back-link">{{ lang.t().blogUi.backToAll }}</a>
+<article>
+  <header class="bl-head" aria-labelledby="h-article">
+    <div class="sx-wrap">
+      <a class="sx-eyebrow bl-back" [routerLink]="lang.pagePath('blog')">{{ lang.t().blogUi.backToAll }}</a>
 
-  <span class="article-meta">{{ article.dateDisplay }} · {{ article.readingMinutes }} {{ lang.t().blogUi.minRead }}</span>
-  <h1>{{ article.title }}</h1>
+      <p class="sx-mono bl-meta">{{ article.dateDisplay }} · {{ article.readingMinutes }} {{ lang.t().blogUi.minRead }}</p>
+      <h1 class="bl-head__title bl-title" id="h-article">{{ article.title }}</h1>
 
-  @for (paragraph of article.intro; track paragraph) {
-    <p class="intro">{{ paragraph }}</p>
-  }
-
-  @for (section of article.sections; track section.h2) {
-    <section>
-      <h2>{{ section.h2 }}</h2>
-      @for (paragraph of section.paragraphs; track paragraph) {
-        <p>{{ paragraph }}</p>
+      @for (paragraph of article.intro; track paragraph) {
+        <p class="sx-lead bl-head__lead">{{ paragraph }}</p>
       }
-      @if (section.list) {
-        <ul>
-          @for (item of section.list; track item) {
-            <li>{{ item }}</li>
+    </div>
+  </header>
+
+  @for (section of article.sections; track section.h2; let n = $index) {
+    <section class="sx-section" [attr.aria-labelledby]="'h-section-' + n">
+      <div class="sx-wrap">
+        <div class="sx-section__head"><h2 class="sx-h2 bl-h2" [id]="'h-section-' + n">{{ section.h2 }}</h2></div>
+        <div class="bl-body">
+          @for (paragraph of section.paragraphs; track paragraph) {
+            <p class="bl-text bl-p">{{ paragraph }}</p>
           }
-        </ul>
-      }
-      @if (section.table; as table) {
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                @for (cell of table.head; track cell) {
-                  <th>{{ cell }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of table.rows; track $index) {
-                <tr>
-                  @for (cell of row; track $index) {
-                    <td>{{ cell }}</td>
+          @if (section.list) {
+            <ul class="bl-points">
+              @for (item of section.list; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+          @if (section.table; as table) {
+            <!-- Each cell carries its column name, so the table stacks into labelled rows
+                 on a phone instead of scrolling sideways. The explicit roles keep it a table
+                 for screen readers there: display:block drops the native semantics in
+                 Chromium and WebKit. The first cell of a row names the row. -->
+            <table class="bl-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  @for (cell of table.head; track cell) {
+                    <th scope="col" role="columnheader">{{ cell }}</th>
                   }
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody role="rowgroup">
+                @for (row of table.rows; track $index) {
+                  <tr role="row">
+                    @for (cell of row; track $index) {
+                      @if ($first) {
+                        <th scope="row" role="rowheader" [attr.data-label]="table.head[$index]">{{ cell }}</th>
+                      } @else {
+                        <td role="cell" [attr.data-label]="table.head[$index]">{{ cell }}</td>
+                      }
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
         </div>
-      }
+      </div>
     </section>
   }
 
   @if (article.relatedPage; as related) {
-    <p class="related-link">{{ related.text }} <a [routerLink]="lang.pagePath(related.page)">{{ related.linkLabel }}</a></p>
+    <div class="sx-section">
+      <div class="sx-wrap">
+        <p class="related-link bl-see">{{ related.text }} <a [routerLink]="lang.pagePath(related.page)">{{ related.linkLabel }}</a></p>
+      </div>
+    </div>
   }
 
-  <div class="article-cta">
-    <h2>{{ article.ctaTitle }}</h2>
-    <p>{{ article.ctaText }}</p>
-    <a [routerLink]="lang.link('/')" fragment="contact" class="btn-primary btn-compact">{{ lang.t().blogUi.cta }}</a>
-  </div>
+  <section class="bl-cta sx-section" aria-labelledby="h-cta">
+    <div class="sx-wrap">
+      <h2 class="sx-h2 bl-close" id="h-cta">{{ article.ctaTitle }}</h2>
+      <p class="sx-lead bl-head__lead">{{ article.ctaText }}</p>
+      <div class="bl-actions">
+        <a class="sx-btn sx-btn--solid" [routerLink]="lang.homePath()" fragment="contact">{{ lang.t().blogUi.cta }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+      </div>
+    </div>
+  </section>
 </article>

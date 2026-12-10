@@ -1,0 +1,41 @@
+@use '../../styles/breakpoints' as bp;
+@use '../../styles/page-parts' as parts;
+
+/* Shared look of the relaunch: sx-* classes and --sx-* tokens. The parts this page
+   shares with the other pages below the home page (sp-*) come from
+   styles/_page-parts.scss; dc-* is what this page alone needs. Static page: the only
+   motion is the shared reveal. */
+
+/* ── Shared parts ── */
+.sp-head { @include parts.page-head; }
+.sp-head__title { @include parts.page-title; }
+.sp-head__lead { @include parts.page-lead; }
+.sp-cta { @include parts.actions; }
+.sp-text { @include parts.text; }
+.sp-grid { @include parts.grid(2); }
+.sp-row { @include parts.row; }
+.sp-row__title { @include parts.row-title; }
+.sp-note { @include parts.note; }
+@include parts.card('.sp-card');
+@include parts.steps('.sp-steps');
+.sp-split { @include parts.split; }
+.sp-split__heading { @include parts.split-heading; }
+.sp-rows { @include parts.rows; }
+@include parts.questions('.sp-q');
+.sp-close__heading { @include parts.close-heading; }
+
+/* The lead under a heading in the left column of a split part. */
+.dc-split-lead { margin: 20px 0 0; }
+
+/* The whole way: four steps in one row once there is room for them. The step that is
+   this page carries a much stronger amber line instead of the hairline, so it stands
+   out by more than colour; less padding keeps its text level with the others. */
+.dc-path {
+  @include bp.up(lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  > [aria-current='step'] {
+    padding-top: 21px;
+    border-top-width: 4px;
+    border-top-color: var(--sx-amber);
+  }
+}

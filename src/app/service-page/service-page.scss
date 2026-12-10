@@ -1,165 +1,39 @@
-@use '../shared/content';
+@use '../../styles/page-parts' as parts;
 
-.service-page {
-  padding-top: 120px;
-  padding-bottom: 6rem;
-  max-width: 860px;
+/* The service pages in the shared look of the relaunch: sx-* classes, --sx-* tokens and
+   the parts the sub-pages share (styles/_page-parts.scss). sv-* is what these pages
+   alone need. Static pages: nothing moves except the plus of a question. */
 
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    font-family: "Overpass", sans-serif;
-    font-size: 0.85rem;
-    color: var(--accent);
-    margin-bottom: 3rem;
-    transition: opacity 150ms;
-    cursor: pointer;
+/* ── Shared parts ── */
+.sp-head { @include parts.page-head; }
+.sp-head__title { @include parts.page-title; }
+.sp-head__lead { @include parts.page-lead; }
+.sp-cta { @include parts.actions; }
+.sp-text { @include parts.text; }
+@include parts.questions('.sp-q');
+.sp-close__heading { @include parts.close-heading; }
 
-    &:hover { opacity: 0.7; }
-  }
+/* ── Head ── */
+/* The way back, quiet, so the amber line below it stays the one label. */
+.sv-back { @include parts.back-link; }
 
-  .eyebrow {
-    display: block;
-    font-family: "Overpass", sans-serif;
-    font-weight: 600;
-    font-size: 0.8rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 1rem;
-  }
-
-  h1 {
-    font-family: "Syne", sans-serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 800;
-    color: var(--text);
-    margin-bottom: 1.25rem;
-    /* "Handwerker" at Syne ExtraBold 32px is wider than a 320px viewport allows (found
-       by the layout guard). Same fix as the legal pages in styles.scss: overflow-wrap is
-       the guarantee, hyphens a nicer break where the browser has German patterns. */
-    overflow-wrap: break-word;
-    hyphens: auto;
-  }
-
-  .lead {
-    font-family: "Overpass", sans-serif;
-    font-size: 1.15rem;
-    line-height: 1.7;
-    color: var(--text);
-    margin-bottom: 2rem;
-    max-width: 680px;
-  }
-
-  h2 {
-    font-family: "Syne", sans-serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.5rem;
-  }
-
-  p {
-    font-family: "Overpass", sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.8;
-    color: var(--muted);
-    margin-bottom: 0.75rem;
-    max-width: 680px;
-  }
-
-  .included-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    margin-bottom: 1rem;
-
-    li {
-      display: flex;
-      align-items: baseline;
-      gap: 0.6rem;
-      font-family: "Overpass", sans-serif;
-      font-size: 0.95rem;
-      color: var(--text);
-
-      .tick { color: var(--accent); font-weight: 700; }
-    }
-  }
-
-  .step-list {
-    padding-left: 1.4rem;
-    margin-bottom: 1rem;
-
-    li {
-      font-family: "Overpass", sans-serif;
-      font-size: 0.95rem;
-      line-height: 1.7;
-      color: var(--text);
-      margin-bottom: 0.6rem;
-      padding-left: 0.3rem;
-
-      &::marker { color: var(--accent); font-weight: 700; }
-    }
-  }
-
-  /* Base look shared with the blog table (shared/_content.scss). Below 640px every
-     row stacks into labelled lines (data-label), so nothing scrolls sideways. */
-  .price-table {
-    @include content.table;
-    margin: 1.25rem 0;
-
-    @media (max-width: 639.98px) {
-      thead { display: none; }
-      tr { display: block; border-bottom: 2px solid var(--border-2); padding: 0.5rem 0; }
-      tbody th, td { display: block; border: none; padding: 0.3rem 0; }
-      tbody th::before, td::before {
-        content: attr(data-label);
-        display: block;
-        /* The row header is bold; its label must look like the others. */
-        font-weight: 400;
-        font-size: 0.72rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--dim);
-      }
-    }
-  }
-
-  .related-link {
-    @include content.related-link;
-  }
-
-  .service-faq details {
-    border-bottom: 1px solid var(--border);
-    padding: 0.85rem 0;
-
-    summary {
-      cursor: pointer;
-      font-family: "Overpass", sans-serif;
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--text);
-    }
-
-    p { margin: 0.6rem 0 0; }
-  }
-
-  .service-cta {
-    margin-top: 2.5rem;
-    padding: 2rem;
-    border: 1px solid var(--border-2);
-    border-left: 3px solid var(--accent);
-    background: var(--surface);
-
-    h2 { margin-top: 0; border-bottom: none; padding-bottom: 0; }
-  }
-
-  /* Shape comes from .btn-primary.btn-compact in styles.scss. */
-  .btn-primary {
-    margin-top: 0.5rem;
-  }
+/* A word is never broken in the middle: the headline size is chosen so the longest word
+   of every page ("Modernisierung") fits a 320px window. */
+.sv-title {
+  margin-top: 20px;
+  /* Syne is wide: "Modernisierung" at the 40px floor of the shared size is 30px wider
+     than a 320px window. Smaller on phones only. */
+  @include parts.phone-title;
 }
+
+/* The closing button carries a longer label than the buttons of the other pages
+   ("Kostenloses Erstgespräch vereinbaren"): on a phone it may take two lines. */
+.service-cta .sx-btn { @include parts.wrapping-button; }
+
+/* ── Body: the measure of text, lists, table and questions ── */
+@include parts.prose('.sv-body', '.sv-p');
+
+@include parts.points('.sv-points');
+.sv-steps { @include parts.counted; }
+@include parts.data-table('.sv-table');
+.sv-see { @include parts.see-also; }

@@ -1,0 +1,89 @@
+/* Page sketch on the console's stage (docs/entwurf/startseite-entwurf-2.html,
+   ".wf-svg", ".wf", ".hl", ".beam"). Not encapsulated (see check-wireframe.ts):
+   every selector starts with a class of the "check-wireframe" block.
+
+   The drawing itself runs through element.animate (stroke-dashoffset with a delay
+   per shape); nothing here transitions the shapes, because a running CSS
+   transition would outrank those animations in the cascade. */
+
+app-check-wireframe { display: block; }
+
+.check-wireframe { position: relative; }
+
+.check-wireframe__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* pathLength="1" on every shape: one dash covers the whole outline. */
+.check-wireframe__shape {
+  fill: none;
+  stroke: #57534b;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+
+  &.is-thin { stroke: #45423c; }
+}
+
+.check-wireframe:not(.is-drawn) .check-wireframe__shapes { visibility: hidden; }
+
+.check-wireframe__url {
+  font: 500 11px var(--sx-font-mono);
+  fill: var(--sx-muted);
+  opacity: 0;
+
+  .is-drawn & { opacity: 1; }
+}
+
+.check-wireframe__spot {
+  fill: #ff9d1f12;
+  stroke: var(--sx-amber);
+  stroke-width: 1.2;
+  opacity: 0;
+
+  &.is-on { opacity: 1; }
+}
+
+/* The page area below the browser bar: y 37 to 379 and x 1 to 599 of 600 x 380,
+   with the sketch's lower corner radius of 10. */
+.check-wireframe__sweep {
+  position: absolute;
+  inset: 9.737% .167% .263%;
+  overflow: hidden;
+  border-radius: 0 0 1.67% 1.67% / 0 0 2.92% 2.92%;
+  pointer-events: none;
+}
+
+/* Full size, so translateY(100%) carries the line from the top edge to the bottom. */
+.check-wireframe__beam {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 16.37%;
+    border-bottom: 1.5px solid var(--sx-amber);
+    background: linear-gradient(#ff9d1f00, #ff9d1f29);
+  }
+
+  .is-scanning & {
+    opacity: 1;
+    transform: translate3d(0, 100%, 0);
+  }
+
+  .is-scanned & { opacity: 0; }
+}
+
+/* Motion only when the visitor allows it; otherwise every part simply switches. */
+@media (prefers-reduced-motion: no-preference) {
+  .check-wireframe__url { transition: opacity .6s .5s; }
+  .check-wireframe__spot { transition: opacity .45s var(--sx-ease); }
+  .is-scanning .check-wireframe__beam { transition: transform 1.7s cubic-bezier(.45, .05, .35, 1), opacity .3s; }
+  .is-scanned .check-wireframe__beam { transition: opacity .4s; }
+}

@@ -1,0 +1,33 @@
+<div class="result__top">
+  <p class="result__note">{{ text().note }}</p>
+  <div class="result__gauges" role="group" [attr.aria-label]="text().gaugesLabel">
+    @for (score of scores; track score.id; let i = $index) {
+      <div class="result__gauge">
+        <app-ring-gauge
+          [value]="score.value"
+          [label]="text().scores[score.id]"
+          [verdicts]="text().verdicts"
+          [valueSuffix]="text().valueSuffix"
+          [active]="active()[i]"
+        />
+      </div>
+    }
+  </div>
+</div>
+
+<div class="result__findings">
+  <h3 class="result__heading">{{ text().findingsHeading }}</h3>
+  <ul class="result__cards" [attr.aria-label]="text().findingsLabel">
+    @for (card of text().findings; track card.topic; let i = $index) {
+      <li class="result__card">
+        <p class="result__tag"><em>{{ cardNumber(i) }}</em>&ngsp;<span>{{ card.topic }}</span></p>&ngsp;
+        <p class="result__finding">{{ card.finding }}</p>&ngsp;
+        <p class="result__tip"><strong>{{ text().tipLead }}</strong> {{ card.tip }}</p>
+      </li>
+    }
+  </ul>
+</div>
+
+<!-- After the findings: the assistant to try out and the prepared next step. -->
+<div class="result__slot" data-slot="assistant"><app-check-assistant /></div>
+<div class="result__slot" data-slot="handoff"><app-check-handoff /></div>

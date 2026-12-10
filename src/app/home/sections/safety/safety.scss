@@ -1,0 +1,70 @@
+@use '../../../../styles/breakpoints' as bp;
+
+.safe {
+  display: grid;
+  gap: clamp(40px, 5vw, 80px);
+
+  @include bp.up(md) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
+
+.safe__lead { min-width: 0; }
+
+.safe__heading { margin: 22px 0 0; }
+
+.safe__closing {
+  margin: 28px 0 0;
+  max-width: 28em;
+  font-size: var(--sx-fs-text);
+  line-height: 1.65;
+  color: var(--sx-muted);
+}
+
+.safe__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 20px;
+    padding: 28px 0;
+    border-top: 1px solid var(--sx-line);
+
+    &:last-child { border-bottom: 1px solid var(--sx-line); }
+  }
+}
+
+.safe__ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: 12px;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--sx-soft);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    .a { stroke: var(--sx-amber); }
+  }
+}
+
+.safe__title {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -.012em;
+}
+
+.safe__body {
+  margin: 8px 0 0;
+  font-size: var(--sx-fs-text);
+  color: var(--sx-soft);
+}

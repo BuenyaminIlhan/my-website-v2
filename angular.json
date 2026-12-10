@@ -112,6 +112,9 @@
             "tsConfig": "tsconfig.spec.json",
             "runner": "vitest",
             "runnerConfig": "vitest.config.ts",
+            "setupFiles": [
+              "vitest.setup.mjs"
+            ],
             "include": [
               "src/**/*.spec.ts"
             ],

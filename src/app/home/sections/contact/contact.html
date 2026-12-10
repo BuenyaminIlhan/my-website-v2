@@ -1,0 +1,41 @@
+<section class="sx-section" id="kontakt" aria-labelledby="h-kontakt">
+  <div class="sx-wrap">
+    <div class="contact">
+      <div class="contact__copy" sxReveal>
+        <p class="sx-eyebrow">
+          <span class="sx-eyebrow__num">{{ text().eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>&ngsp;{{ text().eyebrow }}
+        </p>
+        <h2 class="sx-h2 contact__heading" id="h-kontakt">{{ text().heading }}</h2>
+        <p class="sx-lead contact__lead">{{ text().lead }}</p>
+        <div class="contact__cta">
+          <a class="sx-btn sx-btn--solid" [routerLink]="page()" fragment="contact">{{ text().primary }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          @if (whatsappHref(); as href) {
+            <a class="sx-btn sx-btn--line" [href]="href" target="_blank" rel="noopener">{{ text().secondary }}</a>
+          }
+        </div>
+      </div>
+      <div class="contact__dial" [sxReveal]="2">
+        <svg class="dial" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+          <circle cx="200" cy="200" r="150" class="dial__ring" />
+          <circle cx="200" cy="200" r="104" class="dial__ring" />
+          <g class="dial__ticks">
+            @for (tick of ticks; track tick.angle) {
+              <line x1="200" x2="200" [attr.y1]="tick.y1" [attr.y2]="dialTop"
+                [attr.transform]="'rotate(' + tick.angle + ' 200 200)'"
+                [class.dial__tick--major]="tick.major" [class.dial__tick--on]="tick.on" />
+            }
+          </g>
+          <g class="dial__spin"><circle cx="200" cy="50" r="4" class="dial__dot" /></g>
+          <text x="200" y="196" text-anchor="middle" class="dial__value">{{ text().dial.value }}</text>
+          <text x="200" y="222" text-anchor="middle" class="dial__unit">{{ text().dial.unit }}</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- The jump target stays still and the form inside it is revealed: an element that
+         still waits to be revealed sits lower, so a jump from another page landed too low. -->
+    <div class="contact__panel" id="contact">
+      <app-contact-wizard sxReveal />
+    </div>
+  </div>
+</section>

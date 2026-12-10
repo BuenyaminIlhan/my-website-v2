@@ -1,0 +1,78 @@
+@use '../../styles/breakpoints' as bp;
+@use '../../styles/page-parts' as parts;
+
+/* Shared look of the relaunch: sx-* classes and --sx-* tokens. The parts this page
+   shares with the other pages below the home page (sp-*) come from
+   styles/_page-parts.scss; sol-* is what a solution page alone needs. Static page:
+   the only motion is the shared reveal. */
+
+/* ── Shared parts ── */
+.sp-head { @include parts.page-head; }
+.sp-head__title { @include parts.page-title; }
+.sp-head__lead { @include parts.page-lead; }
+.sp-cta { @include parts.actions; }
+.sp-text { @include parts.text; }
+.sp-grid { @include parts.grid(2); }
+.sp-row { @include parts.row; }
+.sp-row__title { @include parts.row-title; }
+.sp-note { @include parts.note; }
+@include parts.card('.sp-card');
+@include parts.steps('.sp-steps');
+.sp-split { @include parts.split; }
+.sp-split__heading { @include parts.split-heading; }
+.sp-rows { @include parts.rows; }
+@include parts.questions('.sp-q');
+.sp-close__heading { @include parts.close-heading; }
+
+/* ── Problem: moments of a day, then what it costs (an .sp-note) ── */
+.sol-day {
+  @include parts.grid(3);
+
+  > li { @include parts.row; }
+}
+
+.sol-day__time { @include parts.step-number; }
+
+.sol-day__text {
+  margin: 12px 0 0;
+  font-size: var(--sx-fs-body);
+  line-height: 1.6;
+  color: var(--sx-text);
+}
+
+/* ── How it starts: four steps, two by two, all four in one row once there is room,
+   as on the software and digital check pages; three columns left the last one alone. ── */
+.sol-steps {
+  @include parts.grid(2);
+  @include bp.up(lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ── Benefits: the example calculation ── */
+.sol-example {
+  max-width: 46em;
+  margin: 48px 0 0;
+  padding: 24px clamp(20px, 2.6vw, 32px);
+  border: 1px solid var(--sx-line-2);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-surface-2);
+  font-size: var(--sx-fs-text);
+  line-height: 1.6;
+  color: var(--sx-soft);
+}
+
+.sol-example__label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--sx-amber);
+}
+
+/* ── Demo (only while features.demos is on) ── */
+.sol-demo {
+  min-height: 320px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-inset);
+}

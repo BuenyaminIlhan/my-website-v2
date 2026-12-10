@@ -1,0 +1,41 @@
+<section class="sx-section" aria-labelledby="h-safe">
+  <div class="sx-wrap safe">
+    <div class="safe__lead" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().eyebrowNumber }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+      </p>
+      <h2 class="sx-h2 safe__heading" id="h-safe">{{ text().heading }}</h2>
+      <p class="safe__closing">{{ text().closing }}</p>
+    </div>
+    <ul class="safe__list">
+      @for (statement of text().statements; track statement.icon; let i = $index) {
+        <li [sxReveal]="i">
+          <span class="safe__ico">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              @switch (statement.icon) {
+                @case ('approval') {
+                  <rect x="5" y="10.5" width="14" height="10" rx="2" />
+                  <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
+                  <circle class="a" cx="12" cy="15.5" r="1.4" />
+                }
+                @case ('documented') {
+                  <path d="M6 3h9l4 4v14H6z" />
+                  <path d="M15 3v4h4" />
+                  <path class="a" d="M9 12h7M9 15.5h7M9 19h4" />
+                }
+                @case ('labelled') {
+                  <path d="M3 12l8.5-8.5H20V12l-8.5 8.5z" />
+                  <circle class="a" cx="15.5" cy="8.5" r="1.6" />
+                }
+              }
+            </svg>
+          </span>
+          <div>
+            <h3 class="sx-h3 safe__title">{{ statement.title }}</h3>&ngsp;
+            <p class="safe__body">{{ statement.body }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

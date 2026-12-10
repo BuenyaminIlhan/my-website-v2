@@ -1,0 +1,228 @@
+/* Shared classes of the relaunch (docs/entwurf/startseite-entwurf-2.html).
+   They read only the --sx-* tokens from _next-tokens.scss.
+
+   Every class starts with sx-. Check a change to a button rule on every page
+   (npm run test:buttons).
+
+   Buttons (pill, 52px high; works on <a> and <button>):
+     .sx-btn                  base shape; always combine with one variant
+     .sx-btn--solid           filled amber, ink text (primary action)
+     .sx-btn--line            outline in --sx-line-2, light text
+     .sx-btn--amber-line      amber outline, amber text
+     .sx-btn--sm              smaller variant, still 44px high
+     .sx-btn__arrow           span around a trailing arrow; nudges 3px on hover
+   Link:
+     .sx-link                 amber underlined text link, 44px tap target
+   Type:
+     .sx-eyebrow              mono, uppercase, amber label above a heading
+     .sx-eyebrow__num         muted counter inside the eyebrow ("01")
+     .sx-eyebrow__bar         28px hairline inside the eyebrow
+     .sx-h2 / .sx-h3          section and card headings in the display face
+     .sx-lead                 larger soft intro paragraph
+     .sx-mono                 mono face for numbers, code-like labels
+   Layout:
+     .sx-section              page section: fluid vertical padding, gutter,
+                              hairline on top
+     .sx-section__head        heading block of a section (eyebrow, h2, lead)
+     .sx-wrap                 centres content at --sx-max
+
+   Reveal (see app/motion/reveal, directive sxReveal):
+     .sx-reveal--pending      hidden state (opacity 0, 22px down); only set by
+                              script, never in prerendered HTML
+     .sx-reveal--in           shown state; carries the 1s transition
+     [data-sx-reveal-step]    stagger 0 to 5, 90ms per step (delay)
+
+   Motion: every transition here is cut to nothing by the global
+   prefers-reduced-motion rule in styles.scss (it matches *, ::before and
+   ::after). Keep transitions free of transition-delay; that rule does not
+   reset delays (the reveal delays only exist when motion is allowed). */
+
+/* ── Buttons ── */
+.sx-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sx-space-3);
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: var(--sx-radius-pill);
+  border: 1px solid transparent;
+  font: 600 var(--sx-fs-ui) / 1 var(--sx-font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .45s var(--sx-ease);
+
+  /* Hover layer: fades in behind the label, so text colour never animates. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity .35s var(--sx-ease);
+  }
+
+  &:hover::before,
+  &:focus-visible::before { opacity: 1; }
+
+  &:active { transform: scale(.98); }
+
+  /* Outranks the global a:focus-visible / button:focus-visible (0-1-1). */
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 3px;
+  }
+}
+
+.sx-btn__arrow { transition: transform .45s var(--sx-ease); }
+
+.sx-btn:hover .sx-btn__arrow,
+.sx-btn:focus-visible .sx-btn__arrow { transform: translateX(3px); }
+
+.sx-btn--solid {
+  background: var(--sx-amber);
+  color: var(--sx-ink);
+
+  &::before { background: var(--sx-amber-hi); }
+  &:hover { color: var(--sx-ink); }
+}
+
+.sx-btn--line {
+  border-color: var(--sx-line-2);
+  color: var(--sx-text);
+  background: transparent;
+
+  &::before { background: rgba(240, 237, 228, .07); }
+  &:hover { color: var(--sx-text); }
+}
+
+.sx-btn--amber-line {
+  border-color: rgba(255, 157, 31, .7);
+  color: var(--sx-amber);
+  background: transparent;
+
+  &::before { background: rgba(255, 157, 31, .1); }
+}
+
+/* Comes after the variants on purpose: same weight, so order decides. */
+.sx-btn--sm {
+  min-height: 44px;
+  padding: 0 var(--sx-space-7);
+  font-size: var(--sx-fs-small);
+}
+
+/* ── Text link ── */
+.sx-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--sx-amber);
+  font: 600 var(--sx-fs-small) / 1 var(--sx-font-body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+
+  &:hover { color: var(--sx-amber-hi); }
+
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+}
+
+/* ── Type ── */
+.sx-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sx-space-4);
+  font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--sx-amber);
+}
+
+.sx-eyebrow__num { color: var(--sx-muted); }
+
+.sx-eyebrow__bar {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 1px;
+  background: var(--sx-line-2);
+}
+
+.sx-h2 {
+  font: 600 var(--sx-fs-h2) / 1.03 var(--sx-font-display);
+  letter-spacing: -.032em;
+  text-wrap: balance;
+}
+
+.sx-h3 {
+  font: 600 var(--sx-fs-h3) / 1.2 var(--sx-font-display);
+  letter-spacing: -.015em;
+}
+
+.sx-lead {
+  font-size: var(--sx-fs-lead);
+  line-height: 1.6;
+  color: var(--sx-soft);
+}
+
+.sx-mono {
+  font-family: var(--sx-font-mono);
+  font-weight: 500;
+}
+
+/* ── Layout ── */
+.sx-section {
+  position: relative;
+  padding: var(--sx-space-section) var(--sx-pad);
+  border-top: 1px solid var(--sx-line-soft);
+  scroll-margin-top: 60px;
+}
+
+.sx-section__head {
+  display: grid;
+  gap: 22px;
+  max-width: 760px;
+  margin-bottom: var(--sx-space-section-head);
+}
+
+.sx-wrap {
+  max-width: var(--sx-max);
+  margin-inline: auto;
+}
+
+/* ── Reveal ── */
+.sx-reveal--pending {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sx-reveal--in {
+    transition: opacity 1s var(--sx-ease), transform 1s var(--sx-ease);
+  }
+
+  @for $step from 1 through 5 {
+    [data-sx-reveal-step="#{$step}"].sx-reveal--in {
+      transition-delay: #{$step * 90}ms;
+    }
+  }
+}
+
+@media print {
+  .sx-reveal--pending {
+    opacity: 1;
+    transform: none;
+  }
+}

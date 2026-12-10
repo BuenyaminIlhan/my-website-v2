@@ -1,13 +1,12 @@
-import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { Router } from '@angular/router';
 import { Lang, LangTranslations, SUPPORTED_LOCALES } from '../i18n/translations';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
-import { PageKey, urlPathFor, homePathFor, blogArticleUrlPath } from '../i18n/route-map';
+import { PageKey, blogArticlePagePath, pagePathFor, requiredPagePath } from '../i18n/route-map';
+import { newHomePath } from '../i18n/new-home';
 
-export type { Lang, LangTranslations, OfferItem, ServicePageContent, TestimonialItem } from '../i18n/translations';
+export type { Lang, LangTranslations, OfferItem, ServicePageContent } from '../i18n/translations';
 
 const translations: Record<Lang, LangTranslations> = { de, en };
 
@@ -19,15 +18,24 @@ interface RouteContext {
 
 @Injectable({ providedIn: 'root' })
 export class LangService {
-  private platformId = inject(PLATFORM_ID);
   private document = inject(DOCUMENT);
-  private router = inject(Router);
 
   readonly locales = SUPPORTED_LOCALES;
-  readonly current = signal<Lang>('de');
+  /**
+   * Starts in the language the page declares. A prerendered page already carries the
+   * right <html lang>, and the header and footer render in the browser before the
+   * router has run the langGuard: starting German there showed German menu texts on
+   * an English page for a moment.
+   */
+  readonly current = signal<Lang>(this.declaredLang());
   readonly t = computed<LangTranslations>(() => translations[this.current()]);
 
   private readonly routeCtx = signal<RouteContext | null>(null);
+
+  private declaredLang(): Lang {
+    const declared = this.document.documentElement.getAttribute('lang');
+    return SUPPORTED_LOCALES.find(locale => locale === declared) ?? 'de';
+  }
 
   /** Called by the langGuard on every navigation. The URL is the source of truth for the language. */
   applyRoute(lang: Lang, pageKey: PageKey, articleId?: string) {
@@ -47,30 +55,22 @@ export class LangService {
     link?.setAttribute('href', lang === 'de' ? 'manifest.json' : `manifest.${lang}.json`);
   }
 
-  /** Prefixes an absolute in-app link ('/blog', '/') with the current locale ('' for de). */
-  link(path: string): string {
-    const lang = this.current();
-    if (lang === 'de') return path;
-    return path === '/' ? `/${lang}` : `/${lang}${path}`;
+  /** In-app path of the home page in the current locale: the one way templates link to it. */
+  homePath(): string {
+    return newHomePath(this.current());
   }
 
-  /** Localized URL of a service/legal/blog page for the current locale. */
-  pagePath(key: string): string {
-    const p = urlPathFor(key as PageKey, this.current()) ?? homePathFor(this.current());
-    return '/' + p;
+  /** In-app path of a page in the current locale, null where it does not exist (see pagePathFor). */
+  pagePath(key: PageKey): string | null {
+    return pagePathFor(key, this.current());
   }
 
-  /** Navigates to the equivalent page in another locale (falls back to that locale's home). */
-  switchTo(target: Lang) {
-    if (target === this.current()) return;
+  /** In-app path of the current page in a locale, or that locale's home where the page does not exist. */
+  pathIn(target: Lang): string {
     const ctx = this.routeCtx();
-    let path: string | undefined;
-    if (ctx?.articleId) path = blogArticleUrlPath(ctx.articleId, target);
-    else if (ctx) path = urlPathFor(ctx.pageKey, target);
-    if (path === undefined) path = homePathFor(target);
-    void this.router.navigateByUrl('/' + path);
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('lang', target);
-    }
+    let path: string | null = null;
+    if (ctx?.articleId) path = blogArticlePagePath(ctx.articleId, target);
+    else if (ctx) path = pagePathFor(ctx.pageKey, target);
+    return path ?? requiredPagePath('home', target);
   }
 }

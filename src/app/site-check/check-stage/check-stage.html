@@ -1,0 +1,55 @@
+<!-- A picture of the example run: hidden from assistive tech, nothing focusable.
+     The frame's status line announces each step. -->
+<div class="check-stage" aria-hidden="true">
+  <div class="check-stage__scene" [class.is-measuring]="cues()['measure-start']">
+    <div class="check-stage__layer check-stage__read">
+      <app-check-wireframe
+        [address]="site"
+        [drawn]="cues()['read-start']"
+        [scanning]="cues()['scan-beam']"
+        [scanned]="cues()['area-line']"
+        [lit]="spots()"
+      />
+    </div>
+    <div class="check-stage__layer check-stage__measure">
+      <ul class="check-stage__gauges">
+        @for (gauge of gauges(); track gauge.id) {
+          <li><app-ring-gauge [value]="gauge.value" [label]="gauge.label" [verdicts]="text().verdicts" [active]="gauge.active" /></li>
+        }
+      </ul>
+      <ul class="check-stage__found">
+        @for (finding of text().findings; track $index; let i = $index) {
+          <li class="check-stage__tag" [class.is-on]="cues()[findingCues[i]]">{{ finding }}</li>
+        }
+      </ul>
+      <div class="check-stage__bar" [class.is-on]="cues()['assistant-start']" [class.is-ready]="cues().ready">
+        <p class="check-stage__bar-label"><span>{{ text().assistantBusy }}</span>&ngsp;<span>{{ text().assistantReady }}</span></p>
+        <span class="check-stage__track"><span class="check-stage__fill"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="check-stage__side">
+    <div class="check-stage__panel">
+      <p class="check-stage__key">{{ text().servicesLabel }}</p>
+      <ul class="check-stage__chips">
+        @for (chip of text().services; track $index; let i = $index) {
+          <li class="check-stage__chip" #chip [class.is-on]="chipOn(i)">{{ chip }}</li>
+        }
+      </ul>
+      <p class="check-stage__key">{{ text().areaLabel }}</p>
+      <ul class="check-stage__chips">
+        @for (chip of text().area; track $index; let i = $index) {
+          <li class="check-stage__chip" #chip [class.is-on]="chipOn(i + 3)">{{ chip }}</li>
+        }
+      </ul>
+    </div>
+    <div class="check-stage__panel">
+      <div class="check-stage__log">
+        @for (line of lines(); track line.cue; let last = $last) {
+          <p class="check-stage__line" [attr.data-kind]="line.kind" [class.is-long]="line.long" [class.is-current]="last"><span class="check-stage__text">{{ line.text }}</span></p>
+        }
+      </div>
+    </div>
+  </div>
+</div>

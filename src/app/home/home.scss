@@ -1,0 +1,10 @@
+/* The home page paints its own ground, whatever the older pages set. */
+:host {
+  display: block;
+  background: var(--sx-bg);
+  color: var(--sx-text);
+  font: 400 var(--sx-fs-body) / 1.6 var(--sx-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}

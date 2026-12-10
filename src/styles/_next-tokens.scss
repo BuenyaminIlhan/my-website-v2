@@ -1,0 +1,81 @@
+/* Design tokens of the relaunch (docs/entwurf/startseite-entwurf-2.html).
+
+   Every name starts with --sx- so nothing here can collide with the tokens the
+   current site paints with (--bg, --text, --accent, ...). Those stay untouched
+   until the old components are retired; only new components read these.
+
+   Dark only: the site has one palette.
+
+   The colours are measured by scripts/contrast-check.mjs, which reads them from
+   THIS file. Keep each colour a plain hex value in this one :root block, or the
+   guard reports that it can no longer find what it measures. */
+:root {
+  /* Surfaces */
+  --sx-bg:        #0d0d0d;
+  --sx-surface:   #141414;
+  --sx-surface-2: #181818;
+  --sx-inset:     #0f0f0f;
+
+  /* Lines */
+  --sx-line:      #2a2a2a;
+  --sx-line-2:    #3a3a3a;
+  --sx-line-soft: #1c1c1c;
+  --sx-line-field: #6a6a6a;  /* resting border of text fields: 3:1 against the dark grounds (WCAG 1.4.11) */
+
+  /* Text, strongest to quietest */
+  --sx-text:      #f0ede4;
+  --sx-soft:      #c9c5bb;
+  --sx-muted:     #a09c93;
+
+  /* Accent. --sx-ink is the text colour ON amber and on paper. */
+  --sx-amber:     #ff9d1f;
+  --sx-amber-hi:  #ffb85c;
+  --sx-paper:     #f5f3ee;
+  --sx-ink:       #0d0d0d;
+
+  /* Families. The faces are the ones the @font-face rules in styles.scss
+     already declare; the prototype's "Plex Mono" is "IBM Plex Mono" here. */
+  --sx-font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --sx-font-body:    "Overpass", ui-sans-serif, system-ui, sans-serif;
+  --sx-font-mono:    "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  /* Type scale. Only sizes the prototype uses for a recurring role. */
+  --sx-fs-eyebrow: 12px;                         /* eyebrow, mono labels */
+  --sx-fs-small:   15px;                         /* small button, text link, nav */
+  --sx-fs-ui:      16px;                         /* button label */
+  --sx-fs-text:    17px;                         /* body copy in cards, steps, FAQ */
+  --sx-fs-body:    18px;                         /* page body */
+  --sx-fs-lead:    clamp(18px, 1.5vw, 20px);
+  --sx-fs-h3:      24px;
+  --sx-fs-h2:      clamp(34px, 4.3vw, 60px);
+  --sx-fs-h1:      clamp(40px, 5.25vw, 78px);
+
+  /* Spacing. Every fixed value the prototype's gap, padding and margin
+     declarations use at least 15 times, plus 4px as the smallest step.
+     Rarer values (20, 22, 24, 28, 40 px) stay literal where they occur. */
+  --sx-space-1: 4px;
+  --sx-space-2: 8px;
+  --sx-space-3: 10px;
+  --sx-space-4: 12px;
+  --sx-space-5: 14px;
+  --sx-space-6: 16px;
+  --sx-space-7: 18px;
+  /* Fluid section rhythm: padding of a section, gap under its heading block. */
+  --sx-space-section:      clamp(96px, 11vw, 156px);
+  --sx-space-section-head: clamp(48px, 6vw, 80px);
+
+  /* Radii. Circles use 50% and stay literal; that is a shape, not a step. */
+  --sx-radius-sm:   14px;                        /* fields, panels */
+  --sx-radius-md:   16px;                        /* cards, scenes, bubbles */
+  --sx-radius-lg:   22px;                        /* large frames */
+  --sx-radius-pill: 999px;                       /* buttons, chips */
+
+  /* Motion */
+  --sx-ease:    cubic-bezier(.2, .8, .2, 1);
+  --sx-ease-io: cubic-bezier(.65, 0, .35, 1);
+
+  /* Layout: content width, page gutter, header height */
+  --sx-max: 1200px;
+  --sx-pad: clamp(20px, 5vw, 72px);
+  --sx-hdr: 76px;
+}

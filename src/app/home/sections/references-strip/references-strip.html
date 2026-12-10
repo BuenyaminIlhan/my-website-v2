@@ -1,0 +1,11 @@
+<section class="refs" [attr.aria-label]="text().label">
+  <div class="sx-wrap refs__in">
+    <p class="refs__caption">{{ text().caption }}</p>
+    <ul class="refs__list">
+      @for (item of text().items; track item.name) {
+        <li><b>{{ item.name }}</b> {{ item.detail }}</li>
+      }
+    </ul>
+    <p class="refs__more"><a class="sx-link" [routerLink]="pagePath()">{{ text().link }}</a></p>
+  </div>
+</section>

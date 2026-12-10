@@ -1,4 +1,5 @@
 {
+  "noindex": [],
   "pages": {
     "home":     { "de": "", "en": "" },
     "legal":    { "de": "legal-notice", "en": "legal-notice" },
@@ -9,6 +10,12 @@
     "web-app-entwicklung":      { "de": "web-app-entwicklung", "en": "web-app-development" },
     "website-optimierung":      { "de": "website-optimierung", "en": "website-optimisation" },
     "sorglos-paket":            { "de": "sorglos-paket", "en": "care-free-package" },
-    "website-fuer-handwerker":  { "de": "website-fuer-handwerker" }
+    "website-fuer-handwerker":  { "de": "website-fuer-handwerker" },
+    "anfrage-assistent":        { "de": "anfrage-assistent", "en": "enquiry-assistant" },
+    "buero-assistent":          { "de": "buero-assistent", "en": "office-assistant" },
+    "wissens-assistent":        { "de": "wissens-assistent", "en": "knowledge-assistant" },
+    "digital-check":            { "de": "digital-check", "en": "digital-check" },
+    "software-und-apps":        { "de": "software-und-apps", "en": "software-and-apps" },
+    "referenzen":               { "de": "referenzen", "en": "projects" }
   }
 }

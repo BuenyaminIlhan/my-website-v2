@@ -1,19 +1,13 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
-import { Router } from '@angular/router';
 import { LangService } from './lang.service';
 
 describe('LangService', () => {
   let service: LangService;
-  let navigateByUrl: ReturnType<typeof vi.fn>;
   let document: Document;
 
   beforeEach(() => {
-    navigateByUrl = vi.fn();
-    TestBed.configureTestingModule({
-      providers: [{ provide: Router, useValue: { navigateByUrl } }],
-    });
     service = TestBed.inject(LangService);
     document = TestBed.inject(DOCUMENT);
     localStorage.clear();
@@ -30,6 +24,32 @@ describe('LangService', () => {
 
   const manifestHref = () =>
     document.head.querySelector('link[rel="manifest"]')?.getAttribute('href');
+
+  describe('first render in the browser', () => {
+    // The prerendered page already says its language. The header and the footer render
+    // before the router has run the guard, so a service that always starts German shows
+    // German menu texts on an English page for a moment.
+    const startOn = (declared: string | null) => {
+      TestBed.resetTestingModule();
+      const doc = TestBed.inject(DOCUMENT);
+      if (declared === null) doc.documentElement.removeAttribute('lang');
+      else doc.documentElement.setAttribute('lang', declared);
+      return TestBed.inject(LangService);
+    };
+
+    afterEach(() => document.documentElement.setAttribute('lang', 'de'));
+
+    it('starts in the language the page declares', () => {
+      expect(startOn('en').current()).toBe('en');
+      expect(startOn('de').current()).toBe('de');
+    });
+
+    it('starts German when the page declares nothing it serves', () => {
+      expect(startOn(null).current()).toBe('de');
+      expect(startOn('tr').current()).toBe('de');
+      expect(startOn('en-GB').current()).toBe('de');
+    });
+  });
 
   describe('applyRoute', () => {
     it('takes the language from the route and reflects it on <html lang>', () => {
@@ -53,26 +73,24 @@ describe('LangService', () => {
 
     it('swaps the translation bundle the rest of the app reads', () => {
       service.applyRoute('de', 'home');
-      expect(service.t().nav.contact).toBe('Kontakt');
+      expect(service.t().nav.cta).toBe('Projekt anfragen');
 
       service.applyRoute('en', 'home');
-      expect(service.t().nav.contact).toBe('Contact');
+      expect(service.t().nav.cta).toBe('Start a project');
     });
   });
 
-  describe('link', () => {
-    it('leaves German links unprefixed', () => {
+  describe('homePath', () => {
+    it('is the German home page without a prefix', () => {
       service.applyRoute('de', 'home');
 
-      expect(service.link('/')).toBe('/');
-      expect(service.link('/blog')).toBe('/blog');
+      expect(service.homePath()).toBe('/');
     });
 
-    it('prefixes other locales without leaving a trailing slash on the root', () => {
+    it('is the home page of the current locale, without a trailing slash after the prefix', () => {
       service.applyRoute('en', 'home');
 
-      expect(service.link('/')).toBe('/en');
-      expect(service.link('/blog')).toBe('/en/blog');
+      expect(service.homePath()).toBe('/en');
     });
   });
 
@@ -83,54 +101,34 @@ describe('LangService', () => {
       expect(service.pagePath('legal')).toBe('/en/legal-notice');
     });
 
-    it('falls back to the locale home when the page key is unknown', () => {
+    it('gives no path for a page the locale does not have, never a home page instead', () => {
       service.applyRoute('en', 'home');
 
-      expect(service.pagePath('no-such-page')).toBe('/en');
+      // The blog is German only. A link bound to null renders without an address.
+      expect(service.pagePath('blog')).toBeNull();
+      service.applyRoute('de', 'home');
+      expect(service.pagePath('blog')).toBe('/blog');
     });
   });
 
-  describe('switchTo', () => {
-    it('navigates to the same page in the target locale', () => {
+  describe('pathIn', () => {
+    it('leads to the same page in the target locale', () => {
       service.applyRoute('de', 'website-erstellen-lassen');
 
-      service.switchTo('en');
-
-      expect(navigateByUrl).toHaveBeenCalledWith('/en/website-development');
+      expect(service.pathIn('en')).toBe('/en/website-development');
     });
 
-    it('leaves a blog article for the English home — no article has an English counterpart', () => {
+    it('leaves a blog article for the English home, no article has an English counterpart', () => {
       service.applyRoute('de', 'blog', 'website-kosten-handwerker');
 
-      service.switchTo('en');
-
-      expect(navigateByUrl).toHaveBeenCalledWith('/en');
+      expect(service.pathIn('en')).toBe('/en');
     });
 
     it('falls back to the locale home when the page has no counterpart there', () => {
-      // The blog does not exist in English — do not 404 the visitor.
+      // The blog does not exist in English, do not 404 the visitor.
       service.applyRoute('de', 'blog');
 
-      service.switchTo('en');
-
-      expect(navigateByUrl).toHaveBeenCalledWith('/en');
-    });
-
-    it('remembers the chosen language for the next visit', () => {
-      service.applyRoute('de', 'home');
-
-      service.switchTo('en');
-
-      expect(localStorage.getItem('lang')).toBe('en');
-    });
-
-    it('does nothing when the target locale is already active', () => {
-      service.applyRoute('de', 'home');
-
-      service.switchTo('de');
-
-      expect(navigateByUrl).not.toHaveBeenCalled();
-      expect(localStorage.getItem('lang')).toBeNull();
+      expect(service.pathIn('en')).toBe('/en');
     });
   });
 });

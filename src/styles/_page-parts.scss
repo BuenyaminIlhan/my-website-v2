@@ -1,0 +1,535 @@
+// Parts that the pages below the home page share: the solution pages, the digital
+// check, the software page and the references page. The one place for their rules. Emits no CSS until a
+// component includes a mixin, so every page carries only what it uses. The pages use
+// the same class names for these parts (sp- = sub page); a class with a page's own
+// prefix (sol-, dc-, sw-, rf-) belongs to that page alone. From src/app/<page>/<page>.scss:
+//
+//   @use '../../styles/page-parts' as parts;
+//
+//   .sp-head { @include parts.page-head; }
+//   @include parts.card('.sp-card');
+//
+// Static pages: the only motion is the shared reveal and the turning plus of a question.
+@use 'breakpoints' as bp;
+
+// ── Head and actions ──
+
+// Head of a page: clears the fixed header like the hero of the home page.
+@mixin page-head {
+  padding: calc(var(--sx-hdr) + clamp(40px, 7vw, 104px)) var(--sx-pad) clamp(72px, 8vw, 120px);
+}
+
+// The one h1 of a page.
+@mixin page-title {
+  max-width: 15em;
+  margin: 28px 0 0;
+  font: 600 var(--sx-fs-h1) / 1 var(--sx-font-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+// The lead under the h1, and under the heading of the contact part.
+@mixin page-lead {
+  max-width: 36em;
+  margin: 28px 0 0;
+}
+
+// The row of buttons under the head and at the end of a page.
+@mixin actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sx-space-6);
+  margin-top: 40px;
+}
+
+// The heading of the contact part at the end of a page.
+@mixin close-heading {
+  max-width: 14em;
+  margin: 24px 0 0;
+}
+
+// ── Text and lists ──
+
+// Body copy of cards, rows and answers.
+@mixin text {
+  margin: 0;
+  font-size: var(--sx-fs-text);
+  line-height: 1.6;
+  color: var(--sx-soft);
+}
+
+// A small muted label in capitals: the name of a fact, the caption of a list. Use it
+// with the mono face (.sx-mono).
+@mixin label {
+  margin: 0;
+  font-size: var(--sx-fs-eyebrow);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+// A list without bullets and indent.
+@mixin list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// A list as a grid: one column on phones, $columns side by side from the sm breakpoint.
+@mixin grid($columns: 2) {
+  @include list;
+  display: grid;
+  gap: 20px;
+
+  > li { min-width: 0; }
+
+  @include bp.up(sm) { grid-template-columns: repeat($columns, minmax(0, 1fr)); }
+}
+
+// A row: hairline on top, text below. Steps, benefits.
+@mixin row {
+  padding-top: 24px;
+  border-top: 1px solid var(--sx-line);
+}
+
+@mixin row-title { margin: 0 0 10px; }
+
+// A remark set off by an amber line: what something costs, whom a result belongs to.
+@mixin note {
+  max-width: 40em;
+  margin: 48px 0 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--sx-amber);
+  font-size: var(--sx-fs-lead);
+  line-height: 1.6;
+  color: var(--sx-soft);
+}
+
+// ── Cards and steps ──
+
+// The box of a card: padding, hairline, rounded corners, quiet surface. For a card
+// that is a link (the blog index) and so needs its own extras around it.
+@mixin card-surface {
+  padding: clamp(24px, 2.6vw, 34px);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-surface);
+}
+
+// A card on a quiet surface. $block is its class, e.g. '.sp-card'; the parts are
+// $block__num (small number, hidden from screen readers) and $block__title.
+@mixin card($block) {
+  #{$block} { @include card-surface; }
+
+  #{$block}__num {
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--sx-muted);
+  }
+
+  #{$block}__title { margin: 14px 0 10px; }
+}
+
+// The small amber number of a step or a moment.
+@mixin step-number {
+  margin: 0;
+  font-size: var(--sx-fs-eyebrow);
+  letter-spacing: .08em;
+  color: var(--sx-amber);
+}
+
+// The text of a step, usually inside a row: $block__num (amber), $block__title,
+// $block__sub (small mono line) and $block__link (text link under the step).
+@mixin steps($block) {
+  #{$block}__num { @include step-number; }
+
+  #{$block}__title { margin: 14px 0 0; }
+
+  #{$block}__sub {
+    margin: 6px 0 14px;
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: var(--sx-muted);
+  }
+
+  #{$block}__link { margin-top: 6px; }
+}
+
+// ── Heading left, content right ──
+
+// Heading left, content right from 900px.
+@mixin split {
+  display: grid;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+
+  @include bp.up(md) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+
+  > * { min-width: 0; }
+}
+
+@mixin split-heading { margin: 22px 0 0; }
+
+// Rows on the right of a split: hairlines between them and under the last one.
+@mixin rows {
+  @include list;
+
+  > * {
+    border-top: 1px solid var(--sx-line);
+
+    &:last-child { border-bottom: 1px solid var(--sx-line); }
+  }
+
+  > li { padding: 26px 0; }
+}
+
+// Questions as native details: a summary with the question as h3 and a plus that
+// turns into a minus. $block is the class of the details element, e.g. '.sp-q'; the
+// parts are $block__sum, $block__q, $block__pm and $block__a.
+@mixin questions($block) {
+  #{$block} {
+    border-top: 1px solid var(--sx-line);
+
+    &:last-child { border-bottom: 1px solid var(--sx-line); }
+  }
+
+  #{$block}__sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 72px;
+    padding: 18px 0;
+    list-style: none;
+    cursor: pointer;
+    color: var(--sx-text);
+
+    &::-webkit-details-marker { display: none; }
+    &::marker { content: ''; }
+
+    &:focus-visible {
+      outline: 2px solid var(--sx-amber);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    @media (hover: hover) {
+      &:hover { color: var(--sx-amber-hi); }
+    }
+  }
+
+  #{$block}__q {
+    min-width: 0;
+    margin: 0;
+    font: 600 clamp(18px, 1.6vw, 21px) / 1.3 var(--sx-font-display);
+    letter-spacing: -.01em;
+  }
+
+  #{$block}__pm {
+    position: relative;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--sx-line-2);
+    border-radius: 50%;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 11px;
+      height: 1px;
+      margin-left: -5.5px;
+      background: var(--sx-text);
+      transition: transform .5s var(--sx-ease);
+    }
+
+    &::after { transform: rotate(90deg); }
+  }
+
+  #{$block}[open] #{$block}__pm::after { transform: rotate(0deg); }
+
+  #{$block}__a {
+    max-width: 40em;
+    padding: 0 48px 26px 0;
+  }
+}
+
+// ── Long-form text, points and tables (the service pages) ──
+
+// The amber arrow in front of a point.
+@mixin point-mark {
+  flex: 0 0 auto;
+  color: var(--sx-amber);
+  font-family: var(--sx-font-mono);
+}
+
+// A list of points: one hairline row each, an amber arrow before the text. $block is
+// the class of the list; $block__mark is the arrow (decorative, aria-hidden).
+@mixin points($block) {
+  #{$block} {
+    @include list;
+
+    > li {
+      display: flex;
+      align-items: baseline;
+      gap: var(--sx-space-6);
+      padding: 18px 0;
+      border-top: 1px solid var(--sx-line);
+      font-size: var(--sx-fs-text);
+      line-height: 1.6;
+      color: var(--sx-text);
+
+      &:last-child { border-bottom: 1px solid var(--sx-line); }
+    }
+  }
+
+  #{$block}__mark { @include point-mark; }
+}
+
+// An ordered list as hairline rows with a mono number. The number is drawn by CSS and
+// read by nobody (the list already counts), so it carries an empty alt text.
+@mixin counted {
+  @include list;
+  counter-reset: counted;
+
+  > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: baseline;
+    padding: 18px 0;
+    border-top: 1px solid var(--sx-line);
+    font-size: var(--sx-fs-text);
+    line-height: 1.6;
+    color: var(--sx-text);
+    counter-increment: counted;
+
+    &:last-child { border-bottom: 1px solid var(--sx-line); }
+
+    &::before {
+      content: counter(counted, decimal-leading-zero);
+      content: counter(counted, decimal-leading-zero) / '';
+      font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+      letter-spacing: .08em;
+      color: var(--sx-amber);
+    }
+  }
+}
+
+// The look of a link in running text: amber and underlined, so colour is not the only
+// signal. Without states: for a label inside a link that already has them (a card).
+@mixin link-look {
+  color: var(--sx-amber);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+// A link inside running text: the look above, plus hover and keyboard focus.
+@mixin text-link {
+  @include link-look;
+
+  &:hover { color: var(--sx-amber-hi); }
+
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+// A sentence that ends in a link to a related page.
+@mixin see-also {
+  max-width: 40em;
+  margin: 28px 0 0;
+  font-size: var(--sx-fs-text);
+  line-height: 1.6;
+  color: var(--sx-soft);
+
+  a { @include text-link; }
+}
+
+// A data table: hairline rows, a mono header, the first cell of a row names it. Every
+// cell carries data-label (its column name). Below the sm breakpoint each row stacks
+// into labelled lines, so the table never scrolls sideways; the explicit roles in the
+// template keep it a table for screen readers there.
+@mixin data-table($block) {
+  #{$block} {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sx-fs-text);
+    line-height: 1.5;
+
+    th,
+    td {
+      padding: 18px 20px 18px 0;
+      border-top: 1px solid var(--sx-line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--sx-muted);
+    }
+
+    tbody th { font-weight: 600; color: var(--sx-text); }
+
+    td { color: var(--sx-soft); }
+
+    tbody tr:last-child > * { border-bottom: 1px solid var(--sx-line); }
+
+    @include bp.down(sm) {
+      thead { display: none; }
+
+      tr { display: block; padding: 18px 0; border-top: 1px solid var(--sx-line); }
+
+      tbody tr:last-child { border-bottom: 1px solid var(--sx-line); }
+
+      th,
+      td { display: block; padding: 4px 0; border: 0; }
+
+      tbody tr:last-child > * { border-bottom: 0; }
+
+      th::before,
+      td::before {
+        content: attr(data-label);
+        display: block;
+        font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--sx-muted);
+      }
+    }
+  }
+}
+
+// ── Legal pages (legal notice, privacy policy) ──
+
+// The way back to the home page, set like an eyebrow but quiet. 44px high to be easy to hit.
+@mixin back-link {
+  display: inline-flex;
+  min-height: 44px;
+  gap: var(--sx-space-2);
+  margin-bottom: 20px;
+  color: var(--sx-muted);
+  text-decoration: none;
+
+  &:hover { color: var(--sx-text); }
+
+  &:focus-visible {
+    outline: 2px solid var(--sx-amber);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+// A word is never broken in the middle: no hyphenation except a soft hyphen written
+// into the text, and no break inside a word. For titles and headings.
+@mixin whole-words {
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+
+// A title whose longest word must fit a 320px window ("Datenschutz", "Modernisierung"
+// at the shared size are wider): whole words, and a smaller size on phones.
+@mixin phone-title {
+  @include whole-words;
+
+  @include bp.down(sm) { font-size: clamp(32px, 10vw, 40px); }
+}
+
+// A button at the end of an article or service page whose label is long: on a phone it
+// may take two lines instead of running out of its box.
+@mixin wrapping-button {
+  max-width: 100%;
+  padding-block: 14px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+// The text column of a long page: $body is the class of the column, $p that of its
+// paragraphs. Paragraphs keep a reading measure; everything else in the column is
+// spaced 28px from what precedes it.
+@mixin prose($body, $p) {
+  #{$body} { max-width: 52em; }
+
+  #{$p} { max-width: 40em; margin-top: 20px; }
+
+  #{$body} > #{$p}:first-child { margin-top: 0; }
+
+  #{$body} > * + :not(#{$p}) { margin-top: 28px; }
+}
+
+// A page of long legal text. $block is its class, e.g. '.lg'; the parts are $block__back,
+// $block__title, $block__note (the remark that the German text is authoritative) and
+// $block__doc, which holds the sections: h2 opens one under a hairline, h3 and h4 are
+// its sub-headings, text keeps a measure of about 70 characters. Headings are never
+// hyphenated (only a soft hyphen written into the text may break one); long
+// addresses, e-mail addresses and links wrap instead of widening the page.
+@mixin legal($block) {
+  #{$block} { @include page-head; }
+
+  #{$block}__back { @include back-link; }
+
+  // "Datenschutz" at the shared size is wider than a 320px window.
+  #{$block}__title {
+    @include page-title;
+    margin-top: 20px;
+    @include phone-title;
+  }
+
+  #{$block}__note {
+    @include note;
+    margin: 40px 0 0;
+
+    a { @include text-link; }
+  }
+
+  #{$block}__doc {
+    max-width: 40em;
+    margin-top: 48px;
+    overflow-wrap: break-word;
+
+    h2,
+    h3,
+    h4 { hyphens: manual; text-wrap: balance; }
+
+    h2 {
+      margin: 56px 0 0;
+      padding-top: 28px;
+      border-top: 1px solid var(--sx-line);
+      font: 600 clamp(22px, 2.4vw, var(--sx-fs-h3)) / 1.2 var(--sx-font-display);
+      letter-spacing: -.015em;
+
+      &:first-child { margin-top: 0; }
+    }
+
+    h3 {
+      margin: 32px 0 0;
+      font: 600 20px / 1.3 var(--sx-font-display);
+      letter-spacing: -.01em;
+    }
+
+    h4 {
+      margin: 24px 0 0;
+      font: 600 var(--sx-fs-text) / 1.4 var(--sx-font-body);
+      color: var(--sx-text);
+    }
+
+    p {
+      @include text;
+      margin-top: 12px;
+    }
+
+    a {
+      overflow-wrap: anywhere;
+      @include text-link;
+    }
+  }
+}

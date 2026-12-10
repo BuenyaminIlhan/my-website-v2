@@ -5,9 +5,10 @@ import { articleById, articleContent, articlesFor, blogArticles } from './blog-d
 import { BlogIndex } from './blog-index';
 import { BlogArticlePage } from './blog-article';
 import { LangService } from '../services/lang.service';
+import { blogArticleUrlPath } from '../i18n/route-map';
 import { text } from '../../testing/fixture';
 import { SITE_CONFIG } from '../config/site.config';
-import { DEFAULT_OG_IMAGE } from '../services/seo.service';
+import { defaultOgImage } from '../services/seo.service';
 import { namesOwner } from '../../testing/owner-name';
 
 describe('blog data', () => {
@@ -56,6 +57,37 @@ describe('BlogIndex', () => {
     const articles = fixture.componentInstance.articles();
     expect(articles).toHaveLength(articlesFor('de').length);
     expect(text(fixture)).toContain(articles[0].content.title);
+  });
+
+  it('links every teaser to its article through the route map', () => {
+    const fixture = TestBed.createComponent(BlogIndex);
+    fixture.detectChanges();
+
+    const hrefs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a.bl-card'))
+      .map(a => a.getAttribute('href'));
+    expect(hrefs).toEqual(articlesFor('de').map(a => '/' + blogArticleUrlPath(a.id, 'de')));
+  });
+
+  it('names every region once: the list does not reuse the heading that already names the head', () => {
+    const fixture = TestBed.createComponent(BlogIndex);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const names = Array.from(root.querySelectorAll('[aria-labelledby], [aria-label]')).map(region => {
+      const ids = region.getAttribute('aria-labelledby');
+      return ids
+        ? ids.split(' ').map(id => root.querySelector(`#${id}`)?.textContent?.trim() ?? '').join(' ')
+        : region.getAttribute('aria-label');
+    });
+    expect(names.length).toBeGreaterThan(0);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('gives an article without a version in the language no address, never "null/…"', () => {
+    const fixture = TestBed.createComponent(BlogIndex);
+    TestBed.inject(LangService).applyRoute('en', 'home');
+
+    expect(fixture.componentInstance.articlePath(articlesFor('de')[0].id)).toBeNull();
   });
 
   it('drops the list when the locale has no articles', () => {
@@ -137,7 +169,7 @@ describe('BlogArticlePage', () => {
     expect(author['logo']).toBe(SITE_CONFIG.baseUrl + '/brand/avatar-square-dark.svg');
     expect(namesOwner(JSON.stringify(payload))).toBe(false);
     expect(payload['publisher']).toEqual(author);
-    expect(payload['image']).toBe(DEFAULT_OG_IMAGE);
+    expect(payload['image']).toBe(defaultOgImage('de'));
     expect(payload['dateModified']).toBe(article.dateIso);
   });
 

@@ -23,6 +23,9 @@ export class NotFound {
         description: t.meta.notFoundDesc,
         lang: this.lang.current(),
         paths: urlPathsFor('notFound'),
+        // The server answers unknown addresses with this page and a 404 status, but the
+        // page also exists at /404/ with a plain 200. There it must not be indexed.
+        noindex: true,
       });
     });
   }

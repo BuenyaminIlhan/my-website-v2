@@ -1,0 +1,71 @@
+<!-- One attribute drives the look: data-state (idle, playing, writing, done). The draft is
+     always in the markup; the stylesheet hides it while idle unless no script runs. -->
+<div class="voice" sxReveal [attr.data-state]="state()">
+  <div class="voice__l">
+    <p class="sx-eyebrow"><span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}</p>
+    <h3 class="sx-h3 voice__title">{{ text().heading }}</h3>
+    <div class="voice__quote">
+      <div class="voice__wave-row" aria-hidden="true">
+        <span class="voice__play" (click)="play()">
+          <svg viewBox="0 0 12 12" focusable="false"><path d="M3 1.5v9l7.5-4.5z" /></svg>
+        </span>
+        <!-- Two copies of the bars: grey below, amber above. The amber copy is uncovered
+             from left to right by one clip animation. -->
+        <span class="voice__wave">
+          <svg class="voice__bars" [attr.viewBox]="viewBox" preserveAspectRatio="none" focusable="false">
+            @for (bar of bars; track $index) {
+              <rect rx="2" [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="barWidth" [attr.height]="bar.height" />
+            }
+          </svg>
+          <span class="voice__lit">
+            <svg class="voice__bars" [attr.viewBox]="viewBox" preserveAspectRatio="none" focusable="false">
+              @for (bar of bars; track $index) {
+                <rect rx="2" [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="barWidth" [attr.height]="bar.height" />
+              }
+            </svg>
+          </span>
+        </span>
+        <span class="sx-mono voice__len">{{ text().length }}</span>
+      </div>
+      <blockquote class="voice__said"><p>{{ text().quote }}</p></blockquote>
+    </div>
+    <!-- Never disabled while running: the focus stays on the button, presses are ignored. -->
+    <button
+      type="button"
+      class="sx-btn sx-btn--solid voice__btn"
+      [attr.aria-disabled]="busy() ? 'true' : null"
+      (click)="play()"
+    >{{ buttonLabel() }}</button>
+  </div>
+
+  <div class="voice__r">
+    <div class="voice__ph" aria-hidden="true">
+      <div class="voice__sk"><i></i><i></i><i></i><i></i></div>
+      <p>{{ text().placeholder }}</p>
+    </div>
+    <div class="voice__doc">
+      <p class="voice__doc-k"><span>{{ text().draftKind }}</span>&ngsp;<span>{{ text().draftSource }}</span></p>
+      @if (typing()) {
+        <!-- The whole title holds the space and is what assistive technology reads; the
+             typed part lies on top of it, for the eye only. -->
+        <p class="voice__doc-title"><span class="voice__ghost">{{ text().draftTitle }}</span><span class="voice__typed" aria-hidden="true">{{ shownTitle() }}</span></p>
+      } @else {
+        <p class="voice__doc-title">{{ text().draftTitle }}</p>
+      }
+      <ol class="voice__pos">
+        @for (position of text().positions; track $index; let i = $index) {
+          <li class="voice__wl" [class.is-in]="lineIn(i)">
+            <span class="voice__pn" aria-hidden="true">{{ i + 1 }}</span>&ngsp;<span>{{ position.name }}</span>&ngsp;<span class="voice__pq">{{ position.quantity }}</span>
+          </li>
+        }
+      </ol>
+      <div class="voice__foot">
+        <p class="voice__wl" [class.is-in]="lineIn(3)">{{ text().wish }}</p>
+        <p class="voice__wl voice__appr" [class.is-in]="lineIn(4)">{{ text().approval }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- A new node per finished run: a changed text alone is not announced again when it is the same. -->
+  <p class="sr-only" role="status">@for (run of [runs()]; track run) {<span>{{ announcement() }}</span>}</p>
+</div>

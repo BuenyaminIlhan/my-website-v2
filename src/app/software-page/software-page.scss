@@ -1,0 +1,76 @@
+@use '../../styles/breakpoints' as bp;
+@use '../../styles/page-parts' as parts;
+
+/* Shared look of the relaunch: sx-* classes and --sx-* tokens. The parts this page
+   shares with the other pages below the home page (sp-*) come from
+   styles/_page-parts.scss; sw-* is what this page alone needs. Static page: the only
+   motion is the shared reveal. */
+
+/* ── Shared parts ── */
+.sp-head { @include parts.page-head; }
+.sp-head__title { @include parts.page-title; }
+.sp-head__lead { @include parts.page-lead; }
+.sp-cta { @include parts.actions; }
+.sp-text { @include parts.text; }
+.sp-grid { @include parts.grid(2); }
+.sp-row { @include parts.row; }
+@include parts.card('.sp-card');
+@include parts.steps('.sp-steps');
+.sp-split { @include parts.split; }
+.sp-split__heading { @include parts.split-heading; }
+@include parts.questions('.sp-q');
+.sp-close__heading { @include parts.close-heading; }
+
+/* ── Building blocks: five cards, three columns on wide screens ── */
+.sw-cards {
+  @include bp.up(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    /* The last card fills its row instead of leaving an empty place beside it. */
+    > li:last-child:nth-child(3n + 1) { grid-column: span 3; }
+    > li:last-child:nth-child(3n + 2) { grid-column: span 2; }
+  }
+}
+
+/* A card whose link sits at the bottom, so the links of a row line up. */
+.sw-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.sw-card__link { margin-top: auto; padding-top: 14px; }
+
+/* ── References: one quiet line under the cards ── */
+.sw-refs {
+  display: grid;
+  gap: 14px 24px;
+  margin-top: 48px;
+
+  @include bp.up(sm) { grid-template-columns: auto 1fr; align-items: baseline; }
+}
+
+.sw-refs__label { @include parts.label; }
+
+.sw-refs__list {
+  @include parts.list;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+
+  li { font-size: var(--sx-fs-ui); color: var(--sx-muted); }
+}
+
+.sw-refs__name {
+  margin-right: 8px;
+  font: 600 18px / 1.2 var(--sx-font-display);
+  color: var(--sx-text);
+}
+
+/* ── How a project runs: four steps side by side on wide screens ── */
+.sw-steps {
+  @include bp.up(lg) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ── Assistants: paragraphs and a link on the right of the split ── */
+.sw-assist__p { max-width: 36em; margin: 0 0 20px; }

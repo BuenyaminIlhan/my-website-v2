@@ -5,6 +5,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { announcesSitemap } from './robots-check.mjs';
+import { readBaseUrl } from './site-config-reader.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(root, 'dist', 'my-website-v2', 'browser');
@@ -21,12 +23,17 @@ const siteConfig = readFileSync(join(root, 'src/app/config/site.config.ts'), 'ut
 /* Read from the app's own constant instead of repeating it. A second copy would make
    the check below compare this file against itself: every URL would be wrong, every
    URL would still be shaped, and nothing would notice. */
-const baseMatch = siteConfig.match(/^\s*baseUrl:\s*'([^']*)'/m);
-if (!baseMatch) {
+const BASE = readBaseUrl(siteConfig);
+if (!BASE) {
   console.error('site.config.ts has no baseUrl entry — cannot build absolute URLs.');
   process.exit(1);
 }
-const BASE = baseMatch[1];
+
+/* robots.txt must name this sitemap; the rule and its reason live in robots-check.mjs. */
+if (!announcesSitemap(readFileSync(join(root, 'public/robots.txt'), 'utf8'), BASE)) {
+  console.error(`public/robots.txt does not announce ${BASE}/sitemap.xml.`);
+  process.exit(1);
+}
 
 /* Every absolute URL this file emits must have the shape absoluteUrl() produces in
    src/app/i18n/route-map.ts: the base URL, then non-empty segments, always closed by
@@ -93,8 +100,12 @@ const ARTICLE_META = { changefreq: 'monthly', priority: '0.7' };
 
 const entries = [];
 
+/* Pages closed to search engines (routes.json "noindex")
+   are prerendered like any other page but must never be announced here. */
+const NOINDEX = new Set(routes.noindex ?? []);
+
 for (const [key, slugsByLang] of Object.entries(routes.pages)) {
-  if (key === 'notFound') continue;
+  if (key === 'notFound' || NOINDEX.has(key)) continue;
   const meta = META[key] ?? SERVICE_META;
   entries.push(...entriesFor(slugsByLang, { lastmod: today, ...meta }, key === 'home' ? HOME_EXTERNAL : []));
 }
@@ -132,6 +143,17 @@ if (!existsSync(OUT_DIR)) {
 }
 
 const own = entries.flatMap(e => [e.loc, ...e.alternates.map(a => a.href)]).filter(u => u.startsWith(BASE));
+
+/* Belt and braces: whatever the loops above did, a noindex page must not be in the output. */
+const leaked = [...NOINDEX].flatMap((key) => {
+  const slugs = Object.values(routes.pages[key] ?? {}).filter(Boolean);
+  return own.filter((u) => slugs.some((s) => new URL(u).pathname.split('/').includes(s)));
+});
+if (leaked.length) {
+  console.error('Sitemap lists pages that are closed to search engines (routes.json "noindex"):');
+  for (const u of new Set(leaked)) console.error(`  ${u}`);
+  process.exit(1);
+}
 
 const malformed = own.filter(u => !PATH_SHAPE.test(new URL(u).pathname));
 if (malformed.length) {

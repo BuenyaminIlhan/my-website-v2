@@ -1,11 +1,11 @@
 {
-  "name": "Softlyx — Web- & App-Entwicklung",
+  "name": "Softlyx: Software, die mitdenkt",
   "short_name": "Softlyx",
-  "description": "Web- & App-Entwickler aus Siegburg. Moderne Websites, Web-Apps und native iOS- & Android-Apps mit Angular, Swift & Kotlin.",
+  "description": "Software, die Anfragen entgegennimmt, Angebote vorbereitet und festhält, was heute auf Zetteln steht. Für Betriebe in Siegburg, Köln und Bonn.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f3ee",
-  "theme_color": "#ff9900",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
   "lang": "de",
   "icons": [
     {

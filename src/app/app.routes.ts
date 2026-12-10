@@ -1,7 +1,10 @@
 import { Route, Routes } from '@angular/router';
 import { Lang } from './i18n/translations';
 import { langGuard } from './i18n/lang.guard';
-import { PageKey, requiredSlug, slugFor } from './i18n/route-map';
+import {
+  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, REFERENCES_PAGE_KEY,
+  SOFTWARE_PAGE_KEY, blogArticleRoutePath, requiredSlug, slugFor,
+} from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
 
 const SERVICE_KEYS = [
@@ -26,6 +29,27 @@ function serviceRoute(key: PageKey, path: string, lang: Lang): Route {
     loadComponent: () => import('./service-page/service-page').then(m => m.ServicePage),
   };
 }
+
+/**
+ * A page of the new look that exists in every locale: its slug from the route map, its
+ * key for the page and the langGuard, its component loaded lazily. Solution pages, the
+ * digital check and the software page share this one form.
+ */
+function pageRoute(key: PageKey, lang: Lang, load: NonNullable<Route['loadComponent']>): Route {
+  return { path: requiredSlug(key, lang), data: { lang, pageKey: key }, canActivate: [langGuard], loadComponent: load };
+}
+
+/**
+ * Solution pages: one template (solution-page) that renders the texts of the page key.
+ * The texts are registered in solution-page.ts; this list only says which keys get a
+ * route, so the template stays out of the main bundle.
+ */
+const SOLUTION_KEYS = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY] as const;
+
+const loadSolutionPage = () => import('./solution-page/solution-page').then(m => m.SolutionPage);
+const loadDigitalCheckPage = () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage);
+const loadSoftwarePage = () => import('./software-page/software-page').then(m => m.SoftwarePage);
+const loadReferencesPage = () => import('./references-page/references-page').then(m => m.ReferencesPage);
 
 function localServiceRoutes(lang: Lang): Routes {
   return LOCAL_SERVICE_KEYS.flatMap(key => {
@@ -56,6 +80,10 @@ function pageRoutes(lang: Lang): Routes {
       loadComponent: () => import('./privacy-policy/privacy-policy').then(m => m.PrivacyPolicy),
     },
     ...SERVICE_KEYS.map(key => serviceRoute(key, requiredSlug(key, lang), lang)),
+    ...SOLUTION_KEYS.map(key => pageRoute(key, lang, loadSolutionPage)),
+    pageRoute(DIGITAL_CHECK_KEY, lang, loadDigitalCheckPage),
+    pageRoute(SOFTWARE_PAGE_KEY, lang, loadSoftwarePage),
+    pageRoute(REFERENCES_PAGE_KEY, lang, loadReferencesPage),
   ];
 }
 
@@ -71,12 +99,15 @@ function blogRoutes(lang: Lang): Routes {
       canActivate: [langGuard],
       loadComponent: () => import('./blog/blog-index').then(m => m.BlogIndex),
     },
-    ...articlesFor(lang).map(article => ({
-      path: blogSlug + '/' + article.slugs[lang],
-      data: { lang, pageKey: 'blog', articleId: article.id },
-      canActivate: [langGuard],
-      loadComponent: () => import('./blog/blog-article').then(m => m.BlogArticlePage),
-    })),
+    ...articlesFor(lang).flatMap(article => {
+      const path = blogArticleRoutePath(article.id, lang);
+      return path === undefined ? [] : [{
+        path,
+        data: { lang, pageKey: 'blog', articleId: article.id },
+        canActivate: [langGuard],
+        loadComponent: () => import('./blog/blog-article').then(m => m.BlogArticlePage),
+      }];
+    }),
   ];
 }
 
@@ -105,7 +136,12 @@ function notFoundRoutes(lang: Lang): Routes {
  * is prerendered to its own index.html.
  */
 function localeRoutes(lang: Lang): Routes {
-  return [...pageRoutes(lang), ...localServiceRoutes(lang), ...blogRoutes(lang), ...notFoundRoutes(lang)];
+  return [
+    ...pageRoutes(lang),
+    ...localServiceRoutes(lang),
+    ...blogRoutes(lang),
+    ...notFoundRoutes(lang),
+  ];
 }
 
 export const routes: Routes = [

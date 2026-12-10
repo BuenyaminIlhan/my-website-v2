@@ -1,0 +1,43 @@
+// Shared breakpoints of the relaunch (docs/entwurf/startseite-entwurf-2.html).
+// Emits no CSS (silent comments on purpose, so nothing lands in a component's
+// output). Component stylesheets load it with a relative path. From src/app/<component>/<component>.scss:
+//
+//   @use '../../styles/breakpoints' as bp;
+//
+//   .grid {
+//     @include bp.up(sm) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+//     @include bp.down(md) { gap: 14px; }
+//   }
+//
+// up(name)    -> @media (min-width: <value>)
+// down(name)  -> @media (max-width: <value - 1px>), so up and down never overlap
+// value(name) -> the raw length; also available as bp.$sm, bp.$md, bp.$lg
+//
+// Custom properties cannot be used in media queries, which is why these are
+// Sass values and not --sx-* tokens.
+@use 'sass:map';
+
+$sm: 700px;  // grids go from one column to several
+$md: 900px;  // two-column sections
+$lg: 1000px; // hero copy and console side by side; below it the header menu collapses
+
+$all: (
+  sm: $sm,
+  md: $md,
+  lg: $lg,
+);
+
+@function value($name) {
+  @if not map.has-key($all, $name) {
+    @error 'Unknown breakpoint "#{$name}". Use one of: #{map.keys($all)}.';
+  }
+  @return map.get($all, $name);
+}
+
+@mixin up($name) {
+  @media (min-width: value($name)) { @content; }
+}
+
+@mixin down($name) {
+  @media (max-width: value($name) - 1px) { @content; }
+}

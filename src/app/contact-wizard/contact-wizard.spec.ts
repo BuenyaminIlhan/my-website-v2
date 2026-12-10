@@ -1,18 +1,21 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { provideRouter } from '@angular/router';
 import { ContactWizard } from './contact-wizard';
+import { presetState } from './form-preset';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
+import { ProjectTypeKey } from '../i18n/translations';
 import { SITE_CONFIG } from '../config/site.config';
 
-const MAIL_ENDPOINT = 'https://ilhan-buenyamin.com/send_mail/send_mail.php';
+// A literal on purpose: built from SITE_CONFIG it would only repeat the production formula.
+const MAIL_ENDPOINT = 'https://softlyx.de/send_mail/send_mail.php';
 
 describe('ContactWizard', () => {
   let fixture: ComponentFixture<ContactWizard>;
   let wizard: ContactWizard;
   let lang: LangService;
-  let inquiry: InquiryService;
   let fetchMock: ReturnType<typeof vi.fn>;
 
   const create = () => {
@@ -20,6 +23,9 @@ describe('ContactWizard', () => {
     wizard = fixture.componentInstance;
     fixture.detectChanges();
   };
+
+  /** The history entry the form is shown on, as a link with this preselection writes it. */
+  const arriveWith = (type: ProjectTypeKey) => TestBed.inject(Location).replaceState('/', '', presetState(type));
 
   const sentBody = () => {
     // The component always posts a urlencoded string body.
@@ -31,14 +37,16 @@ describe('ContactWizard', () => {
     fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal('fetch', fetchMock);
 
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideLocationMocks()] });
     lang = TestBed.inject(LangService);
     lang.applyRoute('de', 'home');
-    inquiry = TestBed.inject(InquiryService);
-    inquiry.projectType.set('');
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    // Restores console spies even when an assertion failed before the test could.
+    vi.restoreAllMocks();
+  });
 
   it('starts on step 1 with nothing selected', () => {
     create();
@@ -71,17 +79,37 @@ describe('ContactWizard', () => {
     expect(wizard.step()).toBe(2);
   });
 
+  /* How a preselection reaches the form through links, clicks with modifier keys and
+     Back and Forward: contact-wizard.preset.spec.ts. */
   it('takes over a project type preselected on an offer card', () => {
-    inquiry.projectType.set('optimization');
+    arriveWith('optimization');
     create();
 
     expect(wizard.projectType()).toBe('optimization');
   });
 
+  it('starts empty on the next visit through an entry without a preselection', () => {
+    // An app card preselected apps; a later "book a call" without one must not show them.
+    arriveWith('mobileApp');
+    create();
+    expect(wizard.projectType()).toBe('mobileApp');
+
+    fixture.destroy();
+    TestBed.inject(Location).go('/');
+    create();
+    expect(wizard.projectType()).toBe('');
+  });
+
+  it('drops a preselection the form does not offer', () => {
+    TestBed.inject(Location).replaceState('/', '', { projectType: 'everything' });
+    create();
+
+    expect(wizard.projectType()).toBe('');
+  });
+
   it('posts the wizard content and clears the form on success', async () => {
     create();
     wizard.selectType('website');
-    wizard.budget.set('5-10k');
     wizard.timeline.set('Q4');
     wizard.details.set('Shop mit 200 Artikeln');
     wizard.name.set('Test');
@@ -94,14 +122,14 @@ describe('ContactWizard', () => {
     const body = sentBody();
     expect(body.get('form')).toBe('wizard');
     expect(body.get('email')).toBe('test@example.com');
-    expect(body.get('budget')).toBe('5-10k');
+    expect(body.get('timeline')).toBe('Q4');
+    expect(body.has('budget')).toBe(false);
     expect(body.get('lang')).toBe('de');
 
     expect(wizard.sent()).toBe(true);
     expect(wizard.error()).toBe(false);
     expect(wizard.sending()).toBe(false);
     expect(wizard.name()).toBe('');
-    expect(inquiry.projectType()).toBe('');
   });
 
   it('sends the localized label of the chosen type as the topic', async () => {
@@ -143,6 +171,51 @@ describe('ContactWizard', () => {
     expect(wizard.sending()).toBe(false);
   });
 
+  it('logs a rejected request with the endpoint and status', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    fetchMock.mockResolvedValue({ ok: false, status: 500 });
+    create();
+
+    await wizard.send();
+
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('contact-wizard'), MAIL_ENDPOINT, 500);
+  });
+
+  it('logs a request that never arrives with the endpoint and the error', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const offline = new Error('offline');
+    fetchMock.mockRejectedValue(offline);
+    create();
+
+    await wizard.send();
+
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('contact-wizard'), MAIL_ENDPOINT, offline);
+  });
+
+  /* Browsers autofill a field called "website" with a "Website" label — a real visitor
+     then got a thank-you while the backend silently dropped the inquiry as a bot. */
+  it('sends the honeypot under a name no browser autofills', async () => {
+    create();
+    wizard.honeypot.set('spam');
+
+    await wizard.send();
+
+    expect(sentBody().get('hp_contact_ref')).toBe('spam');
+    expect(sentBody().has('website')).toBe(false);
+  });
+
+  it('names the honeypot field so that no browser autofills it', () => {
+    create();
+    wizard.step.set(3);
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const trap = el.querySelector<HTMLInputElement>('input[name="hp_contact_ref"]');
+    expect(trap).not.toBeNull();
+    expect(el.querySelector('input[name="website"]')).toBeNull();
+    expect(el.querySelector(`label[for="${trap?.id}"]`)?.textContent).not.toMatch(/website|url/i);
+  });
+
   it('ignores a second submit while one is in flight', async () => {
     create();
     wizard.sending.set(true);
@@ -154,38 +227,49 @@ describe('ContactWizard', () => {
 
   it('offers a mailto fallback with the collected content', () => {
     create();
-    wizard.budget.set('5-10k');
     wizard.timeline.set('Q4');
     wizard.details.set('Shop');
+
+    wizard.message.set('Budget & Zeit? #1');
 
     const href = wizard.mailtoHref();
 
     expect(href.startsWith(`mailto:${SITE_CONFIG.email}?subject=`)).toBe(true);
-    expect(decodeURIComponent(href)).toContain('5-10k');
-    expect(decodeURIComponent(href)).toContain('Shop');
+    // Parsed, not decoded wholesale: an unencoded & or # would cut the body short.
+    const body = new URL(href).searchParams.get('body') ?? '';
+    expect(body.split('\n')).toEqual(expect.arrayContaining(['Shop', 'Budget & Zeit? #1']));
+    expect(body).toContain('Q4');
+    expect(body.split('\n').some(line => line.startsWith('Ungefähres Budget'))).toBe(false);
   });
 
-  /* The success button carries `btn-quiet`, not `btn-ghost`. It shares nothing
-     with the global ghost base in styles.scss, and while it wore that name it
-     inherited whatever the base declared and its own rule did not — a
-     `display: flex` and an unsprung 2px hover jump, shipped and then reverted.
-     Renaming the class back would be silent without this assertion: the styles
-     would still compile and the browser guard's stand-in reads the class from
-     the stylesheet, not from this template. */
-  it('the success screen button is named apart from the global ghost', () => {
+  it('joins the mail subject with a colon, never with a dash', () => {
+    create();
+    wizard.selectType('website');
+    const t = lang.t();
+    const label = t.wizard.types.find(type => type.key === 'website')?.label;
+
+    const subject = new URL(wizard.mailtoHref()).searchParams.get('subject') ?? '';
+
+    expect(subject).not.toMatch(/[\u2014\u2013]/);
+    expect(subject).toBe(`${t.nav.cta}: ${label}`);
+  });
+
+  /* The success screen uses the shared sx-* button and its own message classes. The
+     old global .btn-ghost, .success-msg and .error-msg belong to the old look and
+     must not creep back in through a renamed class. */
+  it('the success screen uses the shared button and none of the old global classes', () => {
     create();
     wizard.sent.set(true);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.success-msg .btn-quiet')).not.toBeNull();
-    expect(el.querySelector('.btn-ghost')).toBeNull();
+    expect(el.querySelector('.wz-done button.sx-btn.sx-btn--line')).not.toBeNull();
+    expect(el.querySelector('.btn-ghost, .btn-quiet, .success-msg')).toBeNull();
   });
 
   it('reset takes the wizard back to an empty step 1', () => {
     create();
     wizard.selectType('website');
-    wizard.budget.set('5-10k');
     wizard.timeline.set('Q4');
     wizard.sent.set(true);
 
@@ -194,7 +278,6 @@ describe('ContactWizard', () => {
     expect(wizard.step()).toBe(1);
     expect(wizard.sent()).toBe(false);
     expect(wizard.projectType()).toBe('');
-    expect(wizard.budget()).toBe('');
     expect(wizard.timeline()).toBe('');
   });
 
@@ -216,7 +299,7 @@ describe('ContactWizard', () => {
       .toBe(lang.t().wizard.typeTitle);
     expect(cardEls().every(c => c.getAttribute('role') === 'radio')).toBe(true);
     // One tab stop for the group, not one per card.
-    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1', '-1', '-1']);
+    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(lang.t().wizard.types.map((_, i) => (i === 0 ? '0' : '-1')));
   });
 
   it('marks the chosen project type as checked, and only that one', () => {
@@ -246,7 +329,7 @@ describe('ContactWizard', () => {
     expect(wizard.focusedType()).toBe(1);
     expect(wizard.projectType()).toBe('');
     expect(wizard.step()).toBe(1);
-    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(['-1', '0', '-1', '-1', '-1', '-1']);
+    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(lang.t().wizard.types.map((_, i) => (i === 1 ? '0' : '-1')));
   });
 
   it('wraps around at both ends and jumps with Home and End', () => {
@@ -286,10 +369,9 @@ describe('ContactWizard', () => {
     expect(wizard.focusedType()).toBe(0);
   });
 
-  it('marks the chosen budget and timeline chips as pressed', () => {
+  it('marks the chosen timeline chip as pressed', () => {
     create();
     wizard.step.set(2);
-    wizard.budget.set(lang.t().wizard.budgets[2]);
     wizard.timeline.set(lang.t().wizard.timelines[0]);
     fixture.detectChanges();
 
@@ -297,7 +379,7 @@ describe('ContactWizard', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('.chip[aria-pressed="true"]'),
     ).map(c => c.textContent?.trim());
 
-    expect(pressed).toEqual([lang.t().wizard.budgets[2], lang.t().wizard.timelines[0]]);
+    expect(pressed).toEqual([lang.t().wizard.timelines[0]]);
   });
 
   it('names the current step for assistive tech, and only the current one', () => {
@@ -320,7 +402,7 @@ describe('ContactWizard', () => {
     create();
     wizard.step.set(3);
     fixture.detectChanges();
-    const note = (fixture.nativeElement as HTMLElement).querySelector('.privacy-note');
+    const note = (fixture.nativeElement as HTMLElement).querySelector('.wz-note');
 
     expect(note?.textContent).toContain(lang.t().contact.privacyNote.text);
     const link = note?.querySelector('a');
@@ -355,11 +437,11 @@ describe('ContactWizard', () => {
   it('puts the tab stop on the type an offer card preselected', () => {
     /* Someone arriving from a service page finds that type already chosen; the
        group must be entered there, not on the first card. */
-    TestBed.inject(InquiryService).projectType.set(lang.t().wizard.types[3].key);
+    arriveWith(lang.t().wizard.types[3].key);
     create();
 
     expect(cardEls()[3].getAttribute('aria-checked')).toBe('true');
-    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(['-1', '-1', '-1', '0', '-1', '-1']);
+    expect(cardEls().map(c => c.getAttribute('tabindex'))).toEqual(lang.t().wizard.types.map((_, i) => (i === 3 ? '0' : '-1')));
   });
 
   it('moves the tab stop back to the first card after a reset', () => {

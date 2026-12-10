@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, OnDestroy } from '@angular/core';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { LangService } from '../services/lang.service';
-import { DEFAULT_OG_IMAGE, SeoService } from '../services/seo.service';
-import { absoluteUrl, blogArticleUrlPaths, blogArticleUrlPath, homePathFor } from '../i18n/route-map';
+import { defaultOgImage, SeoService } from '../services/seo.service';
+import { absoluteUrl, blogArticleUrlPaths, blogArticlePagePath, requiredPagePath } from '../i18n/route-map';
 import { articleById, articleContent, BlogArticleContent } from './blog-data';
 import { serviceRef } from '../i18n/jsonld';
 
@@ -26,7 +26,7 @@ export class BlogArticlePage implements OnDestroy {
 
   constructor() {
     const currentLang = this.lang.current();
-    const path = blogArticleUrlPath(this.articleId, currentLang) ?? homePathFor(currentLang);
+    const path = blogArticlePagePath(this.articleId, currentLang) ?? requiredPagePath('home', currentLang);
     // Same address the canonical link and the hreflang alternates of this page carry.
     const url = absoluteUrl(path);
     this.seo.update({
@@ -46,7 +46,7 @@ export class BlogArticlePage implements OnDestroy {
       // No modification date is tracked per article, so it equals the publication
       // date. Replace it once blog-data carries one.
       dateModified: this.dateIso,
-      image: DEFAULT_OG_IMAGE,
+      image: defaultOgImage(currentLang),
       author: serviceRef(),
       publisher: serviceRef(),
       mainEntityOfPage: url,

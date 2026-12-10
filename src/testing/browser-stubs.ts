@@ -7,14 +7,14 @@
 export interface StubbedIntersectionObserver {
   readonly observed: Element[];
   disconnected: boolean;
-  /** Fires the observer callback as if its target entered/left the viewport. */
-  trigger(isIntersecting: boolean): void;
+  /** Fires the observer callback as if its target entered/left the viewport. The ratio defaults to 1 when intersecting, 0 otherwise. */
+  trigger(isIntersecting: boolean, intersectionRatio?: number): void;
 }
 
 export interface IntersectionObserverStub {
   readonly instances: StubbedIntersectionObserver[];
   /** Fires every observer created so far. */
-  triggerAll(isIntersecting: boolean): void;
+  triggerAll(isIntersecting: boolean, intersectionRatio?: number): void;
   restore(): void;
 }
 
@@ -39,9 +39,9 @@ export function stubIntersectionObserver(): IntersectionObserverStub {
       this.disconnected = true;
     }
 
-    trigger(isIntersecting: boolean): void {
+    trigger(isIntersecting: boolean, intersectionRatio = isIntersecting ? 1 : 0): void {
       const entries = this.observed.map(
-        target => ({ isIntersecting, target }) as unknown as IntersectionObserverEntry,
+        target => ({ isIntersecting, intersectionRatio, target }) as unknown as IntersectionObserverEntry,
       );
       this.callback(entries, this as unknown as IntersectionObserver);
     }
@@ -51,7 +51,8 @@ export function stubIntersectionObserver(): IntersectionObserverStub {
 
   return {
     instances,
-    triggerAll: (isIntersecting: boolean) => instances.forEach(o => o.trigger(isIntersecting)),
+    triggerAll: (isIntersecting: boolean, intersectionRatio?: number) =>
+      instances.forEach(o => o.trigger(isIntersecting, intersectionRatio)),
     restore: () => {
       (globalThis as Record<string, unknown>)['IntersectionObserver'] = original;
     },

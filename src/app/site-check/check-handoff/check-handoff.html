@@ -1,0 +1,27 @@
+<div class="handoff__intro">
+  <p class="sx-eyebrow"><span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}</p>&ngsp;
+  <h3 class="handoff__heading">{{ text().heading }}</h3>&ngsp;
+  <p class="handoff__lead">{{ text().lead }}</p>&ngsp;
+  <div class="handoff__actions">
+    @if (whatsappHref(); as href) {
+      <a class="sx-btn sx-btn--solid" [href]="href" target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.4-4.5A8.5 8.5 0 1 1 21 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
+        {{ text().whatsapp }}
+      </a>&ngsp;
+    }
+    <a class="sx-btn sx-btn--line" [href]="mailHref()">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+      {{ text().email }}
+    </a>
+  </div>
+</div>&ngsp;
+
+<div class="handoff__box">
+  <p class="handoff__label">{{ text().messageLabel }}</p>&ngsp;
+  <p class="handoff__message" #messageText>{{ message() }}</p>&ngsp;
+  <div class="handoff__copy">
+    <button class="sx-btn sx-btn--line sx-btn--sm" type="button" (click)="copy()">{{ text().copy }}</button>
+    <!-- A new span per press: a live region announces added nodes, not the same text set again. -->
+    <p class="handoff__feedback" aria-live="polite">@if (feedbackText(); as feedback) {@for (press of [pressCount()]; track press) {<span>{{ feedback }}</span>}}</p>
+  </div>
+</div>

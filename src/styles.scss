@@ -1,5 +1,11 @@
-/* ── Theme variables ── */
+// Relaunch design: --sx-* tokens and sx-* classes, namespaced so nothing below
+// changes. Sass requires @use before any rule, hence at the very top.
+@use 'styles/next-tokens';
+@use 'styles/next-base';
+
+/* ── Colour variables (the site is dark only) ── */
 :root {
+  color-scheme: dark;
   --bg:           #0d0d0d;
   --surface:      #141414;
   --border:       #1a1a1a;
@@ -10,42 +16,12 @@
   --accent:       #ff9900;
   --accent-h:     #ffb033;
   --brand:        #ff9d1f;
-  /* Error text. Dark keeps the original #ff4444 — measured 5.70:1 on --bg and
-     5.41:1 on --surface, which passes. Light needs its own value: the same red
-     reached only 3.07:1 on --bg and 2.83:1 on --surface there, under a message
-     that tells a visitor their enquiry did NOT go out. See body.light below. */
+  /* Error text: #ff4444 measures 5.70:1 on --bg and 5.41:1 on --surface, which
+     passes, under a message that tells a visitor their enquiry did NOT go out.
+     Guarded by scripts/contrast-check.mjs. */
   --danger:       #ff4444;
   --bg-glass:     rgba(13, 13, 13, 0.92);
   --bg-overlay:   rgba(13, 13, 13, 0.88);
-
-  /* The one place the page gutter is defined. Written down as a token because
-     copying this formula by hand is what once collapsed the legal pages to a
-     zero-width text column. The percentage is NOT resolved here — a custom
-     property is substituted as text and `100%` resolves against whatever
-     element finally uses it. That makes it correct for full-bleed children of
-     the page container (.section-padding, .stats-row) and WRONG for anything
-     inside a narrower box — see the note at .legal-page below. */
-  --page-gutter: max(clamp(1rem, 8vw, 9rem), (100% - 1440px) / 2);
-}
-
-body.light {
-  --bg:           #f5f3ee;
-  --surface:      #eceae3;
-  --border:       #d8d5cc;
-  --border-2:     #c5c2b8;
-  --text:         #0d0d0d;
-  --muted:        #666666;
-  --dim:          #6e6e6e;
-  --accent:       #9c5f00;
-  --accent-h:     #b06a00;
-  --brand:        #a86a0e;
-  /* 5.43:1 on --surface, 5.89:1 on --bg. --surface is the tighter of the two
-     grounds for dark text, so that is the number to keep above 4.5. #c62828
-     would also pass at 4.67:1 and was rejected: 0.17 of slack is gone the next
-     time a surface is nudged. Guarded by scripts/contrast-check.mjs. */
-  --danger:       #b3261e;
-  --bg-glass:     rgba(245, 243, 238, 0.92);
-  --bg-overlay:   rgba(245, 243, 238, 0.88);
 }
 
 /* Font faces */
@@ -63,7 +39,7 @@ body.light {
   font-display: swap;
 }
 
-/* Brand face ("softlyx_", terminal, marquee) — latin + latin-ext
+/* Brand face (the "softlyx_" word mark) — latin + latin-ext
    subsets, single weight. latin-ext dates from the former Turkish copy and
    stays: it costs little and keeps names with ş/ğ/İ in the brand face. */
 @font-face {
@@ -89,7 +65,12 @@ body.light {
   padding: 0;
 }
 
-html { scroll-behavior: smooth; }
+/* The ground is dark from the first paint, before any script runs: this rule sits
+   in the inlined critical styles, so the canvas never shows white. */
+html {
+  scroll-behavior: smooth;
+  background-color: var(--sx-bg);
+}
 
 /* ── Accessibility ── */
 a:focus-visible,
@@ -144,12 +125,31 @@ select:focus-visible,
   }
 }
 
+/* The visitor's own pause (footer switch, app/motion/motion-pause.ts). A media query
+   cannot be switched by script, so this follows the marker on <html>. Every
+   animation, endless ones too, jumps to its last frame and stays there: entrances
+   end fully shown, blinks and spins end where they rest, the pulse rings end
+   invisible. Running transitions are cancelled, which shows their end values at
+   once. Scripts stop themselves: REDUCED_MOTION answers true while paused. */
+html[data-motion="paused"] {
+  scroll-behavior: auto;
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: forwards !important;
+    transition: none !important;
+  }
+}
+
 body {
   background-color: var(--bg);
   color: var(--text);
   font-family: "Overpass", sans-serif;
   overflow-x: hidden;
-  transition: background-color 300ms ease, color 300ms ease;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -168,7 +168,6 @@ app-root {
   flex: 1;
   min-height: 100vh;
   background-color: var(--bg);
-  transition: background-color 300ms ease;
 }
 
 .page-content {
@@ -179,281 +178,3 @@ app-root {
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
-
-/* Section padding */
-/* The side padding tops out at 9rem, so without a cap only the CONTENT kept
-   growing: at 2170px the measure was ~1880px, far past readable line length.
-   1728 = 1440 content + 2 x 144 gutter. The two formulas cross at ~1714px
-   (where (W-1440)/2 overtakes 8vw), so below 1714px nothing moves at all and
-   between 1714 and 1728 the content loses at most ~11px — above that the
-   gutter grows instead of the text.
-   The cap lives in the PADDING, not in max-width: these elements paint their
-   own section background, border-top and the hero's glow, and a max-width
-   would shrink those decorations into a floating panel with 416px gaps at
-   2560px while .stats-row still ran full-bleed. Padding keeps every element
-   edge to edge and stops only the content. */
-.section-padding {
-  /* padding-block stays explicit: the shorthand it replaced zeroed it. */
-  padding-block: 0;
-  padding-inline: var(--page-gutter);
-}
-
-/* These three set their own max-width: 860px and therefore must NOT use
-   --page-gutter. Percentage padding resolves against the viewport, not against
-   that cap, so the token would exceed 860px past ~2300px and collapse the text
-   column to zero width — a privacy policy one word per line. They keep the
-   plain gutter and centre themselves, which is also what the cap is for. Must
-   stay AFTER .section-padding: same specificity, so source order decides. */
-.legal-page,
-.blog-page,
-.service-page {
-  padding-inline: clamp(1rem, 8vw, 9rem);
-  margin-inline: auto;
-}
-
-/* Legal pages */
-.legal-page {
-  padding-top: 120px;
-  padding-bottom: 6rem;
-  max-width: 860px;
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    font-family: "Overpass", sans-serif;
-    font-size: 0.85rem;
-    color: var(--accent);
-    margin-bottom: 3rem;
-    transition: opacity 150ms;
-    cursor: pointer;
-
-    &:hover { opacity: 0.7; }
-  }
-
-  h1 {
-    font-family: "Syne", sans-serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 800;
-    color: var(--text);
-    margin-bottom: 2.5rem;
-    /* "Datenschutz" is one unbreakable word, and Syne ExtraBold at 32px
-       makes even 11 characters 331px wide — in a 269px column at a 320px
-       viewport it was simply cut off (62px), and "Impressum" by 20px.
-       `overflow-wrap` is the guarantee, `hyphens` only improves the break
-       where the browser has patterns for documentElement.lang. Found only
-       after the layout guard started loading these routes at all. */
-    overflow-wrap: break-word;
-    hyphens: auto;
-  }
-
-  h2 {
-    font-family: "Syne", sans-serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.5rem;
-  }
-
-  h3 {
-    font-family: "Syne", sans-serif;
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--muted);
-    margin-top: 1.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  h4 {
-    font-family: "Overpass", sans-serif;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--dim);
-    margin-top: 1rem;
-    margin-bottom: 0.25rem;
-  }
-
-  p, li {
-    font-family: "Overpass", sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.8;
-    color: var(--muted);
-    margin-bottom: 0.75rem;
-  }
-
-  ul {
-    padding-left: 1.5rem;
-    margin-bottom: 1rem;
-  }
-
-  a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-
-    &:hover { opacity: 0.8; }
-  }
-}
-
-/* Button base — one definition for a shape that was written out nine times
-   across eight component stylesheets: six `.btn-primary` and three
-   `.btn-ghost`, one of the latter already dead code in contact.scss.
-   The wizard's small quiet button is deliberately NOT in that count — it
-   shared the class name and nothing else, and treating it as a fourth copy is
-   precisely the mistake that shipped a hover bug here once. It is called
-   `.btn-quiet` now, so the trap is gone rather than merely documented.
-   Kept global on purpose: Sass `@mixin` and `@extend` both duplicate per
-   output file, so only a real global class removes the copies instead of
-   moving them.
-
-   Components keep ONLY their genuine deltas. Angular's emulated encapsulation
-   appends an attribute to every component selector (`.btn-primary[_ngcontent-x]`,
-   0-2-0), so a component rule outranks these 0-1-0 ones.
-
-   Read that precisely, because the loose version of it shipped a bug: a
-   component only wins the properties it actually DECLARES. Everything it
-   leaves unmentioned now cascades in from here — including `:hover` state and
-   `display`. The wizard's small button declared neither, and picked up an
-   unsprung 2px hover lift and `display: flex` from this file for as long as it
-   was also called `.btn-ghost`. Renaming it to `.btn-quiet` ended that; the two
-   cancelling declarations it needed in the meantime are gone with it.
-   So: before adding a property here, check every element that carries the
-   class, not just the ones listed below.
-
-   Two further ways a rule can outrank these, neither of them the attribute
-   above: a component's element selector compiles to `a[_ngcontent-x]` (0-1-1)
-   and wins on specificity; and `.btn-compact` below weighs the same 0-1-0 as
-   `.btn-primary`, so only its later position in this file lets it win. Keep
-   that order.
-
-   `.btn-compact` is the Overpass variant that blog, offerings and the service
-   pages had written out identically; it is applied as a second class word in
-   those three templates. It follows `.btn-primary` here because both weigh
-   0-1-0 and order is what decides between them. */
-/* No `align-items` here on purpose: not-found's two buttons never had it.
-   Putting it in the base flipped their computed value from `normal` to
-   `center`. It stays with hero and about-me, which did set it.
-   That flip was found by `npm run test:buttons` (scripts/button-style-check.mjs),
-   which sweeps every button on every prerendered route in both themes, resting
-   and hovered, and diffs two builds. Run it against a baseline build before
-   changing anything in this block. */
-.btn-primary {
-  display: inline-flex;
-  padding: 14px 28px;
-  background: var(--accent);
-  color: var(--bg);
-  font-family: "Syne", sans-serif;
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background 150ms, transform 150ms;
-
-  &:hover { background: var(--accent-h); transform: translateY(-2px); }
-}
-
-.btn-ghost {
-  display: inline-flex;
-  padding: 14px 28px;
-  border: 2px solid var(--border-2);
-  color: var(--text);
-  font-family: "Syne", sans-serif;
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: border-color 150ms, color 150ms, transform 150ms;
-
-  &:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
-}
-
-/* The lift on hover is deliberately cancelled: none of the three Overpass
-   buttons ever had it, and inheriting it here would be a visible change. */
-.btn-compact {
-  display: inline-block;
-  padding: 0.9rem 2rem;
-  font-family: "Overpass", sans-serif;
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  transition: background 200ms ease;
-
-  &:hover { transform: none; }
-}
-
-/* Form bases — the second half of the same consolidation as the buttons above.
-   `.btn-submit`, `.error-msg` and `.success-msg` were written out in both form
-   components, and a third, unreachable copy sat in contact.scss until it was
-   deleted. Components below keep only their real deltas.
-
-   Same caution as the buttons: a component rule wins only what it DECLARES.
-   Before adding a property here, check every consumer — the wizard
-   (contact-wizard.scss) and the site check (website-check.scss).
-
-   Two of these names are generic enough to catch a future component by
-   accident: `.error-msg` and `.success-msg` would style any element that
-   happens to carry them, and `.btn-next` has exactly ONE consumer today (the
-   wizard) — it sits here only because it shares every value with `.btn-submit`.
-   That is the same shape as the `.btn-ghost` trap one section up. A new form
-   that wants a different look needs its own name, not an override. */
-.btn-submit,
-.btn-next {
-  background: var(--accent);
-  color: var(--bg);
-  font-family: "Syne", sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border: none;
-  cursor: pointer;
-  transition: background 150ms, transform 150ms;
-
-  &:hover:not(:disabled) { background: var(--accent-h); transform: translateY(-2px); }
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-}
-
-.error-msg {
-  font-family: "Overpass", sans-serif;
-  font-size: 0.85rem;
-  color: var(--danger);
-}
-
-.success-msg {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  border: 1px solid var(--accent);
-
-  .success-icon { font-size: 2rem; color: var(--accent); }
-
-  h3 {
-    font-family: "Syne", sans-serif;
-    font-weight: 800;
-    color: var(--text);
-  }
-
-  p { font-family: "Overpass", sans-serif; color: var(--muted); }
-}
-
-/* The data-protection line under both forms. This one was byte-for-byte
-   identical in contact-wizard.scss and website-check.scss — not a variant, a
-   copy — so nothing stays behind in either component. */
-.privacy-note {
-  margin: 0 0 1rem;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--muted);
-
-  a {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  a:hover,
-  a:focus-visible { color: var(--text); }
-}

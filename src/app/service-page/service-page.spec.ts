@@ -2,10 +2,12 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { ServicePage } from './service-page';
+import { ServicePage, contactPresetFor } from './service-page';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
+import { presetState } from '../contact-wizard/form-preset';
+import { ContactWizard } from '../contact-wizard/contact-wizard';
 import { text } from '../../testing/fixture';
+import { expectModifierClickLeavesNothing, linkStates } from '../../testing/link-state';
 import { SITE_CONFIG } from '../config/site.config';
 import { articleById, articleContent, blogArticles } from '../blog/blog-data';
 import { de } from '../i18n/de';
@@ -73,12 +75,23 @@ describe('ServicePage', () => {
     expect(fixture.componentInstance.content()).toBe(lang.t().servicePages['sorglos-paket']);
   });
 
-  it('prefills the contact wizard with the matching project type', () => {
+  it('preselects the matching project type through the link to the contact wizard', () => {
     mount('website-erstellen-lassen');
 
-    fixture.componentInstance.prefillContact();
+    // The preselection travels with the navigation; how the form reads it:
+    // contact-wizard.preset.spec.ts.
+    expect(linkStates(fixture, 'a.sx-btn--solid')).toEqual([presetState('website')]);
+  });
 
-    expect(TestBed.inject(InquiryService).projectType()).toBe('website');
+  it('leaves nothing behind in this tab after a click on that link with a modifier key', async () => {
+    mount('website-erstellen-lassen');
+
+    await expectModifierClickLeavesNothing(
+      fixture, (fixture.nativeElement as HTMLElement).querySelector('a.sx-btn--solid') as HTMLAnchorElement);
+    const form = TestBed.createComponent(ContactWizard);
+    form.detectChanges();
+
+    expect(form.componentInstance.projectType()).toBe('');
   });
 
   describe('structured data', () => {
@@ -155,12 +168,7 @@ describe('ServicePage', () => {
   });
 
   it('leaves the project type empty for a slug the wizard does not know', () => {
-    mount('website-erstellen-lassen');
-    fixture.componentInstance.slug = 'not-an-offer';
-
-    fixture.componentInstance.prefillContact();
-
-    expect(TestBed.inject(InquiryService).projectType()).toBe('');
+    expect(contactPresetFor('not-an-offer')).toBeUndefined();
   });
   describe('the craftsmen page', () => {
     const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
@@ -199,8 +207,12 @@ describe('ServicePage', () => {
 
     it('renders the questions with question and answer in the right places', () => {
       const { faq } = craftsmen();
-      expect(faq).toHaveLength(4);
+      expect(faq).toHaveLength(5);
       expect(el().querySelectorAll('.service-faq details')).toHaveLength(faq.length);
+      // The Business Profile is a service-area business: the page has to say he comes over.
+      const visit = faq.find(item => item.q === 'Kommen Sie auch zu mir in den Betrieb?');
+      expect(visit?.a).toContain('Siegburg, Köln, Bonn und im Rhein-Sieg-Kreis');
+      expect(text(fixture)).toContain('Kommen Sie auch zu mir in den Betrieb?');
       expect(el().querySelector('.service-faq summary')?.textContent).toBe(faq[0].q);
       expect(el().querySelector('.service-faq details p')?.textContent).toBe(faq[0].a);
     });
@@ -233,10 +245,9 @@ describe('ServicePage', () => {
       document.getElementById('page-jsonld')?.remove();
     });
 
-    it('prefills the contact wizard with "website"', () => {
+    it('preselects "website" through the link to the contact wizard', () => {
       mount('website-fuer-handwerker');
-      fixture.componentInstance.prefillContact();
-      expect(TestBed.inject(InquiryService).projectType()).toBe('website');
+      expect(linkStates(fixture, 'a.sx-btn--solid')).toEqual([presetState('website')]);
     });
 
     it('reads every number as one whole token, decimals included', () => {

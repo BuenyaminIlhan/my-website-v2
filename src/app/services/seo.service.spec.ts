@@ -47,6 +47,25 @@ describe('SeoService', () => {
       .forEach(el => el.remove());
   });
 
+  describe('noindex', () => {
+    it('adds the robots tag for a noindex page and no tag for a normal page', () => {
+      service.update(servicePage);
+      expect(metaContent('meta[name="robots"]')).toBeUndefined();
+
+      service.update({ ...servicePage, noindex: true });
+      expect(metaContent('meta[name="robots"]')).toBe('noindex, nofollow');
+    });
+
+    it('removes the tag again when the visitor moves on to a normal page', () => {
+      service.update({ ...servicePage, noindex: true });
+      service.update({ ...servicePage, noindex: true });
+      expect(document.head.querySelectorAll('meta[name="robots"]').length).toBe(1);
+
+      service.update(servicePage);
+      expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+    });
+  });
+
   describe('update', () => {
     it('points the canonical URL at the current locale, not the site root', () => {
       service.update({ ...servicePage, lang: 'en' });
@@ -186,6 +205,32 @@ describe('SeoService', () => {
     });
   });
 
+  describe('share image', () => {
+    it('shows the card of the page language when the page brings no image', () => {
+      service.update({ ...servicePage, lang: 'de' });
+      expect(metaContent('meta[property="og:image"]')).toBe(`${BASE}/assets/img/og-softlyx.png`);
+
+      service.update({ ...servicePage, lang: 'en' });
+      expect(metaContent('meta[property="og:image"]')).toBe(`${BASE}/assets/img/og-softlyx-en.png`);
+      expect(metaContent('meta[name="twitter:image"]')).toBe(`${BASE}/assets/img/og-softlyx-en.png`);
+    });
+
+    it.each(['de', 'en'] as const)('describes the card in the language of the page (%s)', lang => {
+      service.update({ ...servicePage, lang });
+      const alt = metaContent('meta[property="og:image:alt"]');
+      expect(alt).toMatch(lang === 'de' ? /Software, die mitdenkt/ : /software that thinks ahead/);
+      expect(alt).not.toMatch(/[–—]/);
+      expect(metaContent('meta[name="twitter:image:alt"]')).toBe(alt);
+    });
+
+    it('does not describe the card under an image of the page itself', () => {
+      service.update({ ...servicePage, lang: 'de' });
+      service.update({ ...servicePage, lang: 'de', ogImage: `${BASE}/assets/img/custom.jpg` });
+      expect(metaContent('meta[property="og:image:alt"]')).toBeUndefined();
+      expect(metaContent('meta[name="twitter:image:alt"]')).toBeUndefined();
+    });
+  });
+
   describe('setJsonLd', () => {
     it('injects the payload as a parseable ld+json script', () => {
       service.setJsonLd({ '@type': 'BlogPosting', headline: 'Test' });
@@ -193,6 +238,18 @@ describe('SeoService', () => {
       const script = document.getElementById('page-jsonld') as HTMLScriptElement;
       expect(script.type).toBe('application/ld+json');
       expect(JSON.parse(script.textContent)).toEqual({ '@type': 'BlogPosting', headline: 'Test' });
+    });
+
+    it('cannot be broken out of by a text that closes the script element', () => {
+      const graph = { headline: '</script><img src=x onerror=1> & <b>', nested: ['<!--', '>'] };
+
+      service.setJsonLd(graph);
+
+      const script = document.getElementById('page-jsonld') as HTMLScriptElement;
+      const text = script.textContent ?? '';
+      expect(text).not.toMatch(/[<>&]/);
+      expect(JSON.parse(text)).toEqual(graph);
+      expect(document.head.querySelector('img')).toBeNull();
     });
 
     it('keeps a single slot — a second call replaces the first', () => {

@@ -1,0 +1,148 @@
+@use '../../styles/page-parts' as parts;
+
+/* Shared look of the relaunch: sx-* classes and --sx-* tokens. The parts this page
+   shares with the other pages below the home page (sp-*) come from
+   styles/_page-parts.scss; rf-* is what this page alone needs: the project cards and
+   the device frames. Static page: the only motion is the shared reveal. */
+
+/* ── Shared parts ── */
+.sp-head { @include parts.page-head; }
+.sp-head__title { @include parts.page-title; }
+.sp-head__lead { @include parts.page-lead; }
+.sp-cta { @include parts.actions; }
+.sp-text { @include parts.text; }
+.sp-grid { @include parts.grid(2); }
+.sp-row { @include parts.row; }
+@include parts.card('.sp-card');
+.sp-close__heading { @include parts.close-heading; }
+
+/* ── Projects: one card each, in one column, so a third card needs no change here ── */
+.rf-list {
+  @include parts.list;
+  display: grid;
+  gap: 28px;
+}
+
+.rf-project__name { margin-bottom: 0; }
+
+.rf-project__kind {
+  margin: 8px 0 0;
+  font-size: var(--sx-fs-small);
+  color: var(--sx-muted);
+}
+
+.rf-stage { margin: 36px 0 44px; }
+
+.rf-note {
+  margin: 28px 0 0;
+  font-size: var(--sx-fs-small);
+  text-align: center;
+  color: var(--sx-muted);
+}
+
+/* The facts as rows with a hairline on top, two side by side from the sm breakpoint. */
+.rf-facts {
+  gap: 28px 40px;
+
+  > div { min-width: 0; }
+}
+
+.rf-fact__label { @include parts.label; margin-bottom: 10px; }
+.rf-fact__text {
+  margin: 0;
+  /* Long German compounds ("Wohnungseigentümergemeinschaften") are wider than a half column.
+     Only such words are divided: a word under 16 letters wraps whole, so a wide column
+     never shows "so-fort". Chrome and Firefox read hyphenate-limit-chars. Safari does not
+     know it and reads the older longhands: 6 letters before and 6 after the hyphen, so a
+     word needs 12 (a little less strict, but short words stay whole there too). */
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 16 6 6;
+  -webkit-hyphenate-limit-before: 6;
+  -webkit-hyphenate-limit-after: 6;
+}
+
+/* ── Devices: laptop, tablet and phone on one baseline ── */
+$bezel: #1c1c1c;
+
+.rf-devices {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 24px);
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.rf-screen {
+  overflow: hidden;
+  background: var(--sx-surface-2);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+}
+
+.rf-device--laptop {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Room for the hinge foot, which is wider than the screen. */
+  padding: 0 4.5%;
+
+  .rf-screen {
+    aspect-ratio: 16 / 9;
+    border: 9px solid $bezel;
+    border-bottom-width: 12px;
+    border-radius: 12px 12px 3px 3px;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, .5);
+  }
+}
+
+.rf-laptop-base {
+  display: block;
+  height: 11px;
+  margin: 0 -4.5%;
+  background: linear-gradient(#2e2e2e, #141414);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+}
+
+.rf-device--tablet {
+  flex: 0 0 26%;
+
+  .rf-screen {
+    aspect-ratio: 598 / 846;
+    border: 8px solid $bezel;
+    border-radius: 16px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, .5);
+  }
+}
+
+.rf-device--phone {
+  flex: 0 0 15%;
+
+  .rf-screen {
+    aspect-ratio: 280 / 590;
+    border: 7px solid $bezel;
+    border-radius: 20px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, .55);
+  }
+}
+
+/* A phone shares ~350px between three frames, so no capture would be readable. Below
+   640px each project shows one device: the phone where a phone capture exists (it is
+   also the device the visitor holds), else the laptop. The tablet never shows here.
+   Hidden frames are display:none, so their lazy pictures are never fetched. 639.98px,
+   not 640px: at exactly 640 the full line-up applies. */
+@media (max-width: 639.98px) {
+  .rf-devices--phone .rf-device--laptop,
+  .rf-device--tablet { display: none; }
+
+  /* The floor keeps the capture readable at 320px; the outer min() keeps it inside the
+     column when the visitor raised the browser's font size. */
+  .rf-devices--phone .rf-device--phone { flex: 0 0 min(clamp(11.5rem, 60%, 15rem), 100%); }
+}

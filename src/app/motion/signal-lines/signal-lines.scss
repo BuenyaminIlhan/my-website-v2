@@ -1,0 +1,13 @@
+/* Fills the positioned parent. The parent decides stacking and the mask. */
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.signal-lines__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

@@ -1,0 +1,115 @@
+@use '../../../styles/breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.ring-gauge {
+  display: grid;
+  justify-items: center;
+  gap: var(--sx-space-1);
+  text-align: center;
+}
+
+.ring-gauge__ring {
+  position: relative;
+  width: min(100%, 168px);
+  aspect-ratio: 1;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.ring-gauge__number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 clamp(28px, 3.2vw, 46px) / 1 var(--sx-font-display);
+  letter-spacing: -0.03em;
+  color: var(--sx-text);
+
+  @include bp.down(sm) { font-size: 26px; }
+}
+
+.ring-gauge__label {
+  margin: var(--sx-space-3) 0 0;
+  font-size: var(--sx-fs-small);
+  line-height: 1.35;
+  color: var(--sx-soft);
+
+  @include bp.down(sm) { font-size: 13px; }
+}
+
+.ring-gauge__verdict {
+  margin: 0;
+  font: 500 var(--sx-fs-eyebrow) / 1.4 var(--sx-font-mono);
+  letter-spacing: 0.06em;
+  color: var(--sx-text);
+}
+
+// An empty gauge has no verdict yet.
+.ring-gauge:not(.ring-gauge--on) .ring-gauge__verdict {
+  visibility: hidden;
+}
+
+.ring-gauge__track,
+.ring-gauge__arc,
+.ring-gauge__halo,
+.ring-gauge__dot {
+  fill: none;
+}
+
+.ring-gauge__track {
+  stroke: #262626;
+  stroke-width: 3;
+}
+
+.ring-gauge__arc {
+  stroke: var(--sx-amber);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ring-gauge__halo,
+.ring-gauge__dot {
+  stroke-linecap: round;
+}
+
+.ring-gauge__halo {
+  stroke: var(--sx-inset);
+  stroke-width: 8;
+}
+
+.ring-gauge__dot {
+  stroke: var(--sx-amber);
+  stroke-width: 6;
+}
+
+.ring-gauge__ticks line {
+  stroke: #2f2f2f;
+  stroke-width: 1;
+
+  &.is-major { stroke: #4a4741; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring-gauge__arc,
+  .ring-gauge__halo,
+  .ring-gauge__dot {
+    transition: stroke-dashoffset 1.7s var(--sx-ease);
+  }
+
+  .ring-gauge__verdict {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.5s var(--sx-ease), transform 0.6s var(--sx-ease);
+  }
+
+  .ring-gauge--done .ring-gauge__verdict {
+    opacity: 1;
+    transform: none;
+  }
+}

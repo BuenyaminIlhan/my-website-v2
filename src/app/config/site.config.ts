@@ -9,7 +9,13 @@
  * must match the Google Business Profile and the legal notice; empty = no telephone.
  *
  * googleReviewUrl: paste the Google Business profile review link here to make
- * the reviews section appear. While it is empty the section renders nothing.
+ * the invitation to a review appear on the references page. While it is empty the
+ * page ships nothing of it.
+ *
+ * baseUrl: the site's one address (softlyx.de since 2026-10-16); canonical, hreflang,
+ * structured data, the sitemap and the form endpoint derive from it. The README section
+ * "Domain" lists the plain files that repeat it. email deliberately stays on the old
+ * domain ilhan-buenyamin.com.
  *
  * turkishSiteUrl: absolute URL of the Turkish site's home page, exactly as that
  * site canonicalises it — set since the site answers. Emptying it again withdraws
@@ -17,13 +23,37 @@
  * next deploy; the /tr/... -> softlyx.tr 301 in public/.htaccess does NOT come back
  * with it, because browsers cache a permanent redirect. The redirect is a URL move
  * only, never a language or IP sniff.
+ *
+ * features: switches for parts that are built but not released. All start off, and
+ * switching one on is a release decision, made on purpose in this file and in
+ * site.config.spec.ts together (the spec fails until both agree).
+ *   chat      - the chat window on the site.
+ *   siteCheck - the real website check in the hero console (instead of the example).
+ *   demos     - the live demos on the solution pages.
  */
 export const SITE_CONFIG = {
   brandName: 'Softlyx',
-  baseUrl: 'https://ilhan-buenyamin.com',
+  baseUrl: 'https://softlyx.de',
   email: 'mail@ilhan-buenyamin.com',
   whatsappNumber: '4917656987311',
   phoneNumber: '491732856136',
   googleReviewUrl: '',
   turkishSiteUrl: 'https://softlyx.tr/',
+  features: {
+    chat: false,
+    siteCheck: false,
+    demos: false,
+  },
 } as const;
+
+/** Where both forms post. Absolute on purpose: `ng serve` posts to the deployed script,
+ *  which allows localhost via CORS — a relative URL would break local development. */
+export const MAIL_ENDPOINT = `${SITE_CONFIG.baseUrl}/send_mail/send_mail.php`;
+
+/** A prefilled mail to the site's address — the way out both forms offer when sending
+ *  fails. Subject and body are encoded, so a `&` or `#` in what the visitor typed
+ *  cannot cut the body short. */
+export function mailtoUrl(subject: string, lines: readonly string[]): string {
+  return `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}`
+    + `&body=${encodeURIComponent(lines.join('\n'))}`;
+}

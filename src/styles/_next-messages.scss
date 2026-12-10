@@ -1,0 +1,50 @@
+// Messages of the relaunch: the error box and the "sent" screen of the enquiry
+// form. Mixins only, and silent comments only, so loading this file adds no CSS
+// to a component's output (same rule as _breakpoints.scss).
+//
+// contact-wizard.scss draws .wz-error and .wz-done with them (the old global
+// .error-msg and .success-msg that shared them are gone). From
+// src/app/<component>/<component>.scss:
+//
+//   @use '../../styles/next-messages' as msg;
+//   .wz-error { @include msg.error; }
+//
+// error($text)   box with amber frame; $text is the text colour
+// done           column of icon, title and text
+// done-icon      amber ring with the tick
+// done-title     heading in the display face
+// done-text      soft paragraph
+
+@mixin error($text: var(--sx-text)) {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--sx-amber);
+  border-radius: var(--sx-radius-sm);
+  font-size: 15px;
+  color: $text;
+
+  a { color: var(--sx-amber); text-decoration: underline; text-underline-offset: 3px; }
+}
+
+@mixin done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sx-space-6);
+}
+
+@mixin done-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--sx-amber);
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--sx-amber);
+}
+
+@mixin done-title { margin: 0; font: 600 var(--sx-fs-h3) / 1.2 var(--sx-font-display); }
+
+@mixin done-text { margin: 0; color: var(--sx-soft); }

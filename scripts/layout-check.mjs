@@ -3,478 +3,258 @@
  * project has repeatedly broken, and fails loudly.
  *
  * jsdom models no layout and no font metrics, so the unit tests cannot see
- * a wrapped nav item, a third button row or a scroll hint below the fold —
+ * a wrapped nav item, a third button row or a scroll hint below the fold;
  * every one of those shipped at least once. This script closes that gap.
  *
- *   npm run test:layout [-- http://localhost:4401]
+ *   npm run test:layout [-- http://localhost:4401]        against a served production build
+ *   npm run test:layout -- --serve dist/my-website-v2/browser   serves the build itself
+ *   npm run test:layout -- --self-test [--serve …]        proves the guard still fires
  *
- * Expects a served production build. Requires Chrome (CHROME_PATH to
- * override). Exits non-zero on any violation.
+ * Browser: Chrome through the DevTools protocol when found (CHROME_PATH to
+ * override), otherwise, or with LAYOUT_BROWSER=firefox, Firefox through
+ * geckodriver (GECKODRIVER_PATH, FIREFOX_PATH). The measuring itself is in
+ * lib/layout-probe*.mjs, the rules in lib/layout-rules.mjs, the same for both.
+ * Exits 1 on any violation, 2 when it could not measure.
  */
-import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-
-const BASE = process.argv[2] ?? 'http://localhost:4401';
-const PORT = 9422;
+import { findChrome, startChrome } from './lib/browser-chrome.mjs';
+import { findFirefox, startFirefox } from './lib/browser-firefox.mjs';
+import { measureJump, measureMenu, measurePage, plantDefects, probe, readViewport } from './lib/layout-probe-page.mjs';
+import { assertViewport, judge, judgeJump, unreported } from './lib/layout-rules.mjs';
+import { assertMeasured, selectLayout } from './lib/layout-selection.mjs';
+import { guardCleanup, installSignalHandlers } from './lib/run-cleanup.mjs';
+import { serveStatic } from './lib/static-server.mjs';
 
 /* Width × height, not width alone: the hero's fit depends on both, and a
    single height once made every assertion pass by accident. 1366×768 and
    1280×800 are the laptop sizes most visitors actually have. */
 const VIEWPORTS = [
   [320, 720], [390, 844], [520, 900],
-  /* 610 and 701 close a 380px hole between 520 and 900 that sat exactly on a
-     component breakpoint: the stats band overshot its column by 17px there and
-     every sampled width said it was fine. 701 rather than a comfortable width
-     like 760 on purpose — a grid with a min-content floor always binds at the
-     LOWER bound of its mode, so the tightest four-column width is the one
-     worth sampling (~60px of slack there against ~110px at 760). */
-  [610, 900], [701, 900],
-  /* Either side of the portfolio's one-frame breakpoint (639.98px): it once
-     matched 640 too, and nothing sampled there could tell. */
+  /* 610 and 701 closed a hole between 520 and 900 that sat exactly on a
+     component breakpoint. A grid with a min-content floor always binds at the
+     LOWER bound of its mode, so the tightest width of a mode is the one worth
+     sampling: 700 is where the new grids go from one column to several. */
+  [610, 900], [699, 900], [701, 900],
   [639, 900], [640, 900],
-  [900, 900],
-  /* 910 is the witness inside the band where the contact grid used to overhang
-     (901-939); after the fix it is stacked there, and it is what makes a
-     reverted breakpoint fail loudly. 1001 is the tightest two-column width,
-     same principle as 701 for the stats band: a grid with a min-content floor
-     binds at the LOWER bound of its mode, never in the middle of it. */
-  [910, 900], [1001, 900],
+  /* 899/900: the two-column sections start. 910 and 1001 are old witnesses
+     kept as widths. */
+  [899, 900], [900, 900], [910, 900],
+  /* 999/1000: hero copy and check console go side by side, and the header
+     switches between menu button and navigation. 1000 is the tightest width of
+     the navigation row, so the German row is judged there. */
+  [999, 900], [1000, 768], [1001, 900],
   [1181, 900], [1245, 900], [1291, 900],
   [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080],
-  /* Beyond the 1728px content cap: without it the measure just kept
-     growing, which no narrower viewport could ever reveal. */
+  /* Beyond every content cap: without one the measure just kept growing,
+     which no narrower viewport could ever reveal. */
   [2560, 1440],
 ];
 
-/* Both locales: the navigation labels differ in width between German and
-   English, so a breakpoint validated only in German proves nothing. */
+/* The picture frames of one project on the references page. */
+const DEVICES = { project: '.rf-project', box: '.rf-devices', device: '.rf-device' };
+
+/* Both locales: labels differ in width between German and English, so a
+   breakpoint validated only in German proves nothing. One route per
+   page type (the legal pages, the blog and the service pages all carry the
+   sx-* building blocks now, so one route per type stands for its siblings): measuring
+   only the home page is how a privacy policy collapsed to one word per line at
+   2300px while the guard reported 39 green combinations. Siblings of each type
+   share the same CSS. The long service page has a price table and folding
+   questions the short ones do not have. */
 const ROUTES = [
-  '/', '/en',
-  /* One route per narrow-container class (.legal-page, .service-page,
-     .blog-page). Measuring only the home page is how a privacy policy
-     collapsed to one word per line at 2300px while the guard reported 39
-     green combinations. The sibling routes of each class (/legal-notice,
-     the other short service pages, the blog articles) and the /en
-     variants share the same CSS, so they are covered by construction —
-     add a route here only when a NEW container class or a new layout element
-     (a table, a fold) appears. */
-  '/privacy-policy', '/sorglos-paket', '/blog',
-  /* The long service page: its price table stacks below 640px and its questions fold —
-     elements the short service pages do not have. */
-  '/website-fuer-handwerker',
+  { path: '/', home: true },
+  { path: '/en', home: true },
+  { path: '/privacy-policy' },
+  { path: '/sorglos-paket' },
+  { path: '/blog' },
+  /* A blog article: its cost table stacks below 700px and must never widen the page. */
+  { path: '/blog/was-kostet-eine-website-fuer-handwerker' },
+  { path: '/website-fuer-handwerker' },
+  /* The sub-pages in the new look. German only: its words are the longer ones,
+     and every extra route adds about four minutes to a full run. */
+  { path: '/anfrage-assistent' },
+  { path: '/buero-assistent' },
+  { path: '/wissens-assistent' },
+  { path: '/digital-check' },
+  { path: '/software-und-apps' },
+  /* The references page: below 640px one device per project, from there on the line-up. */
+  { path: '/referenzen', devices: DEVICES },
 ];
 
+/* Jumps to sections of the home page, at the sizes around the header's two
+   layouts: a click on a header link, and a load with the fragment in the URL
+   (links from other pages and from outside land that way). */
+const JUMP_SIZES = [[320, 720], [390, 844], [900, 900], [999, 900], [1000, 768], [1366, 768], [2560, 1440]];
+const JUMPS = [{ id: 'weg', click: true }, { id: 'contact', click: false, edge: true }];
+
+/* Parts of the new home page that must sit fully inside the page. Every
+   selector must match, or the run reports the check as blind. */
+const HOME_PARTS = [
+  ['check console', '.hero__console', true],
+  ['check console form', '.check__form', true],
+  ['references', '.refs__list', true],
+  ['desk switch', '#ablauf .sw', true],
+  ['desk', '#ablauf .desk', true],
+  ['solution card', '#loesungen .card', true],
+  ['voice note', '#loesungen .voice', true],
+  ['slider', '.inst input[type="range"]', true],
+  ['savings result', '.inst .res', true],
+  ['first step', '#weg .step', true],
+  ['safety point', '.safe__list > li', true],
+  ['software card', '.soft__card', true],
+  ['question', '#faq .fq', true],
+  ['enquiry form', '#contact .wizard', true],
+  ['enquiry type card', '#contact .type-card', true],
+  /* Shown from 900px only; the rule skips it where it is not rendered. */
+  ['dial', '#kontakt .dial', true],
+];
+const EVERY_PAGE_PARTS = [
+  ['footer column', '.ftr-in > *', true],
+  ['WhatsApp button', '.wa-fab', false],
+];
+
+/* Containers whose children must stay inside their content box. */
+const CONTAINERS = [
+  '.hero__grid', '.hero__cta', '.refs__in', '.refs__list', '#ablauf .top', '.cards', '.voice',
+  '.calc', '.inst', '.res', '.steps', '.safe', '.safe__list', '.soft', '.about', '.faq',
+  '.contact', '.contact__cta', '.check__field', '.type-grid', '.wizard-progress', '.ftr-in',
+];
+
+/* Buttons, chips and switches whose words must stay inside the pill. */
+const LABELS = 'button, .sx-btn, .lang-opt, .nl, .chip, .type-card, .check__badge, .card__label, [class*="__chip"]';
+
 /* Deliberately empty. An allowlist here was used once to ship a real,
-   visible defect as green — the clipped contact headline at 320 px — so
+   visible defect as green (the clipped contact headline at 320 px), so
    anything that lands in `failures` fails the run. */
 const KNOWN = [];
 
-const CHROME = process.env.CHROME_PATH ?? [
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-  '/usr/bin/google-chrome',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-].find(p => existsSync(p));
-
-if (!CHROME) {
-  console.error('No Chrome found. Set CHROME_PATH to run the layout guard.');
-  process.exit(2);
-}
-
+/* Hydration, fonts and the entrance animations settle in this time. */
+const SETTLE_MS = 2800;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const chrome = spawn(CHROME, [
-  '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
-  `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${process.env.TEMP ?? '/tmp'}/cdp-layout-check`,
-  'about:blank',
-], { stdio: 'ignore' });
+function parseArgs(argv) {
+  const serveAt = argv.indexOf('--serve');
+  const serve = serveAt >= 0 ? argv[serveAt + 1] : null;
+  if (serveAt >= 0 && !serve) throw new Error('--serve needs the build folder, e.g. dist/my-website-v2/browser');
+  const url = argv.find((a, i) => !a.startsWith('--') && (serveAt < 0 || i !== serveAt + 1));
+  return { selfTest: argv.includes('--self-test'), serve, url };
+}
 
-let socket;
-let msgId = 0;
-const failures = [];
+async function launchBrowser(env = process.env) {
+  const wanted = (env.LAYOUT_BROWSER ?? '').toLowerCase();
+  if (wanted && wanted !== 'chrome' && wanted !== 'firefox') throw new Error(`LAYOUT_BROWSER=${wanted}: use chrome or firefox`);
+  const chrome = wanted === 'firefox' ? undefined : findChrome(env);
+  if (chrome) return startChrome(chrome);
+  if (wanted === 'chrome') throw new Error('No Chrome found. Set CHROME_PATH.');
+  const firefox = findFirefox(env);
+  if (firefox) return startFirefox(firefox, env);
+  throw new Error('No browser found. Set CHROME_PATH for Chrome, or GECKODRIVER_PATH and FIREFOX_PATH for Firefox.');
+}
 
-async function connect() {
-  for (let i = 0; i < 40; i++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${PORT}/json`);
-      const page = (await res.json()).find(t => t.type === 'page');
-      if (page) {
-        const ws = new WebSocket(page.webSocketDebuggerUrl);
-        await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
-        return ws;
-      }
-    } catch { /* not up yet */ }
-    await sleep(250);
+/* One route at one size: load, check the size, measure, judge. */
+async function measureOne(browser, base, route, [width, height], selfTest) {
+  const at = `${route.path} ${width}×${height}`;
+  await browser.setViewport(width, height);
+  await browser.open(`${base}${route.path}?layout=${Date.now()}`);
+  await sleep(SETTLE_MS);
+  assertViewport(await browser.evaluate(probe(readViewport)), width, height);
+  if (selfTest) await browser.evaluate(probe(plantDefects));
+
+  const opts = {
+    home: !!route.home,
+    containers: CONTAINERS,
+    parts: route.home ? [...HOME_PARTS, ...EVERY_PAGE_PARTS] : EVERY_PAGE_PARTS,
+    labels: LABELS,
+    devices: route.devices ?? null,
+  };
+  let m, menu;
+  try {
+    m = await browser.evaluate(probe(measurePage, opts));
+    menu = await browser.evaluate(probe(measureMenu));
+  } catch (error) {
+    return { at, failures: [`${at}: probe failed: ${error.message.split('\n')[0]}`], line: `${at}  PROBE FAILED` };
   }
-  throw new Error('Chrome did not expose its debugging port');
+  const failures = judge(m, menu, { at, width, home: !!route.home });
+  const line = `${route.path.padEnd(25)} ${String(width).padStart(4)}×${String(height).padEnd(4)}` +
+    `  ${browser.framed ? 'frame ' : 'window'}  ${m.header.phone ? 'phone' : 'wide '}` +
+    `  hero=${!m.hero ? '-    ' : m.hero.sideBySide ? 'side ' : 'stack'}` +
+    `  menu=${!menu ? '-' : menuState(menu)}  ${failures.length ? `${failures.length} VIOLATION(S)` : 'ok'}`;
+  return { at, failures, line };
 }
 
-function send(method, params = {}) {
-  const id = ++msgId;
-  return new Promise((resolve, reject) => {
-    const onMessage = event => {
-      const msg = JSON.parse(event.data);
-      if (msg.id !== id) return;
-      socket.removeEventListener('message', onMessage);
-      msg.error ? reject(new Error(msg.error.message)) : resolve(msg.result);
-    };
-    socket.addEventListener('message', onMessage);
-    socket.send(JSON.stringify({ id, method, params }));
-  });
-}
-
-/* Reads the layout as rendered. The side-by-side/stacked distinction is
-   derived from the grid itself, never from a copy of the CSS breakpoint —
-   a guard that assumes the implementation cannot catch it being wrong.
-   Missing selectors throw rather than pass silently. */
-const PROBE = `(async () => {
-  await document.fonts.ready;
-
-  const need = (sel, min) => {
-    const els = [...document.querySelectorAll(sel)];
-    if (els.length < min) throw new Error('layout-check: expected >= ' + min + ' of ' + sel + ', found ' + els.length);
-    return els;
-  };
-  const one = sel => {
-    const el = document.querySelector(sel);
-    if (!el) throw new Error('layout-check: missing ' + sel);
-    return el;
-  };
-
-  /* Hero-only measurements are skipped where there is no hero — the header
-     and the overflow checks still run on every route. */
-  const hasHero = !!document.querySelector('.hero-grid');
-  const ctas = hasHero ? need('.hero-cta > a', 2) : [];
-  const navLinks = [...document.querySelectorAll('.desktop-nav a')];
-  const grid = hasHero ? one('.hero-grid') : null;
-  const controls = one('.header-controls').getBoundingClientRect();
-  const hintEl = document.querySelector('.hero-bottom');
-  const fab = document.querySelector('.wa-fab');
-  /* The band's rules may run under the button; its moving text may not.
-     Measure the clipping window, not the track — the track is wider than
-     the screen by design and slides through it. */
-  const bandText = document.querySelector('.hero-band .marquee');
-
-  const sideBySide = hasHero && getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length > 1;
-  /* display:none on the nav does not propagate to its children, so asking a
-     link whether it is displayed always says "inline" and the check silently
-     asserted nothing below the desktop breakpoint. */
-  const navEl = document.querySelector('.desktop-nav');
-  const navVisible = !!navEl && getComputedStyle(navEl).display !== 'none';
-  if (navVisible) need('.desktop-nav a', 5);
-
-  /* What a visitor actually loses off the right edge.
-     Content overflowing its own box is the primary signal, because
-     body's overflow-x:hidden clamps every rect to the viewport — an
-     element never looks too wide, its text just disappears. That is
-     exactly how the clipped contact headline hid from earlier attempts.
-     Elements that clip or scroll on purpose (the marquee window, the
-     hero) are excluded by their own overflow, not by their ancestry:
-     excluding whole subtrees blinded the guard to everything inside them.
-     Rect overflow is still measured for elements no ancestor clips —
-     fixed-position chrome like the floating button. */
-  const measureOverflow = () => {
-    const edge = document.documentElement.clientWidth;
-    let worst = 0;
-    let culprit = '';
-
-    const note = (px, el, why) => {
-      if (px > worst) {
-        worst = Math.round(px);
-        culprit = el.tagName.toLowerCase() +
-          (el.className ? '.' + String(el.className).split(' ')[0] : '') + ' (' + why + ')';
-      }
-    };
-
-    const clipsItself = style =>
-      ['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowX) ||
-      ['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowY);
-
-    for (const el of document.querySelectorAll('body *')) {
-      if (el.closest('[inert]')) continue;
-      const style = getComputedStyle(el);
-      if (style.visibility === 'hidden' || style.display === 'none') continue;
-
-      const rect = el.getBoundingClientRect();
-      /* Skips zero-size boxes and the 1px screen-reader-only pattern,
-         whose text overflows its box by design. */
-      if (rect.width <= 1 || rect.height <= 1) continue;
-
-      /* Only elements holding their own text: a box whose *children*
-         overhang is usually a deliberate bleed (the device line-up, the
-         collapsing button label), while a box whose own words do not fit
-         is always lost copy. */
-      const holdsText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-      if (holdsText && !clipsItself(style) && el.scrollWidth > el.clientWidth + 1) {
-        note(el.scrollWidth - el.clientWidth, el, 'text does not fit its box');
-      }
-
-      let clippedByAncestor = false;
-      for (let a = el.parentElement; a; a = a.parentElement) {
-        if (clipsItself(getComputedStyle(a))) { clippedByAncestor = true; break; }
-      }
-      if (!clippedByAncestor && rect.right > edge + 0.5) {
-        note(rect.right - edge, el, 'sticks out');
-      }
-    }
-    return { px: worst, culprit };
-  };
-
-  const overlap = (a, b) => a && b
-    ? Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
-      Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) > 0
-    : false;
-
-  return {
-    hasHero,
-    sideBySide,
-    ctaRows: new Set(ctas.map(e => Math.round(e.getBoundingClientRect().top))).size,
-    navRight: navVisible ? Math.round(Math.max(...navLinks.map(a => a.getBoundingClientRect().right))) : null,
-    controlsLeft: Math.round(controls.left),
-    themeOverflow: Math.round(one('.theme-btn').getBoundingClientRect().right - document.documentElement.clientWidth),
-    hintShown: !!hintEl && getComputedStyle(hintEl).display !== 'none',
-    hintOverflow: hintEl ? Math.round(hintEl.getBoundingClientRect().bottom - window.innerHeight) : null,
-    fabOverBand: overlap(fab?.getBoundingClientRect(), bandText?.getBoundingClientRect()),
-    pageOverflow: measureOverflow(),
-    /* A grid track whose column has no minmax(0, …) floor can push a child
-       past the grid's OWN content box without anything being clipped, and
-       body's overflow-x:hidden then clamps the rect so measureOverflow()
-       above sees nothing. Proved by mutation: the contact grid overhung by
-       18px at 901 and the guard stayed green.
-       A named list rather than every grid on the page: article.project
-       overflows by 86-93px on purpose (the .devices breakout), so a generic
-       rule would need an exemption list on day one. */
-    gridOverflow: (() => {
-      let worst = null;
-      for (const sel of ['.contact-grid']) {
-        for (const grid of document.querySelectorAll(sel)) {
-          const cs = getComputedStyle(grid);
-          const edge = grid.getBoundingClientRect().right
-            - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
-          for (const kid of grid.children) {
-            const over = Math.round(kid.getBoundingClientRect().right - edge);
-            if (over > 2 && (!worst || over > worst.px)) {
-              worst = { px: over, sel, kid: kid.tagName + '.' + (kid.className || '').toString().split(' ')[0] };
-            }
-          }
-        }
-      }
-      return worst;
-    })(),
-    /* The stats band is full-bleed by design, so the 1440px content check
-       cannot see it — and it was the one section whose numbers still sat at
-       the window edge while every heading around it had moved inwards.
-       Measured against a real neighbour, not against a copy of the CSS. */
-    statsAlign: (() => {
-      const row = document.querySelector('.stats-row');
-      /* No band on this route means nothing to align — but a band without its
-         neighbour means the check would switch itself off silently, so that
-         case throws like every other missing selector in this file. */
-      if (!row) return null;
-      const skills = one('#skills');
-      const cs = getComputedStyle(skills);
-      const sr = skills.getBoundingClientRect();
-      const firstValue = row.querySelector('.stat-value');
-      const items = [...row.querySelectorAll('.stat-item')];
-      if (!firstValue || !items.length) return null;
-      return {
-        left: Math.round(firstValue.getBoundingClientRect().left - (sr.left + parseFloat(cs.paddingLeft))),
-        right: Math.round((sr.right - parseFloat(cs.paddingRight)) - items[items.length - 1].getBoundingClientRect().right),
-      };
-    })(),
-    /* A portfolio section without a single matched stage means the selectors
-       drifted — reported, so the check below cannot switch itself off. */
-    portfolioUnmatched: !!document.querySelector('#portfolio')
-      && !document.querySelector('article.project .devices'),
-    /* The portfolio's device line-up, per project: which frames are shown and
-       how wide. On a phone the three frames once shared ~350px — the phone
-       frame came out 45-65px wide, a pill with an unreadable capture, and no
-       other check here could see it. offsetWidth, not the rect: the reveal
-       animation scales the stage while it fades in. */
-    portfolioDevices: [...document.querySelectorAll('article.project .devices')].map(stage => ({
-      column: stage.offsetWidth,
-      total: stage.querySelectorAll('.device').length,
-      hasPhone: !!stage.querySelector('.device.phone'),
-      shown: [...stage.querySelectorAll('.device')]
-        .filter(d => d.offsetWidth > 0)
-        .map(d => ({
-          kind: ['phone', 'tablet', 'laptop'].find(k => d.classList.contains(k)) ?? String(d.className),
-          w: d.offsetWidth,
-        })),
-    })),
-    widestSection: (() => {
-      /* The content box of a padded section IS the measure. Reported with
-         its owner so a regression names the section, not just a number. */
-      let px = 0, culprit = null, narrowest = Infinity, narrowestWho = null, narrowestPx = null;
-      for (const el of document.querySelectorAll('.section-padding')) {
-        const cs = getComputedStyle(el);
-        const inner = el.getBoundingClientRect().width
-          - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        const who = el.id || el.className.split(' ')[0];
-        if (inner > px) { px = Math.round(inner); culprit = who; }
-        /* A collapsed column is the other half of the same failure: padding
-           that grows with the viewport can outgrow an inner max-width and
-           squeeze the text to nothing. Measured as a SHARE of the element's
-           own box, not as an absolute width — at a 320px viewport a 269px
-           column is correct, at 2560px a 0px column inside an 1120px box is
-           the defect. Only measured where there IS text. */
-        const box = el.getBoundingClientRect().width;
-        const share = box > 0 ? inner / box : 1;
-        if (el.textContent.trim() && share < narrowest) { narrowest = share; narrowestWho = who; narrowestPx = Math.round(inner); }
-      }
-      return { px, culprit, narrowestShare: narrowest === Infinity ? null : +narrowest.toFixed(2), narrowestPx, narrowestWho };
-    })(),
-  };
-})()`;
-
-/* Opens the burger menu, measures its links, closes it again. Returns null
-   where the burger is not offered (desktop widths). */
-const MENU_PROBE = `(async () => {
-  const burger = document.querySelector('.burger');
-  const overlay = document.querySelector('.nav-overlay');
-  if (!burger || !overlay || getComputedStyle(burger).display === 'none') return null;
-
-  burger.click();
-  await new Promise(r => setTimeout(r, 450));
-
-  const edge = document.documentElement.clientWidth;
-  const clipped = [...overlay.querySelectorAll('a')]
-    .filter(a => a.getBoundingClientRect().right > edge + 0.5 || a.scrollWidth > a.clientWidth + 1)
-    .map(a => a.textContent.trim().slice(0, 20));
-  const sideways = overlay.scrollWidth - overlay.clientWidth;
-
-  burger.click();
-  await new Promise(r => setTimeout(r, 350));
-  return { clipped, sideways };
-})()`;
-
-async function run() {
-  await send('Page.enable');
-
-  for (const route of ROUTES) {
-    for (const [width, height] of VIEWPORTS) {
-      /* mobile:false on purpose. Chrome's mobile emulation widens the
-         layout viewport to the document's scroll width, so a fixed header
-         then measures wider than the screen and masks which element
-         actually caused the overflow. */
-      await send('Emulation.setDeviceMetricsOverride', {
-        width, height, deviceScaleFactor: 1, mobile: false,
-      });
-      await send('Page.navigate', { url: `${BASE}${route}?layout=${Date.now()}` });
-      await sleep(2800);
-
-      const { result, exceptionDetails } = await send('Runtime.evaluate', {
-        returnByValue: true, awaitPromise: true, expression: PROBE,
-      });
-      /* The burger menu covers the screen when open and is invisible to the
-         closed-state pass — its links were clipped at 320/360 for a while
-         with nothing to catch it. */
-      const menu = await send('Runtime.evaluate', {
-        returnByValue: true, awaitPromise: true, expression: MENU_PROBE,
-      });
-      if (exceptionDetails) {
-        failures.push(`${route} ${width}×${height}: probe failed — ${exceptionDetails.text ?? result?.description}`);
-        continue;
-      }
-
-      const m = result.value;
-      const at = `${route} ${width}×${height}`;
-
-      if (m.pageOverflow.px > 0) failures.push(`${at}: ${m.pageOverflow.culprit} sticks out ${m.pageOverflow.px}px past the right edge`);
-      if (m.themeOverflow > 0) failures.push(`${at}: theme toggle sticks out ${m.themeOverflow}px`);
-      if (m.widestSection.px > 1440)
-        failures.push(`${at}: ${m.widestSection.culprit} content is ${m.widestSection.px}px wide (max 1440) — the page lost its margin`);
-      /* Both conditions, not either: a correctly capped section pins its
-         content at 1440px, so its share of the box keeps falling as the
-         viewport grows and would drop under 25% past ~5760px on perfectly
-         good CSS. The absolute floor is what makes this about a collapsed
-         column rather than about a wide screen. */
-      if (m.widestSection.narrowestShare !== null
-          && m.widestSection.narrowestShare < 0.25 && m.widestSection.narrowestPx < 400)
-        failures.push(`${at}: ${m.widestSection.narrowestWho} content is only ${m.widestSection.narrowestPx}px, ${Math.round(m.widestSection.narrowestShare * 100)}% of its own box — the padding ate it`);
-      if (m.statsAlign && Math.abs(m.statsAlign.left) > 2)
-        failures.push(`${at}: stats band starts ${m.statsAlign.left}px off the content column`);
-      if (m.statsAlign && Math.abs(m.statsAlign.right) > 2)
-        failures.push(`${at}: stats band ends ${m.statsAlign.right}px off the content column`);
-      if (m.gridOverflow)
-        failures.push(`${at}: ${m.gridOverflow.kid} sticks ${m.gridOverflow.px}px past its ${m.gridOverflow.sel} content box`);
-      if (m.navRight !== null && m.navRight > m.controlsLeft) {
-        failures.push(`${at}: nav overlaps the controls by ${m.navRight - m.controlsLeft}px`);
-      }
-      if (m.hasHero && m.fabOverBand) failures.push(`${at}: floating button covers the marquee band`);
-      if (m.sideBySide && m.ctaRows > 2) {
-        failures.push(`${at}: hero has ${m.ctaRows} button rows (max 2)`);
-      }
-      /* A rendered hint must be reachable without scrolling — in every
-         layout. Gating this on side-by-side once hid the exact defect the
-         check exists for. */
-      if (m.hintShown && m.hintOverflow > 0) {
-        failures.push(`${at}: scroll hint is ${m.hintOverflow}px below the fold`);
-      }
-
-      const mm = menu.result.value;
-      if (mm) {
-        if (mm.clipped.length) {
-          failures.push(`${at}: open menu clips ${mm.clipped.join(', ')}`);
-        }
-        if (mm.sideways > 0) {
-          failures.push(`${at}: open menu scrolls sideways by ${mm.sideways}px`);
-        }
-      }
-
-      /* Below 640px one frame per project, large enough to read: the phone
-         where a phone capture exists, else the laptop across the column.
-         From 640px the full line-up again, wherever the captures exist. */
-      if (m.portfolioUnmatched) failures.push(`${at}: #portfolio found but no device stage matched — the check is blind`);
-      m.portfolioDevices.forEach((stage, i) => {
-        const where = `${at}: portfolio project ${i + 1}`;
-        if (width < 640) {
-          const [only] = stage.shown;
-          const expected = stage.hasPhone ? 'phone' : 'laptop';
-          if (stage.shown.length !== 1) failures.push(`${where} shows ${stage.shown.length} devices (one below 640px)`);
-          else if (only.kind !== expected) failures.push(`${where} shows the ${only.kind}, not the ${expected}`);
-          else if (only.kind === 'phone' && only.w < 180) failures.push(`${where} phone frame is ${only.w}px wide (min 180)`);
-          else if (only.kind === 'laptop' && only.w < stage.column * 0.9) {
-            failures.push(`${where} laptop is ${only.w}px of a ${stage.column}px column (min 90%)`);
-          }
-        } else if (stage.shown.length !== stage.total) {
-          failures.push(`${where} shows ${stage.shown.length} of its ${stage.total} devices`);
-        }
-      });
-
-      console.log(
-        `${route.padEnd(4)} ${String(width).padStart(4)}×${String(height).padEnd(4)}` +
-        `  ${m.sideBySide ? 'side' : 'stack'}  rows=${m.ctaRows}` +
-        `  hint=${!m.hintShown ? 'off' : m.hintOverflow > 0 ? `+${m.hintOverflow}` : 'ok'}` +
-        `  fab=${m.fabOverBand ? 'OVERLAP' : 'ok'}` +
-        `  menu=${!mm ? '-' : mm.clipped.length || mm.sideways > 0 ? 'BROKEN' : 'ok'}`,
-      );
-    }
+/* One jump at one size. A click needs a freshly loaded page; a fragment jump
+   loads the page with the fragment in its URL. */
+async function measureJumpAt(browser, base, route, [width, height], jump) {
+  const at = `${route.path} ${width}×${height}`;
+  await browser.setViewport(width, height);
+  const hash = jump.click ? '' : `#${jump.id}`;
+  await browser.open(`${base}${route.path}?layout=${Date.now()}${hash}`);
+  await sleep(SETTLE_MS);
+  assertViewport(await browser.evaluate(probe(readViewport)), width, height);
+  try {
+    const j = await browser.evaluate(probe(measureJump, jump));
+    const failures = judgeJump(j, at, jump.edge);
+    const how = jump.click ? 'click' : 'url  ';
+    const line = `${(route.path + '#' + jump.id).padEnd(25)} ${String(width).padStart(4)}×${String(height).padEnd(4)}` +
+      `  ${how}  target=${j.top ?? '-'} text=${j.text?.top ?? '-'} header=${j.header ?? '-'}` +
+      `  ${failures.length ? `${failures.length} VIOLATION(S)` : 'ok'}`;
+    return { at: `${at} #${jump.id}`, failures, line };
+  } catch (error) {
+    return { at: `${at} #${jump.id}`, failures: [`${at}: jump probe failed: ${error.message.split('\n')[0]}`], line: `${at}  JUMP PROBE FAILED` };
   }
 }
 
-try {
-  socket = await connect();
-  await run();
-} catch (error) {
-  console.error(`Layout guard could not run: ${error.message}`);
-  process.exitCode = 2;
-} finally {
-  socket?.close();
-  chrome.kill();
+const menuState = menu => (menu.open && menu.closed && !menu.clipped.length && menu.sideways <= 0 ? 'ok' : 'BROKEN');
+
+/* A full run takes long (about 25 minutes with Firefox). While working on one spot,
+   LAYOUT_WIDTHS=900,1000 and LAYOUT_ROUTES=/,/en narrow it (lib/layout-selection.mjs;
+   an entry that matches nothing stops the run with exit 2). Such a run says so at
+   the end: it is a look at one spot, never the check itself. */
+async function run(browser, base, { selfTest }, selection) {
+  const routes = selfTest ? [ROUTES[0]] : selection.routes;
+  const viewports = selfTest ? [[390, 844], [1366, 768]] : selection.viewports;
+  const bySize = {};
+  for (const route of routes) {
+    for (const size of viewports) {
+      const { at, failures, line } = await measureOne(browser, base, route, size, selfTest);
+      console.log(line);
+      bySize[at] = failures;
+    }
+  }
+  if (selfTest) return bySize;
+  for (const route of routes.filter(r => r.home)) {
+    for (const size of selection.jumpSizes) {
+      for (const jump of JUMPS) {
+        const { at, failures, line } = await measureJumpAt(browser, base, route, size, jump);
+        console.log(line);
+        bySize[at] = failures;
+      }
+    }
+  }
+  assertMeasured(bySize);
+  return bySize;
 }
 
-if (process.exitCode !== 2) {
+function reportSelfTest(bySize) {
+  const all = Object.values(bySize).flat();
+  console.log(`\nThe guard reported ${all.length} violation(s) with the planted defects:`);
+  for (const f of all) console.log(`  - ${f}`);
+  const missed = unreported(bySize, ['layout-self-test', 'hero__console']);
+  if (missed.length) {
+    console.error(`\nSELF-TEST FAILED: the guard did not report ${missed.join('; ')}`);
+    process.exitCode = 1;
+  } else {
+    console.log('\nSelf-test passed: both planted defects were reported at every size.');
+  }
+}
+
+function reportRun(failures) {
   const known = failures.filter(f => KNOWN.some(k => f.includes(k.match)));
   const fresh = failures.filter(f => !known.includes(f));
-
   if (known.length) {
     console.log(`\n${known.length} known, still-open issue(s):`);
     for (const f of known) console.log(`  ~ ${f}`);
     for (const k of KNOWN) console.log(`    ${k.why}`);
   }
-
   if (fresh.length) {
     console.error(`\n${fresh.length} NEW layout violation(s):`);
     for (const f of fresh) console.error(`  - ${f}`);
@@ -482,4 +262,28 @@ if (process.exitCode !== 2) {
   } else {
     console.log('\nNo new layout violations.');
   }
+}
+
+let server, browser, bySize;
+/* Ctrl+C or SIGTERM: browser, driver, server and scratch folders go, then 130 / 143. */
+installSignalHandlers(guardCleanup);
+try {
+  const args = parseArgs(process.argv.slice(2));
+  const selection = selectLayout(process.env, { routes: ROUTES, viewports: VIEWPORTS, jumpSizes: JUMP_SIZES });
+  if (!args.selfTest && selection.problems.length) throw new Error(selection.problems.join('; '));
+  server = args.serve ? await serveStatic(args.serve) : null;
+  if (server) guardCleanup.add(() => server.close());
+  const base = args.url ?? server?.url ?? 'http://localhost:4401';
+  browser = await launchBrowser();
+  console.log(`Layout guard: ${browser.name} against ${base}${args.selfTest ? ' (self-test)' : ''}`);
+  bySize = await run(browser, base, args, selection);
+  if (args.selfTest) reportSelfTest(bySize);
+  else reportRun(Object.values(bySize).flat());
+  if (!args.selfTest && selection.partial) console.log('\nPARTIAL RUN (LAYOUT_WIDTHS or LAYOUT_ROUTES is set): this does not replace the full run.');
+} catch (error) {
+  console.error(`Layout guard could not run: ${error.message}`);
+  process.exitCode = 2;
+} finally {
+  await browser?.close().catch(() => {});
+  await guardCleanup.run();
 }
