@@ -1,0 +1,126 @@
+@use '../../../../styles/breakpoints' as bp;
+
+/* The line and the dots are pseudo-elements: ol::before is the track, ol::after the
+   amber stroke that draws itself, li::before the dot, li::after its lit core. The
+   finished state is the base state; script only adds .steps--pending below the fold. */
+.steps {
+  position: relative;
+  display: grid;
+  gap: 40px;
+  margin: 0;
+  padding: 0 0 0 34px;
+  list-style: none;
+
+  @include bp.up(sm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 36px 0 0;
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background: var(--sx-line);
+
+    @include bp.up(sm) {
+      left: 0;
+      right: 0;
+      top: 5px;
+      bottom: auto;
+      width: auto;
+      height: 1px;
+    }
+  }
+
+  &::after {
+    background: var(--sx-amber);
+    transform-origin: top;
+
+    @include bp.up(sm) { transform-origin: left; }
+  }
+}
+
+.step {
+  position: relative;
+  min-width: 0;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  /* Dot: phones left of the text, wide above the column. */
+  &::before {
+    left: -34px;
+    top: 4px;
+    width: 11px;
+    height: 11px;
+    box-sizing: border-box;
+    background: var(--sx-bg);
+    border: 1px solid var(--sx-line-2);
+
+    @include bp.up(sm) { left: 0; top: -36px; }
+  }
+
+  &::after {
+    left: -31px;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    background: var(--sx-amber);
+
+    @include bp.up(sm) { left: 3px; top: -33px; }
+  }
+}
+
+.step__num {
+  margin: 0;
+  font-size: var(--sx-fs-eyebrow);
+  letter-spacing: .08em;
+  color: var(--sx-amber);
+}
+
+.step__title { margin: 14px 0 0; }
+
+.step__sub {
+  margin: 6px 0 0;
+  font: 500 12px / 1.5 var(--sx-font-mono);
+  letter-spacing: .06em;
+  color: var(--sx-muted);
+}
+
+.step__body {
+  margin: 14px 0 0;
+  font-size: var(--sx-fs-text);
+  line-height: 1.6;
+  color: var(--sx-soft);
+}
+
+/* Waiting below the fold: line undrawn, dots dark, steps down and faint. */
+.steps--pending {
+  &::after { transform: scaleY(0); @include bp.up(sm) { transform: scaleX(0); } }
+
+  .step { opacity: 0; transform: translate3d(0, 16px, 0); }
+  .step::after { opacity: 0; }
+}
+
+/* Delays and transitions only with motion; everything else is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .steps::after { transition: transform 1.8s var(--sx-ease-io) .2s; }
+
+  .step {
+    transition: opacity .9s var(--sx-ease), transform .9s var(--sx-ease);
+
+    &::after { transition: opacity .5s; }
+  }
+
+  .step:nth-child(1) { transition-delay: 200ms; &::after { transition-delay: 300ms; } }
+  .step:nth-child(2) { transition-delay: 750ms; &::after { transition-delay: 850ms; } }
+  .step:nth-child(3) { transition-delay: 1300ms; &::after { transition-delay: 1400ms; } }
+}
