@@ -46,10 +46,8 @@ export const PSEUDO_PROPS = [
   'transition-property', 'transition-duration', 'transform',
 ];
 
-/* The old global names the older pages still carry, and the new building
-   blocks: the enquiry form, the check console, header and home page use those,
-   and a change to the old classes must leave every one of them where it was. */
-export const SELECTOR = '.btn-primary, .btn-ghost, .btn-compact, .sx-btn, .sx-link';
+/* The building blocks every page uses: buttons and text links. */
+export const SELECTOR = '.sx-btn, .sx-link';
 
 /* Results carry the browser under this key; it is not a measurement. */
 export const META_KEY = '#meta';

@@ -1,7 +1,6 @@
 // Shared breakpoints of the relaunch (docs/entwurf/startseite-entwurf-2.html).
 // Emits no CSS (silent comments on purpose, so nothing lands in a component's
-// output). Component stylesheets load it with a relative path, like
-// shared/_content.scss. From src/app/<component>/<component>.scss:
+// output). Component stylesheets load it with a relative path. From src/app/<component>/<component>.scss:
 //
 //   @use '../../styles/breakpoints' as bp;
 //

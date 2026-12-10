@@ -15,24 +15,8 @@
 .sp-close__heading { @include parts.close-heading; }
 
 /* ── Head ── */
-/* The way back, set like the eyebrow (mono, small caps) but quiet, so the amber line
-   below it stays the one label. 44px high to be easy to hit. */
-.sv-back {
-  display: inline-flex;
-  min-height: 44px;
-  gap: var(--sx-space-2);
-  margin-bottom: 20px;
-  color: var(--sx-muted);
-  text-decoration: none;
-
-  &:hover { color: var(--sx-text); }
-
-  &:focus-visible {
-    outline: 2px solid var(--sx-amber);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-}
+/* The way back, quiet, so the amber line below it stays the one label. */
+.sv-back { @include parts.back-link; }
 
 /* A word is never broken in the middle: the headline size is chosen so the longest word
    of every page ("Modernisierung") fits a 320px window. */
