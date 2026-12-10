@@ -239,3 +239,142 @@
     padding: 0 48px 26px 0;
   }
 }
+
+// ── Long-form text, points and tables (the service pages) ──
+
+// A list of points: one hairline row each, an amber arrow before the text. $block is
+// the class of the list; $block__mark is the arrow (decorative, aria-hidden).
+@mixin points($block) {
+  #{$block} {
+    @include list;
+
+    > li {
+      display: flex;
+      align-items: baseline;
+      gap: var(--sx-space-6);
+      padding: 18px 0;
+      border-top: 1px solid var(--sx-line);
+      font-size: var(--sx-fs-text);
+      line-height: 1.6;
+      color: var(--sx-text);
+
+      &:last-child { border-bottom: 1px solid var(--sx-line); }
+    }
+  }
+
+  #{$block}__mark {
+    flex: 0 0 auto;
+    color: var(--sx-amber);
+    font-family: var(--sx-font-mono);
+  }
+}
+
+// An ordered list as hairline rows with a mono number. The number is drawn by CSS and
+// read by nobody (the list already counts), so it carries an empty alt text.
+@mixin counted {
+  @include list;
+  counter-reset: counted;
+
+  > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: baseline;
+    padding: 18px 0;
+    border-top: 1px solid var(--sx-line);
+    font-size: var(--sx-fs-text);
+    line-height: 1.6;
+    color: var(--sx-text);
+    counter-increment: counted;
+
+    &:last-child { border-bottom: 1px solid var(--sx-line); }
+
+    &::before {
+      content: counter(counted, decimal-leading-zero);
+      content: counter(counted, decimal-leading-zero) / '';
+      font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+      letter-spacing: .08em;
+      color: var(--sx-amber);
+    }
+  }
+}
+
+// A sentence that ends in a link to a related page.
+@mixin see-also {
+  max-width: 40em;
+  margin: 28px 0 0;
+  font-size: var(--sx-fs-text);
+  line-height: 1.6;
+  color: var(--sx-soft);
+
+  a {
+    color: var(--sx-amber);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+
+    &:hover { color: var(--sx-amber-hi); }
+
+    &:focus-visible {
+      outline: 2px solid var(--sx-amber);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
+}
+
+// A data table: hairline rows, a mono header, the first cell of a row names it. Every
+// cell carries data-label (its column name). Below the sm breakpoint each row stacks
+// into labelled lines, so the table never scrolls sideways; the explicit roles in the
+// template keep it a table for screen readers there.
+@mixin data-table($block) {
+  #{$block} {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sx-fs-text);
+    line-height: 1.5;
+
+    th,
+    td {
+      padding: 18px 20px 18px 0;
+      border-top: 1px solid var(--sx-line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--sx-muted);
+    }
+
+    tbody th { font-weight: 600; color: var(--sx-text); }
+
+    td { color: var(--sx-soft); }
+
+    tbody tr:last-child > * { border-bottom: 1px solid var(--sx-line); }
+
+    @include bp.down(sm) {
+      thead { display: none; }
+
+      tr { display: block; padding: 18px 0; border-top: 1px solid var(--sx-line); }
+
+      tbody tr:last-child { border-bottom: 1px solid var(--sx-line); }
+
+      th,
+      td { display: block; padding: 4px 0; border: 0; }
+
+      tbody tr:last-child > * { border-bottom: 0; }
+
+      th::before,
+      td::before {
+        content: attr(data-label);
+        display: block;
+        font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--sx-muted);
+      }
+    }
+  }
+}
