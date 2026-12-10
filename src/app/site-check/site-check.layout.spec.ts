@@ -38,6 +38,20 @@ describe('SiteCheck layout', () => {
     expect(declarations(css, '.check__brand')).toContain('flex-wrap:nowrap');
   });
 
+  it('lets the preview items wrap instead of running into each other with larger text or wider spacing', () => {
+    const preview = declarations(css, '.check__preview');
+    expect(preview).toContain('display:flex');
+    expect(preview).toContain('flex-wrap:wrap');
+    // Equal columns as long as every name fits; never narrower than the longest word.
+    const item = declarations(css, '.check__preview li');
+    expect(item).toContain('flex:1 1 0');
+    expect(item).toContain('min-width:min-content');
+    // Two to a row on phones, still wrapping, with no fixed columns left.
+    const phones = splitMedia(css, PHONES).inside;
+    expect(declarations(phones, '.check__preview li')).toContain('flex-basis:45%');
+    expect(declarations(phones, '.check__preview')).not.toContain('grid-template-columns');
+  });
+
   it('stays under the stylesheet budget', () => {
     expect(new TextEncoder().encode(css).length).toBeLessThan(6 * 1024);
   });

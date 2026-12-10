@@ -232,10 +232,17 @@ app-site-check { display: block; }
 }
 
 .check__preview {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 14px;
   margin-top: 28px;
   border-top: 1px solid var(--sx-line);
 
+  /* Four equal columns while the names fit; with larger text or wider spacing the
+     items wrap instead of running into each other. */
   li {
+    flex: 1 1 0;
+    min-width: min-content;
     position: relative;
     padding-top: 12px;
     font-size: 14px;
@@ -306,7 +313,7 @@ app-site-check { display: block; }
 
 @include bp.down(sm) {
   .check__go { flex-grow: 1; }
-  .check__preview { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+  .check__preview li { flex-basis: 45%; }
   /* Four columns are too narrow for the names; the status line names the step. */
   .check__step-name { position: absolute; clip-path: inset(50%); }
 
