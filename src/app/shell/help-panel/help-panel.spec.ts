@@ -52,8 +52,6 @@ describe('HelpPanel', () => {
   }
 
   const pressEscape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  const leave = (from: HTMLElement, to: Element | null) =>
-    from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to }));
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -142,24 +140,25 @@ describe('HelpPanel', () => {
       expect(document.activeElement).toBe(fab());
     });
 
-    it('closes when the focus leaves button and window, and only then', async () => {
+    it('closes when the focus moves on to the page, and only while it moves within button and window', async () => {
       const outside = document.createElement('a');
       outside.href = '/x';
       document.body.appendChild(outside);
       try {
         await openWindow();
-        const summary = items()[0].querySelector('summary') as HTMLElement;
+        const summaries = items().map(d => d.querySelector('summary') as HTMLElement);
 
-        leave(summary, items()[1].querySelector('summary'));
-        leave(summary, fab());
-        leave(fab(), title());
-        leave(summary, null);
+        summaries[0].focus();
+        summaries[1].focus();
+        fab().focus();
+        (el().querySelector('.hp__close') as HTMLElement).focus();
         await settle();
         expect(fab().getAttribute('aria-expanded')).toBe('true');
 
-        leave(summary, outside);
+        outside.focus();
         await settle();
         expect(fab().getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(outside);
       } finally {
         outside.remove();
       }
