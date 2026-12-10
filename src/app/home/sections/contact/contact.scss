@@ -1,0 +1,79 @@
+@use '../../../../styles/breakpoints' as bp;
+
+.contact {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+
+  @include bp.up(md) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
+
+.contact__copy { min-width: 0; max-width: 900px; }
+
+.contact__heading {
+  margin: 24px 0 0;
+  font-size: clamp(40px, 5.6vw, 80px);
+}
+
+.contact__lead { max-width: 30em; margin: 24px 0 0; }
+
+.contact__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sx-space-6);
+  margin-top: 40px;
+}
+
+/* Only from 900px, where the second column exists. */
+.contact__dial {
+  display: none;
+
+  @include bp.up(md) { display: block; }
+}
+
+.dial {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  margin-left: auto;
+}
+
+.dial__ring { fill: none; stroke: var(--sx-line); stroke-width: 1; }
+
+.dial__ticks line { stroke: var(--sx-line-2); stroke-width: 1; }
+.dial__ticks .dial__tick--major { stroke: var(--sx-muted); stroke-opacity: .55; }
+.dial__ticks .dial__tick--on { stroke: var(--sx-amber); stroke-opacity: 1; }
+
+.dial__dot { fill: var(--sx-amber); }
+.dial__value { font: 600 64px var(--sx-font-display); letter-spacing: -.03em; fill: var(--sx-text); }
+.dial__unit {
+  font: 500 12px var(--sx-font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  fill: var(--sx-muted);
+}
+
+/* The dot circles the dial for ever. Declared outside any at-rule and switched off
+   for reduced motion below: inside one, the build loses the link between the
+   animation and its keyframes (see testing/keyframe-scope.ts). */
+.dial__spin {
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  animation: contact-dial-spin 90s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial__spin { animation: none; }
+}
+
+@keyframes contact-dial-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* The jump target of the old address #contact: clears the fixed header. */
+.contact__panel {
+  max-width: 820px;
+  margin-top: clamp(48px, 6vw, 80px);
+  scroll-margin-top: 84px;
+}
