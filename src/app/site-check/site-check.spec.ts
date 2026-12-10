@@ -230,10 +230,11 @@ describe('SiteCheck', () => {
       expect(statusText()).toBe(t.status.done);
     });
 
-    it('shows the empty stage slot and the skip button', () => {
+    it('shows the stage in its slot and the skip button', () => {
       const stage = q('[data-slot="stage"]');
       expect(stage).not.toBeNull();
-      expect(stage?.children.length).toBe(0);
+      expect(stage?.children.length).toBe(1);
+      expect(stage?.firstElementChild?.tagName.toLowerCase()).toBe('app-check-stage');
       expect(q('.check__skip')?.textContent?.trim()).toBe(checkDe.frame.skip);
       expect(q('.check__restart')).toBeNull();
       expect(q('form')).toBeNull();

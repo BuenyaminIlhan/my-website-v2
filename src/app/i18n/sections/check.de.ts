@@ -35,4 +35,32 @@ export const checkDe: CheckText = {
     note: 'Dies ist ein Beispiel mit festen Werten. Was Sie eingeben, wird nicht abgerufen und bleibt in Ihrem Browser.',
     restart: 'Neu starten',
   },
+  stage: {
+    log: {
+      read: site => `lese ${site}`,
+      pages: '12 Seiten gelesen',
+      services: 'Leistungen: Bad, Heizung, Notdienst',
+      area: 'Einzugsgebiet: Siegburg, Troisdorf, Hennef',
+      measure: 'messe Tempo und Auffindbarkeit',
+      values: scores => `Handy ${scores.mobile}, Rechner ${scores.desktop}, Google ${scores.google}`,
+      findings: 'suche, wo Anfragen verloren gehen',
+      found: '4 Stellen gefunden',
+      // The prototype says "Ihren Assistenten": the example sets up no assistant for the visitor.
+      assistant: 'richte den Assistenten ein',
+      ready: 'bereit',
+    },
+    servicesLabel: 'Leistungen',
+    areaLabel: 'Einzugsgebiet',
+    services: ['Bad', 'Heizung', 'Notdienst'],
+    area: ['Siegburg', 'Troisdorf', 'Hennef'],
+    gauges: {
+      mobile: 'Tempo auf dem Handy',
+      desktop: 'Tempo am Rechner',
+      google: 'Auffindbarkeit bei Google',
+    },
+    verdicts: { good: 'gut', fair: 'ausbaufähig', weak: 'schwach' },
+    findings: ['Tempo', 'Google', 'Anfragen', 'Erreichbarkeit'],
+    assistantBusy: 'Assistent wird eingerichtet',
+    assistantReady: 'Assistent ist bereit',
+  },
 };

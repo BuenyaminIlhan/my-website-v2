@@ -1,4 +1,6 @@
 import type { CheckStepId } from '../../site-check/check-timeline';
+import type { CheckScoreId } from '../../site-check/check-example';
+import type { GaugeVerdicts } from '../../shared/ring-gauge/ring-gauge';
 
 /**
  * Texts of the check console's frame: head, idle view, step rail, status line,
@@ -46,8 +48,51 @@ export interface CheckFrameText {
   restart: string;
 }
 
+/**
+ * Texts of the stage that plays while the example runs: the log lines, the profile
+ * panel, the gauges, the findings and the progress bar. All of it describes the
+ * fixed example of a plumbing and heating firm, never the visitor's own site.
+ * The scores themselves come from CHECK_EXAMPLE_SCORES.
+ */
+export interface CheckStageText {
+  /** Lines of the log, in the order they appear. Commands get a "> " from the stylesheet. */
+  log: {
+    /** Command line of step 1, with the example address. */
+    read: (site: string) => string;
+    pages: string;
+    services: string;
+    area: string;
+    /** Command line of step 2. */
+    measure: string;
+    /** The three example scores in one line. */
+    values: (scores: Readonly<Record<CheckScoreId, number>>) => string;
+    /** Command line of step 3. */
+    findings: string;
+    found: string;
+    /** Command line of step 4. */
+    assistant: string;
+    ready: string;
+  };
+  /** Headings of the profile panel. */
+  servicesLabel: string;
+  areaLabel: string;
+  /** Keywords that travel from the three service cards of the sketch. */
+  services: readonly [string, string, string];
+  /** Keywords that travel from the service area strip of the sketch. */
+  area: readonly [string, string, string];
+  /** What each gauge shows. */
+  gauges: Readonly<Record<CheckScoreId, string>>;
+  verdicts: GaugeVerdicts;
+  /** The four finding tags. */
+  findings: readonly [string, string, string, string];
+  /** Label of the progress bar while it fills, and once it is full. */
+  assistantBusy: string;
+  assistantReady: string;
+}
+
 export interface CheckText {
   frame: CheckFrameText;
+  stage: CheckStageText;
 }
 
 export const checkEn: CheckText = {
@@ -84,5 +129,32 @@ export const checkEn: CheckText = {
     resultHeading: 'What your result could look like',
     note: 'This is an example with fixed values. Whatever you type is not fetched and stays in your browser.',
     restart: 'Start again',
+  },
+  stage: {
+    log: {
+      read: site => `reading ${site}`,
+      pages: '12 pages read',
+      services: 'services: bathrooms, heating, emergencies',
+      area: 'service area: Siegburg, Troisdorf, Hennef',
+      measure: 'measuring speed and search visibility',
+      values: scores => `phone ${scores.mobile}, desktop ${scores.desktop}, Google ${scores.google}`,
+      findings: 'looking for where enquiries get lost',
+      found: '4 spots found',
+      assistant: 'setting up the assistant',
+      ready: 'ready',
+    },
+    servicesLabel: 'Services',
+    areaLabel: 'Service area',
+    services: ['Bathrooms', 'Heating', 'Emergencies'],
+    area: ['Siegburg', 'Troisdorf', 'Hennef'],
+    gauges: {
+      mobile: 'Speed on phones',
+      desktop: 'Speed on desktop',
+      google: 'Visibility on Google',
+    },
+    verdicts: { good: 'good', fair: 'room to improve', weak: 'weak' },
+    findings: ['Speed', 'Google', 'Enquiries', 'Contact'],
+    assistantBusy: 'Setting up the assistant',
+    assistantReady: 'Assistant ready',
   },
 };

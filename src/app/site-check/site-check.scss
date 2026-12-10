@@ -311,9 +311,6 @@ app-site-check { display: block; }
   .check__step-name { position: absolute; clip-path: inset(50%); }
 }
 
-/* Keeps the height of the coming stage (prototype: min-height of .scene). */
-.check__stage { min-height: 300px; }
-
 /* ── Done: the badge sits in the heading, so the example label is read with it ── */
 .check__badge {
   display: inline-flex;
