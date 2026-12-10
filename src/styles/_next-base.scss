@@ -26,10 +26,16 @@
      .sx-section__head        heading block of a section (eyebrow, h2, lead)
      .sx-wrap                 centres content at --sx-max
 
+   Reveal (see app/motion/reveal, directive sxReveal):
+     .sx-reveal--pending      hidden state (opacity 0, 22px down); only set by
+                              script, never in prerendered HTML
+     .sx-reveal--in           shown state; carries the 1s transition
+     [data-sx-reveal-step]    stagger 0 to 5, 90ms per step (delay)
+
    Motion: every transition here is cut to nothing by the global
    prefers-reduced-motion rule in styles.scss (it matches *, ::before and
    ::after). Keep transitions free of transition-delay; that rule does not
-   reset delays. */
+   reset delays (the reveal delays only exist when motion is allowed). */
 
 /* ── Buttons ── */
 .sx-btn {
@@ -194,4 +200,29 @@
 .sx-wrap {
   max-width: var(--sx-max);
   margin-inline: auto;
+}
+
+/* ── Reveal ── */
+.sx-reveal--pending {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sx-reveal--in {
+    transition: opacity 1s var(--sx-ease), transform 1s var(--sx-ease);
+  }
+
+  @for $step from 1 through 5 {
+    [data-sx-reveal-step="#{$step}"].sx-reveal--in {
+      transition-delay: #{$step * 90}ms;
+    }
+  }
+}
+
+@media print {
+  .sx-reveal--pending {
+    opacity: 1;
+    transform: none;
+  }
 }
