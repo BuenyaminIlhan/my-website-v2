@@ -109,16 +109,12 @@ export class SiteHeader {
   }
 
   /**
-   * Choosing an entry closes the menu. The router ignores a link to the address it
-   * is already on, so then the scrolling is done here.
+   * Choosing an entry closes the menu. The scrolling is the router's: it also scrolls to
+   * the anchor when the link points at the address already shown (a skipped navigation),
+   * with the right offset, so nothing is scrolled by hand here.
    */
-  onLink(fragment?: string): void {
+  onLink(): void {
     this.menuOpen.set(false);
-    const [path, current] = this.router.url.split('#');
-    if (path !== this.homePath() || current !== fragment) return;
-    const target = fragment ? this.doc.getElementById(fragment) : null;
-    if (target) target.scrollIntoView();
-    else if (!fragment) this.doc.defaultView?.scrollTo({ top: 0 });
   }
 
   /** The skip link moves the focus into the content, which the router does not do. */

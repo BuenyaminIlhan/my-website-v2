@@ -128,6 +128,25 @@ describe('SiteHeader', () => {
       expect(panel().classList.contains('open')).toBe(false);
     });
 
+    it('leaves the scrolling to the router when the link points at the address already shown', async () => {
+      await TestBed.inject(Router).navigateByUrl('/#weg');
+      const target = document.createElement('div');
+      target.id = 'weg';
+      document.body.appendChild(target);
+      const intoView = vi.fn();
+      target.scrollIntoView = intoView;
+      const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+      try {
+        links()[1].click();
+        fixture.detectChanges();
+        expect(intoView).not.toHaveBeenCalled();
+        expect(scrollTo).not.toHaveBeenCalled();
+      } finally {
+        scrollTo.mockRestore();
+        target.remove();
+      }
+    });
+
     it('closes when a navigation ends', async () => {
       button().click();
       fixture.detectChanges();

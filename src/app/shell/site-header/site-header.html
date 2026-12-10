@@ -10,13 +10,13 @@
     </button>
 
     <nav class="nav" id="site-nav" [class.open]="menuOpen()" [attr.aria-label]="text().header.menuLabel">
-      <a class="nl" [routerLink]="homePath()" fragment="loesungen" (click)="onLink('loesungen')">{{ text().header.solutions }}</a>&ngsp;
-      <a class="nl" [routerLink]="homePath()" fragment="weg" (click)="onLink('weg')">{{ text().header.howWeStart }}</a>&ngsp;
-      <a class="nl" [routerLink]="homePath()" fragment="software" (click)="onLink('software')">{{ text().header.software }}</a>&ngsp;
+      <a class="nl" [routerLink]="homePath()" fragment="loesungen" (click)="onLink()">{{ text().header.solutions }}</a>&ngsp;
+      <a class="nl" [routerLink]="homePath()" fragment="weg" (click)="onLink()">{{ text().header.howWeStart }}</a>&ngsp;
+      <a class="nl" [routerLink]="homePath()" fragment="software" (click)="onLink()">{{ text().header.software }}</a>&ngsp;
       @if (guidePath(); as guide) {
         <a class="nl" [routerLink]="guide" (click)="onLink()">{{ text().header.guide }}</a>&ngsp;
       }
-      <a class="sx-btn sx-btn--amber-line sx-btn--sm" [routerLink]="homePath()" fragment="kontakt" (click)="onLink('kontakt')">{{ text().header.contact }}</a>
+      <a class="sx-btn sx-btn--amber-line sx-btn--sm" [routerLink]="homePath()" fragment="kontakt" (click)="onLink()">{{ text().header.contact }}</a>
     </nav>
 
     <div class="lang" role="group" [attr.aria-label]="text().header.languageLabel">
