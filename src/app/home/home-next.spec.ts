@@ -1,0 +1,70 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
+import { HomeNext } from './home-next';
+import { LangService } from '../services/lang.service';
+import { routes } from '../app.routes';
+import { host } from '../../testing/fixture';
+
+describe('HomeNext', () => {
+  let fixture: ComponentFixture<HomeNext>;
+  let document: Document;
+
+  const robots = () => document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    document = TestBed.inject(DOCUMENT);
+    const canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonical);
+    TestBed.inject(LangService).applyRoute('de', 'vorschau');
+    fixture = TestBed.createComponent(HomeNext);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"], meta').forEach(el => el.remove());
+  });
+
+  it('renders an empty, marked container without a headline yet', () => {
+    const el = host(fixture);
+    expect(el.querySelector('[data-preview="home-next"]')).not.toBeNull();
+    expect(el.querySelector('h1')).toBeNull();
+  });
+
+  it('closes the page to search engines and points the canonical at its own address', () => {
+    expect(robots()).toBe('noindex, nofollow');
+    expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href)
+      .toBe('https://softlyx.de/vorschau/');
+  });
+
+  it('lets the language switch move between the two preview addresses', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const lang = TestBed.inject(LangService);
+
+    lang.switchTo('en');
+    expect(navigate).toHaveBeenLastCalledWith('/en/vorschau');
+    lang.applyRoute('en', 'vorschau');
+    lang.switchTo('de');
+    expect(navigate).toHaveBeenLastCalledWith('/vorschau');
+  });
+});
+
+describe('preview routes', () => {
+  const previewRoutes = () => [
+    routes.find(r => r.path === 'vorschau'),
+    routes.find(r => r.path === 'en')?.children?.find(r => r.path === 'vorschau'),
+  ];
+
+  it('exist in German and English with the language guard, and load HomeNext lazily', async () => {
+    const [de, en] = previewRoutes();
+    expect(de?.data).toMatchObject({ lang: 'de', pageKey: 'vorschau' });
+    expect(en?.data).toMatchObject({ lang: 'en', pageKey: 'vorschau' });
+    for (const route of [de, en]) {
+      expect(route?.canActivate?.length).toBe(1);
+      expect(await (route?.loadComponent as () => Promise<unknown>)()).toBe(HomeNext);
+    }
+  });
+});

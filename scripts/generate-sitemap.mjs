@@ -100,8 +100,12 @@ const ARTICLE_META = { changefreq: 'monthly', priority: '0.7' };
 
 const entries = [];
 
+/* Pages closed to search engines (routes.json "noindex", e.g. the temporary preview)
+   are prerendered like any other page but must never be announced here. */
+const NOINDEX = new Set(routes.noindex ?? []);
+
 for (const [key, slugsByLang] of Object.entries(routes.pages)) {
-  if (key === 'notFound') continue;
+  if (key === 'notFound' || NOINDEX.has(key)) continue;
   const meta = META[key] ?? SERVICE_META;
   entries.push(...entriesFor(slugsByLang, { lastmod: today, ...meta }, key === 'home' ? HOME_EXTERNAL : []));
 }
@@ -139,6 +143,17 @@ if (!existsSync(OUT_DIR)) {
 }
 
 const own = entries.flatMap(e => [e.loc, ...e.alternates.map(a => a.href)]).filter(u => u.startsWith(BASE));
+
+/* Belt and braces: whatever the loops above did, a noindex page must not be in the output. */
+const leaked = [...NOINDEX].flatMap((key) => {
+  const slugs = Object.values(routes.pages[key] ?? {}).filter(Boolean);
+  return own.filter((u) => slugs.some((s) => new URL(u).pathname.split('/').includes(s)));
+});
+if (leaked.length) {
+  console.error('Sitemap lists pages that are closed to search engines (routes.json "noindex"):');
+  for (const u of new Set(leaked)) console.error(`  ${u}`);
+  process.exit(1);
+}
 
 const malformed = own.filter(u => !PATH_SHAPE.test(new URL(u).pathname));
 if (malformed.length) {

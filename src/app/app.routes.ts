@@ -59,6 +59,22 @@ function pageRoutes(lang: Lang): Routes {
   ];
 }
 
+/**
+ * TEMPORARY: the new home page while it is being built, at /vorschau/ and /en/vorschau/.
+ * Closed to search engines and left out of the sitemap (routes.json "noindex"). The
+ * task that swaps in the new home page removes this route, the page key and the entry.
+ */
+function previewRoutes(lang: Lang): Routes {
+  return [
+    {
+      path: requiredSlug('vorschau', lang),
+      data: { lang, pageKey: 'vorschau' },
+      canActivate: [langGuard],
+      loadComponent: () => import('./home/home-next').then(m => m.HomeNext),
+    },
+  ];
+}
+
 /** Blog index plus one static route per article, so prerendering picks them up (outputMode: static). */
 function blogRoutes(lang: Lang): Routes {
   const blogSlug = slugFor('blog', lang);
@@ -105,7 +121,13 @@ function notFoundRoutes(lang: Lang): Routes {
  * is prerendered to its own index.html.
  */
 function localeRoutes(lang: Lang): Routes {
-  return [...pageRoutes(lang), ...localServiceRoutes(lang), ...blogRoutes(lang), ...notFoundRoutes(lang)];
+  return [
+    ...pageRoutes(lang),
+    ...localServiceRoutes(lang),
+    ...previewRoutes(lang),
+    ...blogRoutes(lang),
+    ...notFoundRoutes(lang),
+  ];
 }
 
 export const routes: Routes = [

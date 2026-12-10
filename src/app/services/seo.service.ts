@@ -27,6 +27,12 @@ export interface SeoPageInfo {
    */
   externalAlternates?: ExternalAlternate[];
   ogImage?: string;
+  /**
+   * Closes the page to search engines (robots noindex, nofollow). Every update() sets or
+   * removes the tag, so a visitor moving from such a page to a normal one in the same
+   * session does not carry it along.
+   */
+  noindex?: boolean;
 }
 
 export interface ExternalAlternate {
@@ -70,6 +76,12 @@ export class SeoService {
     if (canonical) canonical.href = url;
 
     this.setHreflang(info.paths, info.externalAlternates ?? []);
+    this.setRobots(info.noindex ?? false);
+  }
+
+  private setRobots(noindex: boolean) {
+    if (noindex) this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+    else this.meta.removeTag('name="robots"');
   }
 
   private setHreflang(paths: Partial<Record<Lang, string>>, external: ExternalAlternate[]) {

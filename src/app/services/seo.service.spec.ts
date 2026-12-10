@@ -47,6 +47,25 @@ describe('SeoService', () => {
       .forEach(el => el.remove());
   });
 
+  describe('noindex', () => {
+    it('adds the robots tag for a noindex page and no tag for a normal page', () => {
+      service.update(servicePage);
+      expect(metaContent('meta[name="robots"]')).toBeUndefined();
+
+      service.update({ ...servicePage, noindex: true });
+      expect(metaContent('meta[name="robots"]')).toBe('noindex, nofollow');
+    });
+
+    it('removes the tag again when the visitor moves on to a normal page', () => {
+      service.update({ ...servicePage, noindex: true });
+      service.update({ ...servicePage, noindex: true });
+      expect(document.head.querySelectorAll('meta[name="robots"]').length).toBe(1);
+
+      service.update(servicePage);
+      expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+    });
+  });
+
   describe('update', () => {
     it('points the canonical URL at the current locale, not the site root', () => {
       service.update({ ...servicePage, lang: 'en' });

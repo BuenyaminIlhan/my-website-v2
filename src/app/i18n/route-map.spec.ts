@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { absoluteUrl, slugFor, urlPathFor, urlPathsFor, blogArticleUrlPath, blogArticleUrlPaths } from './route-map';
+import { absoluteUrl, isNoindex, slugFor, urlPathFor, urlPathsFor, blogArticleUrlPath, blogArticleUrlPaths } from './route-map';
 import { SUPPORTED_LOCALES } from './translations';
 import { SITE_CONFIG } from '../config/site.config';
 import routesJson from './routes.json';
@@ -105,6 +105,12 @@ describe('route-map', () => {
         const foreign = Object.keys(slugs).filter(l => !supported.has(l));
         expect(foreign, `page "${key}"`).toEqual([]);
       }
+    });
+
+    it('every noindex entry names a page that exists, and the preview is one of them', () => {
+      for (const key of routesJson.noindex) expect(Object.keys(routesJson.pages)).toContain(key);
+      expect(isNoindex('vorschau')).toBe(true);
+      expect(isNoindex('home')).toBe(false);
     });
 
     it('blog-registry.json only names supported locales', () => {

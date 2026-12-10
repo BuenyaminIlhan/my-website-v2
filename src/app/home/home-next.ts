@@ -1,0 +1,33 @@
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { LangService } from '../services/lang.service';
+import { SeoService } from '../services/seo.service';
+import { isNoindex, urlPathsFor } from '../i18n/route-map';
+import { SITE_CONFIG } from '../config/site.config';
+
+/**
+ * The new home page while it is being built, served at /vorschau/ and /en/vorschau/.
+ * Temporary: a later task swaps it in for the current home page and removes the
+ * preview route. Closed to search engines until then. Later tasks fill it section
+ * by section; the one and only h1 comes with the hero.
+ */
+@Component({
+  selector: 'app-home-next',
+  templateUrl: './home-next.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class HomeNext {
+  private lang = inject(LangService);
+  private seo = inject(SeoService);
+
+  constructor() {
+    effect(() => {
+      this.seo.update({
+        title: `Preview | ${SITE_CONFIG.brandName}`,
+        description: 'Preview of the new home page. Not for search engines.',
+        lang: this.lang.current(),
+        paths: urlPathsFor('vorschau'),
+        noindex: isNoindex('vorschau'),
+      });
+    });
+  }
+}

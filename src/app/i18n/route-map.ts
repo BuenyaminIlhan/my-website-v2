@@ -5,6 +5,15 @@ import { SITE_CONFIG } from '../config/site.config';
 
 export type PageKey = keyof typeof routesJson.pages;
 
+/**
+ * Pages that exist but are closed to search engines: the page sets noindex, and
+ * scripts/generate-sitemap.mjs leaves them out (it reads the same "noindex" list).
+ * JSON has no comments, so the reason lives here: today only the temporary preview.
+ */
+export function isNoindex(key: PageKey): boolean {
+  return routesJson.noindex.includes(key);
+}
+
 /** URL slug of a page in a locale, undefined if the page does not exist there (e.g. blog in en). */
 export function slugFor(key: PageKey, lang: Lang): string | undefined {
   // Callers may pass an unvalidated string (see LangService.pagePath) — an unknown
