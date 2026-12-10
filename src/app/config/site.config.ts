@@ -30,6 +30,8 @@
  *   chat      - the chat window on the site.
  *   siteCheck - the real website check in the hero console (instead of the example).
  *   demos     - the live demos on the solution pages.
+ *   intakeDemo - the demo "Eingang wird Vorgang" in the hero of the home page, with
+ *               its new lead sentence (instead of the check console).
  */
 export const SITE_CONFIG = {
   brandName: 'Softlyx',
@@ -43,6 +45,7 @@ export const SITE_CONFIG = {
     chat: false,
     siteCheck: false,
     demos: false,
+    intakeDemo: false,
   },
 } as const;
 
