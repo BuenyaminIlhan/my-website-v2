@@ -49,7 +49,7 @@ export const intakeHandwerkEn: IntakeTrade = {
       {
         label: 'Location',
         value: 'Siegburg, Ringstraße',
-        mark: { flag: 'please check', reason: 'The house number is still missing. Ask when calling back.' },
+        mark: { flag: 'please check', reason: 'No house number yet. Ask when calling back.' },
       },
       { label: 'Photos', value: '1 photo', file: true },
       { label: 'Call back', value: 'Wed from 8 am, mobile' },
@@ -69,11 +69,11 @@ export const intakeHandwerkEn: IntakeTrade = {
       '“Tile the shower wall up to the ceiling, about nine square metres. Toilet stays, new washbasin, sixty.”',
     ],
     positions: [
-      { name: 'Remove and dispose of bathtub', qty: 'lump sum', price: true },
+      { name: 'Remove and dispose of bath', qty: 'lump sum', price: true },
       { name: 'Walk-in shower 90 × 120 cm', qty: '1 pc', price: true },
-      { name: 'Wall tiles, shower area up to ceiling', qty: 'approx. 9 m²', price: true, mark: { flag: 'please measure' } },
+      { name: 'Wall tiles in shower, to ceiling', qty: 'approx. 9 m²', price: true, mark: { flag: 'please measure' } },
       { name: 'Washbasin 60 cm, supply and fit', qty: '1 pc', price: true },
     ],
-    remark: 'Noted: the toilet stays and is not part of the quote.',
+    remark: 'Noted: the toilet stays, not in the quote.',
   },
 };

@@ -107,10 +107,20 @@
 }
 
 @container intake (min-width: 470px) {
-  /* At least the draft's 392px, so the frame keeps its height between scenes; a
-     scene that needs more (a tight column around 610px) grows it instead of being cut. */
+  /* One height for all twelve scenes of a language, so the frame does not jump when a
+     choice changes the picture: the draft's 392px where the demo is 600px wide or more
+     (tallest scene measured 389px in German, 385px in English). Always a minimum, so a
+     scene that needs more grows the stage instead of being cut. */
   .stage { min-height: 392px; }
   .scene { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* A narrower two-column demo (560px beside the copy from 1100 to 1219px, and phones
+   turned sideways): the columns wrap more. Tallest scene measured 469px in German
+   (Handwerk, Sprachnotiz) and 434px in English (Trades, Voice note) at 528px. */
+@container intake (min-width: 470px) and (max-width: 555px) {
+  .stage { min-height: 476px; }
+  .stage:lang(en) { min-height: 442px; }
 }
 
 .intake__foot {
