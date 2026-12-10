@@ -25,7 +25,14 @@
     <div class="hero__console" data-slot="console" #consoleSlot [class.hero__console--stage]="staged()"
          [class.hero__console--intake]="intakeDemo">
       @if (intakeDemo) {
-        <app-intake-demo />
+        <!-- Prerendered finished, hydrated with its own chunk once in view. After a
+             navigation inside the site it loads at once; until then the placeholder
+             keeps its room. -->
+        @defer (on immediate; hydrate on viewport) {
+          <app-intake-demo />
+        } @placeholder {
+          <div class="hero__intake-hold" aria-hidden="true"></div>
+        }
       } @else {
         <app-site-check (stagedChange)="staged.set($event)" />
       }

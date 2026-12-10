@@ -51,6 +51,17 @@
 
 .hero__console--intake { max-width: 760px; }
 
+/* Room of the demo until its code has come (only after a navigation inside the site). */
+.hero__intake-hold {
+  min-height: 746px;
+
+  @include bp.down(sm) { min-height: 1100px; }
+
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-surface);
+}
+
 .hero__copy {
   padding-top: var(--sx-space-2);
 
