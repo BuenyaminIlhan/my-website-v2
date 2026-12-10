@@ -137,8 +137,10 @@ $dot-room: 36px; // above a row of steps, for its dots and the line through them
 .step__link { margin-top: 6px; }
 
 /* Waiting below the fold: lines undrawn, dots dark, steps down and faint. Nothing here
-   changes the layout, so nothing moves when the steps come in. */
-.steps--pending {
+   changes the layout, so nothing moves when the steps come in. Not while focus is
+   inside the list: a keyboard user must never land on something invisible, so the
+   finished state shows at once (the transitions below are cut for the same reason). */
+.steps--pending:not(:focus-within) {
   &::before,
   &::after {
     background-size: 100% 0;
@@ -154,6 +156,14 @@ $dot-room: 36px; // above a row of steps, for its dots and the line through them
    steps come in over the time three used to take, and the line is drawn when the last
    dot has lit up (1.4s + .5s). */
 @media (prefers-reduced-motion: no-preference) {
+  /* Focus inside a waiting list: shown at once, nothing fades in under the focus ring. */
+  .steps--pending:focus-within {
+    &::before,
+    &::after,
+    .step,
+    .step::after { transition: none; }
+  }
+
   .steps::before { transition: background-size 1.7s var(--sx-ease-io) .2s; }
 
   /* Two by two: first row, then second, each line passing its dots as they light up. */

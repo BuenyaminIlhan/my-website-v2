@@ -203,7 +203,9 @@
 }
 
 /* ── Reveal ── */
-.sx-reveal--pending {
+/* Not while focus is inside: a keyboard user must never land on something invisible.
+   The pending state has no transition, so the element shows at once. */
+.sx-reveal--pending:not(:focus-within) {
   opacity: 0;
   transform: translate3d(0, 22px, 0);
 }

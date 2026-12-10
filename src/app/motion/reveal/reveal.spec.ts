@@ -105,6 +105,13 @@ describe('Reveal', () => {
       expect(fake.observed.has(el('below'))).toBe(false);
     });
 
+    it('shows an element below the fold when focus moves into it', async () => {
+      const { el } = await render();
+      el('below').dispatchEvent(new FocusEvent('focusin'));
+      expect(el('below').classList.contains('sx-reveal--pending')).toBe(false);
+      expect(FakeObserver.instances[0].observed.has(el('below'))).toBe(false);
+    });
+
     it('drops the transition class and the stagger once the slide-in is over', async () => {
       const { el } = await render();
       vi.useFakeTimers();

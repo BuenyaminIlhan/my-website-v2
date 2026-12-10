@@ -14,11 +14,14 @@ const SILENCE_LIMIT_MS = 1500;
 /**
  * One `IntersectionObserver` for the whole page, created on first use in the browser.
  * An element is dropped from it as soon as it was reported as visible. When the
- * visitor pauses motion in the footer, everything still waiting is shown at once.
+ * visitor pauses motion in the footer, everything still waiting is shown at once, and
+ * so is an element that focus moves into (a keyboard user must never land on
+ * something that is still invisible).
  */
 @Injectable({ providedIn: 'root' })
 export class RevealObserver implements OnDestroy {
   private readonly waiting = new Map<Element, () => void>();
+  private readonly focusListeners = new Map<Element, () => void>();
   private observer: IntersectionObserver | null = null;
   private silenceTimer: ReturnType<typeof setTimeout> | null = null;
   private heard = false;
@@ -39,6 +42,9 @@ export class RevealObserver implements OnDestroy {
     const observer = this.ensureObserver();
     if (!observer) return false;
     this.waiting.set(target, onVisible);
+    const onFocus = () => this.release(target);
+    this.focusListeners.set(target, onFocus);
+    target.addEventListener('focusin', onFocus);
     observer.observe(target);
     this.armSilenceTimer();
     return true;
@@ -46,6 +52,8 @@ export class RevealObserver implements OnDestroy {
 
   unobserve(target: Element): void {
     if (!this.waiting.delete(target)) return;
+    target.removeEventListener('focusin', this.focusListeners.get(target) ?? (() => undefined));
+    this.focusListeners.delete(target);
     this.observer?.unobserve(target);
     if (this.waiting.size === 0) this.clearSilenceTimer();
   }
@@ -54,7 +62,7 @@ export class RevealObserver implements OnDestroy {
     this.clearSilenceTimer();
     this.observer?.disconnect();
     this.observer = null;
-    this.waiting.clear();
+    for (const target of [...this.waiting.keys()]) this.unobserve(target);
   }
 
   private ensureObserver(): IntersectionObserver | null {
