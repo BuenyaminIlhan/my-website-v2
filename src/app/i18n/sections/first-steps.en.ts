@@ -16,6 +16,16 @@ export interface FirstStepsText {
   eyebrowNumber: string;
   eyebrow: string;
   heading: string;
+  /**
+   * What the free first call (step 01, title and sub line from first-call.*.ts) says on
+   * the home page. Every sub-page writes its own.
+   */
+  firstCallBody: string;
+  /**
+   * The steps after the first call: digital check, one thing at a fixed price, running
+   * it. The sub-pages take them too; whoever shows them puts the call in front and
+   * numbers them on from 02 (afterFirstCall), whatever `number` says here.
+   */
   steps: readonly FirstStep[];
 }
 
@@ -23,6 +33,9 @@ export const firstStepsEn: FirstStepsText = {
   eyebrowNumber: '04',
   eyebrow: 'Getting started',
   heading: 'How we get started',
+  firstCallBody:
+    'You tell me what costs you and your team the most time. I tell you honestly whether software can help with ' +
+    'that and what we would start with.',
   steps: [
     {
       number: '01',

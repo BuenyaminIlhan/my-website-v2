@@ -8,7 +8,7 @@
     </div>
     <!-- The drawn line and the dots are pseudo-elements, so the list holds exactly the steps. -->
     <ol class="steps" #list>
-      @for (step of text().steps; track step.number) {
+      @for (step of steps(); track step.number) {
         <li class="step">
           <p class="sx-mono step__num">{{ step.number }}</p>&ngsp;
           <h3 class="sx-h3 step__title">{{ step.title }}</h3>&ngsp;

@@ -67,12 +67,12 @@ describe('Home', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
-  it('mounts the first steps after the savings example, as a list of three', () => {
+  it('mounts the first steps after the savings example, as a list of four, as on the sub-pages', () => {
     const el = host(fixture);
     const calc = el.querySelector('app-home-savings-calc');
     expect(calc?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-first-steps');
     expect(el.querySelectorAll('section#weg').length).toBe(1);
-    expect(el.querySelectorAll('section#weg ol.steps > li').length).toBe(3);
+    expect(el.querySelectorAll('section#weg ol.steps > li').length).toBe(4);
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 

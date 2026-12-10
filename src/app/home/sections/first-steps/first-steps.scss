@@ -1,30 +1,54 @@
 @use '../../../../styles/breakpoints' as bp;
 
-/* The line and the dots are pseudo-elements: ol::before is the track, ol::after the
-   amber stroke that draws itself, li::before the dot, li::after its lit core. The
-   finished state is the base state; script only adds .steps--pending below the fold. */
+/* The line and the dots are pseudo-elements: ol::before is the line through the dots
+   (two by two, between the breakpoints, the line of the first row), ol::after the line
+   of the second row there; li::before is the dot, li::after its lit core. A line is
+   track and stroke in one: grey underneath, an amber layer that grows over it. The
+   lines lie above the dots, as the amber line always did. The finished state is the
+   base state; script only adds .steps--pending below the fold. */
+
+$dot-room: 36px; // above a row of steps, for its dots and the line through them
+
+/* Only where the steps stand two by two. */
+@mixin two-by-two {
+  @include bp.up(sm) { @include bp.down(lg) { @content; } }
+}
+
 .steps {
   position: relative;
+  isolation: isolate;
   display: grid;
   gap: 40px;
   margin: 0;
   padding: 0 0 0 34px;
   list-style: none;
 
+  /* Two by two, as on the sub-pages; the second row keeps room above it for its dots. */
   @include bp.up(sm) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 36px 0 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px + $dot-room 40px;
+    padding: $dot-room 0 0;
+  }
+
+  @include bp.up(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px;
   }
 
   &::before,
   &::after {
-    content: "";
     position: absolute;
+    z-index: 1;
+    background: linear-gradient(var(--sx-amber), var(--sx-amber)) 0 0 / 100% 100% no-repeat var(--sx-line);
+  }
+
+  /* Phones: down the left of the steps; wider: across the top of the first row. */
+  &::before {
+    content: "";
     left: 5px;
     top: 6px;
     bottom: 6px;
     width: 1px;
-    background: var(--sx-line);
 
     @include bp.up(sm) {
       left: 0;
@@ -36,11 +60,18 @@
     }
   }
 
-  &::after {
-    background: var(--sx-amber);
-    transform-origin: top;
-
-    @include bp.up(sm) { transform-origin: left; }
+  /* The second row's line sits in that row's grid area, as far above it as the first
+     row's line above the first row: no need to know how tall the first row is. */
+  @include two-by-two {
+    &::after {
+      content: "";
+      grid-row: 2;
+      grid-column: 1 / -1;
+      left: 0;
+      right: 0;
+      top: 5px - $dot-room;
+      height: 1px;
+    }
   }
 }
 
@@ -105,17 +136,32 @@
 /* The text link of a step, under its text. */
 .step__link { margin-top: 6px; }
 
-/* Waiting below the fold: line undrawn, dots dark, steps down and faint. */
+/* Waiting below the fold: lines undrawn, dots dark, steps down and faint. Nothing here
+   changes the layout, so nothing moves when the steps come in. */
 .steps--pending {
-  &::after { transform: scaleY(0); @include bp.up(sm) { transform: scaleX(0); } }
+  &::before,
+  &::after {
+    background-size: 100% 0;
+
+    @include bp.up(sm) { background-size: 0 100%; }
+  }
 
   .step { opacity: 0; transform: translate3d(0, 16px, 0); }
   .step::after { opacity: 0; }
 }
 
-/* Delays and transitions only with motion; everything else is simply there. */
+/* Delays and transitions only with motion; everything else is simply there. The four
+   steps come in over the time three used to take, and the line is drawn when the last
+   dot has lit up (1.4s + .5s). */
 @media (prefers-reduced-motion: no-preference) {
-  .steps::after { transition: transform 1.8s var(--sx-ease-io) .2s; }
+  .steps::before { transition: background-size 1.7s var(--sx-ease-io) .2s; }
+
+  /* Two by two: first row, then second, each line passing its dots as they light up. */
+  .steps::after { transition: background-size .9s var(--sx-ease-io) 1s; }
+
+  @include two-by-two {
+    .steps::before { transition-duration: .9s; }
+  }
 
   .step {
     transition: opacity .9s var(--sx-ease), transform .9s var(--sx-ease);
@@ -123,7 +169,7 @@
     &::after { transition: opacity .5s; }
   }
 
-  .step:nth-child(1) { transition-delay: 200ms; &::after { transition-delay: 300ms; } }
-  .step:nth-child(2) { transition-delay: 750ms; &::after { transition-delay: 850ms; } }
-  .step:nth-child(3) { transition-delay: 1300ms; &::after { transition-delay: 1400ms; } }
+  @each $n, $delay in (1: 200ms, 2: 570ms, 3: 930ms, 4: 1300ms) {
+    .step:nth-child(#{$n}) { transition-delay: $delay; &::after { transition-delay: $delay + 100ms; } }
+  }
 }

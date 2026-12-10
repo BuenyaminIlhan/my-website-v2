@@ -4,6 +4,9 @@ export const firstStepsDe: FirstStepsText = {
   eyebrowNumber: '04',
   eyebrow: 'Der Weg',
   heading: 'So fangen wir an',
+  firstCallBody:
+    'Sie erzählen mir, was Sie und Ihr Team am meisten Zeit kostet. Ich sage Ihnen ehrlich, ob Software dabei ' +
+    'helfen kann und womit wir anfangen würden.',
   steps: [
     {
       number: '01',
