@@ -168,7 +168,8 @@
   > * { min-width: 0; }
 }
 
-@mixin split-heading { margin: 22px 0 0; }
+// A word that does not fit the column breaks (larger text), but is never hyphenated.
+@mixin split-heading { margin: 22px 0 0; overflow-wrap: break-word; }
 
 // Rows on the right of a split: hairlines between them and under the last one.
 @mixin rows {

@@ -11,9 +11,9 @@
     <ul class="bl-list">
       @for (article of articles(); track article.id) {
         <li>
-          <a class="bl-card" [routerLink]="articlePath(article.id)">
+          <a class="bl-card" [routerLink]="articlePath(article.id)" [attr.aria-labelledby]="'bl-title-' + article.id">
             <span class="sx-mono bl-meta">{{ article.content.dateDisplay }} · {{ article.content.readingMinutes }} {{ lang.t().blogUi.minRead }}</span>
-            <h2 class="sx-h3 bl-card__title">{{ article.content.title }}</h2>
+            <h2 class="sx-h3 bl-card__title" [id]="'bl-title-' + article.id">{{ article.content.title }}</h2>
             <p class="bl-text">{{ article.content.teaser }}</p>
             <span class="sx-mono bl-card__more">{{ lang.t().blogUi.readMore }}</span>
           </a>

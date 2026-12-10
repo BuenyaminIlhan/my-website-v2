@@ -80,7 +80,9 @@ export class ContactWizard {
   /** Text of the permanent status region: empty until the enquiry was sent. */
   readonly announcement = computed(() => {
     const c = this.lang.t().contact;
-    return this.sent() ? `${c.successTitle}. ${c.successSub}` : '';
+    // A title that already ends in punctuation ("Nachricht erhalten!") gets no extra full stop.
+    const stop = /[.!?…:;]$/.test(c.successTitle.trim()) ? '' : '.';
+    return this.sent() ? `${c.successTitle}${stop} ${c.successSub}` : '';
   });
 
   /* The focused control disappears with every change of view; without this the

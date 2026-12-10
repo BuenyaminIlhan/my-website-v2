@@ -60,6 +60,20 @@ describe('ContactWizard announcements and focus', () => {
     expect(region()?.textContent).toContain(texts().contact.successSub);
   });
 
+  it.each(['de', 'en'] as const)('announces title and text without doubled punctuation in %s', async lang => {
+    TestBed.inject(LangService).applyRoute(lang, 'home');
+    fixture = TestBed.createComponent(ContactWizard);
+    wizard = fixture.componentInstance;
+    el = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await wizard.send();
+    await settle();
+    const { successTitle, successSub } = texts().contact;
+    const text = region()?.textContent?.trim() ?? '';
+    expect(text).toBe(`${successTitle} ${successSub}`);
+    expect(text).not.toMatch(/[!?.]\./);
+  });
+
   it('does not make the visible success box a second status region', async () => {
     create();
     await wizard.send();

@@ -120,6 +120,64 @@ describe('SiteHeader', () => {
       expect(document.activeElement).toBe(wm);
     });
 
+    it('closes when the focus leaves the header, and only then', () => {
+      const outside = document.createElement('a');
+      outside.href = '/x';
+      document.body.appendChild(outside);
+      const leave = (from: HTMLElement, to: Element | null) =>
+        from.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to }));
+      try {
+        button().click();
+        fixture.detectChanges();
+
+        leave(links()[0], links()[1]);
+        leave(links().at(-1) as HTMLElement, button());
+        leave(button(), null);
+        fixture.detectChanges();
+        expect(button().getAttribute('aria-expanded')).toBe('true');
+
+        leave(links().at(-1) as HTMLElement, outside);
+        fixture.detectChanges();
+        expect(button().getAttribute('aria-expanded')).toBe('false');
+        expect(panel().classList.contains('open')).toBe(false);
+      } finally {
+        outside.remove();
+      }
+    });
+
+    it('closes when the focus goes back past the header to the skip link', () => {
+      button().click();
+      fixture.detectChanges();
+      const skip = el().querySelector('.skip-link') as HTMLElement;
+      (el().querySelector('.wm') as HTMLElement).dispatchEvent(
+        new FocusEvent('focusout', { bubbles: true, relatedTarget: skip }),
+      );
+      fixture.detectChanges();
+      expect(button().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('puts the controls in the order they are seen: on phones the language switch before the menu button, the menu after it', () => {
+      const place = (e: HTMLElement): string => {
+        if (e.matches('.menu-btn')) return 'menu';
+        if (e.closest('#site-nav')) return 'nav';
+        const copy = e.closest('.lang--bar') ? 'bar' : 'row';
+        return e.closest('.lang') ? `${copy} ${e.textContent?.trim()}` : 'wm';
+      };
+      const order = Array.from(el().querySelectorAll<HTMLElement>('.hdr a, .hdr button')).map(place);
+      expect(order).toEqual(['wm', 'bar DE', 'bar EN', 'menu', 'nav', 'nav', 'nav', 'nav', 'nav', 'row DE', 'row EN']);
+    });
+
+    it('gives both copies of the language switch the same links, the hreflang hint once', () => {
+      const group = (sel: string) => Array.from(el().querySelectorAll<HTMLAnchorElement>(`${sel} a`));
+      const sig = (a: HTMLAnchorElement) => [a.textContent?.trim(), href(a), a.getAttribute('lang'), a.getAttribute('aria-current')];
+      expect(group('.lang--bar').map(sig)).toEqual(group('.lang--row').map(sig));
+      expect(group('.lang--row').map(a => a.getAttribute('hreflang'))).toEqual(['de', 'en']);
+      expect(group('.lang--bar').map(a => a.getAttribute('hreflang'))).toEqual([null, null]);
+      for (const sel of ['.lang--bar', '.lang--row']) {
+        expect(el().querySelector(sel)?.getAttribute('aria-label')).toBe(shellDe.header.languageLabel);
+      }
+    });
+
     it('closes when an entry is chosen', () => {
       button().click();
       fixture.detectChanges();

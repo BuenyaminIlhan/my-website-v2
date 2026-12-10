@@ -70,6 +70,17 @@
 html {
   scroll-behavior: smooth;
   background-color: var(--sx-bg);
+  /* Whenever the browser scrolls something into view (the focus moving by Tab or
+     Shift+Tab, a fragment in the address) it keeps this band under the fixed header
+     clear. The router's jumps take the same value (app/shell/anchor-offset.ts), so
+     this is the one place for the clearance: jump targets carry no scroll margin. */
+  scroll-padding-top: calc(var(--sx-hdr) + 8px);
+}
+
+/* Phones: the round WhatsApp button (whatsapp-button.scss, same query) sits 20px
+   above the bottom edge and is 54px tall; 16px of air above it. */
+@media (max-width: 600px) {
+  html { scroll-padding-bottom: 90px; }
 }
 
 /* ── Accessibility ── */

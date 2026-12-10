@@ -20,7 +20,9 @@ export function measureHeader(h) {
   const menuBtn = hdr.querySelector('.menu-btn');
   const phone = !!menuBtn && h.shown(menuBtn);
   const brand = hdr.querySelector('.wm');
-  const lang = hdr.querySelector('.lang');
+  /* The switch is written twice (before the menu button, after the menu) and
+     shown once: measure the copy on screen. */
+  const lang = [...hdr.querySelectorAll('.lang')].find(h.shown) ?? hdr.querySelector('.lang');
   const navItems = phone ? [] : [...hdr.querySelectorAll('.nav > *')].filter(h.shown);
   const missing = [];
   if (!brand) missing.push('header .wm');

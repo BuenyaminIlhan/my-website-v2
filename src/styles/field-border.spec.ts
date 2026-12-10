@@ -44,7 +44,7 @@ describe('border of text fields', () => {
     expect(wizard).toMatch(/input,[^{]*textarea\{[^}]*border:1px solid var\(--sx-line-field\)/);
     const check = compiledCss('src/app/site-check/site-check.scss');
     expect(check).toMatch(/\.check__field\{[^}]*border:1px solid var\(--sx-line-field\)/);
-    expect(check).toMatch(/\.check__field:focus-within\{border-color:var\(--sx-amber\)\}/);
+    expect(check).toMatch(/\.check__field:focus-within\{border-color:var\(--sx-amber\)[;}]/);
     expect(check).toMatch(/\.check__field\.is-invalid\{border-color:var\(--sx-amber-hi\)\}/);
   });
 });

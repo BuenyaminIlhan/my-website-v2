@@ -64,7 +64,9 @@
   --tx: calc(max(0px, 50cqw - 410px) + 88px);
   --lt: calc((var(--h) - 4 * var(--rh)) / 2);
   position: relative;
-  height: var(--h);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: var(--h);
   container-type: inline-size;
   border: 1px solid var(--sx-line);
   border-radius: var(--sx-radius-lg);
@@ -96,7 +98,7 @@
 [data-mode="mit"] .k2 { opacity: 1; }
 
 .notes,
-.list { list-style: none; }
+.list { grid-area: 1 / 1; list-style: none; }
 
 /* A note lies at --x % of the desk width (pulled in so it never leaves the desk),
    --y from the top, turned by --r. The four transform functions match the flight's
@@ -171,13 +173,13 @@
   .txt { color: var(--sx-soft); font-style: italic; }
 }
 
+/* The list sits in the flow and gives the desk its height when the text grows (the
+   desk's least height is --h). Margins centre it in --h; 2px less below make up for the
+   desk's two borders, so at normal size the desk is exactly --h high. */
 .list {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--lt);
+  width: 100%;
   max-width: 820px;
-  margin: 0 auto;
+  margin: var(--lt) auto calc(var(--lt) - 2px);
   padding: 0 24px;
 }
 
@@ -269,10 +271,10 @@
    first, then the list, so every word can be read. */
 @media (scripting: none) {
   .sw { display: none; }
-  .desk { height: auto; padding: 48px 20px 20px; }
+  .desk { display: block; min-height: 0; padding: 48px 20px 20px; }
   .notes { display: flex; flex-wrap: wrap; gap: 16px; }
   .note { position: static; }
-  .list { position: static; margin-top: 32px; padding: 0; }
+  .list { margin: 32px auto 0; padding: 0; }
 
   [data-mode] .row,
   [data-mode] .ck { opacity: 1; transform: none; }

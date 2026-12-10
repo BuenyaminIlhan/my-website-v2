@@ -191,13 +191,28 @@ describe('HomeFirstSteps', () => {
     });
 
     it('reveals without touching the layout, so nothing shifts while the steps come in', () => {
-      const pending = Array.from(css.matchAll(/\.steps--pending[^{]*\{([^}]*)\}/g), m => m[1]);
+      const pending = Array.from(css.matchAll(/\.steps--pending(?!:focus-within)[^{]*\{([^}]*)\}/g), m => m[1]);
       expect(pending.length).toBeGreaterThan(0);
       for (const declarations of pending) {
         for (const property of declarations.split(';').map(d => d.split(':')[0]).filter(Boolean)) {
           expect(['transform', 'opacity', 'background-size']).toContain(property);
         }
       }
+    });
+
+    it('shows a waiting list at once when focus is inside it: no hidden state, no transition', () => {
+      const rules = Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g), m => ({ selectors: m[1].split(','), body: m[2] }));
+      const waiting = rules.flatMap(r => r.selectors).filter(sel => sel.startsWith('.steps--pending'));
+      // The hidden state does not apply while focus is inside the list ...
+      for (const selector of waiting.filter(sel => !sel.includes(':focus-within'))) expect(selector).toContain(':not(:focus-within)');
+      // ... and what was hidden does not fade in on its way.
+      const instant = rules.find(r => r.body === 'transition:none' && r.selectors.every(sel => sel.startsWith('.steps--pending:focus-within')));
+      expect(instant?.selectors).toEqual(expect.arrayContaining([
+        '.steps--pending:focus-within::before',
+        '.steps--pending:focus-within::after',
+        '.steps--pending:focus-within .step',
+        '.steps--pending:focus-within .step::after',
+      ]));
     });
 
     it('draws a second line for the second row only where the steps stand two by two', () => {

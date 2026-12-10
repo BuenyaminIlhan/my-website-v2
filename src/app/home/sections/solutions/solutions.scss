@@ -1,13 +1,13 @@
 @use '../../../../styles/breakpoints' as bp;
 
-/* Empty jump target for old links. Zero size, so it takes no room and no focus. */
+/* Empty jump target for old links. Zero size, so it takes no room and no focus.
+   The page's scroll padding (styles.scss) keeps it clear of the header. */
 .solutions__anchor {
   position: absolute;
   top: 0;
   left: 0;
   width: 0;
   height: 0;
-  scroll-margin-top: 60px;
 }
 
 .cards {

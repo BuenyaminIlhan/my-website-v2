@@ -9,7 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DOCUMENT, Location } from '@angular/common';
+import { DOCUMENT, Location, NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -19,14 +19,10 @@ import { shellDe } from '../../i18n/sections/shell.de';
 import { shellEn } from '../../i18n/sections/shell.en';
 import { pagePathFor } from '../../i18n/route-map';
 import { newHomePath } from '../../i18n/new-home';
+import { focusMainContent, pathOnly } from '../page-focus';
 
 /** The bar turns compact after this many pixels of scrolling (as in the prototype). */
 const COMPACT_AFTER_PX = 24;
-
-/** '/a/b?x=1#y' becomes '/a/b'; an empty path is the root. */
-function pathOnly(url: string): string {
-  return url.split(/[?#]/, 1)[0] || '/';
-}
 
 /**
  * Header of every page: fixed bar, wordmark, menu, contact button, language
@@ -35,7 +31,7 @@ function pathOnly(url: string): string {
  */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink],
+  imports: [NgTemplateOutlet, RouterLink],
   templateUrl: './site-header.html',
   styleUrl: './site-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -97,6 +93,20 @@ export class SiteHeader {
     this.menuOpen.update(open => !open);
   }
 
+  /**
+   * The focus leaving the header for the page closes an open menu: Tab past its
+   * last entry, Shift+Tab past the wordmark. Otherwise the panel stayed open over
+   * the page while the focus was in it. Without a new target (the window lost the
+   * focus, a click on no control) the menu stays as it is.
+   */
+  @HostListener('focusout', ['$event'])
+  onFocusOut(event: FocusEvent): void {
+    if (!this.menuOpen()) return;
+    const next = event.relatedTarget;
+    const bar = this.host.nativeElement.querySelector('.hdr');
+    if (next instanceof Node && !bar?.contains(next)) this.menuOpen.set(false);
+  }
+
   /** Escape closes an open menu and hands the focus back to the button. */
   @HostListener('document:keydown.escape')
   onEscape(): void {
@@ -116,9 +126,6 @@ export class SiteHeader {
 
   /** The skip link moves the focus into the content, which the router does not do. */
   onSkip(): void {
-    const main = this.doc.getElementById('main-content');
-    if (!main) return;
-    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
-    main.focus({ preventScroll: true });
+    focusMainContent(this.doc);
   }
 }

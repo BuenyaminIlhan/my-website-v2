@@ -91,6 +91,38 @@ describe('RevealObserver', () => {
     expect(fake.observed.has(el)).toBe(false);
   });
 
+  it('shows a waiting element at once when focus moves into it, and only once', () => {
+    const service = TestBed.inject(RevealObserver);
+    const el = document.createElement('div');
+    const inner = el.appendChild(document.createElement('button'));
+    const onVisible = vi.fn();
+    service.observe(el, onVisible);
+    const [fake] = FakeObserver.instances;
+
+    inner.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    inner.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(onVisible).toHaveBeenCalledTimes(1);
+    expect(fake.observed.has(el)).toBe(false);
+    fake.report({ target: el, isIntersecting: true });
+    expect(onVisible).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops listening for focus once the element is revealed or dropped', () => {
+    const service = TestBed.inject(RevealObserver);
+    const shown = document.createElement('div');
+    const dropped = document.createElement('div');
+    const onShown = vi.fn();
+    const onDropped = vi.fn();
+    service.observe(shown, onShown);
+    service.observe(dropped, onDropped);
+    FakeObserver.instances[0].report({ target: shown, isIntersecting: true });
+    service.unobserve(dropped);
+    shown.dispatchEvent(new FocusEvent('focusin'));
+    dropped.dispatchEvent(new FocusEvent('focusin'));
+    expect(onShown).toHaveBeenCalledTimes(1);
+    expect(onDropped).not.toHaveBeenCalled();
+  });
+
   it('unobserve stops the callback and ignores unknown elements', () => {
     const service = TestBed.inject(RevealObserver);
     const el = document.createElement('div');

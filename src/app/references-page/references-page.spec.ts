@@ -85,7 +85,7 @@ describe('ReferencesPage', () => {
         const heading = el.querySelector(`[id="${section.getAttribute('aria-labelledby')}"]`);
         expect(heading?.matches('h1, h2')).toBe(true);
         expect(section.contains(heading)).toBe(true);
-        // .sx-section carries scroll-margin-top for the fixed header.
+        // A section with an id is a jump target; the page's scroll padding keeps it clear of the header.
         if (section.id) expect(section.classList.contains('sx-section')).toBe(true);
       }
     });
