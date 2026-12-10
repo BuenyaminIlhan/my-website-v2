@@ -250,6 +250,8 @@ describe('SiteCheck', () => {
     });
 
     it('focuses the result heading when the run ends by itself', () => {
+      // jsdom lays nothing out; the console must be on screen to take the focus.
+      vi.spyOn(q('.check') as HTMLElement, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 120, 800, 600));
       advance(RUN_LENGTH);
       expect(state()).toBe('done');
       expect(document.activeElement).toBe(heading());

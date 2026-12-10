@@ -29,8 +29,9 @@ const MORPH_MS: Readonly<Record<CheckPhase, number>> = { idle: 900, running: 900
 const MORPH_EASING = 'cubic-bezier(.2, .8, .2, 1)';
 
 /**
- * After a change of view the console is scrolled into view, unless its top already
- * sits between the fixed header (this many pixels) and 35 % of the window height.
+ * After a change of view the visitor caused, the console is scrolled into view,
+ * unless its top already sits between the fixed header (this many pixels) and 35 %
+ * of the window height.
  */
 const REVEAL_TOP = 70;
 const REVEAL_BOTTOM_SHARE = 0.35;
@@ -41,6 +42,7 @@ let nextId = 0;
 interface Layout {
   frame: DOMRect;
   top: number;
+  bottom: number;
   viewHeight: number;
 }
 
@@ -124,6 +126,11 @@ export class SiteCheck {
   /** The phase the DOM currently shows; undefined before the first render. */
   private shownPhase: CheckPhase | undefined;
   private morphing: Animation | null = null;
+  /**
+   * True from a visitor's start, skip or restart until the change of view it causes.
+   * Only such a change may scroll; a run that ends by itself never pulls the page.
+   */
+  private visitorActed = false;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stopMorph());
@@ -165,10 +172,12 @@ export class SiteCheck {
   }
 
   protected skip(): void {
+    this.visitorActed = this.flow.phase() === 'running';
     this.flow.skip();
   }
 
   protected restart(): void {
+    this.visitorActed = this.flow.phase() !== 'idle';
     this.flow.reset();
   }
 
@@ -176,6 +185,7 @@ export class SiteCheck {
     const raw = this.field()?.nativeElement.value ?? this.value();
     this.value.set(raw);
     if (this.flow.start(raw)) {
+      this.visitorActed = true;
       this.invalid.set(false);
       return;
     }
@@ -186,7 +196,9 @@ export class SiteCheck {
 
   private onPhase(phase: CheckPhase): void {
     const previous = this.shownPhase;
+    const byVisitor = this.visitorActed;
     this.shownPhase = phase;
+    this.visitorActed = false;
     if (previous === undefined || previous === phase) return;
     this.changed.set(true);
     if ((previous === 'idle') !== (phase === 'idle')) this.stagedChange.emit(phase !== 'idle');
@@ -202,7 +214,7 @@ export class SiteCheck {
         earlyRead: () => this.measure(),
         write: after => {
           this.morph(before.frame, after.frame, phase);
-          if (keepsFocus) this.settle(phase, after);
+          if (keepsFocus) this.settle(phase, after, byVisitor);
         },
       },
       { injector: this.injector },
@@ -224,6 +236,7 @@ export class SiteCheck {
     return {
       frame: this.frame().nativeElement.getBoundingClientRect(),
       top: root.top,
+      bottom: root.bottom,
       viewHeight: this.document.defaultView?.innerHeight ?? 0,
     };
   }
@@ -248,9 +261,20 @@ export class SiteCheck {
     this.morphing = null;
   }
 
-  /** Focus to the control that leads the new view, then bring the console into view. */
-  private settle(phase: CheckPhase, layout: Layout): void {
+  /**
+   * Focus to the control that leads the new view. After a visitor's action the
+   * console is also brought into view. A run that ends by itself never scrolls and
+   * only moves the focus while the console is at least partly on screen, so a
+   * visitor who read on further down keeps their place.
+   */
+  private settle(phase: CheckPhase, layout: Layout, byVisitor: boolean): void {
+    const onScreen = layout.bottom > 0 && layout.top < layout.viewHeight;
+    if (!byVisitor && !onScreen) return;
     this.focusTarget(phase)?.focus({ preventScroll: true });
+    if (byVisitor) this.reveal(layout);
+  }
+
+  private reveal(layout: Layout): void {
     const root = this.root().nativeElement;
     const inView = layout.top >= REVEAL_TOP && layout.top <= layout.viewHeight * REVEAL_BOTTOM_SHARE;
     if (inView || typeof root.scrollIntoView !== 'function') return;

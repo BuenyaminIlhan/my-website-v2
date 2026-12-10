@@ -96,4 +96,81 @@ describe('SiteCheck views', () => {
       expect(cancelledAt).toBeLessThan(measuredAt);
     });
   });
+
+  /**
+   * jsdom lays nothing out: the console's box is set by hand. The window is 768px
+   * high; a top between 70 and 268px counts as already in place for scrolling.
+   */
+  describe('focus and scrolling', () => {
+    let scroll: ReturnType<typeof vi.fn>;
+    const IN_PLACE = new DOMRect(0, 120, 800, 600);
+    const PARTLY_VISIBLE = new DOMRect(0, 500, 800, 600);
+    const ABOVE = new DOMRect(0, -1500, 800, 600);
+    const BELOW = new DOMRect(0, 2000, 800, 600);
+    const placeConsole = (rect: DOMRect) => vi.spyOn(need('.check'), 'getBoundingClientRect').mockReturnValue(rect);
+    const heading = () => q('.check__result-heading');
+
+    beforeEach(() => {
+      render();
+      scroll = vi.fn();
+      Object.defineProperty(need('.check'), 'scrollIntoView', { value: scroll, configurable: true });
+    });
+
+    it('scrolls the console into view when the visitor starts a run from elsewhere', () => {
+      placeConsole(BELOW);
+      click('button[type="submit"]');
+      expect(document.activeElement).toBe(q('.check__skip'));
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' });
+    });
+
+    it('never scrolls nor moves the focus when the run ends by itself out of view', () => {
+      placeConsole(IN_PLACE);
+      click('button[type="submit"]');
+      expect(scroll).not.toHaveBeenCalled();
+      placeConsole(ABOVE);
+      advance(RUN_LENGTH);
+      expect(q('.check')?.getAttribute('data-state')).toBe('done');
+      expect(scroll).not.toHaveBeenCalled();
+      expect(document.activeElement).not.toBe(heading());
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it('moves the focus to the result without scrolling when the run ends by itself in view', () => {
+      placeConsole(IN_PLACE);
+      click('button[type="submit"]');
+      placeConsole(PARTLY_VISIBLE);
+      advance(RUN_LENGTH);
+      expect(document.activeElement).toBe(heading());
+      expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it('focuses the result and scrolls to it when the visitor skips', () => {
+      placeConsole(IN_PLACE);
+      click('button[type="submit"]');
+      placeConsole(BELOW);
+      advance(1000);
+      click('.check__skip');
+      expect(document.activeElement).toBe(heading());
+      expect(scroll).toHaveBeenCalledTimes(1);
+    });
+
+    it('focuses the result without scrolling when the visitor skips and the console is in place', () => {
+      placeConsole(IN_PLACE);
+      click('button[type="submit"]');
+      click('.check__skip');
+      expect(document.activeElement).toBe(heading());
+      expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it('focuses the field and scrolls to it when the visitor restarts', () => {
+      placeConsole(IN_PLACE);
+      click('button[type="submit"]');
+      click('.check__skip');
+      placeConsole(ABOVE);
+      click('.check__restart');
+      expect(document.activeElement).toBe(q('input'));
+      expect(scroll).toHaveBeenCalledTimes(1);
+    });
+  });
 });
