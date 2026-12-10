@@ -25,6 +25,7 @@ import { softwarePageEn } from '../i18n/sections/software-page.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
+import { compiledCss, splitMedia } from '../../testing/compiled-css';
 
 /** Text of an element with runs of white space folded, as a reader would hear it. */
 const said = (el: Element | null): string => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -321,6 +322,15 @@ describe('software page texts', () => {
   it('has the same building blocks in the same order in both languages', () => {
     expect(softwarePageEn.cards.items.map(c => c.id)).toEqual(softwarePageDe.cards.items.map(c => c.id));
     expect(softwarePageDe.cards.items.map(c => c.id)).toEqual(Object.keys(SOFTWARE_CARD_TARGETS));
+  });
+});
+
+describe('software page look', () => {
+  it('lets the last card fill its row where three columns would leave a place empty', () => {
+    const wide = splitMedia(compiledCss('src/app/software-page/software-page.scss'), 'min-width: 1000px').inside;
+    expect(wide).toContain('.sw-cards>li:last-child:nth-child(3n+2){grid-column:span 2}');
+    expect(wide).toContain('.sw-cards>li:last-child:nth-child(3n+1){grid-column:span 3}');
+    expect(softwarePageDe.cards.items.length % 3).toBe(2);
   });
 });
 
