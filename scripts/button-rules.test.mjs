@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  META_KEY, PROPS, PSEUDO_PROPS, compareSweeps, formatComparison,
+  META_KEY, PROPS, PSEUDO_PROPS, compareSweeps, engineOf, formatComparison, markedRow,
   neverReported, normaliseClass, pickProps, rowKey, summarise,
 } from './lib/button-rules.mjs';
-import { readStyles } from './lib/button-page.mjs';
+import { emptyPoint, readStyles } from './lib/button-page.mjs';
 
 const at = { route: '/blog/x', hover: false, index: 3, nodeName: 'A', id: '', cls: 'btn-primary btn-compact' };
 
@@ -78,14 +78,76 @@ test('elements only on one side are listed, the browser note is not one of them'
   assert.equal(result.total, 2);
 });
 
-test('sweeps from two engines are refused, two versions of one are not', () => {
-  const mixed = compareSweeps(fullSweep('Chrome (DevTools protocol)'), fullSweep());
+test('sweeps from two engines or two major versions are refused, two minor versions are not', () => {
+  const mixed = compareSweeps(fullSweep('Chrome 131.0.6778.85 (DevTools protocol)'), fullSweep());
   assert.equal(mixed.sameEngine, false);
   assert.equal(formatComparison(mixed, 'a', 'b').code, 2);
-  assert.equal(compareSweeps(fullSweep('Firefox 158.0 (geckodriver)'), fullSweep()).sameEngine, true);
+  // Only the first word was compared once: 158 and 159 passed as one browser.
+  assert.equal(compareSweeps(fullSweep('Firefox 158.0 (geckodriver)'), fullSweep()).sameEngine, false);
+  assert.equal(compareSweeps(fullSweep('Firefox 159.0.1 (geckodriver)'), fullSweep()).sameEngine, true);
+  // A note without a version (older Chrome sweeps) cannot vouch for one.
+  assert.equal(compareSweeps(fullSweep('Chrome (DevTools protocol)'), fullSweep('Chrome (DevTools protocol)')).sameEngine, false);
   const old = fullSweep();
   delete old[META_KEY];
   assert.equal(compareSweeps(old, fullSweep()).sameEngine, true);
+});
+
+test('the engine is the browser name and its major version', () => {
+  assert.equal(engineOf({ browser: 'Firefox 159.0 (geckodriver)' }), 'Firefox 159');
+  assert.equal(engineOf({ browser: 'Chrome 131.0.6778.85 (DevTools protocol)' }), 'Chrome 131');
+  assert.equal(engineOf({ browser: 'Chrome (DevTools protocol)' }), null);
+  assert.equal(engineOf(undefined), null);
+});
+
+test('a row measured in the wrong state is marked, hover and rest alike', () => {
+  assert.deepEqual(markedRow({ color: 'red' }, true, true), { color: 'red' });
+  assert.deepEqual(markedRow({ color: 'red' }, true, false), { color: 'red', 'hover-reached': 'no' });
+  assert.deepEqual(markedRow({ color: 'red' }, false, false), { color: 'red', 'hover-at-rest': 'yes' });
+});
+
+test('rows not measured in their state are counted, named, and end the diff with 2, not 0', () => {
+  const before = fullSweep();
+  const after = fullSweep();
+  const hover = rowKey({ ...at, hover: true });
+  const rest = rowKey({ ...at, index: 4 });
+  // Identical on both sides, so they used to pass as "no change".
+  before[hover] = after[hover] = { color: 'red', 'hover-reached': 'no' };
+  before[rest] = after[rest] = { color: 'red', 'hover-at-rest': 'yes' };
+  const result = compareSweeps(before, after);
+  assert.deepEqual(result.changes, []);
+  assert.deepEqual(result.unreached, [hover, rest].sort());
+  const { lines, code } = formatComparison(result, 'a', 'b');
+  assert.equal(code, 2);
+  assert.ok(lines.some(l => l.includes(hover)));
+  assert.ok(lines.some(l => l.includes(rest)));
+  assert.ok(lines.some(l => /— 2:$/.test(l)));
+});
+
+test('an unreached row on one side only counts too, and real changes still end with 1', () => {
+  const before = fullSweep();
+  const after = fullSweep();
+  const hover = rowKey({ ...at, hover: true });
+  before[hover] = { color: 'red' };
+  after[hover] = { color: 'red', 'hover-reached': 'no' };
+  const result = compareSweeps(before, after);
+  assert.deepEqual(result.unreached, [hover]);
+  assert.equal(formatComparison(result, 'a', 'b').code, 1);
+});
+
+test('the pointer parks on a point that touches no measured element', () => {
+  const measured = { closest: () => ({}), querySelector: () => null };
+  const holder = { closest: () => null, querySelector: () => ({}) };
+  const empty = { closest: () => null, querySelector: () => null };
+  const at = (x, y) => (y < 50 ? empty : x < 70 ? measured : holder);
+  globalThis.document = { elementFromPoint: at };
+  try {
+    // From the bottom up, left half skipped: (60,59) hits a measured element.
+    assert.deepEqual(emptyPoint('.sx-btn', 120, 100, 20), { x: 60, y: 39 });
+    globalThis.document = { elementFromPoint: () => measured };
+    assert.equal(emptyPoint('.sx-btn', 120, 100, 20), null);
+  } finally {
+    delete globalThis.document;
+  }
 });
 
 test('the summary groups changes by element and state across routes', () => {

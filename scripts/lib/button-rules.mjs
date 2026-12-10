@@ -90,7 +90,35 @@ export function neverReported(result) {
   ];
 }
 
-const engine = meta => (meta?.browser ?? '').split(' ')[0];
+/* Marks on a row that was not measured in the state asked for: hovered, the
+   pointer did not get there; at rest, it was on the element. */
+export const NOT_REACHED = { hover: ['hover-reached', 'no'], rest: ['hover-at-rest', 'yes'] };
+
+/** The row to store for a measurement, marked when it is not in the asked state. */
+export function markedRow(element, hover, reached) {
+  if (reached) return element;
+  const [prop, value] = hover ? NOT_REACHED.hover : NOT_REACHED.rest;
+  return { ...element, [prop]: value };
+}
+
+const isMarked = row => Object.values(NOT_REACHED).some(([prop, value]) => row?.[prop] === value);
+
+/**
+ * Browser name and major version of a sweep ("Firefox 159", "Chrome 131"), or
+ * null where the note does not say both. Two major versions can report the
+ * same rule differently, so only equal ones are compared.
+ */
+export function engineOf(meta) {
+  const found = /^(\S+) (\d+)[.\s]/.exec(`${meta?.browser ?? ''} `);
+  return found ? `${found[1]} ${found[2]}` : null;
+}
+
+function sameEngine(before, after) {
+  /* Sweeps without the note (older files) are taken as is. */
+  if (!before[META_KEY] || !after[META_KEY]) return true;
+  const engine = engineOf(before[META_KEY]);
+  return engine !== null && engine === engineOf(after[META_KEY]);
+}
 
 /** Everything that differs between two sweeps. */
 export function compareSweeps(before, after) {
@@ -107,12 +135,14 @@ export function compareSweeps(before, after) {
   }
   return {
     browsers: [before[META_KEY]?.browser, after[META_KEY]?.browser],
-    /* Two engines report some values differently, so their numbers are not
-       comparable. Sweeps without the note (older files) are taken as is. */
-    sameEngine: !before[META_KEY] || !after[META_KEY] || engine(before[META_KEY]) === engine(after[META_KEY]),
+    sameEngine: sameEngine(before, after),
     total: keys(before).length,
     onlyBefore: keys(before).filter(k => !(k in after)),
     onlyAfter: keys(after).filter(k => !(k in before)),
+    /* Rows not measured in their state look the same before and after and so
+       would pass as "no change": they are counted and named instead. */
+    unreached: [...new Set([...keys(before), ...keys(after)])]
+      .filter(k => isMarked(before[k]) || isMarked(after[k])).sort(),
     changes,
   };
 }
@@ -140,17 +170,23 @@ function listed(lines, title, keys) {
   if (keys.length > 10) lines.push(`  ... and ${keys.length - 10} more`);
 }
 
-/** The printed report and the exit code: 0 identical, 1 different, 2 not comparable. */
+/**
+ * The printed report and the exit code: 0 identical, 1 different, 2 not
+ * comparable (other browser or major version, or rows not measured in their
+ * state, which no comparison can vouch for).
+ */
 export function formatComparison(result, beforeName, afterName) {
   const lines = [`Compared ${result.total} measurements`];
   if (!result.sameEngine) {
-    lines.push(`Not comparable: ${beforeName} was measured in ${result.browsers[0]}, ${afterName} in ${result.browsers[1]}.`);
+    lines.push(`Not comparable: ${beforeName} was measured in ${result.browsers[0]}, ${afterName} in ${result.browsers[1]}.`,
+      'Both sides need the same browser and the same major version.');
     return { lines, code: 2 };
   }
-  const { onlyBefore, onlyAfter, changes } = result;
+  const { onlyBefore, onlyAfter, changes, unreached = [] } = result;
+  listed(lines, 'Not measured in their state (hover-reached: no, hover-at-rest: yes), so not compared', unreached);
   if (!onlyBefore.length && !onlyAfter.length && !changes.length) {
-    lines.push('No button style differences.');
-    return { lines, code: 0 };
+    lines.push(unreached.length ? 'No differences in the rest, but the rows above are unchecked.' : 'No button style differences.');
+    return { lines, code: unreached.length ? 2 : 0 };
   }
   listed(lines, `Only in ${beforeName}`, onlyBefore);
   listed(lines, `Only in ${afterName}`, onlyAfter);

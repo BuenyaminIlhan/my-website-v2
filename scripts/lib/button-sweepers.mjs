@@ -8,13 +8,16 @@
  * guard always did. Firefox cannot force a state from outside, so it hovers for
  * real: the element is scrolled into view, the mouse is moved onto it through
  * WebDriver actions, the run waits for the transitions to end, reads, and moves
- * the mouse away again. `reached` says whether the element really ended up
- * under the pointer (something on top of it, or no box at all, means no).
+ * the mouse away again. `reached` says whether the element was measured in
+ * the state asked for: hovered, it really ended up under the pointer (something
+ * on top of it, or no box at all, means no); at rest, it was NOT under the
+ * pointer. Between hovers and after every page load the pointer parks on a
+ * point that touches no measured element.
  */
 import { findChrome, startChrome } from './browser-chrome.mjs';
 import { findFirefox, startFirefox } from './browser-firefox.mjs';
-import { PROPS, PSEUDO_PROPS, pickProps } from './button-rules.mjs';
-import { describeAll, readStyles, settle } from './button-page.mjs';
+import { PROPS, PSEUDO_PROPS, SELECTOR, pickProps } from './button-rules.mjs';
+import { describeAll, emptyPoint, readStyles, settle } from './button-page.mjs';
 
 const WIDTH = 1440;
 const HEIGHT = 900;
@@ -22,6 +25,8 @@ const HEIGHT = 900;
    Firefox waits for the transitions themselves, capped at SETTLE_CAP_MS. */
 const HOVER_MS = 650;
 const SETTLE_CAP_MS = 3000;
+/* Grid step when looking for an empty point to park the pointer on. */
+const PARK_STEP = 40;
 /* Hydration and fonts; the same for both browsers. */
 const LOAD_MS = 2000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -33,13 +38,12 @@ export async function startSweeper(env = process.env) {
     throw new Error(`BUTTON_BROWSER=${wanted}: use chrome or firefox`);
   }
   const chrome = wanted === 'firefox' ? undefined : findChrome(env);
-  if (chrome) {
-    return chromeSweeper(await startChrome(chrome, { port: 9433, profile: 'cdp-button-style-check' }));
-  }
+  /* Each start gets a fresh profile and a port nobody else holds (lib/browser-launch.mjs),
+     so a browser left running by this or the layout guard cannot answer instead. */
+  if (chrome) return chromeSweeper(await startChrome(chrome));
   if (wanted === 'chrome') throw new Error('No Chrome found. Set CHROME_PATH to run the button guard.');
   const firefox = findFirefox(env);
-  /* Its own driver port, so a layout guard left running cannot answer instead. */
-  if (firefox) return firefoxSweeper(await startFirefox(firefox, env, { port: 9434 }));
+  if (firefox) return firefoxSweeper(await startFirefox(firefox, env));
   throw new Error('No browser found. Set CHROME_PATH for Chrome, or GECKODRIVER_PATH and FIREFOX_PATH for Firefox.');
 }
 
@@ -110,6 +114,13 @@ async function firefoxSweeper(browser) {
   }
   const read = `return (${readStyles})(arguments[0], ${JSON.stringify(PROPS)}, ${JSON.stringify(PSEUDO_PROPS)});`;
 
+  /* The pointer to a point that touches nothing measured. Where there is none
+     it stays put; the rest check in measure() then notes what it hovers. */
+  async function park() {
+    const at = await browser.evaluate(`(${emptyPoint})(${JSON.stringify(SELECTOR)}, innerWidth, innerHeight, ${PARK_STEP})`);
+    if (at) await browser.pointerAt(at.x, at.y);
+  }
+
   /* Scroll, point, wait. False when the pointer cannot get there: an element
      without a box makes the action fail, one under another element is never
      :hover. */
@@ -127,7 +138,10 @@ async function firefoxSweeper(browser) {
 
   return {
     name: browser.name,
-    open: url => loaded(browser, url),
+    async open(url) {
+      await loaded(browser, url);
+      await park();
+    },
     evaluate: source => browser.evaluate(source),
 
     async elements(selector) {
@@ -140,15 +154,17 @@ async function firefoxSweeper(browser) {
     },
 
     async measure(element, hover) {
-      const reached = hover ? await hoverOver(element) : true;
+      const reached = hover
+        ? await hoverOver(element)
+        : !(await browser.execute('return arguments[0].matches(":hover");', [element]));
       return { ...(await browser.execute(read, [element])), reached };
     },
 
-    /* Pointer to the top left corner and the page back to the top, so the
-       next hover starts from the same place. */
+    /* The page back to the top and the pointer parked, so the next hover starts
+       from the same place and nothing stays hovered. */
     async release() {
-      await browser.pointerTo(null);
       await browser.execute('window.scrollTo({ top: 0, left: 0, behavior: "instant" });');
+      await park();
     },
 
     close: () => browser.close(),

@@ -45,7 +45,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import {
-  META_KEY, SELECTOR, compareSweeps, formatComparison, neverReported, rowKey,
+  META_KEY, SELECTOR, compareSweeps, formatComparison, markedRow, neverReported, rowKey,
 } from './lib/button-rules.mjs';
 import { startSweeper } from './lib/button-sweepers.mjs';
 import { serveStatic } from './lib/static-server.mjs';
@@ -63,7 +63,8 @@ function usage() {
 }
 
 /* One route: load, read every element at rest, then hovered one by one.
-   Returns which hovers the pointer could not reach. */
+   Returns the rows not measured in their state: a hover the pointer could not
+   reach, or a resting element the pointer was on. */
 async function sweepRoute(sweeper, url, route, result) {
   await sweeper.open(url);
   await sleep(AFTER_LOAD_MS);
@@ -75,7 +76,7 @@ async function sweepRoute(sweeper, url, route, result) {
       const el = elements[index];
       const { element, before, reached } = await sweeper.measure(el.handle, hover);
       const at = { route, hover, index, ...el };
-      result[rowKey(at)] = reached ? element : { ...element, 'hover-reached': 'no' };
+      result[rowKey(at)] = markedRow(element, hover, reached);
       result[rowKey(at, '::before')] = before;
       if (!reached) missed.push(rowKey(at));
       if (hover) await sweeper.release(el.handle);
@@ -122,8 +123,12 @@ async function sweep(dist, out) {
       missed.push(...done.missed);
     }
   } finally {
-    await sweeper.close();
-    await server.close();
+    /* The server goes even when closing the browser throws. */
+    try {
+      await sweeper.close();
+    } finally {
+      await server.close();
+    }
   }
 
   const problems = holes(result);
@@ -135,7 +140,7 @@ async function sweep(dist, out) {
   await writeFile(out, JSON.stringify(result, null, 1));
   console.log(`${sweeper.name}: swept ${routes.length} routes, ${Object.keys(result).length - 1} measurements`);
   if (missed.length) {
-    console.log(`The pointer could not reach ${missed.length} element(s); their hover rows say hover-reached: no:`);
+    console.log(`${missed.length} row(s) not measured in their state (hover-reached: no, hover-at-rest: yes); diff reports them:`);
     for (const key of missed.slice(0, 10)) console.log('  ' + key);
     if (missed.length > 10) console.log(`  ... and ${missed.length - 10} more`);
   }

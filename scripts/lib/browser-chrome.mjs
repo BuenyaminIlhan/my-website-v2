@@ -6,9 +6,10 @@
  * :hover and reads computed style through the CSS domain).
  */
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { assertSandboxedChrome, freshDir, removeDir } from './browser-launch.mjs';
 
-const PORT = 9422;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /** CHROME_PATH, else the usual install locations. Undefined when none exists. */
@@ -21,9 +22,22 @@ export function findChrome(env = process.env) {
   ].find(p => existsSync(p));
 }
 
-async function connect(port) {
+/* With --remote-debugging-port=0 Chrome picks a free port itself and writes it
+   into DevToolsActivePort in its profile: first line the port. */
+function activePort(profile) {
+  try {
+    const port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
+    return port > 0 ? port : null;
+  } catch {
+    return null;
+  }
+}
+
+async function connect(profile) {
   for (let i = 0; i < 40; i++) {
     try {
+      const port = activePort(profile);
+      if (port === null) throw new Error('no port yet');
       const res = await fetch(`http://127.0.0.1:${port}/json`);
       const page = (await res.json()).find(t => t.type === 'page');
       if (page) {
@@ -37,14 +51,35 @@ async function connect(port) {
   throw new Error('Chrome did not expose its debugging port');
 }
 
-/* `port` and `profile` let a second guard run its own Chrome next to this one. */
-export async function startChrome(path, { port = PORT, profile = 'cdp-layout-check' } = {}) {
-  const chrome = spawn(path, [
+/**
+ * The command line: headless, its own profile, a debugging port Chrome picks
+ * itself. Never without the sandbox; assertSandboxedChrome makes sure of that.
+ */
+export function chromeArgs(profile) {
+  return assertSandboxedChrome([
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${process.env.TEMP ?? '/tmp'}/${profile}`,
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
     'about:blank',
-  ], { stdio: 'ignore' });
+  ]);
+}
+
+/* A fresh profile per run, removed again on close, and a port Chrome picks: a
+   Chrome left running from an earlier run can never answer in its place. */
+export async function startChrome(path) {
+  const profile = freshDir('cdp-guard');
+  const chrome = spawn(path, chromeArgs(profile), { stdio: 'ignore' });
+  const exited = new Promise(resolve => {
+    chrome.once('exit', resolve);
+    /* A binary that does not start: connect() reports it, the profile still goes. */
+    chrome.once('error', resolve);
+  });
+  const stop = async () => {
+    chrome.kill();
+    /* Chrome holds the profile until it is gone; removing it earlier fails on Windows. */
+    await Promise.race([exited, sleep(5000)]);
+    removeDir(profile);
+  };
 
   let socket;
   let msgId = 0;
@@ -63,16 +98,20 @@ export async function startChrome(path, { port = PORT, profile = 'cdp-layout-che
     });
   };
 
+  let version;
   try {
-    socket = await connect(port);
+    socket = await connect(profile);
     await send('Page.enable');
+    /* "HeadlessChrome/131.0.6778.85": the version names the measurement, so two
+       sweeps from different major versions are not compared as one. */
+    version = (await send('Browser.getVersion')).product.split('/')[1];
   } catch (error) {
-    chrome.kill();
+    await stop();
     throw error;
   }
 
   return {
-    name: 'Chrome (DevTools protocol)',
+    name: `Chrome ${version} (DevTools protocol)`,
     framed: false,
     send,
     /* mobile:false on purpose. Chrome's mobile emulation widens the layout
@@ -93,7 +132,7 @@ export async function startChrome(path, { port = PORT, profile = 'cdp-layout-che
     },
     async close() {
       socket?.close();
-      chrome.kill();
+      await stop();
     },
   };
 }

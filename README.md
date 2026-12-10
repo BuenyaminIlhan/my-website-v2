@@ -141,7 +141,8 @@ Firefox über geckodriver und das WebDriver-Protokoll. Pfade: `GECKODRIVER_PATH`
 `FIREFOX_PATH`; ohne sie sucht sie unter anderem
 `/snap/firefox/current/usr/lib/firefox/geckodriver` und den neuesten Firefox in
 `~/.cache/ms-playwright/firefox-*/firefox/firefox`. Firefox bekommt ein eigenes leeres
-Heimatverzeichnis im Temp-Ordner (`LAYOUT_FIREFOX_HOME` zum Ändern). Auf dem Linux-Rechner
+Heimatverzeichnis im Temp-Ordner, frisch je Lauf und danach entfernt (`LAYOUT_FIREFOX_HOME`
+zum Ändern; ein so gesetzter Ordner bleibt stehen). Auf dem Linux-Rechner
 ohne Chrome reicht eine Zeile:
 
 ```bash
@@ -186,10 +187,17 @@ Variablen wie die Layoutprüfung: `GECKODRIVER_PATH`, `FIREFOX_PATH`). Firefox k
 `:hover` nicht erzwingen, deshalb fährt die Prüfung dort mit einem echten Mauszeiger
 (WebDriver-Aktionen) auf jedes Element, nachdem sie es in den sichtbaren Bereich gerollt
 hat, wartet, bis alle Übergänge am Element und an seinem `::before` fertig sind, liest
-die Werte und nimmt den Zeiger wieder weg. Erreicht der Zeiger ein Element nicht (kein
-Kasten, oder etwas liegt darüber), steht in dessen Hover-Zeile `hover-reached: no`, und
-der Lauf zählt es am Ende auf. Beide Messungen eines Vergleichs müssen aus demselben
-Browser stammen; `diff` lehnt eine Mischung mit Exit-Code 2 ab. Auf dem Linux-Rechner
+die Werte und parkt den Zeiger danach auf einer Stelle, die kein gemessenes Element
+berührt (auch gleich nach dem Laden jeder Seite). Erreicht der Zeiger ein Element nicht
+(kein Kasten, oder etwas liegt darüber), steht in dessen Hover-Zeile `hover-reached: no`;
+liegt er bei der Ruhemessung doch auf einem Element, steht dort `hover-at-rest: yes`. Der
+Lauf zählt beides am Ende auf, und `diff` nennt solche Zeilen und endet mit Exit-Code 2
+statt 0, denn sie sind auf beiden Seiten gleich und sagen nichts. Beide Messungen eines
+Vergleichs müssen aus demselben Browser in derselben Hauptversion stammen; `diff` lehnt
+eine Mischung mit Exit-Code 2 ab. Jeder Lauf startet seinen Browser mit einem frischen
+Profil im Temp-Ordner, das beim Schließen wieder entfernt wird, und auf einem Anschluss,
+den das System frei vergibt; so hängt sich die Prüfung nie an einen Browser, der noch von
+einem früheren Lauf läuft. Ein Browser ohne Sandbox wird nie gestartet. Auf dem Linux-Rechner
 ohne Chrome:
 
 ```bash

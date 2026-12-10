@@ -39,6 +39,21 @@ export function settle(el, capMs) {
   });
 }
 
+/* Runs in the page. A point in the viewport whose topmost element neither sits
+   inside a measured element nor holds one: the pointer parks there, so nothing
+   measured at rest is hovered (a pointer left at 0,0 sat on the header's first
+   link). Scans a grid from the bottom up, where pages have the least chrome;
+   null when every point is taken. */
+export function emptyPoint(selector, width, height, step) {
+  for (let y = height - 1 - step; y > 0; y -= step) {
+    for (let x = Math.floor(width / 2); x < width; x += step) {
+      const el = document.elementFromPoint(x, y);
+      if (el && !el.closest(selector) && !el.querySelector(selector)) return { x, y };
+    }
+  }
+  return null;
+}
+
 /** Page source for "describe every element the selector matches, in order". */
 export const describeAll = selector => `[...document.querySelectorAll(${JSON.stringify(selector)})]
   .map(el => ({ nodeName: el.nodeName, id: el.id, cls: el.getAttribute('class') ?? '' }))`;

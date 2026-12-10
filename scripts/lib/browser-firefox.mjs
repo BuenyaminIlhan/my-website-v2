@@ -15,10 +15,10 @@
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { firefoxEnv, freePort, freshDir, removeDir } from './browser-launch.mjs';
 
-const PORT = 9423;
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -74,15 +74,21 @@ async function waitForDriver(proc, port) {
 }
 
 /**
- * Starts geckodriver and one Firefox session. HOME points to a scratch folder
- * (LAYOUT_FIREFOX_HOME, default in the temp directory), so nothing touches the
- * user's own Firefox profile. `port` lets a second guard run its own driver.
+ * Starts geckodriver and one Firefox session. HOME points to a scratch folder,
+ * so nothing touches the user's own Firefox profile: a fresh one per run that
+ * close() removes again, or LAYOUT_FIREFOX_HOME, which is kept. The driver gets
+ * a port the system handed out a moment before, never a fixed one, so a driver
+ * left running from an earlier run cannot answer in its place. The sandbox stays
+ * on: firefoxEnv drops every variable that would switch it off.
  */
-export async function startFirefox({ driver, binary }, env = process.env, { port = PORT } = {}) {
-  const home = env.LAYOUT_FIREFOX_HOME ?? join(tmpdir(), 'layout-check-firefox-home');
-  mkdirSync(home, { recursive: true });
-  const proc = spawn(driver, ['--port', String(port)], { stdio: 'ignore', env: { ...env, HOME: home } });
+export async function startFirefox({ driver, binary }, env = process.env) {
+  const own = env.LAYOUT_FIREFOX_HOME === undefined;
+  const home = own ? freshDir('firefox-guard-home') : env.LAYOUT_FIREFOX_HOME;
+  if (!own) mkdirSync(home, { recursive: true });
+  const port = await freePort();
+  const proc = spawn(driver, ['--port', String(port)], { stdio: 'ignore', env: firefoxEnv(env, home) });
   proc.on('error', () => { /* reported by waitForDriver through exitCode */ });
+  const cleanUp = () => { proc.kill(); if (own) removeDir(home); };
 
   let id;
   try {
@@ -100,14 +106,14 @@ export async function startFirefox({ driver, binary }, env = process.env, { port
     } } });
     id = session.sessionId;
     const send = (method, path, body) => call(port, method, path, body);
-    return firefoxDriver(proc, send, id, `Firefox ${session.capabilities.browserVersion} (geckodriver)`);
+    return firefoxDriver(cleanUp, send, id, `Firefox ${session.capabilities.browserVersion} (geckodriver)`);
   } catch (error) {
-    proc.kill();
+    cleanUp();
     throw error;
   }
 }
 
-function firefoxDriver(proc, call, id, name) {
+function firefoxDriver(cleanUp, call, id, name) {
   const s = path => `/session/${id}${path}`;
   const exec = script => call('POST', s('/execute/sync'), { script, args: [] });
   const toTop = () => call('POST', s('/frame'), { id: null });
@@ -159,18 +165,24 @@ function firefoxDriver(proc, call, id, name) {
     findAll: selector => call('POST', s('/elements'), { using: 'css selector', value: selector }),
 
     /* The mouse to the centre of `element` (which must be inside the
-       viewport, actions do not scroll), or with null to the top left corner
-       of the viewport. A real pointer, so :hover follows as for a visitor. */
+       viewport, actions do not scroll). A real pointer, so :hover follows as
+       for a visitor. */
     pointerTo: element => call('POST', s('/actions'), { actions: [{
       type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' },
-      actions: [{ type: 'pointerMove', duration: 0, origin: element ?? 'viewport', x: 0, y: 0 }],
+      actions: [{ type: 'pointerMove', duration: 0, origin: element, x: 0, y: 0 }],
+    }] }),
+
+    /** The mouse to a point of the viewport, in CSS pixels. */
+    pointerAt: (x, y) => call('POST', s('/actions'), { actions: [{
+      type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' },
+      actions: [{ type: 'pointerMove', duration: 0, origin: 'viewport', x: Math.round(x), y: Math.round(y) }],
     }] }),
 
     async close() {
       try {
         await call('DELETE', s(''));
       } finally {
-        proc.kill();
+        cleanUp();
       }
     },
   };
