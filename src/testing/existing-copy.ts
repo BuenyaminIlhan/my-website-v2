@@ -80,9 +80,11 @@ export const EXISTING_COPY_FILES: readonly ExistingCopyFile[] = [
   { path: 'src/app/i18n/en.ts' },
   { path: 'src/index.html', html: true },
   { path: 'src/app/i18n/de-handwerker.ts' },
+  { path: 'src/app/blog/blog-data.ts' },
 ];
 
 const CRAFTSMEN = 'src/app/i18n/de-handwerker.ts';
+const ARTICLES = 'src/app/blog/blog-data.ts';
 
 /** A whole rule switched off for one of these files, with its reason. */
 export const EXISTING_COPY_EXCEPTIONS: readonly RuleException[] = [
@@ -92,6 +94,13 @@ export const EXISTING_COPY_EXCEPTIONS: readonly RuleException[] = [
     reason:
       'The craftsmen page keeps its market overview: what websites cost elsewhere, in euros, as the cost ' +
       'article states it. service-page.spec checks every number against that article.',
+  },
+  {
+    file: ARTICLES,
+    rule: 'currency',
+    reason:
+      'The cost article is about what a website costs: its market overview and the running costs name ' +
+      'prices in euros. The craftsmen page takes its table from here.',
   },
 ];
 
@@ -108,4 +117,13 @@ export const DASH_ALLOWANCES: readonly DashAllowance[] = [
   },
   { file: CRAFTSMEN, phrase: 'etwa 5–20 € im Monat', reason: PRICE_RANGE },
   { file: CRAFTSMEN, phrase: 'meist 30–100 € im Monat', reason: PRICE_RANGE },
+  {
+    file: ARTICLES,
+    phrase: "metaTitle: '5 Anzeichen für ein Website-Redesign — Checkliste 2026',",
+    reason: 'Title of the article, unchanged on purpose: Google knows the page by it (task 1.47).',
+  },
+  { file: ARTICLES, phrase: 'ca. 10–40 € / Monat', reason: PRICE_RANGE },
+  { file: ARTICLES, phrase: 'ca. 1.500–5.000 € einmalig', reason: PRICE_RANGE },
+  { file: ARTICLES, phrase: 'oft 5.000–15.000 € und mehr', reason: PRICE_RANGE },
+  { file: ARTICLES, phrase: 'etwa 5–20 € im Monat', reason: PRICE_RANGE },
 ];
