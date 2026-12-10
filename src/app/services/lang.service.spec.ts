@@ -25,6 +25,32 @@ describe('LangService', () => {
   const manifestHref = () =>
     document.head.querySelector('link[rel="manifest"]')?.getAttribute('href');
 
+  describe('first render in the browser', () => {
+    // The prerendered page already says its language. The header and the footer render
+    // before the router has run the guard, so a service that always starts German shows
+    // German menu texts on an English page for a moment.
+    const startOn = (declared: string | null) => {
+      TestBed.resetTestingModule();
+      const doc = TestBed.inject(DOCUMENT);
+      if (declared === null) doc.documentElement.removeAttribute('lang');
+      else doc.documentElement.setAttribute('lang', declared);
+      return TestBed.inject(LangService);
+    };
+
+    afterEach(() => document.documentElement.setAttribute('lang', 'de'));
+
+    it('starts in the language the page declares', () => {
+      expect(startOn('en').current()).toBe('en');
+      expect(startOn('de').current()).toBe('de');
+    });
+
+    it('starts German when the page declares nothing it serves', () => {
+      expect(startOn(null).current()).toBe('de');
+      expect(startOn('tr').current()).toBe('de');
+      expect(startOn('en-GB').current()).toBe('de');
+    });
+  });
+
   describe('applyRoute', () => {
     it('takes the language from the route and reflects it on <html lang>', () => {
       service.applyRoute('en', 'home');

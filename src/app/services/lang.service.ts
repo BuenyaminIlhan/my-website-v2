@@ -20,10 +20,21 @@ export class LangService {
   private document = inject(DOCUMENT);
 
   readonly locales = SUPPORTED_LOCALES;
-  readonly current = signal<Lang>('de');
+  /**
+   * Starts in the language the page declares. A prerendered page already carries the
+   * right <html lang>, and the header and footer render in the browser before the
+   * router has run the langGuard: starting German there showed German menu texts on
+   * an English page for a moment.
+   */
+  readonly current = signal<Lang>(this.declaredLang());
   readonly t = computed<LangTranslations>(() => translations[this.current()]);
 
   private readonly routeCtx = signal<RouteContext | null>(null);
+
+  private declaredLang(): Lang {
+    const declared = this.document.documentElement.getAttribute('lang');
+    return SUPPORTED_LOCALES.find(locale => locale === declared) ?? 'de';
+  }
 
   /** Called by the langGuard on every navigation. The URL is the source of truth for the language. */
   applyRoute(lang: Lang, pageKey: PageKey, articleId?: string) {
