@@ -78,8 +78,7 @@
           <h2 class="sx-h3 check__result-heading" #resultHeading tabindex="-1">
             <span class="sx-eyebrow check__badge">{{ text().badge }}</span>&ngsp;<span>{{ text().resultHeading }}</span>
           </h2>
-          <!-- Body of the result (task 1.15 renders into it). Empty until then. -->
-          <div class="check__result" data-slot="result"></div>
+          <div class="check__result" data-slot="result"><app-check-result /></div>
         </div>
       }
     }

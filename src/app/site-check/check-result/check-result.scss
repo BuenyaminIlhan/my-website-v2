@@ -1,0 +1,148 @@
+@use '../../../styles/breakpoints' as bp;
+
+// The whole result is laid out at once and keeps its place: only transform and
+// opacity change while it comes in, so nothing shifts.
+:host {
+  display: grid;
+  gap: clamp(36px, 4vw, 52px);
+}
+
+// The empty slots for the assistant and the next step take no room.
+.result__slot:empty {
+  display: none;
+}
+
+.result__note {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0 0 var(--sx-space-6);
+  font-size: 14px;
+  color: var(--sx-muted);
+
+  &::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--sx-amber);
+    border-radius: 50%;
+    transform: translateY(-1px);
+  }
+}
+
+.result__gauges {
+  display: grid;
+  gap: var(--sx-space-4);
+
+  @include bp.up(sm) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.result__gauge {
+  padding: var(--sx-space-5) var(--sx-space-6);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-sm);
+  background: var(--sx-inset);
+
+  // On phones a smaller dial keeps the three gauges from filling the screen.
+  @include bp.down(sm) {
+    app-ring-gauge {
+      width: min(100%, 120px);
+      margin-inline: auto;
+    }
+  }
+}
+
+.result__heading {
+  margin: 0;
+  font: 600 clamp(24px, 2.4vw, 32px) / 1.15 var(--sx-font-display);
+  letter-spacing: -0.022em;
+  color: var(--sx-text);
+}
+
+.result__cards {
+  display: grid;
+  gap: var(--sx-space-5);
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include bp.up(sm) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.result__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sx-space-5);
+  padding: 22px 22px 20px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-inset);
+
+  p { margin: 0; }
+}
+
+.result__tag {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--sx-space-3);
+  font: 500 11px / 1 var(--sx-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sx-amber);
+
+  em {
+    font-style: normal;
+    color: var(--sx-muted);
+  }
+}
+
+.result__finding {
+  font-size: var(--sx-fs-text);
+  line-height: 1.5;
+  color: var(--sx-text);
+}
+
+.result__card .result__tip {
+  margin-top: auto;
+  padding-top: var(--sx-space-5);
+  border-top: 1px solid var(--sx-line);
+  font-size: var(--sx-fs-small);
+  line-height: 1.55;
+  color: var(--sx-soft);
+
+  strong {
+    font-weight: 600;
+    color: var(--sx-text);
+  }
+}
+
+// Fixed rotation and order of the four cards (no inline styles).
+.result__card:nth-child(1) { --r: -2.5deg; --i: 0; }
+.result__card:nth-child(2) { --r: 1.5deg; --i: 1; }
+.result__card:nth-child(3) { --r: -1.5deg; --i: 2; }
+.result__card:nth-child(4) { --r: 2deg; --i: 3; }
+
+// Entrance. Declared outside any media query and switched off for reduced motion
+// below: inside one, the build loses the link between animation and keyframes
+// (see testing/keyframe-scope.ts).
+.result__top { animation: result-fade-up 0.9s var(--sx-ease) 0.12s both; }
+.result__heading { animation: result-fade-up 0.9s var(--sx-ease) 0.2s both; }
+.result__card { animation: result-deal 0.9s var(--sx-ease) calc(var(--i, 0) * 110ms + 380ms) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .result__top,
+  .result__heading,
+  .result__card { animation: none; }
+}
+
+@keyframes result-fade-up {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes result-deal {
+  from { opacity: 0; transform: translate3d(-14px, 34px, 0) rotate(var(--r, -2deg)) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}

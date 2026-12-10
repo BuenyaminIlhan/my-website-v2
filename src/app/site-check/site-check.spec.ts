@@ -304,10 +304,10 @@ describe('SiteCheck', () => {
       );
     });
 
-    it('shows the note, the restart button and the empty result slot, but no skip', () => {
+    it('shows the note, the restart button and the result in its slot, but no skip', () => {
       expect(q('.check__note')?.textContent?.trim()).toBe(checkDe.frame.note);
       expect(q('.check__restart')?.textContent?.trim()).toBe(checkDe.frame.restart);
-      expect(q('[data-slot="result"]')?.children.length).toBe(0);
+      expect(q('[data-slot="result"] > app-check-result')).not.toBeNull();
       expect(q('.check__skip')).toBeNull();
       expect(statusText()).toBe(checkDe.frame.status.done);
     });

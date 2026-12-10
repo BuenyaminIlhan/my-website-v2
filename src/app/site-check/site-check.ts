@@ -17,6 +17,7 @@ import {
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { CHECK_REDUCED_MOTION, CheckFlow, CheckPhase } from './check-flow';
 import { parseCheckInput } from './check-input';
+import { CheckResult } from './check-result/check-result';
 import { sectionText } from '../i18n/sections/section-text';
 import { checkDe } from '../i18n/sections/check.de';
 import { checkEn } from '../i18n/sections/check.en';
@@ -55,6 +56,7 @@ interface Layout {
   templateUrl: './site-check.html',
   styleUrl: './site-check.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CheckResult],
   providers: [CheckFlow],
   // Every selector in the stylesheet starts with a class of the "check" block, so
   // the styles cannot leak. Without the per-selector scoping attribute the frame
