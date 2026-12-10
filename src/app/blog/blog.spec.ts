@@ -68,6 +68,21 @@ describe('BlogIndex', () => {
     expect(hrefs).toEqual(articlesFor('de').map(a => '/' + blogArticleUrlPath(a.id, 'de')));
   });
 
+  it('names every region once: the list does not reuse the heading that already names the head', () => {
+    const fixture = TestBed.createComponent(BlogIndex);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const names = Array.from(root.querySelectorAll('[aria-labelledby], [aria-label]')).map(region => {
+      const ids = region.getAttribute('aria-labelledby');
+      return ids
+        ? ids.split(' ').map(id => root.querySelector(`#${id}`)?.textContent?.trim() ?? '').join(' ')
+        : region.getAttribute('aria-label');
+    });
+    expect(names.length).toBeGreaterThan(0);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it('gives an article without a version in the language no address, never "null/…"', () => {
     const fixture = TestBed.createComponent(BlogIndex);
     TestBed.inject(LangService).applyRoute('en', 'home');
