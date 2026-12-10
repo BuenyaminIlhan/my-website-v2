@@ -1,0 +1,41 @@
+<section class="sx-section" aria-labelledby="h-calc">
+  <div class="sx-wrap calc">
+    <div class="sx-section__head calc__head" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">{{ text().eyebrowNumber }}</span><span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+      </p>
+      <h2 class="sx-h2" id="h-calc">{{ text().heading }}</h2>
+      <p class="sx-lead">{{ text().lead }}</p>
+    </div>
+    <div class="inst" sxReveal="1">
+      <div class="fld fld--hours">
+        <div class="fld__top">
+          <label for="calc-hours">{{ text().hoursLabel }}</label>
+          <output for="calc-hours" aria-live="off">{{ hoursOutput() }}</output>
+        </div>
+        <input id="calc-hours" #hoursInput type="range" [attr.min]="hoursRange.min" [attr.max]="hoursRange.max"
+          [attr.step]="hoursRange.step" [attr.value]="hoursRange.start" [attr.aria-valuetext]="hoursSpoken()"
+          (input)="onHours($event)">
+        <div class="fld__scale" aria-hidden="true"><span>{{ hoursRange.min }}</span>&ngsp;<span>{{ hoursRange.max }}</span></div>
+      </div>
+      <div class="fld fld--rate">
+        <div class="fld__top">
+          <label for="calc-rate">{{ text().rateLabel }}</label>
+          <output for="calc-rate" aria-live="off">{{ rateOutput() }}</output>
+        </div>
+        <input id="calc-rate" #rateInput type="range" [attr.min]="rateRange.min" [attr.max]="rateRange.max"
+          [attr.step]="rateRange.step" [attr.value]="rateRange.start" [attr.aria-valuetext]="rateSpoken()"
+          (input)="onRate($event)">
+        <div class="fld__scale" aria-hidden="true"><span>{{ money(rateRange.min) }}</span>&ngsp;<span>{{ money(rateRange.max) }}</span></div>
+      </div>
+      <!-- The gliding numbers stay out of assistive technology; the sentence below carries the final values. -->
+      <div class="res" aria-hidden="true">
+        <p><b>{{ figures().savedHours }}</b>&ngsp;<span>{{ text().savedHoursLabel }}</span></p>&ngsp;
+        <p class="res__hi"><b>{{ figures().perMonth }}</b>&ngsp;<span>{{ text().perMonthLabel }}</span></p>&ngsp;
+        <p><b>{{ figures().perYear }}</b>&ngsp;<span>{{ text().perYearLabel }}</span></p>
+      </div>
+      <p class="calc__sr" aria-live="polite" aria-atomic="true">{{ summary() }}</p>
+      <p class="calc__note">{{ text().estimate }}</p>
+    </div>
+  </div>
+</section>
