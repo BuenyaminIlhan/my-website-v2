@@ -1,4 +1,5 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
+import { contactDe } from './contact.de';
 import { firstStepsDe } from './first-steps.de';
 import { safetyDe } from './safety.de';
 
@@ -17,8 +18,8 @@ export const solutionEnquiryDe: SolutionPageText = {
       'Antwort vor. Sie lesen, ändern, was Sie ändern wollen, und schicken ab.',
   },
   actions: {
-    primary: 'Gespräch vereinbaren',
-    secondary: 'Per WhatsApp schreiben',
+    primary: contactDe.primary,
+    secondary: contactDe.secondary,
     whatsappMessage: 'Hallo, ich interessiere mich für den Anfrage-Assistenten und möchte gern mit Ihnen darüber sprechen.',
   },
   problem: {
@@ -86,31 +87,24 @@ export const solutionEnquiryDe: SolutionPageText = {
   },
   steps: {
     eyebrowNumber: '03',
-    eyebrow: 'Der Weg',
-    heading: 'So fangen wir an',
+    eyebrow: firstStepsDe.eyebrow,
+    heading: firstStepsDe.heading,
     items: [
       {
-        number: '01',
-        title: 'Ein Tag bei Ihnen',
-        sub: 'Der Digital-Check',
+        ...firstStepsDe.steps[0],
         body:
           'Ich schaue mir an, wie Anfragen heute bei Ihnen ankommen und wo sie hängen bleiben. Danach haben Sie ' +
           'schriftlich, was der Assistent für Sie tun soll, was sich lohnt und in welchem Rahmen sich der Preis ' +
           'bewegt.',
-        link: firstStepsDe.steps[0].link,
       },
       {
-        number: '02',
-        title: 'Eine Sache, ein Festpreis',
-        sub: 'Meistens zwei bis vier Wochen',
+        ...firstStepsDe.steps[1],
         body:
           'Ich richte den Assistenten mit Ihren Inhalten ein und baue ihn in Ihre Website ein. Vor dem Start testen ' +
           'wir ihn gemeinsam mit echten Fragen aus Ihrem Alltag.',
       },
       {
-        number: '03',
-        title: 'Es läuft, und ich bleibe dran',
-        sub: 'Betrieb und Pflege, monatlich',
+        ...firstStepsDe.steps[2],
         body:
           'Nach dem Start kümmere ich mich um Betrieb, Updates und Verbesserungen. Einmal im Quartal sehen Sie in ' +
           'Zahlen, wie viele Anfragen er beantwortet hat und wie viele davon vollständig bei Ihnen ankamen.',
@@ -161,7 +155,7 @@ export const solutionEnquiryDe: SolutionPageText = {
   },
   safety: {
     eyebrowNumber: '05',
-    eyebrow: 'Sicherheit',
+    eyebrow: safetyDe.eyebrow,
     heading: 'Was bei Ihnen bleibt',
     items: [
       {

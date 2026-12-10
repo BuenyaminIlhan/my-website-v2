@@ -9,6 +9,7 @@ export type PageKey = keyof typeof routesJson.pages;
 export const SOFTWARE_PAGE_KEY = 'software-und-apps' satisfies PageKey;
 export const DIGITAL_CHECK_KEY = 'digital-check' satisfies PageKey;
 export const ENQUIRY_ASSISTANT_KEY = 'anfrage-assistent' satisfies PageKey;
+export const OFFICE_ASSISTANT_KEY = 'buero-assistent' satisfies PageKey;
 
 /**
  * Pages that exist but are closed to search engines: the page sets noindex, and

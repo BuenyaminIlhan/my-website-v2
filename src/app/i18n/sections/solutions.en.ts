@@ -51,6 +51,7 @@ export const solutionsEn: SolutionsText = {
         'You dictate the measurements into your phone or take a few photos. That becomes a draft quote in your own ' +
         'layout, with your own prices. You read it through, change whatever you like and send it off.',
       example: 'Send your quote the same day and you are often the first to reply. And the evening is yours again.',
+      link: { page: 'buero-assistent', label: 'More about the office assistant' },
     },
     {
       icon: 'knowledge',

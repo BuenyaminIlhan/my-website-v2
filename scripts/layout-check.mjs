@@ -64,6 +64,7 @@ const ROUTES = [
   /* The sub-pages in the new look. German only: its words are the longer ones,
      and every extra route adds about four minutes to a full run. */
   { path: '/anfrage-assistent' },
+  { path: '/buero-assistent' },
   { path: '/digital-check' },
   { path: '/software-und-apps' },
 ];

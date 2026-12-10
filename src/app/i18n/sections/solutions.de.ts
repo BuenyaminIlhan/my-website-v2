@@ -27,6 +27,7 @@ export const solutionsDe: SolutionsText = {
         'Sie sprechen das Aufmaß ins Handy oder machen ein paar Fotos. Daraus entsteht ein Angebotsentwurf in Ihrem ' +
         'Layout, mit Ihren Preisen. Sie lesen drüber, ändern, was Sie ändern wollen, und schicken ab.',
       example: 'Wer sein Angebot am selben Tag schickt, ist oft der Erste. Und der Abend gehört wieder Ihnen.',
+      link: { page: 'buero-assistent', label: 'Mehr zum Büro-Assistenten' },
     },
     {
       icon: 'knowledge',

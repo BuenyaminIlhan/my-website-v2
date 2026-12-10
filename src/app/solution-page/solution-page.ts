@@ -6,13 +6,15 @@ import { SeoService } from '../services/seo.service';
 import { InquiryService } from '../services/inquiry.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { Lang, ProjectTypeKey } from '../i18n/translations';
-import { ENQUIRY_ASSISTANT_KEY, PageKey, urlPathsFor } from '../i18n/route-map';
+import { ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, urlPathsFor } from '../i18n/route-map';
 import { newHomePath } from '../i18n/new-home';
 import { buildServiceGraph } from '../i18n/jsonld';
 import { whatsappLink } from '../site-check/check-handoff/check-handoff';
 import { Reveal } from '../motion/reveal/reveal';
 import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
 import { solutionEnquiryEn } from '../i18n/sections/solution-enquiry.en';
+import { solutionOfficeDe } from '../i18n/sections/solution-office.de';
+import { solutionOfficeEn } from '../i18n/sections/solution-office.en';
 
 // The contract of a solution page. Every solution writes one object of this shape per
 // language (i18n/sections/solution-<name>.de.ts and .en.ts); the page renders it in a
@@ -78,8 +80,11 @@ export interface SolutionPageText {
   steps: SolutionSectionHead & { items: readonly SolutionStep[] };
   benefits: SolutionSectionHead & {
     items: readonly SolutionPoint[];
-    /** An example calculation. The label must say that it is an example. */
-    example: { label: string; text: string };
+    /**
+     * An example calculation. The label must say that it is an example. Only where the
+     * offer concept names the figures for it: a page without such figures leaves it out.
+     */
+    example?: { label: string; text: string };
   };
   /** Only rendered while features.demos is on. Has no number: it may be missing. */
   demo: { eyebrow: string; heading: string; lead: string };
@@ -99,10 +104,12 @@ export const SOLUTION_DEMOS = new InjectionToken<boolean>('SOLUTION_DEMOS', {
 
 /**
  * The texts of every solution page, by page key. A new solution adds its two text
- * files here, its key to SOLUTION_KEYS in app.routes.ts and its slugs to routes.json.
+ * files here, its key to SOLUTION_KEYS in app.routes.ts and its slugs to routes.json,
+ * with a named constant for the key in route-map.ts.
  */
 export const SOLUTION_TEXTS: Partial<Record<PageKey, Record<Lang, SolutionPageText>>> = {
   [ENQUIRY_ASSISTANT_KEY]: { de: solutionEnquiryDe, en: solutionEnquiryEn },
+  [OFFICE_ASSISTANT_KEY]: { de: solutionOfficeDe, en: solutionOfficeEn },
 };
 
 /** The kind of project the enquiry form starts with when a visitor comes from here. */

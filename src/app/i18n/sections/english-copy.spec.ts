@@ -6,6 +6,7 @@ import { voiceNoteEn } from './voice-note.en';
 import { firstStepsEn } from './first-steps.en';
 import { softwarePageEn } from './software-page.en';
 import { solutionEnquiryEn } from './solution-enquiry.en';
+import { solutionOfficeEn } from './solution-office.en';
 import { digitalCheckEn } from './digital-check.en';
 
 /* English copy that was reviewed and corrected: one voice, and the nav entries are
@@ -27,7 +28,7 @@ describe('English section copy', () => {
   });
 
   it('keeps the sub-pages free of the literal translations a review found', () => {
-    const pages = JSON.stringify([softwarePageEn, solutionEnquiryEn, digitalCheckEn]);
+    const pages = JSON.stringify([softwarePageEn, solutionEnquiryEn, solutionOfficeEn, digitalCheckEn]);
     for (const phrase of [
       'we work out when we talk', 'at a fixed price and a fixed date', 'as on a desk', 'part of your day that keeps getting stuck',
       'Three measures', 'for the bottom drawer', 'in your hand', 'One day with you',

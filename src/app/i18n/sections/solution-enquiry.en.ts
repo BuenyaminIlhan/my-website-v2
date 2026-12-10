@@ -1,4 +1,5 @@
 import type { SolutionPageText } from '../../solution-page/solution-page';
+import { contactEn } from './contact.en';
 import { firstStepsEn } from './first-steps.en';
 import { safetyEn } from './safety.en';
 
@@ -17,8 +18,8 @@ export const solutionEnquiryEn: SolutionPageText = {
       'reply. You read it, change whatever you like and send it.',
   },
   actions: {
-    primary: 'Book a call',
-    secondary: 'Message me on WhatsApp',
+    primary: contactEn.primary,
+    secondary: contactEn.secondary,
     whatsappMessage: 'Hello, I am interested in the enquiry assistant and would like to talk to you about it.',
   },
   problem: {
@@ -84,30 +85,23 @@ export const solutionEnquiryEn: SolutionPageText = {
   },
   steps: {
     eyebrowNumber: '03',
-    eyebrow: 'Getting started',
-    heading: 'How we get started',
+    eyebrow: firstStepsEn.eyebrow,
+    heading: firstStepsEn.heading,
     items: [
       {
-        number: '01',
-        title: 'One day at your business',
-        sub: 'The digital check',
+        ...firstStepsEn.steps[0],
         body:
           'I look at how enquiries reach you today and where they get stuck. Afterwards you have it in writing: ' +
           'what the assistant should do for you, what is worth doing and the range its price will fall in.',
-        link: firstStepsEn.steps[0].link,
       },
       {
-        number: '02',
-        title: 'One thing, one fixed price',
-        sub: 'Usually two to four weeks',
+        ...firstStepsEn.steps[1],
         body:
           'I set up the assistant with your own content and build it into your website. Before it goes live, we ' +
           'test it together with real questions from your working day.',
       },
       {
-        number: '03',
-        title: 'It is up and running, and I stay on hand',
-        sub: 'Operation and upkeep, monthly',
+        ...firstStepsEn.steps[2],
         body:
           'Once it is live, I look after operation, updates and improvements. Every quarter you can see in figures ' +
           'how many enquiries it has answered and how many of them reached you complete.',
@@ -157,7 +151,7 @@ export const solutionEnquiryEn: SolutionPageText = {
   },
   safety: {
     eyebrowNumber: '05',
-    eyebrow: 'Security',
+    eyebrow: safetyEn.eyebrow,
     heading: 'What stays with you',
     items: [
       {

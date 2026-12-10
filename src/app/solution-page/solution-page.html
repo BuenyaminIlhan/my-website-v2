@@ -93,9 +93,11 @@
         </li>
       }
     </ul>
-    <p class="sol-example" sxReveal>
-      <span class="sx-mono sol-example__label">{{ text().benefits.example.label }}</span>&ngsp;{{ text().benefits.example.text }}
-    </p>
+    @if (text().benefits.example; as example) {
+      <p class="sol-example" sxReveal>
+        <span class="sx-mono sol-example__label">{{ example.label }}</span>&ngsp;{{ example.text }}
+      </p>
+    }
   </div>
 </section>
 

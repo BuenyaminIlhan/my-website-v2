@@ -102,8 +102,8 @@ ng test
 `scripts/layout-check.mjs` misst die gerenderten Seiten in einem echten Browser bei
 23 Fenstergrößen von 320×720 bis 2560×1440: die Startseite auf Deutsch und Englisch und
 je eine Seite jeder anderen Seitenart (Datenschutz, Leistungsseite kurz und lang, Blog),
-dazu die drei Unterseiten im neuen Aussehen auf Deutsch (Anfrage-Assistent, Digital-Check,
-Software und Apps).
+dazu die vier Unterseiten im neuen Aussehen auf Deutsch (Anfrage-Assistent, Büro-Assistent,
+Digital-Check, Software und Apps).
 Sie schlägt fehl, sobald etwas breiter ist als die Seite, Text aus seinem Kasten läuft,
 die feste Kopfzeile den Anfang des Inhalts verdeckt, die Kopfzeile auf dem Handy nicht in
 eine Zeile passt, das Handymenü Links abschneidet oder ein benanntes Teil der Startseite

@@ -37,6 +37,7 @@ describe('HomeSolutions', () => {
     ['en', solutionsEn, 'Solutions', 'For example'],
   ] as const)('in %s', (lang, text, eyebrow, exampleLabel) => {
     const enquiryPage = lang === 'de' ? '/anfrage-assistent' : '/en/enquiry-assistant';
+    const officePage = lang === 'de' ? '/buero-assistent' : '/en/office-assistant';
     let el: HTMLElement;
     beforeEach(() => { el = render(lang); });
 
@@ -61,16 +62,19 @@ describe('HomeSolutions', () => {
       });
     });
 
-    it('links the enquiry card to its page, below the example, and leaves the other two without a link', () => {
+    it('links the enquiry and the office card to their pages, below the example, and leaves the third without a link', () => {
       const cards = Array.from(el.querySelectorAll('ul.cards .card'));
       const links = cards.map(card => Array.from(card.querySelectorAll('a, button, [tabindex]')));
-      expect(links.map(l => l.length)).toEqual([1, 0, 0]);
-      const link = links[0][0] as HTMLAnchorElement;
-      expect(link.getAttribute('href')).toBe(enquiryPage);
-      expect(link.textContent?.trim()).toBe(text.cards[0].link?.label);
-      expect(link.classList.contains('sx-link')).toBe(true);
-      expect(link.previousElementSibling?.matches('.card__example')).toBe(true);
-      expect(text.cards.slice(1).every(card => card.link === undefined)).toBe(true);
+      expect(links.map(l => l.length)).toEqual([1, 1, 0]);
+      [enquiryPage, officePage].forEach((page, i) => {
+        const link = links[i][0] as HTMLAnchorElement;
+        expect(link.getAttribute('href')).toBe(page);
+        expect(link.textContent?.trim()).toBe(text.cards[i].link?.label);
+        expect(link.classList.contains('sx-link')).toBe(true);
+        expect(link.previousElementSibling?.matches('.card__example')).toBe(true);
+      });
+      expect(text.cards[1].link?.label).toBe(lang === 'de' ? 'Mehr zum Büro-Assistenten' : 'More about the office assistant');
+      expect(text.cards[2].link).toBeUndefined();
     });
 
     it('shows the voice note example after the cards, inside the section', () => {
