@@ -40,12 +40,12 @@ if (field('hp_contact_ref') !== '') {
     echo 'ok';
     exit;
 }
-// Until 2026-10-16 the honeypot was called "website", and browsers autofilled that
+// Until the release that moved the site to softlyx.de the honeypot was called "website", and browsers autofilled that
 // name: real inquiries got a thank-you and were dropped. A tab opened before then still
 // sends it, so for a transition period a filled "website" alone is delivered, flagged
 // in the subject, instead of dropped. Bots that replay a recorded field set without
 // reading the page send it too — hence the end date, after which it is a trap again.
-const LEGACY_HONEYPOT_UNTIL = '2026-11-16';
+const LEGACY_HONEYPOT_UNTIL = '2027-01-10';
 $legacyTrap = field('website');
 if ($legacyTrap !== '' && date('Y-m-d') > LEGACY_HONEYPOT_UNTIL) {
     http_response_code(200);

@@ -329,8 +329,8 @@ and its redirects should stay for at least a year.
 `scripts/site-consistency.test.mjs` (run by `npm run test:head`) checks that every domain
 redirect targets `baseUrl` and that the mail script traps the honeypot field the forms send.
 
-The honeypot is `hp_contact_ref`. Until 2026-10-16 it was `website`, which browsers
-autofilled; until `LEGACY_HONEYPOT_UNTIL` (2026-11-16) a request that fills only the old
+The honeypot is `hp_contact_ref`. Until the release that moved the site to softlyx.de it was `website`, which browsers
+autofilled; until `LEGACY_HONEYPOT_UNTIL` (2027-01-10) a request that fills only the old
 name — a tab opened before the switch — is delivered with `[Honeypot-Verdacht]` in the
 subject instead of being dropped. After that date it is a trap again: bots that replay a
 recorded field set send it too.
