@@ -145,6 +145,31 @@ describe('ContactWizard preselection through the navigation state', () => {
     expect(wizard().projectType()).toBe('');
   });
 
+  it('keeps the kind the visitor chose when Back leads to an entry with a preselection', async () => {
+    await click('preset'); // E1: the form with the preselection of this button
+    expect(wizard().projectType()).toBe('mobileApp');
+    wizard().selectType('website');
+    expect(wizard().step()).toBe(2);
+    await click('header'); // E2: same route, the form stays alive
+
+    await historyStep('back');
+
+    expect(TestBed.inject(Router).url).toBe('/#contact');
+    expect(wizard().projectType()).toBe('website');
+    expect(wizard().step()).toBe(2);
+  });
+
+  it('takes a preselection again once the form is started anew', async () => {
+    await click('preset');
+    wizard().selectType('website');
+    await click('header');
+    wizard().reset();
+
+    await historyStep('back');
+
+    expect(wizard().projectType()).toBe('mobileApp');
+  });
+
   it('shows the preselection again on its history entry, and none on an entry without', async () => {
     const url = () => TestBed.inject(Router).url;
     await click('preset');

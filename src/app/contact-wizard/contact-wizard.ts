@@ -51,14 +51,21 @@ export class ContactWizard {
        a new tab, and it stayed in this tab for the next visit of the form. Read on every
        completed navigation, also the ones that only jump to the form on this page and
        those through Back and Forward; an entry without a preselection leaves the choice
-       alone. On the server Location has no state, so nothing is read there. */
+       alone. Rule: a preselection is taken only as long as the visitor has not chosen a
+       kind of project in this form themself (selectType). Once they have, no navigation,
+       Back and Forward included, changes it until the form is started again (reset()).
+       On the server Location has no state, so nothing is read there. */
     this.takePreset();
     inject(Router).events
       .pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed())
       .subscribe(() => this.takePreset());
   }
 
+  /** True once the visitor picked a kind of project here; cleared by reset(). */
+  private chosenByVisitor = false;
+
   private takePreset(): void {
+    if (this.chosenByVisitor) return;
     const known = this.lang.t().wizard.types.map(type => type.key);
     const preset = readPreset(this.location.getState(), known);
     if (preset !== null) this.projectType.set(preset);
@@ -86,6 +93,7 @@ export class ContactWizard {
   }
 
   selectType(key: string) {
+    this.chosenByVisitor = true;
     this.projectType.set(key);
     this.step.set(2);
     this.focusHeading();
@@ -196,6 +204,7 @@ export class ContactWizard {
   reset() {
     this.sent.set(false);
     this.step.set(1);
+    this.chosenByVisitor = false;
     this.projectType.set('');
     this.timeline.set('');
     this.focusHeading();
