@@ -124,6 +124,13 @@ describe('legal pages and 404 page look', () => {
       const note = mount(component, 'en', key);
       expect(note.querySelector('.lg__note a')?.textContent).toBe('German version');
     });
+
+    it.each([['legal', LegalNotice, '/legal-notice'], ['privacy', PrivacyPolicy, '/privacy-policy']] as const)(
+      'the translation links to the German version at its route-map address (%s)', (key, component, href) => {
+        const link = mount(component, 'en', key).querySelector('.lg__note a');
+        expect(link?.getAttribute('href')).toBe(href);
+      },
+    );
   });
 
   describe('404 page', () => {

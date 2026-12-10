@@ -5,7 +5,7 @@
     <h1 class="lg__title" id="h-privacy-policy">{{ lang.t().footer.privacy }}</h1>
 
     @if (lang.current() === 'en') {
-      <p class="lg__note">This translation is provided for convenience. The <a routerLink="/privacy-policy">German version</a> is legally authoritative.</p>
+      <p class="lg__note">This translation is provided for convenience. The <a [routerLink]="germanPath">German version</a> is legally authoritative.</p>
     }
 
     <div class="lg__doc">

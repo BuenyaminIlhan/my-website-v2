@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, effect } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
-import { urlPathsFor } from '../i18n/route-map';
+import { requiredPagePath, urlPathsFor } from '../i18n/route-map';
 
 @Component({
   selector: 'app-legal-notice',
@@ -13,6 +13,8 @@ import { urlPathsFor } from '../i18n/route-map';
 })
 export class LegalNotice {
   lang = inject(LangService);
+  /** The German text is the legally binding one; the translation links to it. */
+  readonly germanPath = requiredPagePath('legal', 'de');
   private seo = inject(SeoService);
 
   constructor() {
