@@ -18,6 +18,13 @@
         <a class="sx-btn sx-btn--solid" [routerLink]="page()" fragment="kontakt">{{ text().primary }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         <a class="sx-btn sx-btn--line" [routerLink]="page()" fragment="loesungen">{{ text().secondary }}</a>
       </div>
+      @if (intakeDemo) {
+        <ul class="hero__proof hero__in hero__in--3" [attr.aria-label]="text().proof.label">
+          @for (item of text().proof.items; track $index) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
     </div>
 
     <!-- The check console. From the start of a run it takes the full width. The

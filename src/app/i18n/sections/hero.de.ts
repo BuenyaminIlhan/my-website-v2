@@ -10,6 +10,10 @@ export const heroDe: HeroText = {
   leadIntake:
     'Softlyx bringt KI in Ihren Betrieb, und zwar dorthin, wo Papierkram liegen bleibt. Sie liest Rechnungen, ' +
     'nimmt Anfragen entgegen und macht aus einer Sprachnotiz einen fertigen Entwurf. Was davon rausgeht, entscheiden Sie.',
+  proof: {
+    label: 'Was in jedem Beispiel gleich bleibt',
+    items: ['Die KI liest und ordnet', 'Unsicheres wird markiert', 'Sie geben frei'],
+  },
   primary: 'Gespräch vereinbaren',
   secondary: 'Was Softlyx für Sie tut',
   rulerLeft: 'softlyx_ / Siegburg',

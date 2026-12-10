@@ -107,6 +107,30 @@
   margin-top: 40px;
 }
 
+/* What every intake example has in common, under the buttons (only with the demo). */
+.hero__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 500 12px / 1.5 var(--sx-font-mono);
+  letter-spacing: .06em;
+  color: var(--sx-muted);
+
+  li { display: flex; align-items: center; gap: 8px; }
+
+  li::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sx-amber);
+  }
+}
+
 .hero__ruler {
   position: relative;
   z-index: 1;

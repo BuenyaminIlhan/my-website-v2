@@ -8,6 +8,8 @@ export interface HeroText {
   lead: string;
   /** The lead while the intake demo stands beside it (SITE_CONFIG.features.intakeDemo). */
   leadIntake: string;
+  /** Three points under the buttons while the intake demo is shown: what every example has in common. */
+  proof: { readonly label: string; readonly items: readonly [string, string, string] };
   primary: string;
   secondary: string;
   rulerLeft: string;
@@ -24,6 +26,10 @@ export const heroEn: HeroText = {
   leadIntake:
     'Softlyx brings AI into your business, right where the paperwork piles up. It reads invoices, takes in ' +
     'enquiries and turns a voice note into a finished draft. What goes out is up to you.',
+  proof: {
+    label: 'What every example has in common',
+    items: ['The AI reads and sorts', 'Anything unclear is marked', 'You approve'],
+  },
   primary: 'Book a call',
   secondary: 'What Softlyx does for you',
   rulerLeft: 'softlyx_ / Siegburg',

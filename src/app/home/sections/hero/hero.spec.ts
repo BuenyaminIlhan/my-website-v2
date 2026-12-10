@@ -114,6 +114,7 @@ describe('HomeHero', () => {
     const el = await render('de');
     expect(el.querySelector('app-intake-demo')).toBeNull();
     expect(el.querySelector('.hero__grid--intake, .hero__console--intake')).toBeNull();
+    expect(el.querySelector('.hero__proof')).toBeNull();
   });
 
   describe('with the switch for the intake demo on', () => {
@@ -134,6 +135,17 @@ describe('HomeHero', () => {
       expect(el.querySelector('.sx-eyebrow')?.textContent?.trim()).toBe(text.eyebrow);
       expect(slot?.classList.contains('hero__console--intake')).toBe(true);
       expect(el.querySelector('.hero__grid')?.classList.contains('hero__grid--intake')).toBe(true);
+    });
+
+    it.each([
+      ['de', heroDe],
+      ['en', heroEn],
+    ] as const)('names under the buttons what every example has in common, in %s', async (lang, text) => {
+      const el = await renderOn(lang);
+      const list = el.querySelector('ul.hero__proof');
+      expect(list?.getAttribute('aria-label')).toBe(text.proof.label);
+      expect([...(list?.querySelectorAll('li') ?? [])].map((li) => li.textContent?.trim())).toEqual([...text.proof.items]);
+      expect(list?.previousElementSibling?.classList.contains('hero__cta')).toBe(true);
     });
 
     it('keeps the headline, both buttons and the signal lines aimed at the demo column', async () => {
