@@ -42,12 +42,10 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  overflow: hidden;
   font: 600 13px / 1.3 var(--sx-font-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  @include intake.narrow { white-space: normal; hyphens: auto; }
+  /* Where the column is tight (around 610px and on phones) a long word breaks at its
+     syllables rather than running under the badge. */
+  hyphens: auto;
 }
 
 svg { flex: none; color: var(--sx-amber); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
@@ -144,12 +142,21 @@ small,
 small:not(.is-on),
 .pos__note:not(.is-on) { opacity: 0; }
 
-/* The one thing to check: tinted, with an amber bar on the left. */
+/* The one thing to check: tinted from edge to edge of the record, with an amber
+   bar on the left. The tint is a layer behind the row, so the row itself keeps to
+   the grid's content box. */
 .rec .row.is-check {
-  margin-inline: -12px;
-  padding-inline: 12px;
-  background: var(--tint);
-  box-shadow: inset 2px 0 0 var(--sx-amber);
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -12px;
+    z-index: -1;
+    background: var(--tint);
+    box-shadow: inset 2px 0 0 var(--sx-amber);
+  }
 }
 
 .file {
