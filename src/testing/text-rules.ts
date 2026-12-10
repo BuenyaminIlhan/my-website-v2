@@ -152,7 +152,28 @@ export const TEXT_EXCEPTIONS: readonly RuleException[] = [
 ];
 
 /** Phrases that may use the KI wording. Empty on purpose: add file, exact phrase, reason. */
-export const KI_ALLOWLIST: readonly KiAllowance[] = [];
+export const KI_ALLOWLIST: readonly KiAllowance[] = [
+  {
+    file: 'safety.de.ts',
+    phrase: 'In vielen dieser Lösungen arbeitet künstliche Intelligenz.',
+    reason: 'The safety section is the one place on the page that names the technology behind the solutions.',
+  },
+  {
+    file: 'safety.de.ts',
+    phrase: 'Wo eine KI antwortet, steht das auch da.',
+    reason: 'The safety section promises that answers from the technology are labelled as such.',
+  },
+  {
+    file: 'safety.en.ts',
+    phrase: 'In many of these solutions, artificial intelligence does part of the work.',
+    reason: 'The safety section is the one place on the page that names the technology behind the solutions.',
+  },
+  {
+    file: 'safety.en.ts',
+    phrase: 'Where an AI replies, it says so.',
+    reason: 'The safety section promises that answers from the technology are labelled as such.',
+  },
+];
 
 export const TEXT_RULE_CONFIG: TextRuleConfig = {
   exceptions: TEXT_EXCEPTIONS,
