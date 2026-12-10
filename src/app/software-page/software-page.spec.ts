@@ -27,7 +27,7 @@ import { softwarePageEn } from '../i18n/sections/software-page.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
-import { clickWithModifier, linkStates } from '../../testing/link-state';
+import { expectModifierClickLeavesNothing, linkStates } from '../../testing/link-state';
 import { compiledCss, splitMedia } from '../../testing/compiled-css';
 
 /** Text of an element with runs of white space folded, as a reader would hear it. */
@@ -135,11 +135,12 @@ describe('SoftwarePage', () => {
       expect(linkStates(fixture, '#bausteine .sw-card a').filter((_, i) => i !== index).every(s => s === undefined)).toBe(true);
     });
 
-    it('leaves nothing behind in this tab after a click on the app card with a modifier key', () => {
+    it('leaves nothing behind in this tab after a click on the app card with a modifier key', async () => {
       // Ctrl-click: the browser opens the form in a new tab. Held in an app-wide service,
       // the preselection stayed here and showed up at the next visit of the form.
       const index = t.cards.items.findIndex(c => c.id === 'mobile');
-      clickWithModifier(el.querySelectorAll('#bausteine .sw-card')[index].querySelector('a') as HTMLAnchorElement);
+      await expectModifierClickLeavesNothing(
+        fixture, el.querySelectorAll('#bausteine .sw-card')[index].querySelector('a') as HTMLAnchorElement);
       const form = TestBed.createComponent(ContactWizard);
       form.detectChanges();
       expect(form.componentInstance.projectType()).toBe('');

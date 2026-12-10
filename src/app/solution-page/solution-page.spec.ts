@@ -15,7 +15,7 @@ import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
 import { solutionEnquiryEn } from '../i18n/sections/solution-enquiry.en';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
-import { clickWithModifier, linkStates } from '../../testing/link-state';
+import { expectModifierClickLeavesNothing, linkStates } from '../../testing/link-state';
 import { SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS, allTexts, said } from '../../testing/solution-pages';
 import { compiledCss } from '../../testing/compiled-css';
 
@@ -90,8 +90,8 @@ describe('SolutionPage', () => {
       expect(SOLUTION_PROJECT_TYPE).toBe('assistant');
     });
 
-    it('leaves nothing behind in this tab after a click on the main action with a modifier key', () => {
-      clickWithModifier(el.querySelectorAll<HTMLAnchorElement>('a.sx-btn--solid')[1]);
+    it('leaves nothing behind in this tab after a click on the main action with a modifier key', async () => {
+      await expectModifierClickLeavesNothing(fixture, el.querySelectorAll<HTMLAnchorElement>('a.sx-btn--solid')[1]);
       const form = TestBed.createComponent(ContactWizard);
       form.detectChanges();
       expect(form.componentInstance.projectType()).toBe('');

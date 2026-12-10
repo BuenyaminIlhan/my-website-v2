@@ -7,7 +7,7 @@ import { LangService } from '../services/lang.service';
 import { presetState } from '../contact-wizard/form-preset';
 import { ContactWizard } from '../contact-wizard/contact-wizard';
 import { text } from '../../testing/fixture';
-import { clickWithModifier, linkStates } from '../../testing/link-state';
+import { expectModifierClickLeavesNothing, linkStates } from '../../testing/link-state';
 import { SITE_CONFIG } from '../config/site.config';
 import { articleById, articleContent, blogArticles } from '../blog/blog-data';
 import { de } from '../i18n/de';
@@ -83,10 +83,11 @@ describe('ServicePage', () => {
     expect(linkStates(fixture, 'a.sx-btn--solid')).toEqual([presetState('website')]);
   });
 
-  it('leaves nothing behind in this tab after a click on that link with a modifier key', () => {
+  it('leaves nothing behind in this tab after a click on that link with a modifier key', async () => {
     mount('website-erstellen-lassen');
 
-    clickWithModifier((fixture.nativeElement as HTMLElement).querySelector('a.sx-btn--solid') as HTMLAnchorElement);
+    await expectModifierClickLeavesNothing(
+      fixture, (fixture.nativeElement as HTMLElement).querySelector('a.sx-btn--solid') as HTMLAnchorElement);
     const form = TestBed.createComponent(ContactWizard);
     form.detectChanges();
 

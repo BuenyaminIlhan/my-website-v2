@@ -28,7 +28,7 @@ import { firstCallEn } from '../i18n/sections/first-call.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
 import { host } from '../../testing/fixture';
-import { clickWithModifier, linkStates } from '../../testing/link-state';
+import { expectModifierClickLeavesNothing, linkStates } from '../../testing/link-state';
 import { compiledCss } from '../../testing/compiled-css';
 
 /** Text of an element with runs of white space folded, as a reader would hear it. */
@@ -113,8 +113,8 @@ describe('DigitalCheckPage', () => {
       expect(DIGITAL_CHECK_PROJECT_TYPE).toBe('digitalCheck');
     });
 
-    it('leaves nothing behind in this tab after a click on the main action with a modifier key', () => {
-      clickWithModifier(el.querySelectorAll<HTMLAnchorElement>('a.sx-btn--solid')[0]);
+    it('leaves nothing behind in this tab after a click on the main action with a modifier key', async () => {
+      await expectModifierClickLeavesNothing(fixture, el.querySelectorAll<HTMLAnchorElement>('a.sx-btn--solid')[0]);
       const form = TestBed.createComponent(ContactWizard);
       form.detectChanges();
       expect(form.componentInstance.projectType()).toBe('');

@@ -17,7 +17,7 @@ import { referencesPageDe } from '../i18n/sections/references-page.de';
 import { referencesPageEn } from '../i18n/sections/references-page.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
-import { clickWithModifier, linkStates } from '../../testing/link-state';
+import { expectModifierClickLeavesNothing, linkStates } from '../../testing/link-state';
 import { host } from '../../testing/fixture';
 import { compiledCss, splitMedia } from '../../testing/compiled-css';
 
@@ -156,10 +156,10 @@ describe('ReferencesPage', () => {
       }
     });
 
-    it('sends "book a call" to the form with nothing preselected', () => {
+    it('sends "book a call" to the form with nothing preselected', async () => {
       // A preselection travels with the navigation ([state]); this page hands none on.
       expect(linkStates(fixture, 'a').every(state => state === undefined)).toBe(true);
-      clickWithModifier(el.querySelector<HTMLAnchorElement>('a.sx-btn--solid') as HTMLAnchorElement);
+      await expectModifierClickLeavesNothing(fixture, el.querySelector<HTMLAnchorElement>('a.sx-btn--solid') as HTMLAnchorElement);
       const form = TestBed.createComponent(ContactWizard);
       form.detectChanges();
       expect(form.componentInstance.projectType()).toBe('');
