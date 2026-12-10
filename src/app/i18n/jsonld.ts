@@ -1,20 +1,34 @@
-import { Lang, LangTranslations, ServicePageContent } from './translations';
+import { Lang, ServicePageContent } from './translations';
 import { absoluteUrl, homePathFor, PageKey, urlPathFor } from './route-map';
 import { SITE_CONFIG } from '../config/site.config';
+import { solutionsDe } from './sections/solutions.de';
+import { SolutionsText, solutionsEn } from './sections/solutions.en';
+import { softwareDe } from './sections/software.de';
+import { SoftwareText, softwareEn } from './sections/software.en';
 
 const BASE = SITE_CONFIG.baseUrl;
 
 const SERVICE_DESC: Record<Lang, string> = {
-  de: 'Entwicklung von Websites, Web-Apps und nativen Apps für iOS und Android — modern, performant und maßgeschneidert.',
-  en: 'Development of websites, web apps and native apps for iOS and Android — modern, performant and tailor-made.',
+  de: 'Softlyx baut Software für Betriebe: Sie nimmt Anfragen entgegen, bereitet Angebote vor und hält das Wissen im Betrieb. Dazu Web-Apps, Apps für iPhone und Android und Websites.',
+  en: 'Softlyx builds software for businesses: it takes enquiries, prepares quotes and keeps the know-how in the business. Plus web apps, apps for iPhone and Android, and websites.',
 };
 
-const APP_OFFER: Record<Lang, { name: string; description: string }> = {
-  de: { name: 'App entwickeln (iOS & Android)', description: 'Native Mobile Apps mit Swift (iOS) und Kotlin (Android) — inklusive Veröffentlichung im App Store und Play Store.' },
-  en: { name: 'Mobile app development (iOS & Android)', description: 'Native mobile apps with Swift (iOS) and Kotlin (Android) — including App Store and Play Store publishing.' },
+const CATALOG_NAME: Record<Lang, string> = { de: 'Software für Ihren Betrieb', en: 'Software for your business' };
+
+/**
+ * The offer as the home page tells it: the three solutions, then the three kinds of
+ * software. Read from the texts of those two sections, so the graph cannot drift
+ * from the page. No prices: Softlyx publishes none (plan, section 3).
+ */
+const OFFER_SECTIONS: Record<Lang, { solutions: SolutionsText; software: SoftwareText }> = {
+  de: { solutions: solutionsDe, software: softwareDe },
+  en: { solutions: solutionsEn, software: softwareEn },
 };
 
-const CATALOG_NAME: Record<Lang, string> = { de: 'Leistungen', en: 'Services' };
+function offersOf(lang: Lang): { name: string; description: string }[] {
+  const { solutions, software } = OFFER_SECTIONS[lang];
+  return [...solutions.cards, ...software.cards].map(card => ({ name: card.title, description: card.body }));
+}
 
 /** The German home page — the address every own-site reference below points at. */
 const HOME_URL = absoluteUrl(homePathFor('de'));
@@ -77,7 +91,7 @@ export function e164(digits: string): { telephone: string } | Record<string, nev
   return digits ? { telephone: `+${digits}` } : {};
 }
 
-function serviceNode(lang: Lang, t: LangTranslations): object {
+function serviceNode(lang: Lang, homeUrl: string): object {
   return {
     ...serviceRef(),
     alternateName: BRAND_WORDMARK,
@@ -89,30 +103,14 @@ function serviceNode(lang: Lang, t: LangTranslations): object {
     ...e164(SITE_CONFIG.phoneNumber),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
+      // The solutions section carries the #offers anchor the older pages link to.
+      '@id': `${homeUrl}#offers`,
       name: CATALOG_NAME[lang],
-      itemListElement: [
-        ...t.offers.items.map(item => ({
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: item.title, description: item.desc },
-        })),
-        {
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: APP_OFFER[lang].name, description: APP_OFFER[lang].description },
-        },
-      ],
+      itemListElement: offersOf(lang).map(offer => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', ...offer },
+      })),
     },
-  };
-}
-
-function faqNode(homeUrl: string, t: LangTranslations): object {
-  return {
-    '@type': 'FAQPage',
-    '@id': `${homeUrl}#faq`,
-    mainEntity: t.faq.items.map(item => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: { '@type': 'Answer', text: item.a },
-    })),
   };
 }
 
@@ -185,17 +183,19 @@ export function buildServicePageGraph(lang: Lang, key: PageKey, page: ServicePag
   };
 }
 
-/** Localized site-wide JSON-LD @graph, injected on the home page of each locale. */
-export function buildSiteGraph(lang: Lang, t: LangTranslations): object {
-  // The FAQ node's @id is derived from this URL, so it has to be the same one
-  // SeoService writes as the canonical link on the page — hence the shared helper.
+/**
+ * Localized site-wide JSON-LD @graph, injected on the home page of each locale. No
+ * markup for questions: the questions section stays plain page content (plan).
+ */
+export function buildSiteGraph(lang: Lang): object {
+  // The catalogue's @id is derived from this URL, so it has to be the same one
+  // SeoService writes as the canonical link on the page, hence the shared helper.
   const homeUrl = absoluteUrl(homePathFor(lang));
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      serviceNode(lang, t),
-      faqNode(homeUrl, t),
+      serviceNode(lang, homeUrl),
       websiteNode(lang),
       projectsNode(),
     ],

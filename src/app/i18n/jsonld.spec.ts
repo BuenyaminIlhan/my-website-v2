@@ -9,9 +9,20 @@ import { Lang, LangTranslations } from './translations';
 import { SeoService } from '../services/seo.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { namesOwner } from '../../testing/owner-name';
+import { checkRule } from '../../testing/text-rules';
+import { solutionsDe } from './sections/solutions.de';
+import { solutionsEn } from './sections/solutions.en';
+import { softwareDe } from './sections/software.de';
+import { softwareEn } from './sections/software.en';
 
 const BASE = SITE_CONFIG.baseUrl;
 const T: Record<Lang, LangTranslations> = { de, en };
+
+interface Catalogue {
+  '@id': string;
+  name: string;
+  itemListElement: { '@type': string; itemOffered: { '@type': string; name: string; description: string } }[];
+}
 
 /** Reads one node out of the @graph. A missing node is a broken graph, not a test case. */
 function nodeOf(graph: object, type: string): Record<string, string> {
@@ -35,8 +46,11 @@ describe('buildSiteGraph', () => {
       .forEach(el => el.remove());
   });
 
-  /** The per-locale home URL the graph is anchored on, read from the FAQ node's @id. */
-  const homeOf = (lang: Lang) => nodeOf(buildSiteGraph(lang, T[lang]), 'FAQPage')['@id'].replace(/#faq$/, '');
+  /** The offer catalogue of a locale; its @id carries the home URL the graph is anchored on. */
+  const catalogueOf = (lang: Lang) =>
+    (nodeOf(buildSiteGraph(lang), 'ProfessionalService') as unknown as { hasOfferCatalog: Catalogue }).hasOfferCatalog;
+
+  const homeOf = (lang: Lang) => catalogueOf(lang)['@id'].replace(/#offers$/, '');
 
   for (const lang of ['de', 'en'] as Lang[]) {
     it(`names the ${lang} home page in the form the server serves`, () => {
@@ -47,7 +61,7 @@ describe('buildSiteGraph', () => {
   it('keeps the owner\'s name out of everything Google shows (user decision 2026-10-14)', () => {
     for (const lang of ['de', 'en'] as Lang[]) {
       const t = T[lang];
-      expect(namesOwner(JSON.stringify(buildSiteGraph(lang, t)))).toBe(false);
+      expect(namesOwner(JSON.stringify(buildSiteGraph(lang)))).toBe(false);
       for (const [key, page] of Object.entries(t.servicePages)) {
         expect(namesOwner(JSON.stringify(buildServicePageGraph(lang, key as PageKey, page)))).toBe(false);
         expect(namesOwner(page.metaTitle + page.metaDescription)).toBe(false);
@@ -85,7 +99,7 @@ describe('buildSiteGraph', () => {
   });
 
   it('gives the business the full address and the number for voice calls', () => {
-    const service = nodeOf(buildSiteGraph('de', de), 'ProfessionalService') as unknown as {
+    const service = nodeOf(buildSiteGraph('de'), 'ProfessionalService') as unknown as {
       address: Record<string, string>;
       telephone: string;
     };
@@ -100,8 +114,8 @@ describe('buildSiteGraph', () => {
   });
 
   it('names the places the owner visits as its service area, in every language', () => {
-    for (const [lang, t] of [['de', de], ['en', en]] as [Lang, LangTranslations][]) {
-      const service = nodeOf(buildSiteGraph(lang, t), 'ProfessionalService') as unknown as {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const service = nodeOf(buildSiteGraph(lang), 'ProfessionalService') as unknown as {
         areaServed: { '@type': string; name: string }[];
       };
       // Literal on purpose: it has to equal the service area of the Business Profile.
@@ -121,23 +135,55 @@ describe('buildSiteGraph', () => {
     expect(nodes.find(n => n['@type'] === 'Service')?.['areaServed']).toEqual(['DE']);
   });
 
-  it('answers on the home page whether the owner comes to the customer, in every language', () => {
-    const questions = (lang: Lang) =>
-      (nodeOf(buildSiteGraph(lang, T[lang]), 'FAQPage') as unknown as { mainEntity: { name: string }[] })
-        .mainEntity.map(q => q.name);
-    expect(questions('de')).toContain('Kommen Sie auch zu mir?');
-    expect(questions('en')).toContain('Can you visit me in person?');
+  it('carries no markup for questions: the questions section stays plain page content', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const json = JSON.stringify(buildSiteGraph(lang));
+      expect(json).not.toContain('FAQPage');
+      expect(json).not.toContain('"Question"');
+      expect(json).not.toContain('#faq');
+    }
+  });
+
+  it('offers the three solutions and the three kinds of software of the home page, in that order', () => {
+    const sections = { de: [solutionsDe, softwareDe], en: [solutionsEn, softwareEn] } as const;
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const [solutions, software] = sections[lang];
+      const offered = catalogueOf(lang).itemListElement.map(e => e.itemOffered);
+      expect(offered).toEqual([...solutions.cards, ...software.cards].map(card => ({
+        '@type': 'Service', name: card.title, description: card.body,
+      })));
+      expect(offered).toHaveLength(6);
+    }
+  });
+
+  it('names no price, no price specification and no currency anywhere in the graph', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const json = JSON.stringify(buildSiteGraph(lang));
+      expect(json).not.toMatch(/"price/i);
+      expect(json).not.toContain('PriceSpecification');
+      expect(json).not.toContain('Currency');
+      expect(checkRule('currency', json), lang).toEqual([]);
+    }
+  });
+
+  it('describes the business in the plain voice of the site: no dashes, no talk of AI', () => {
+    for (const lang of ['de', 'en'] as Lang[]) {
+      const json = JSON.stringify(buildSiteGraph(lang));
+      expect(checkRule('dash', json), lang).toEqual([]);
+      expect(checkRule('ki', json), lang).toEqual([]);
+      expect(catalogueOf(lang).name).toBe(lang === 'de' ? 'Software für Ihren Betrieb' : 'Software for your business');
+    }
   });
 
   it('names the business exactly like its Business Profile, in every language', () => {
-    for (const [lang, t] of [['de', de], ['en', en]] as [Lang, LangTranslations][]) {
-      expect(nodeOf(buildSiteGraph(lang, t), 'ProfessionalService')['name']).toBe('Softlyx');
-      expect(nodeOf(buildSiteGraph(lang, t), 'ProfessionalService')['logo']).toBe(`${BASE}/brand/avatar-square-dark.svg`);
+    for (const lang of ['de', 'en'] as Lang[]) {
+      expect(nodeOf(buildSiteGraph(lang), 'ProfessionalService')['name']).toBe('Softlyx');
+      expect(nodeOf(buildSiteGraph(lang), 'ProfessionalService')['logo']).toBe(`${BASE}/brand/avatar-square-dark.svg`);
     }
   });
 
   it('publishes no person: every reference points at the business node', () => {
-    const graph = buildSiteGraph('de', de) as { '@graph': Record<string, unknown>[] };
+    const graph = buildSiteGraph('de') as { '@graph': Record<string, unknown>[] };
     expect(graph['@graph'].map(n => n['@type'])).not.toContain('Person');
     expect(graph['@graph'].map(n => n['@type'])).not.toContain('ProfilePage');
     // A reference to #person would now point at nothing.
@@ -156,8 +202,8 @@ describe('buildSiteGraph', () => {
       { '@graph': Record<string, unknown>[] })['@graph'];
     const provider = nodes.find(n => n['@type'] === 'Service')?.['provider'] as Record<string, string>;
 
-    expect(provider['@id']).toBe(nodeOf(buildSiteGraph('de', de), 'ProfessionalService')['@id']);
-    expect(provider['name']).toBe(nodeOf(buildSiteGraph('de', de), 'ProfessionalService')['name']);
+    expect(provider['@id']).toBe(nodeOf(buildSiteGraph('de'), 'ProfessionalService')['@id']);
+    expect(provider['name']).toBe(nodeOf(buildSiteGraph('de'), 'ProfessionalService')['name']);
   });
 
   it('refuses to build a service page graph for a page without a URL in that locale', () => {
@@ -167,13 +213,13 @@ describe('buildSiteGraph', () => {
   });
 
   it('names the site after the brand, which is what people search for', () => {
-    const site = nodeOf(buildSiteGraph('de', de), 'WebSite');
+    const site = nodeOf(buildSiteGraph('de'), 'WebSite');
 
     expect(site['name']).toBe('Softlyx');
   });
 
   it('lists HausVio and Zephir as the projects, numbered without gaps', () => {
-    const list = nodeOf(buildSiteGraph('de', de), 'ItemList') as unknown as {
+    const list = nodeOf(buildSiteGraph('de'), 'ItemList') as unknown as {
       itemListElement: { position: number; item: { name: string } }[];
     };
 

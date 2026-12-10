@@ -273,8 +273,8 @@ export const de: LangTranslations = {
     'website-fuer-handwerker': handwerkerPage,
   },
   meta: {
-    homeTitle: 'Softlyx — Websites, Web-Apps & Apps entwickeln lassen',
-    homeDesc: 'Websites, Business-Web-Apps und Rundum-Betreuung aus einer Hand — individuell entwickelt statt 08/15. Persönlich, transparent, fair. Jetzt unverbindlich anfragen!',
+    homeTitle: 'Software, die mitdenkt, für Ihren Betrieb | Softlyx',
+    homeDesc: 'Software, die Anfragen entgegennimmt, Angebote vorbereitet und festhält, was heute auf Zetteln steht. Für Betriebe in Siegburg, Köln und Bonn.',
     blogTitle: 'Blog — Websites & digitale Tipps für Unternehmen | Softlyx',
     blogDesc: 'Ehrliche Antworten auf die Fragen, die sich Unternehmen vor dem Website-Projekt stellen — von Kosten über Baukasten-Vergleiche bis SEO. Ohne Fachchinesisch.',
     legalTitle: 'Impressum — Softlyx',

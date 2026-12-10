@@ -46,7 +46,7 @@ export class Home implements OnDestroy {
         paths: urlPathsFor('home'),
         externalAlternates: trUrl ? [{ hreflang: 'tr', href: trUrl }] : [],
       });
-      this.seo.setJsonLd(buildSiteGraph(lang, t));
+      this.seo.setJsonLd(buildSiteGraph(lang));
     });
   }
 

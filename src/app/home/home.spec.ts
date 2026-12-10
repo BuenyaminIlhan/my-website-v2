@@ -7,7 +7,9 @@ import { LangService } from '../services/lang.service';
 import { routes } from '../app.routes';
 import { SITE_CONFIG } from '../config/site.config';
 import { de } from '../i18n/de';
+import { en } from '../i18n/en';
 import { host } from '../../testing/fixture';
+import { checkRule } from '../../testing/text-rules';
 
 describe('Home', () => {
   let fixture: ComponentFixture<Home>;
@@ -124,10 +126,20 @@ describe('Home', () => {
     ]);
   });
 
-  it('sets the home title and description and carries the site graph', () => {
+  it('sets the home title and description and carries the site graph without questions', () => {
     expect(document.title).toBe(de.meta.homeTitle);
     expect(document.head.querySelector<HTMLMetaElement>('meta[name="description"]')?.content).toBe(de.meta.homeDesc);
-    expect(document.getElementById('page-jsonld')?.textContent).toContain('"ProfessionalService"');
+    const jsonLd = document.getElementById('page-jsonld')?.textContent ?? '';
+    expect(jsonLd).toContain('"ProfessionalService"');
+    expect(jsonLd).not.toContain('FAQPage');
+  });
+
+  it.each([['de', de], ['en', en]] as const)('describes the new offer in %s, in the plain voice of the site', (_, t) => {
+    expect(t.meta.homeTitle).toMatch(/^Software\b.* \| Softlyx$/);
+    for (const text of [t.meta.homeTitle, t.meta.homeDesc]) {
+      for (const rule of ['dash', 'currency', 'ki', 'owner'] as const) expect(checkRule(rule, text), text).toEqual([]);
+    }
+    expect(t.meta.homeDesc).toContain('Siegburg');
   });
 
   it('lets the language switch move between the two home pages', () => {

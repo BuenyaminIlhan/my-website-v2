@@ -264,8 +264,8 @@ export const en: LangTranslations = {
     },
   },
   meta: {
-    homeTitle: 'Softlyx — Websites, Web Apps & Mobile Apps',
-    homeDesc: 'Websites, business web apps and all-in-one care from a single source — individually built, not off the shelf. Personal, transparent, fair. Get in touch!',
+    homeTitle: 'Software that thinks along, for your business | Softlyx',
+    homeDesc: 'Software that takes enquiries, prepares quotes and keeps track of what is still on paper today. For businesses in Siegburg, Cologne and Bonn.',
     blogTitle: 'Blog — Websites & digital tips for businesses | Softlyx',
     blogDesc: 'Honest answers to the questions businesses ask before commissioning a website — from costs to SEO. No jargon.',
     legalTitle: 'Legal Notice — Softlyx',
