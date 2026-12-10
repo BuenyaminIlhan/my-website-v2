@@ -160,6 +160,19 @@ describe('CheckHandoff', () => {
       expect(feedback()).toBe(checkHandoffDe.copied);
     });
 
+    it('puts a new node into the live region when the same feedback comes again', async () => {
+      vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+      const region = () => el.querySelector('[aria-live]') as HTMLElement;
+      await press();
+      const first = region().firstElementChild;
+      expect(first?.textContent?.trim()).toBe(checkHandoffDe.copied);
+      await press();
+      const second = region().firstElementChild;
+      expect(second).not.toBe(first);
+      expect(second?.textContent?.trim()).toBe(checkHandoffDe.copied);
+      expect(region().children).toHaveLength(1);
+    });
+
     it('selects the text and says so when the clipboard refuses', async () => {
       vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
       await press();

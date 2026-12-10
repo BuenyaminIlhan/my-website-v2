@@ -48,7 +48,8 @@
               />
               <button class="sx-btn sx-btn--solid check__go" type="submit">{{ text().submit }}</button>
             </div>
-            <p class="check__error" [id]="ids.error" aria-live="assertive">@if (invalid()) { {{ text().invalid }} }</p>
+            <!-- A new span per invalid submit: a live region announces added nodes, not the same text set again. -->
+            <p class="check__error" [id]="ids.error" aria-live="assertive">@if (invalid()) {@for (attempt of [invalidCount()]; track attempt) {<span>{{ text().invalid }}</span>}}</p>
           </form>
           <p class="check__hint" [id]="ids.hint">{{ text().hint }}</p>
           <ol class="check__preview" [attr.aria-label]="text().previewLabel">

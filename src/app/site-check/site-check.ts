@@ -93,6 +93,8 @@ export class SiteCheck {
   /** The field's value, kept across runs so a restart shows what the visitor typed. */
   protected readonly value = signal('');
   protected readonly invalid = signal(false);
+  /** Counts invalid submits, so a repeated one renders (and announces) its message anew. */
+  protected readonly invalidCount = signal(0);
   /** False until the first change of view: the entrance animation belongs to page load only. */
   protected readonly changed = signal(false);
 
@@ -191,6 +193,7 @@ export class SiteCheck {
     }
     if (parseCheckInput(raw).kind !== 'invalid') return;
     this.invalid.set(true);
+    this.invalidCount.update(count => count + 1);
     this.field()?.nativeElement.focus();
   }
 

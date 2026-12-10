@@ -21,6 +21,7 @@
   <p class="handoff__message" #messageText>{{ message() }}</p>&ngsp;
   <div class="handoff__copy">
     <button class="sx-btn sx-btn--line sx-btn--sm" type="button" (click)="copy()">{{ text().copy }}</button>
-    <p class="handoff__feedback" aria-live="polite">{{ feedbackText() }}</p>
+    <!-- A new span per press: a live region announces added nodes, not the same text set again. -->
+    <p class="handoff__feedback" aria-live="polite">@if (feedbackText(); as feedback) {@for (press of [pressCount()]; track press) {<span>{{ feedback }}</span>}}</p>
   </div>
 </div>

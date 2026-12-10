@@ -74,6 +74,8 @@ export class CheckHandoff {
   );
   /** The feedback line: empty until the visitor has pressed the copy button. */
   protected readonly feedback = signal<'' | 'copied' | 'failed'>('');
+  /** Counts presses, so the same feedback renders (and is announced) anew each time. */
+  protected readonly pressCount = signal(0);
   protected readonly feedbackText = computed(() => {
     const kind = this.feedback();
     if (kind === 'copied') return this.text().copied;
@@ -85,11 +87,16 @@ export class CheckHandoff {
       const clipboard = this.document.defaultView?.navigator.clipboard;
       if (!clipboard?.writeText) throw new Error('no clipboard');
       await clipboard.writeText(this.message());
-      this.feedback.set('copied');
+      this.say('copied');
     } catch {
       this.selectMessage();
-      this.feedback.set('failed');
+      this.say('failed');
     }
+  }
+
+  private say(kind: 'copied' | 'failed'): void {
+    this.feedback.set(kind);
+    this.pressCount.update(count => count + 1);
   }
 
   private selectMessage(): void {

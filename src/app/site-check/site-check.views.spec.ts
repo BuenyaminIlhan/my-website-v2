@@ -1,17 +1,18 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock, type MockInstance } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SiteCheck } from './site-check';
 import { CHECK_REDUCED_MOTION } from './check-flow';
 import { CHECK_TIMELINE } from './check-timeline';
 import { LangService } from '../services/lang.service';
+import { checkDe } from '../i18n/sections/check.de';
 import { host } from '../../testing/fixture';
 
 const RUN_LENGTH = CHECK_TIMELINE.find(cue => cue.id === 'result')?.at ?? NaN;
 
 /** A stand-in for the Animation that element.animate returns: only cancel() is used. */
 interface FakeAnimation {
-  cancel: ReturnType<typeof vi.fn>;
+  cancel: Mock<() => void>;
 }
 
 /** Changes of view: the frame's morph, focus and scrolling, headings and announcements. */
@@ -59,7 +60,7 @@ describe('SiteCheck views', () => {
 
   describe('morph of the frame', () => {
     let animations: FakeAnimation[];
-    let frameRect: ReturnType<typeof vi.spyOn>;
+    let frameRect: MockInstance<() => DOMRect>;
 
     beforeEach(() => {
       render();
@@ -97,6 +98,32 @@ describe('SiteCheck views', () => {
     });
   });
 
+  describe('error announcement', () => {
+    beforeEach(() => render());
+
+    const message = () => need('.check__error').firstElementChild;
+    const submitInvalid = () => {
+      const input = need<HTMLInputElement>('input');
+      input.value = 'beispiel‮.de';
+      click('button[type="submit"]');
+    };
+
+    it('puts a new node into the live region for a repeated invalid submit', () => {
+      need<HTMLInputElement>('input').value = 'beispiel‮.de';
+      need('input').dispatchEvent(new Event('input'));
+      settle();
+      submitInvalid();
+      const first = message();
+      expect(first?.textContent?.trim()).toBe(checkDe.frame.invalid);
+      submitInvalid();
+      const second = message();
+      expect(second).not.toBe(first);
+      expect(second?.textContent?.trim()).toBe(checkDe.frame.invalid);
+      expect(need('.check__error').children).toHaveLength(1);
+      expect(need('.check__error').getAttribute('aria-live')).toBe('assertive');
+    });
+  });
+
   describe.each([
     ['de', 'Das Beispiel läuft'],
     ['en', 'The example is running'],
@@ -125,7 +152,7 @@ describe('SiteCheck views', () => {
    * high; a top between 70 and 268px counts as already in place for scrolling.
    */
   describe('focus and scrolling', () => {
-    let scroll: ReturnType<typeof vi.fn>;
+    let scroll: Mock<(options?: ScrollIntoViewOptions) => void>;
     const IN_PLACE = new DOMRect(0, 120, 800, 600);
     const PARTLY_VISIBLE = new DOMRect(0, 500, 800, 600);
     const ABOVE = new DOMRect(0, -1500, 800, 600);
