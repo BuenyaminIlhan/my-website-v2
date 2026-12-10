@@ -45,8 +45,8 @@
   right: 0;
   bottom: 74px;
   width: min(380px, calc(100vw - 32px));
-  max-height: min(640px, calc(100vh - 120px));
-  max-height: min(640px, calc(100dvh - 120px));
+  max-height: min(640px, calc(100vh - 190px));
+  max-height: min(640px, calc(100dvh - 190px));
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -57,11 +57,24 @@
   &[hidden] { display: none; }
 }
 
+/* On a phone the host spans the screen with 16px at each side, so the window takes the
+   room from it (100% of the host) and not from 100vw, which counts a scrollbar too. The
+   host lets clicks through to the WhatsApp button beneath its left part. */
 @media (max-width: 600px) {
-  :host { right: 16px; bottom: 20px; }
+  :host {
+    left: 16px;
+    right: 16px;
+    bottom: 20px;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .hp-fab,
+  .hp-window { pointer-events: auto; }
 
   .hp-fab { height: 54px; padding: 0 18px 0 12px; }
-  .hp-window { bottom: 66px; max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); }
+  .hp-window { bottom: 66px; width: min(380px, 100%); max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); }
 }
 
 @media (scripting: none), print {
