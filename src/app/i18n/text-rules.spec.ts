@@ -7,6 +7,16 @@ import {
   TEXT_SCAN,
   type TextRuleConfig,
 } from '../../testing/text-rules';
+import {
+  allowanceProblems,
+  DASH_ALLOWANCES,
+  EXISTING_COPY_EXCEPTIONS,
+  EXISTING_COPY_FILES,
+  maskPhrases,
+  visibleHtmlText,
+  type DashAllowance,
+  type ExistingCopyFile,
+} from '../../testing/existing-copy';
 
 /**
  * The specs are typed without @types/node, so the Node modules are reached through
@@ -132,5 +142,65 @@ describe('text rules', () => {
         expect(failures).toEqual([]);
       });
     }
+  });
+
+  describe('existing copy', () => {
+    const root = nodeProcess.cwd();
+    const read = (path: string): string => fs.readFileSync(`${root}/${path}`, 'utf8');
+    const config: TextRuleConfig = { exceptions: EXISTING_COPY_EXCEPTIONS, kiAllowlist: [] };
+    /** Every rule but the dash runs as for the sections; the dash runs on the masked text. */
+    const withoutDash = (file: string): TextRuleConfig => ({
+      ...config,
+      exceptions: [...config.exceptions, { file, rule: 'dash', reason: 'checked with the allowances' }],
+    });
+
+    const violationsOf = (file: ExistingCopyFile): string[] => {
+      const raw = read(file.path);
+      const text = file.html ? visibleHtmlText(raw) : raw;
+      const allowed = DASH_ALLOWANCES.filter((a) => a.file === file.path).map((a) => a.phrase);
+      // The dash is never switched off for a whole file here: only exact phrases may keep one.
+      const found = [
+        ...checkText(file.path, text, withoutDash(file.path)),
+        ...checkRule('dash', maskPhrases(text, allowed)),
+      ];
+      return found.map((v) => describeViolation(file.path, v));
+    };
+
+    for (const file of EXISTING_COPY_FILES) {
+      it(`${file.path} follows the text rules`, () => {
+        expect(violationsOf(file)).toEqual([]);
+      });
+    }
+
+    it('keeps every allowance and exception sound and in use', () => {
+      expect(allowanceProblems(DASH_ALLOWANCES, read)).toEqual([]);
+      expect(configProblems(config)).toEqual([]);
+      const scanned = new Set(EXISTING_COPY_FILES.map((f) => f.path));
+      for (const entry of [...DASH_ALLOWANCES, ...EXISTING_COPY_EXCEPTIONS]) {
+        expect(scanned.has(entry.file), entry.file).toBe(true);
+      }
+    });
+
+    it('reads only what the HTML shows, on the right line', () => {
+      const html = '<head>\n<!-- a — comment -->\n<title>Ein — Titel</title>\n<meta name="description"\n content="Text – hier">';
+      const text = visibleHtmlText(html);
+      expect(text).not.toContain('comment');
+      // An attribute counts on the line where its tag begins.
+      expect(checkRule('dash', text).map((v) => v.line)).toEqual([3, 4]);
+    });
+
+    it('masks an allowed phrase only where it stands as a whole', () => {
+      expect(checkRule('dash', maskPhrases('etwa 5–20 € im Monat', ['5–20 €']))).toEqual([]);
+      expect(checkRule('dash', maskPhrases('etwa 5–20 € — oder mehr', ['5–20 €']))).toHaveLength(1);
+    });
+
+    it('notices an allowance without reason, without dash or without its phrase', () => {
+      const bad: DashAllowance[] = [
+        { file: 'a.ts', phrase: 'x — y', reason: ' ' },
+        { file: 'a.ts', phrase: 'kein Strich', reason: 'r' },
+        { file: 'a.ts', phrase: 'weg — da', reason: 'r' },
+      ];
+      expect(allowanceProblems(bad, () => 'x — y, kein Strich')).toHaveLength(3);
+    });
   });
 });
