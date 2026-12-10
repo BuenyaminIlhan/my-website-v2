@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, REFERENCES_PAGE_KEY,
-  SOFTWARE_PAGE_KEY, absoluteUrl, isNoindex, pagePathFor, slugFor, urlPathFor, urlPathsFor, blogArticleUrlPath,
-  blogArticleUrlPaths,
+  SOFTWARE_PAGE_KEY, absoluteUrl, isNoindex, pagePathFor, requiredPagePath, slugFor, urlPathFor, urlPathsFor,
+  blogArticleUrlPath, blogArticleUrlPaths,
 } from './route-map';
 import { SUPPORTED_LOCALES } from './translations';
 import { SITE_CONFIG } from '../config/site.config';
@@ -90,6 +90,17 @@ describe('route-map', () => {
       expect(urlPathFor(REFERENCES_PAGE_KEY, 'de')).toBe('referenzen');
       expect(urlPathFor(REFERENCES_PAGE_KEY, 'en')).toBe('en/projects');
       expect(urlPathsFor(REFERENCES_PAGE_KEY)).toEqual({ de: 'referenzen', en: 'en/projects' });
+    });
+  });
+
+  describe('requiredPagePath', () => {
+    it('builds the path of a page the locale has', () => {
+      expect(requiredPagePath('home', 'de')).toBe('/');
+      expect(requiredPagePath('home', 'en')).toBe('/en');
+    });
+
+    it('throws for a page the locale lacks instead of falling back to another page', () => {
+      expect(() => requiredPagePath('blog', 'en')).toThrowError(/"blog".*"en"/);
     });
   });
 

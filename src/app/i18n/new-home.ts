@@ -1,4 +1,4 @@
-import { PageKey, urlPathFor } from './route-map';
+import { PageKey, requiredPagePath } from './route-map';
 import { Lang } from './translations';
 
 /**
@@ -8,7 +8,11 @@ import { Lang } from './translations';
  */
 export const NEW_HOME_KEY: PageKey = 'home';
 
-/** Absolute in-app path of the home page in a locale: '/' or '/en'. */
+/**
+ * Absolute in-app path of the home page in a locale: '/' or '/en'. A locale without a
+ * home page is a wiring bug and fails the prerender; it never falls back to '/', the
+ * German home page.
+ */
 export function newHomePath(lang: Lang): string {
-  return '/' + (urlPathFor(NEW_HOME_KEY, lang) ?? '');
+  return requiredPagePath(NEW_HOME_KEY, lang);
 }

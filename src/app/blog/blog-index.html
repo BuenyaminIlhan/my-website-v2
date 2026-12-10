@@ -11,7 +11,7 @@
     <ul class="bl-list">
       @for (article of articles(); track article.slug) {
         <li>
-          <a class="bl-card" [routerLink]="lang.pagePath('blog') + '/' + article.slug">
+          <a class="bl-card" [routerLink]="articlePath(article.id)">
             <span class="sx-mono bl-meta">{{ article.content.dateDisplay }} · {{ article.content.readingMinutes }} {{ lang.t().blogUi.minRead }}</span>
             <h2 class="sx-h3 bl-card__title">{{ article.content.title }}</h2>
             <p class="bl-text">{{ article.content.teaser }}</p>

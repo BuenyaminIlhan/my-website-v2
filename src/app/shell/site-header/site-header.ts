@@ -17,7 +17,7 @@ import { LangService } from '../../services/lang.service';
 import { sectionText } from '../../i18n/sections/section-text';
 import { shellDe } from '../../i18n/sections/shell.de';
 import { shellEn } from '../../i18n/sections/shell.en';
-import { urlPathFor } from '../../i18n/route-map';
+import { pagePathFor } from '../../i18n/route-map';
 import { newHomePath } from '../../i18n/new-home';
 
 /** The bar turns compact after this many pixels of scrolling (as in the prototype). */
@@ -54,10 +54,7 @@ export class SiteHeader {
   readonly homePath = computed(() => newHomePath(this.lang.current()));
 
   /** The guide exists in German only; the entry shows wherever the route map has the page. */
-  readonly guidePath = computed(() => {
-    const path = urlPathFor('blog', this.lang.current());
-    return path === undefined ? null : '/' + path;
-  });
+  readonly guidePath = computed(() => pagePathFor('blog', this.lang.current()));
 
   /** One link per language to the same page in that language (its home page where the page does not exist). */
   readonly languages = computed(() =>

@@ -27,8 +27,9 @@ export function isNoindex(key: PageKey): boolean {
 
 /** URL slug of a page in a locale, undefined if the page does not exist there (e.g. blog in en). */
 export function slugFor(key: PageKey, lang: Lang): string | undefined {
-  // Callers may pass an unvalidated string (see LangService.pagePath) — an unknown
-  // key must fall through to the caller's fallback, not throw.
+  // Some keys come from route data or text objects and are only cast to PageKey (the
+  // service and solution pages read theirs from the route): an unknown key must give
+  // undefined, so the caller decides, not throw.
   const page = routesJson.pages[key] as Partial<Record<Lang, string>> | undefined;
   return page?.[lang];
 }
@@ -83,6 +84,17 @@ export function absoluteUrl(path: string): string {
 export function pagePathFor(key: PageKey, lang: Lang): string | null {
   const path = urlPathFor(key, lang);
   return path === undefined ? null : '/' + path;
+}
+
+/**
+ * In-app path of a page that must exist in the locale; throws where it does not. For a
+ * link the site cannot do without (the home page), where a quiet fallback to another
+ * page would hide the wiring bug.
+ */
+export function requiredPagePath(key: PageKey, lang: Lang): string {
+  const path = pagePathFor(key, lang);
+  if (path === null) throw new Error(`routes.json has no "${key}" page for locale "${lang}"`);
+  return path;
 }
 
 /** Home path of a locale — '' for German, the locale prefix otherwise. Always defined, unlike urlPathFor. */

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, effect, computed } from '@a
 import { RouterLink } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
-import { urlPathsFor } from '../i18n/route-map';
+import { blogArticleUrlPath, urlPathsFor } from '../i18n/route-map';
 import { articlesFor } from './blog-data';
 
 @Component({
@@ -19,12 +19,20 @@ export class BlogIndex {
   readonly articles = computed(() => {
     const lang = this.lang.current();
     return articlesFor(lang).flatMap(article => {
-      const slug = article.slugs[lang];
       const content = article.locales[lang];
       // articlesFor already filtered these out; the guard keeps the types honest.
-      return slug !== undefined && content !== undefined ? [{ slug, content }] : [];
+      return content !== undefined ? [{ id: article.id, content }] : [];
     });
   });
+
+  /**
+   * In-app path of an article in the current language, built by the route map like
+   * every other address; null (a link without address) where it has no version here.
+   */
+  articlePath(id: string): string | null {
+    const path = blogArticleUrlPath(id, this.lang.current());
+    return path === undefined ? null : '/' + path;
+  }
 
   constructor() {
     effect(() => {
