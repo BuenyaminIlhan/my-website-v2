@@ -96,33 +96,6 @@ describe('Portfolio', () => {
     expect(src('phone .screen img.capture-dark')).toEqual(['assets/img/hausvio-phone-dark.webp']);
   });
 
-  /* Asserting that both rules EXIST is not enough — it says nothing about
-     which one wins. Inverting the cascade (dropping `img` from the override)
-     shows the dark captures on a light page and a rule-text check still
-     passes. So this reads the resolved value instead: jsdom applies the
-     component stylesheet and resolves the cascade for us. */
-  it('shows exactly one capture per frame, decided by body.light', () => {
-    const el: HTMLElement = fixture.nativeElement;
-    /* Every device, not just the laptop: the display rules are device
-       agnostic today, but a device-specific override would slip past a
-       laptop-only assertion. */
-    const shown = (device: string) =>
-      Array.from(el.querySelectorAll(`.devices .${device} .screen img`))
-        .filter(img => getComputedStyle(img).display !== 'none')
-        .map(img => img.getAttribute('src'));
-
-    // No body.light: the site is dark, so HausVio shows its dark capture.
-    document.body.classList.remove('light');
-    expect(shown('laptop')).toEqual(['assets/img/HausVio-dark.webp', 'assets/img/Zephir.webp']);
-    expect(shown('tablet')).toEqual(['assets/img/hausvio-tablet-dark.webp', 'assets/img/zephir-tablet.webp']);
-    expect(shown('phone')).toEqual(['assets/img/hausvio-phone-dark.webp', 'assets/img/zephir-phone.webp']);
-
-    document.body.classList.add('light');
-    expect(shown('laptop')).toEqual(['assets/img/HausVio.webp', 'assets/img/Zephir.webp']);
-    expect(shown('tablet')).toEqual(['assets/img/hausvio-tablet.webp', 'assets/img/zephir-tablet.webp']);
-    expect(shown('phone')).toEqual(['assets/img/hausvio-phone.webp', 'assets/img/zephir-phone.webp']);
-  });
-
   /* A dark capture whose light counterpart is missing renders no frame at
      all, silently — the `@if` keys off the light field. */
   it('never carries a dark capture without its light counterpart', () => {

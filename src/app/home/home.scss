@@ -1,4 +1,4 @@
-/* The home page paints its own ground, whatever theme the older pages are in. */
+/* The home page paints its own ground, whatever the older pages set. */
 :host {
   display: block;
   background: var(--sx-bg);

@@ -48,7 +48,7 @@
   font-display: swap;
 }
 
-/* Brand face ("softlyx_", terminal, marquee) — latin + latin-ext
+/* Brand face (the "softlyx_" word mark) — latin + latin-ext
    subsets, single weight. latin-ext dates from the former Turkish copy and
    stays: it costs little and keeps names with ş/ğ/İ in the brand face. */
 @font-face {
@@ -316,15 +316,15 @@ app-root {
    `.btn-primary`, so only its later position in this file lets it win. Keep
    that order.
 
-   `.btn-compact` is the Overpass variant that blog, offerings and the service
+   `.btn-compact` is the Overpass variant that the blog and the service
    pages had written out identically; it is applied as a second class word in
-   those three templates. It follows `.btn-primary` here because both weigh
+   those two templates. It follows `.btn-primary` here because both weigh
    0-1-0 and order is what decides between them. */
 /* No `align-items` here on purpose: not-found's two buttons never had it.
    Putting it in the base flipped their computed value from `normal` to
-   `center`. It stays with hero and about-me, which did set it.
+   `center`. It stays with the components that set it themselves.
    That flip was found by `npm run test:buttons` (scripts/button-style-check.mjs),
-   which sweeps every button on every prerendered route in both themes, resting
+   which sweeps every button on every prerendered route, resting
    and hovered, and diffs two builds. Run it against a baseline build before
    changing anything in this block. */
 .btn-primary {
@@ -379,7 +379,7 @@ app-root {
 
    Same caution as the buttons: a component rule wins only what it DECLARES.
    Before adding a property here, check every consumer — the wizard
-   (contact-wizard.scss) and the site check (website-check.scss).
+   (contact-wizard.scss) and the site check (site-check.scss).
 
    Two of these names are generic enough to catch a future component by
    accident: `.error-msg` and `.success-msg` would style any element that
@@ -431,7 +431,7 @@ app-root {
 }
 
 /* The data-protection line under both forms. This one was byte-for-byte
-   identical in contact-wizard.scss and website-check.scss — not a variant, a
+   identical in contact-wizard.scss and site-check.scss — not a variant, a
    copy — so nothing stays behind in either component. */
 .privacy-note {
   margin: 0 0 1rem;

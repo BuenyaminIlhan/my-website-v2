@@ -241,23 +241,17 @@
       object-position: top center;
     }
 
-    /* Which capture shows is decided in CSS, not TypeScript: the inline
-       script in index.html sets body.light BEFORE the first paint, so the
-       prerendered HTML is already correct — a signal read in the template
-       only becomes right after hydration, which is one frame too late.
-       Apps without a dark mode render a single unclassed img and are
-       unaffected by both rules.
+    /* The site is dark only, so the dark capture is the one shown. Which one
+       shows is decided in CSS, not TypeScript, so the prerendered HTML is
+       already right before hydration. Apps without a dark mode render a
+       single unclassed img and are unaffected.
        The hidden capture is not fetched: a display:none element has no box,
        so it never intersects the lazy-load viewport. Measured in Chrome in
-       both themes — the spec supports it, but it is observed behaviour, not
-       a guarantee. Worst case elsewhere is ~86 kB of unused WebP. */
+       both themes (when the site still had two) — the spec supports it, but
+       it is observed behaviour, not a guarantee. Worst case elsewhere is
+       ~86 kB of unused WebP. */
     img.capture-light { display: none; }
   }
-}
-
-:host-context(body.light) .device .screen {
-  img.capture-light { display: block; }
-  img.capture-dark  { display: none; }
 }
 
 .laptop {
