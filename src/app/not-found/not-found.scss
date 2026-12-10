@@ -1,49 +1,38 @@
-.not-found {
+@use '../../styles/breakpoints' as bp;
+@use '../../styles/page-parts' as parts;
+
+/* The error page in the shared look of the relaunch: the page head of the sub-pages,
+   the big 404 above it, the two ways back as the new buttons. Static, nothing moves. */
+.er {
+  @include parts.page-head;
+  display: grid;
+  align-content: center;
   min-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 100px;
 }
 
-.nf-code {
-  font-family: "Syne", sans-serif;
-  font-size: clamp(3.5rem, 10vw, 8rem);
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1;
-  margin-bottom: 1.5rem;
+/* A grid item with auto side margins (sx-wrap) shrinks to its content: take the full width. */
+.er__wrap { width: 100%; }
 
-  .bracket { color: var(--accent); }
+.er__code {
+  margin: 0;
+  font: 600 clamp(56px, 10vw, 128px) / 1 var(--sx-font-display);
+  letter-spacing: -.035em;
+  color: var(--sx-text);
 }
 
-h1 {
-  font-family: "Syne", sans-serif;
-  font-size: clamp(1.6rem, 3.5vw, 2.6rem);
-  font-weight: 800;
-  color: var(--text);
-  margin-bottom: 1rem;
+.er__bracket { color: var(--sx-amber); }
+
+.er__title {
+  @include parts.page-title;
+  margin-top: 24px;
+  hyphens: manual;
+  overflow-wrap: normal;
+
+  /* Syne is wide: the shared size floor is too large for the longest word of the
+     title on a 320px window. Smaller on phones only. */
+  @include bp.down(sm) { font-size: clamp(32px, 10vw, 40px); }
 }
 
-.nf-sub {
-  font-family: "Overpass", sans-serif;
-  font-size: 1.05rem;
-  line-height: 1.7;
-  color: var(--muted);
-  max-width: 520px;
-  margin-bottom: 2.5rem;
-}
+.er__lead { @include parts.page-lead; }
 
-.nf-actions {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-
-  /* Both buttons stand alone on the error page and carry more air than the
-     ones embedded in a section — that wider padding is the whole delta. */
-  .btn-primary,
-  .btn-ghost {
-    padding: 14px 36px;
-  }
-}
+.er__actions { @include parts.actions; }

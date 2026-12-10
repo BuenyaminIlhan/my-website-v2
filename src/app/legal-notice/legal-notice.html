@@ -1,52 +1,58 @@
-<div class="legal-page section-padding">
-  <a [routerLink]="lang.link('/')" class="back-link">{{ lang.t().footer.back }}</a>
+<section class="lg" aria-labelledby="h-legal-notice">
+  <div class="sx-wrap">
+    <a class="sx-eyebrow lg__back" [routerLink]="lang.link('/')">{{ lang.t().footer.back }}</a>
 
-  <h1>{{ lang.t().footer.legal }}</h1>
+    <h1 class="lg__title" id="h-legal-notice">{{ lang.t().footer.legal }}</h1>
 
-  @switch (lang.current()) {
-    @case ('de') {
-      <h2>Angaben gem&auml;&szlig; &sect; 5 DDG</h2>
-      <p>B&uuml;nyamin Ilhan<br />
-        Beethovenstr. 13<br />
-        53721 Siegburg</p>
-
-      <h2>Kontakt</h2>
-      <p>Telefon: 01732856136<br />
-        E-Mail: mail&#64;ilhan-buenyamin.com</p>
-
-      <h2>Umsatzsteuer-ID</h2>
-      <p>Umsatzsteuer-Identifikationsnummer gem&auml;&szlig; &sect; 27a Umsatzsteuergesetz:<br />
-        DE365661578</p>
-
-      <h2>Redaktionell verantwortlich</h2>
-      <p>B&uuml;nyamin Ilhan</p>
-
-      <h2>Verbraucher&shy;streit&shy;beilegung</h2>
-      <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
-
-      <p>Quelle: <a href="https://www.e-recht24.de" target="_blank" rel="noopener">e-recht24.de</a></p>
+    @if (lang.current() === 'en') {
+      <p class="lg__note">This translation is provided for convenience. The <a routerLink="/legal-notice">German version</a> is legally authoritative.</p>
     }
-    @case ('en') {
-      <p class="legal-note"><em>This translation is provided for convenience. The <a routerLink="/legal-notice">German version</a> is legally authoritative.</em></p>
 
-      <h2>Information pursuant to &sect; 5 DDG (German Digital Services Act)</h2>
-      <p>B&uuml;nyamin Ilhan<br />
-        Beethovenstr. 13<br />
-        53721 Siegburg, Germany</p>
+    <div class="lg__doc">
+      @switch (lang.current()) {
+        @case ('de') {
+          <h2>Angaben gem&auml;&szlig; &sect; 5 DDG</h2>
+          <p>B&uuml;nyamin Ilhan<br />
+            Beethovenstr. 13<br />
+            53721 Siegburg</p>
 
-      <h2>Contact</h2>
-      <p>Phone: +49 173 2856136<br />
-        Email: mail&#64;ilhan-buenyamin.com</p>
+          <h2>Kontakt</h2>
+          <p>Telefon: 01732856136<br />
+            E-Mail: mail&#64;ilhan-buenyamin.com</p>
 
-      <h2>VAT ID</h2>
-      <p>VAT identification number pursuant to &sect; 27a of the German VAT Act:<br />
-        DE365661578</p>
+          <h2>Umsatzsteuer-ID</h2>
+          <p>Umsatzsteuer-Identifikationsnummer gem&auml;&szlig; &sect; 27a Umsatzsteuergesetz:<br />
+            DE365661578</p>
 
-      <h2>Editorially responsible</h2>
-      <p>B&uuml;nyamin Ilhan</p>
+          <h2>Redaktionell verantwortlich</h2>
+          <p>B&uuml;nyamin Ilhan</p>
 
-      <h2>Consumer dispute resolution</h2>
-      <p>We are neither willing nor obliged to participate in dispute resolution proceedings before a consumer arbitration board.</p>
-    }
-  }
-</div>
+          <h2>Verbraucher&shy;streit&shy;beilegung</h2>
+          <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+          <p>Quelle: <a href="https://www.e-recht24.de" target="_blank" rel="noopener">e-recht24.de</a></p>
+        }
+        @case ('en') {
+          <h2>Information pursuant to &sect; 5 DDG (German Digital Services Act)</h2>
+          <p>B&uuml;nyamin Ilhan<br />
+            Beethovenstr. 13<br />
+            53721 Siegburg, Germany</p>
+
+          <h2>Contact</h2>
+          <p>Phone: +49 173 2856136<br />
+            Email: mail&#64;ilhan-buenyamin.com</p>
+
+          <h2>VAT ID</h2>
+          <p>VAT identification number pursuant to &sect; 27a of the German VAT Act:<br />
+            DE365661578</p>
+
+          <h2>Editorially responsible</h2>
+          <p>B&uuml;nyamin Ilhan</p>
+
+          <h2>Consumer dispute resolution</h2>
+          <p>We are neither willing nor obliged to participate in dispute resolution proceedings before a consumer arbitration board.</p>
+        }
+      }
+    </div>
+  </div>
+</section>

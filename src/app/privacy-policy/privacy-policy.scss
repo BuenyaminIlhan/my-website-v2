@@ -1,1 +1,5 @@
-/* Styles defined globally in styles.scss under .legal-page */
+@use '../../styles/page-parts' as parts;
+
+/* The legal pages in the shared look of the relaunch: one set of rules for both
+   (parts.legal in styles/_page-parts.scss). Static text, nothing moves. */
+@include parts.legal('.lg');
