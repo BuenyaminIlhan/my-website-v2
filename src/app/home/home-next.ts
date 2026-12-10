@@ -5,6 +5,7 @@ import { isNoindex, urlPathsFor } from '../i18n/route-map';
 import { SITE_CONFIG } from '../config/site.config';
 import { HomeHero } from './sections/hero/hero';
 import { HomeReferencesStrip } from './sections/references-strip/references-strip';
+import { HomeSolutions } from './sections/solutions/solutions';
 
 /**
  * The new home page while it is being built, served at /vorschau/ and /en/vorschau/.
@@ -14,7 +15,7 @@ import { HomeReferencesStrip } from './sections/references-strip/references-stri
  */
 @Component({
   selector: 'app-home-next',
-  imports: [HomeHero, HomeReferencesStrip],
+  imports: [HomeHero, HomeReferencesStrip, HomeSolutions],
   templateUrl: './home-next.html',
   styleUrl: './home-next.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

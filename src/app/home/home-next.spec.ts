@@ -40,6 +40,13 @@ describe('HomeNext', () => {
     expect(hero?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-references-strip');
   });
 
+  it('mounts the solutions section with both jump targets', () => {
+    const el = host(fixture);
+    expect(el.querySelector('app-home-solutions section#loesungen')).not.toBeNull();
+    expect(el.querySelectorAll('#offers').length).toBe(1);
+    expect(el.querySelectorAll('h1').length).toBe(1);
+  });
+
   it('closes the page to search engines and points the canonical at its own address', () => {
     expect(robots()).toBe('noindex, nofollow');
     expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href)
