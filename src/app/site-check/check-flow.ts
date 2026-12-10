@@ -1,13 +1,5 @@
-import {
-  DestroyRef,
-  Injectable,
-  InjectionToken,
-  PLATFORM_ID,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { REDUCED_MOTION } from '../motion/reduced-motion';
 import { CheckRunInput, parseCheckInput } from './check-input';
 import {
   CHECK_STEPS,
@@ -25,19 +17,9 @@ export type CheckCueState = Readonly<Record<CheckCueId, boolean>>;
 /**
  * Answers whether the visitor prefers reduced motion. Called each time a run starts,
  * never at construction; always `false` on the server. Override it in tests.
+ * Alias of the shared REDUCED_MOTION token (the same object, so overriding either works).
  */
-export const CHECK_REDUCED_MOTION = new InjectionToken<() => boolean>('CHECK_REDUCED_MOTION', {
-  providedIn: 'root',
-  factory: () => {
-    const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-    const document = inject(DOCUMENT);
-    return () => {
-      const view = isBrowser ? document.defaultView : null;
-      if (typeof view?.matchMedia !== 'function') return false;
-      return view.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    };
-  },
-});
+export const CHECK_REDUCED_MOTION = REDUCED_MOTION;
 
 function cueState(reached: boolean): CheckCueState {
   return Object.fromEntries(CHECK_TIMELINE.map(cue => [cue.id, reached])) as Record<CheckCueId, boolean>;

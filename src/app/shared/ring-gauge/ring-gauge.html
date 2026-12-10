@@ -1,0 +1,51 @@
+<div class="ring-gauge" [class.ring-gauge--on]="active()" [class.ring-gauge--done]="done()" aria-hidden="true">
+  <div class="ring-gauge__ring">
+    <!-- Decorative. The arc and the dot move by one number each: the dash offset on a
+         path of length 100, set as an SVG attribute (no inline style needed). -->
+    <svg viewBox="0 0 120 120" focusable="false">
+      <g class="ring-gauge__ticks">
+        @for (tick of ticks; track $index) {
+          <line [class.is-major]="tick.major" [attr.x1]="tick.x1" [attr.y1]="tick.y1" [attr.x2]="tick.x2" [attr.y2]="tick.y2" />
+        }
+      </g>
+      <circle class="ring-gauge__track" cx="60" cy="60" r="44" />
+      <circle
+        class="ring-gauge__arc"
+        cx="60"
+        cy="60"
+        r="44"
+        pathLength="100"
+        stroke-dasharray="100 100"
+        transform="rotate(-90 60 60)"
+        [attr.stroke-dashoffset]="100 - arcValue()"
+      />
+      <!-- The dot: a dash of almost no length with round ends, moved along the same circle. -->
+      <circle
+        class="ring-gauge__halo"
+        cx="60"
+        cy="60"
+        r="44"
+        pathLength="100"
+        stroke-dasharray="0.01 100"
+        transform="rotate(-90 60 60)"
+        [attr.stroke-dashoffset]="-arcValue()"
+      />
+      <circle
+        class="ring-gauge__dot"
+        cx="60"
+        cy="60"
+        r="44"
+        pathLength="100"
+        stroke-dasharray="0.01 100"
+        transform="rotate(-90 60 60)"
+        [attr.stroke-dashoffset]="-arcValue()"
+      />
+    </svg>
+    <span class="ring-gauge__number">{{ active() ? shown() : '' }}</span>
+  </div>
+  <p class="ring-gauge__label">{{ label() }}</p>
+  <p class="ring-gauge__verdict">{{ verdict() }}</p>
+</div>
+@if (active()) {
+  <p class="sr-only">{{ reading() }}</p>
+}
