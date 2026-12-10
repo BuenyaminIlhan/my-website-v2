@@ -56,7 +56,7 @@ export const referencesPageEn: ReferencesPageText = {
         kind: 'Software for property managers',
         facts: [
           { label: 'What it is', text: 'A complete piece of software for property management, live and in use.' },
-          { label: 'Who it is for', text: 'People who manage homeowner associations.' },
+          { label: 'Who it is for', text: 'For managing blocks of flats on behalf of their owners.' },
           {
             label: 'What it solves',
             text:
@@ -85,13 +85,13 @@ export const referencesPageEn: ReferencesPageText = {
     eyebrow: 'Google reviews',
     heading: 'Reviews',
     lead: 'Honest feedback matters more to me than a pretty score. Write how working together really went.',
-    empty: 'No reviews yet. Be the first voice.',
+    empty: 'No reviews yet. Be the first to write one.',
     cta: 'Review on Google',
   },
   contact: {
     eyebrowNumber: '02',
     eyebrow: 'Contact',
-    heading: 'What should run at your place?',
+    heading: 'What should be running in your business?',
     lead:
       'Tell me in thirty minutes, free of charge, where things get stuck. Afterwards you will know whether and ' +
       'how I can help.',

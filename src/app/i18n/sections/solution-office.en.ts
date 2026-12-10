@@ -214,7 +214,7 @@ export const solutionOfficeEn: SolutionPageText = {
       {
         question: 'Can my team use it too?',
         answer:
-          'Yes. Whoever is out on a job speaks in their notes, and the office checks and approves. Before it goes ' +
+          'Yes. Whoever is out on a job dictates their notes, and the office checks and approves. Before it goes ' +
           'live, I show everyone how it works.',
       },
       {
@@ -231,7 +231,7 @@ export const solutionOfficeEn: SolutionPageText = {
     eyebrow: 'Contact',
     heading: 'How does a measuring visit become a quote at your business?',
     lead:
-      'Tell me in thirty minutes, free of charge, how quotes, reports and receipts get done at your place today. ' +
+      'Tell me in thirty minutes, free of charge, how quotes, reports and receipts get done in your business today. ' +
       'Afterwards you will know whether the office assistant would take work off your hands.',
   },
 };

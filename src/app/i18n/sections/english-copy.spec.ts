@@ -9,6 +9,8 @@ import { solutionEnquiryEn } from './solution-enquiry.en';
 import { solutionOfficeEn } from './solution-office.en';
 import { solutionKnowledgeEn } from './solution-knowledge.en';
 import { digitalCheckEn } from './digital-check.en';
+import { referencesPageEn } from './references-page.en';
+import { en } from '../en';
 
 /* English copy that was reviewed and corrected: one voice, and the nav entries are
    named like the sections they lead to. */
@@ -29,11 +31,19 @@ describe('English section copy', () => {
   });
 
   it('keeps the sub-pages free of the literal translations a review found', () => {
-    const pages = JSON.stringify([softwarePageEn, solutionEnquiryEn, solutionOfficeEn, solutionKnowledgeEn, digitalCheckEn]);
+    const pages = JSON.stringify([
+      softwarePageEn, solutionEnquiryEn, solutionOfficeEn, solutionKnowledgeEn, digitalCheckEn, referencesPageEn,
+    ]);
     for (const phrase of [
       'we work out when we talk', 'at a fixed price and a fixed date', 'as on a desk', 'part of your day that keeps getting stuck',
       'Three measures', 'for the bottom drawer', 'in your hand', 'One day with you',
+      'speaks in their notes', 'at your place', 'homeowner associations', 'the first voice',
     ]) expect(pages).not.toContain(phrase);
+  });
+
+  it('spells enquiry the British way outside page titles and descriptions', () => {
+    const shown = JSON.stringify(en, (key, value: unknown) => (/^meta(Title|Description)$/.test(key) ? undefined : value));
+    expect(shown.toLowerCase()).not.toContain('inquir');
   });
 
   it('words the placeholder of the voice note like the rest of the page', () => {

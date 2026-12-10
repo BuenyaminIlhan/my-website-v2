@@ -25,7 +25,7 @@ export const en: LangTranslations = {
     ],
   },
   contact: {
-    name: 'Your name', email: 'Your email', topic: 'Project type', topicGeneral: 'General inquiry', message: 'Your message',
+    name: 'Your name', email: 'Your email', topic: 'Project type', topicGeneral: 'General enquiry', message: 'Your message',
     namePh: 'John Doe', emailPh: 'john@example.com', messagePh: 'Tell me about your project...',
     send: 'Send message', sending: 'Sending…',
     successTitle: 'Message received!', successSub: 'Thank you for your trust. I will get back to you as soon as possible.',
@@ -90,7 +90,7 @@ export const en: LangTranslations = {
       lead: 'Your current website feels dated or loads too slowly? That can be fixed.',
       intro: [
         'I take a close look at your existing website: performance, SEO, structure and accessibility. Then I modernise exactly where it counts, instead of rebuilding everything from scratch.',
-        'The goal: better Google rankings, more inquiries, and a website that actually reflects your business today.',
+        'The goal: better Google rankings, more enquiries, and a website that actually reflects your business today.',
       ],
       includedTitle: "What's included",
       included: ['Performance analysis (load times, Core Web Vitals)', 'SEO optimisation for better Google rankings', 'Technical audit (structure, meta data, accessibility)', 'Redesign with substance, not just a fresh coat of paint', 'Ongoing support after optimisation, if you want it'],
