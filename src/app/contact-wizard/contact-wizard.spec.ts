@@ -242,6 +242,18 @@ describe('ContactWizard', () => {
     expect(body.split('\n').some(line => line.startsWith('Ungefähres Budget'))).toBe(false);
   });
 
+  it('joins the mail subject with a colon, never with a dash', () => {
+    create();
+    wizard.selectType('website');
+    const t = lang.t();
+    const label = t.wizard.types.find(type => type.key === 'website')?.label;
+
+    const subject = new URL(wizard.mailtoHref()).searchParams.get('subject') ?? '';
+
+    expect(subject).not.toMatch(/[\u2014\u2013]/);
+    expect(subject).toBe(`${t.nav.cta}: ${label}`);
+  });
+
   /* The success screen uses the shared sx-* button and its own message classes. The
      old global .btn-ghost, .success-msg and .error-msg belong to the old look and
      must not creep back in through a renamed class. */

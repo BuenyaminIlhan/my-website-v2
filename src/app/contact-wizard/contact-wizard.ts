@@ -151,7 +151,7 @@ export class ContactWizard {
       this.details(),
       this.message(),
     ].filter(Boolean);
-    return mailtoUrl(t.nav.cta + ' — ' + this.typeLabel(), lines);
+    return mailtoUrl(`${t.nav.cta}: ${this.typeLabel()}`, lines);
   });
 
   async send() {
