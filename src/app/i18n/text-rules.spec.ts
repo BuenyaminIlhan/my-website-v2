@@ -9,13 +9,14 @@ import {
 } from '../../testing/text-rules';
 import {
   allowanceProblems,
+  CURRENCY_ALLOWANCES,
   DASH_ALLOWANCES,
-  EXISTING_COPY_EXCEPTIONS,
   EXISTING_COPY_FILES,
   maskPhrases,
   visibleHtmlText,
-  type DashAllowance,
+  type AllowedRule,
   type ExistingCopyFile,
+  type PhraseAllowance,
 } from '../../testing/existing-copy';
 
 /**
@@ -147,23 +148,29 @@ describe('text rules', () => {
   describe('existing copy', () => {
     const root = nodeProcess.cwd();
     const read = (path: string): string => fs.readFileSync(`${root}/${path}`, 'utf8');
-    const config: TextRuleConfig = { exceptions: EXISTING_COPY_EXCEPTIONS, kiAllowlist: [] };
-    /** Every rule but the dash runs as for the sections; the dash runs on the masked text. */
-    const withoutDash = (file: string): TextRuleConfig => ({
-      ...config,
-      exceptions: [...config.exceptions, { file, rule: 'dash', reason: 'checked with the allowances' }],
+    const ALLOWED: readonly { rule: AllowedRule; list: readonly PhraseAllowance[] }[] = [
+      { rule: 'dash', list: DASH_ALLOWANCES },
+      { rule: 'currency', list: CURRENCY_ALLOWANCES },
+    ];
+    /** Every other rule runs as for the sections; dash and currency run on the masked text. */
+    const withoutAllowed = (file: string): TextRuleConfig => ({
+      exceptions: ALLOWED.map(({ rule }) => ({ file, rule, reason: 'checked with the allowances' })),
+      kiAllowlist: [],
     });
 
+    // Neither rule is ever switched off for a whole file here: only exact phrases may keep the sign.
+    const violationsIn = (path: string, text: string): string[] => {
+      const found = [
+        ...checkText(path, text, withoutAllowed(path)),
+        ...ALLOWED.flatMap(({ rule, list }) =>
+          checkRule(rule, maskPhrases(text, list.filter((a) => a.file === path).map((a) => a.phrase))),
+        ),
+      ];
+      return found.map((v) => describeViolation(path, v));
+    };
     const violationsOf = (file: ExistingCopyFile): string[] => {
       const raw = read(file.path);
-      const text = file.html ? visibleHtmlText(raw) : raw;
-      const allowed = DASH_ALLOWANCES.filter((a) => a.file === file.path).map((a) => a.phrase);
-      // The dash is never switched off for a whole file here: only exact phrases may keep one.
-      const found = [
-        ...checkText(file.path, text, withoutDash(file.path)),
-        ...checkRule('dash', maskPhrases(text, allowed)),
-      ];
-      return found.map((v) => describeViolation(file.path, v));
+      return violationsIn(file.path, file.html ? visibleHtmlText(raw) : raw);
     };
 
     for (const file of EXISTING_COPY_FILES) {
@@ -172,14 +179,30 @@ describe('text rules', () => {
       });
     }
 
-    it('keeps every allowance and exception sound and in use', () => {
-      expect(allowanceProblems(DASH_ALLOWANCES, read)).toEqual([]);
-      expect(configProblems(config)).toEqual([]);
+    it('keeps every allowance sound and in use', () => {
       const scanned = new Set(EXISTING_COPY_FILES.map((f) => f.path));
-      for (const entry of [...DASH_ALLOWANCES, ...EXISTING_COPY_EXCEPTIONS]) {
-        expect(scanned.has(entry.file), entry.file).toBe(true);
+      for (const { rule, list } of ALLOWED) {
+        expect(allowanceProblems(list, read, rule)).toEqual([]);
+        for (const entry of list) expect(scanned.has(entry.file), entry.file).toBe(true);
       }
     });
+
+    it.each(['src/app/i18n/de-handwerker.ts', 'src/app/blog/blog-data.ts'])(
+      'lets only the market figures of %s name a price',
+      (path) => {
+        const text = read(path);
+        expect(violationsIn(path, text)).toEqual([]);
+        // A new price, say in the questions of the craftsmen page or in the other article.
+        for (const added of ["{ q: 'Was kostet eine Seite?', a: 'Bei mir ab 990 € pro Seite.' },", 'Das kostet 2.000 Euro.']) {
+          const found = violationsIn(path, `${text}\n${added}`);
+          expect(found).toHaveLength(1);
+          expect(found[0]).toMatch(/ \[currency\] (€|Euro)$/);
+        }
+        // An allowed figure counts in its own file only.
+        const figure = "'Zwischen 0 Euro und 15.000 Euro ist am Markt alles zu haben.'";
+        expect(violationsIn('src/app/i18n/de.ts', figure)).toHaveLength(1);
+      },
+    );
 
     it('reads only what the HTML shows, on the right line', () => {
       const html = '<head>\n<!-- a — comment -->\n<title>Ein — Titel</title>\n<meta name="description"\n content="Text – hier">';
@@ -195,12 +218,16 @@ describe('text rules', () => {
     });
 
     it('notices an allowance without reason, without dash or without its phrase', () => {
-      const bad: DashAllowance[] = [
+      const bad: PhraseAllowance[] = [
         { file: 'a.ts', phrase: 'x — y', reason: ' ' },
         { file: 'a.ts', phrase: 'kein Strich', reason: 'r' },
         { file: 'a.ts', phrase: 'weg — da', reason: 'r' },
       ];
       expect(allowanceProblems(bad, () => 'x — y, kein Strich')).toHaveLength(3);
+      const noPrice: PhraseAllowance[] = [{ file: 'a.ts', phrase: 'kein Preis', reason: 'r' }];
+      expect(allowanceProblems(noPrice, () => 'kein Preis', 'currency')).toEqual([
+        'allowance "kein Preis" in a.ts holds no currency',
+      ]);
     });
   });
 });
