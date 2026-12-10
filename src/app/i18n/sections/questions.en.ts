@@ -27,7 +27,7 @@ export const questionsEn: QuestionsText = {
       question: 'Is my data safe?',
       answer:
         'You get in writing what is stored and who has access. ' +
-        'And nothing goes out to your customers without your approval.',
+        'And quotes, prices or promises only go out to your customers with your approval.',
     },
     {
       question: 'What if the assistant says something wrong?',

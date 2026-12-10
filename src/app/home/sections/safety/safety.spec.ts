@@ -57,7 +57,7 @@ describe('HomeSafety', () => {
 
   it('has the German headings of the prototype', () => {
     expect(safetyDe.statements.map(s => s.title)).toEqual([
-      'Nichts geht ohne Ihr Okay raus',
+      'Keine Zusage ohne Ihr Okay',
       'Alles schriftlich',
       'Ehrlich gekennzeichnet',
     ]);

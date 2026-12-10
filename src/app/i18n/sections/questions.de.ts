@@ -16,7 +16,7 @@ export const questionsDe: QuestionsText = {
       question: 'Sind meine Daten sicher?',
       answer:
         'Sie bekommen schriftlich, was gespeichert wird und wer Zugriff hat. ' +
-        'Und nichts geht ohne Ihre Freigabe an Ihre Kunden raus.',
+        'Und Angebote, Preise oder Zusagen gehen nur mit Ihrer Freigabe an Ihre Kunden raus.',
     },
     {
       question: 'Was, wenn der Assistent etwas Falsches sagt?',

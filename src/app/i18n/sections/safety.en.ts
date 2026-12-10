@@ -28,8 +28,10 @@ export const safetyEn: SafetyText = {
   statements: [
     {
       icon: 'approval',
-      title: 'Nothing goes out without your say-so',
-      body: 'The software prepares. Sending, confirming, ordering: that stays with you.',
+      title: 'No commitment without your say-so',
+      body:
+        'The software may answer everyday questions itself. Quotes, prices, promises and orders only go out once ' +
+        'you approve them.',
     },
     {
       icon: 'documented',

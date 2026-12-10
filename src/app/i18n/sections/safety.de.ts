@@ -11,8 +11,10 @@ export const safetyDe: SafetyText = {
   statements: [
     {
       icon: 'approval',
-      title: 'Nichts geht ohne Ihr Okay raus',
-      body: 'Die Software bereitet vor. Abschicken, zusagen, bestellen: Das bleibt bei Ihnen.',
+      title: 'Keine Zusage ohne Ihr Okay',
+      body:
+        'Übliche Fragen darf die Software selbst beantworten. Angebote, Preise, Zusagen und Bestellungen gehen ' +
+        'erst raus, wenn Sie sie freigeben.',
     },
     {
       icon: 'documented',
