@@ -36,7 +36,7 @@ export const checkAssistantEn: CheckAssistantText = {
   badge: 'Example',
   heading: 'An assistant to try out',
   lead: 'This is the example firm’s assistant. Ask it what customers would ask.',
-  greeting: 'Good day. How can I help?',
+  greeting: 'Hello. How can I help?',
   labels: { visitor: 'You', assistant: 'Assistant', log: 'Conversation with the example assistant' },
   questions: [
     {
@@ -53,7 +53,7 @@ export const checkAssistantEn: CheckAssistantText = {
     },
     {
       id: 'leak',
-      question: 'There is a leak, what now?',
+      question: 'I have a leak. What do I do?',
       answer:
         'Please turn off the main stopcock first. You will find the emergency number on the website. I will pass your report to the office at the same time.',
     },
