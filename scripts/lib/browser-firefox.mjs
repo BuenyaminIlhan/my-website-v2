@@ -2,6 +2,9 @@
  * Firefox through geckodriver and the W3C WebDriver protocol, plain fetch over
  * HTTP. For machines without Chrome. Same interface as browser-chrome.mjs:
  *   setViewport(width, height), open(url), evaluate(source), close(), name
+ * plus what the button guard needs for a real hover (Firefox has no way to
+ * force :hover from outside): execute(script, args), findAll(selector) and
+ * pointerTo(element), which moves the mouse through WebDriver actions.
  *
  * Narrow widths: a Firefox window cannot be made narrower than about 500px,
  * headless or not, through the window rect or through --width. Below that the
@@ -48,8 +51,8 @@ export function findFirefox(env = process.env) {
   return driver && binary ? { driver, binary } : null;
 }
 
-async function call(method, path, body) {
-  const res = await fetch(`http://127.0.0.1:${PORT}${path}`, {
+async function call(port, method, path, body) {
+  const res = await fetch(`http://127.0.0.1:${port}${path}`, {
     method,
     headers: { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -59,11 +62,11 @@ async function call(method, path, body) {
   return value;
 }
 
-async function waitForDriver(proc) {
+async function waitForDriver(proc, port) {
   for (let i = 0; i < 40; i++) {
     if (proc.exitCode !== null) throw new Error(`geckodriver exited with code ${proc.exitCode}`);
     try {
-      if ((await call('GET', '/status')).ready !== undefined) return;
+      if ((await call(port, 'GET', '/status')).ready !== undefined) return;
     } catch { /* not up yet */ }
     await sleep(250);
   }
@@ -73,18 +76,18 @@ async function waitForDriver(proc) {
 /**
  * Starts geckodriver and one Firefox session. HOME points to a scratch folder
  * (LAYOUT_FIREFOX_HOME, default in the temp directory), so nothing touches the
- * user's own Firefox profile.
+ * user's own Firefox profile. `port` lets a second guard run its own driver.
  */
-export async function startFirefox({ driver, binary }, env = process.env) {
+export async function startFirefox({ driver, binary }, env = process.env, { port = PORT } = {}) {
   const home = env.LAYOUT_FIREFOX_HOME ?? join(tmpdir(), 'layout-check-firefox-home');
   mkdirSync(home, { recursive: true });
-  const proc = spawn(driver, ['--port', String(PORT)], { stdio: 'ignore', env: { ...env, HOME: home } });
+  const proc = spawn(driver, ['--port', String(port)], { stdio: 'ignore', env: { ...env, HOME: home } });
   proc.on('error', () => { /* reported by waitForDriver through exitCode */ });
 
   let id;
   try {
-    await waitForDriver(proc);
-    const session = await call('POST', '/session', { capabilities: { alwaysMatch: {
+    await waitForDriver(proc, port);
+    const session = await call(port, 'POST', '/session', { capabilities: { alwaysMatch: {
       browserName: 'firefox',
       pageLoadStrategy: 'normal',
       'moz:firefoxOptions': {
@@ -96,14 +99,15 @@ export async function startFirefox({ driver, binary }, env = process.env) {
       },
     } } });
     id = session.sessionId;
-    return firefoxDriver(proc, id, `Firefox ${session.capabilities.browserVersion} (geckodriver)`);
+    const send = (method, path, body) => call(port, method, path, body);
+    return firefoxDriver(proc, send, id, `Firefox ${session.capabilities.browserVersion} (geckodriver)`);
   } catch (error) {
     proc.kill();
     throw error;
   }
 }
 
-function firefoxDriver(proc, id, name) {
+function firefoxDriver(proc, call, id, name) {
   const s = path => `/session/${id}${path}`;
   const exec = script => call('POST', s('/execute/sync'), { script, args: [] });
   const toTop = () => call('POST', s('/frame'), { id: null });
@@ -147,6 +151,20 @@ function firefoxDriver(proc, id, name) {
     },
 
     evaluate: source => exec(`return (${source});`),
+
+    /** A script with arguments; element references from findAll pass as is. */
+    execute: (script, args = []) => call('POST', s('/execute/sync'), { script, args }),
+
+    /** Element references for every match, in document order. */
+    findAll: selector => call('POST', s('/elements'), { using: 'css selector', value: selector }),
+
+    /* The mouse to the centre of `element` (which must be inside the
+       viewport, actions do not scroll), or with null to the top left corner
+       of the viewport. A real pointer, so :hover follows as for a visitor. */
+    pointerTo: element => call('POST', s('/actions'), { actions: [{
+      type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' },
+      actions: [{ type: 'pointerMove', duration: 0, origin: element ?? 'viewport', x: 0, y: 0 }],
+    }] }),
 
     async close() {
       try {

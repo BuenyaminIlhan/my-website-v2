@@ -2,6 +2,8 @@
  * Chrome through the DevTools protocol, as the layout guard always ran it.
  * Same small interface as browser-firefox.mjs:
  *   setViewport(width, height), open(url), evaluate(source), close(), name
+ * plus send(method, params), the raw protocol, for the button guard (it forces
+ * :hover and reads computed style through the CSS domain).
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -19,10 +21,10 @@ export function findChrome(env = process.env) {
   ].find(p => existsSync(p));
 }
 
-async function connect() {
+async function connect(port) {
   for (let i = 0; i < 40; i++) {
     try {
-      const res = await fetch(`http://127.0.0.1:${PORT}/json`);
+      const res = await fetch(`http://127.0.0.1:${port}/json`);
       const page = (await res.json()).find(t => t.type === 'page');
       if (page) {
         const ws = new WebSocket(page.webSocketDebuggerUrl);
@@ -35,11 +37,12 @@ async function connect() {
   throw new Error('Chrome did not expose its debugging port');
 }
 
-export async function startChrome(path) {
+/* `port` and `profile` let a second guard run its own Chrome next to this one. */
+export async function startChrome(path, { port = PORT, profile = 'cdp-layout-check' } = {}) {
   const chrome = spawn(path, [
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
-    `--remote-debugging-port=${PORT}`,
-    `--user-data-dir=${process.env.TEMP ?? '/tmp'}/cdp-layout-check`,
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${process.env.TEMP ?? '/tmp'}/${profile}`,
     'about:blank',
   ], { stdio: 'ignore' });
 
@@ -61,7 +64,7 @@ export async function startChrome(path) {
   };
 
   try {
-    socket = await connect();
+    socket = await connect(port);
     await send('Page.enable');
   } catch (error) {
     chrome.kill();
@@ -71,6 +74,7 @@ export async function startChrome(path) {
   return {
     name: 'Chrome (DevTools protocol)',
     framed: false,
+    send,
     /* mobile:false on purpose. Chrome's mobile emulation widens the layout
        viewport to the document's scroll width, so a fixed header then measures
        wider than the screen and masks which element caused the overflow. */

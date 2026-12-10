@@ -172,8 +172,35 @@ node scripts/button-style-check.mjs diff before.json after.json
 ```
 
 Run it whenever the shared button CSS in `styles.scss` is touched. It walks every
-prerendered route in both themes, resting **and** with `:hover` forced through CDP, and
-reports any computed property that moved.
+prerendered route, resting **and** hovered, reads the element and its `::before`, and
+reports any computed property that moved, followed by a summary per element and pages.
+
+**Browser.** Gibt es Chrome (`CHROME_PATH` oder die üblichen Orte), misst die Prüfung wie
+bisher über das DevTools-Protokoll und erzwingt `:hover` von außen. Sonst, oder mit
+`BUTTON_BROWSER=firefox`, nimmt sie Firefox über geckodriver (dieselben Pfade und
+Variablen wie die Layoutprüfung: `GECKODRIVER_PATH`, `FIREFOX_PATH`). Firefox kann
+`:hover` nicht erzwingen, deshalb fährt die Prüfung dort mit einem echten Mauszeiger
+(WebDriver-Aktionen) auf jedes Element, nachdem sie es in den sichtbaren Bereich gerollt
+hat, wartet, bis alle Übergänge am Element und an seinem `::before` fertig sind, liest
+die Werte und nimmt den Zeiger wieder weg. Erreicht der Zeiger ein Element nicht (kein
+Kasten, oder etwas liegt darüber), steht in dessen Hover-Zeile `hover-reached: no`, und
+der Lauf zählt es am Ende auf. Beide Messungen eines Vergleichs müssen aus demselben
+Browser stammen; `diff` lehnt eine Mischung mit Exit-Code 2 ab. Auf dem Linux-Rechner
+ohne Chrome:
+
+```bash
+BUTTON_BROWSER=firefox node scripts/button-style-check.mjs sweep <baseline-dist>/browser before.json
+BUTTON_BROWSER=firefox node scripts/button-style-check.mjs sweep dist/my-website-v2/browser after.json
+node scripts/button-style-check.mjs diff before.json after.json
+```
+
+Ein Lauf über alle 20 Adressen dauert in Firefox etwa anderthalb Minuten. Dass die
+Prüfung anschlägt, wurde am 2026-12-10 mit einer Kopie des gebauten CSS gezeigt: eine
+geänderte Polsterung an `.btn-primary`, ein Buchstabenabstand nur bei `.btn-ghost:hover`
+und eine Deckkraft nur bei `.sx-btn--line:hover::before` kamen alle drei im `diff` an,
+und sonst nichts. Die reinen Regeln (Namen der Messungen, Vergleich, Zusammenfassung,
+Prüfung des Markups) stehen in `scripts/lib/button-rules.mjs` und sind über
+`scripts/button-rules.test.mjs` Teil von `npm run test:head`.
 
 Two things it covers that reading the diff does not:
 
