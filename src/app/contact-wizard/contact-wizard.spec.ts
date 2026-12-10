@@ -86,7 +86,6 @@ describe('ContactWizard', () => {
   it('posts the wizard content and clears the form on success', async () => {
     create();
     wizard.selectType('website');
-    wizard.budget.set('5-10k');
     wizard.timeline.set('Q4');
     wizard.details.set('Shop mit 200 Artikeln');
     wizard.name.set('Test');
@@ -99,7 +98,8 @@ describe('ContactWizard', () => {
     const body = sentBody();
     expect(body.get('form')).toBe('wizard');
     expect(body.get('email')).toBe('test@example.com');
-    expect(body.get('budget')).toBe('5-10k');
+    expect(body.get('timeline')).toBe('Q4');
+    expect(body.has('budget')).toBe(false);
     expect(body.get('lang')).toBe('de');
 
     expect(wizard.sent()).toBe(true);
@@ -204,7 +204,6 @@ describe('ContactWizard', () => {
 
   it('offers a mailto fallback with the collected content', () => {
     create();
-    wizard.budget.set('5-10k');
     wizard.timeline.set('Q4');
     wizard.details.set('Shop');
 
@@ -216,30 +215,26 @@ describe('ContactWizard', () => {
     // Parsed, not decoded wholesale: an unencoded & or # would cut the body short.
     const body = new URL(href).searchParams.get('body') ?? '';
     expect(body.split('\n')).toEqual(expect.arrayContaining(['Shop', 'Budget & Zeit? #1']));
-    expect(body).toContain('5-10k');
+    expect(body).toContain('Q4');
+    expect(body.split('\n').some(line => line.startsWith('Ungefähres Budget'))).toBe(false);
   });
 
-  /* The success button carries `btn-quiet`, not `btn-ghost`. It shares nothing
-     with the global ghost base in styles.scss, and while it wore that name it
-     inherited whatever the base declared and its own rule did not — a
-     `display: flex` and an unsprung 2px hover jump, shipped and then reverted.
-     Renaming the class back would be silent without this assertion: the styles
-     would still compile and the browser guard's stand-in reads the class from
-     the stylesheet, not from this template. */
-  it('the success screen button is named apart from the global ghost', () => {
+  /* The success screen uses the shared sx-* button and its own message classes. The
+     old global .btn-ghost, .success-msg and .error-msg belong to the old look and
+     must not creep back in through a renamed class. */
+  it('the success screen uses the shared button and none of the old global classes', () => {
     create();
     wizard.sent.set(true);
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.success-msg .btn-quiet')).not.toBeNull();
-    expect(el.querySelector('.btn-ghost')).toBeNull();
+    expect(el.querySelector('.wz-done[role="status"] button.sx-btn.sx-btn--line')).not.toBeNull();
+    expect(el.querySelector('.btn-ghost, .btn-quiet, .success-msg')).toBeNull();
   });
 
   it('reset takes the wizard back to an empty step 1', () => {
     create();
     wizard.selectType('website');
-    wizard.budget.set('5-10k');
     wizard.timeline.set('Q4');
     wizard.sent.set(true);
 
@@ -248,7 +243,6 @@ describe('ContactWizard', () => {
     expect(wizard.step()).toBe(1);
     expect(wizard.sent()).toBe(false);
     expect(wizard.projectType()).toBe('');
-    expect(wizard.budget()).toBe('');
     expect(wizard.timeline()).toBe('');
   });
 
@@ -340,10 +334,9 @@ describe('ContactWizard', () => {
     expect(wizard.focusedType()).toBe(0);
   });
 
-  it('marks the chosen budget and timeline chips as pressed', () => {
+  it('marks the chosen timeline chip as pressed', () => {
     create();
     wizard.step.set(2);
-    wizard.budget.set(lang.t().wizard.budgets[2]);
     wizard.timeline.set(lang.t().wizard.timelines[0]);
     fixture.detectChanges();
 
@@ -351,7 +344,7 @@ describe('ContactWizard', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('.chip[aria-pressed="true"]'),
     ).map(c => c.textContent?.trim());
 
-    expect(pressed).toEqual([lang.t().wizard.budgets[2], lang.t().wizard.timelines[0]]);
+    expect(pressed).toEqual([lang.t().wizard.timelines[0]]);
   });
 
   it('names the current step for assistive tech, and only the current one', () => {
@@ -374,7 +367,7 @@ describe('ContactWizard', () => {
     create();
     wizard.step.set(3);
     fixture.detectChanges();
-    const note = (fixture.nativeElement as HTMLElement).querySelector('.privacy-note');
+    const note = (fixture.nativeElement as HTMLElement).querySelector('.wz-note');
 
     expect(note?.textContent).toContain(lang.t().contact.privacyNote.text);
     const link = note?.querySelector('a');

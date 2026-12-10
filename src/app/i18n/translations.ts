@@ -114,7 +114,6 @@ export interface LangTranslations {
     typeTitle: string;
     types: { key: ProjectTypeKey; label: string; desc: string }[];
     frameTitle: string;
-    budgetLabel: string; budgets: string[];
     timelineLabel: string; timelines: string[];
     detailsLabel: string; detailsPh: string;
     contactTitle: string;

@@ -1,159 +1,165 @@
+@use '../../styles/breakpoints' as bp;
+
+/* The form paints its own ground and text colour from the --sx-* tokens (which
+   are global), so it reads the same on the old page and in the new section. */
+:host {
+  display: block;
+  padding: clamp(20px, 4vw, 40px);
+  background: var(--sx-surface);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  color: var(--sx-text);
+  font-family: var(--sx-font-body);
+  font-size: var(--sx-fs-text);
+  line-height: 1.5;
+}
+
 .wizard {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 24px;
 }
 
 /* Progress indicator */
 .wizard-progress {
   display: flex;
-  gap: 1.5rem;
+  gap: 24px;
   list-style: none;
   padding: 0;
-  margin: 0 0 0.5rem;
+  margin: 0;
 
   li {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-family: "Overpass", sans-serif;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    gap: var(--sx-space-2);
+    font: 500 var(--sx-fs-eyebrow) / 1 var(--sx-font-mono);
+    letter-spacing: .14em;
     text-transform: uppercase;
-    color: var(--dim);
+    color: var(--sx-muted);
 
     .step-num {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
-      border: 1px solid var(--border-2);
-      font-size: 0.75rem;
-      transition: border-color 200ms, color 200ms, background 200ms;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--sx-line-2);
+      border-radius: 50%;
     }
 
     &.active {
-      color: var(--text);
-      .step-num { border-color: var(--accent); color: var(--accent); }
+      color: var(--sx-text);
+      .step-num { border-color: var(--sx-amber); color: var(--sx-amber); }
     }
 
     &.done .step-num {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--bg);
+      background: var(--sx-amber);
+      border-color: var(--sx-amber);
+      color: var(--sx-ink);
     }
   }
 }
 
 .wizard-title {
-  font-family: "Syne", sans-serif;
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--text);
+  margin: 0;
+  font: 600 22px / 1.2 var(--sx-font-display);
+  letter-spacing: -.015em;
+  color: var(--sx-text);
 }
 
 /* Step 1: project type cards */
 .type-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sx-space-4);
 }
 
 .type-card {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1rem 1.1rem;
+  gap: 6px;
+  min-height: 44px;
+  padding: 16px 18px;
   text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--border-2);
+  background: var(--sx-inset);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-sm);
+  color: var(--sx-text);
   cursor: pointer;
-  transition: border-color 150ms, transform 150ms;
+  transition: border-color .3s var(--sx-ease);
 
-  .type-label {
-    font-family: "Syne", sans-serif;
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--text);
-  }
+  .type-label { font: 600 17px / 1.2 var(--sx-font-display); }
+  .type-desc { font-size: 15px; line-height: 1.5; color: var(--sx-muted); }
 
-  .type-desc {
-    font-family: "Overpass", sans-serif;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: var(--muted);
-  }
+  &.selected { border-color: var(--sx-amber); }
+  &:focus-visible { outline: 2px solid var(--sx-amber); outline-offset: 3px; }
 
-  &:hover { border-color: var(--accent); transform: translateY(-2px); }
-  &.selected { border-color: var(--accent); }
+  @media (hover: hover) { &:hover { border-color: var(--sx-amber); } }
 }
 
-/* Step 2: chips */
+/* Step 2: time frame chips */
 .chip-label {
-  font-family: "Overpass", sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  margin: 0 0 -12px;
+  font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+  letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--dim);
-  margin-bottom: -0.75rem;
+  color: var(--sx-muted);
 }
 
-.optional { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.optional { text-transform: none; letter-spacing: 0; }
 
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--sx-space-2);
 }
 
 .chip {
-  padding: 8px 16px;
-  background: var(--surface);
-  border: 1px solid var(--border-2);
-  color: var(--muted);
-  font-family: "Overpass", sans-serif;
-  font-size: 0.85rem;
+  min-height: 44px;
+  padding: 0 20px;
+  background: var(--sx-inset);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-pill);
+  color: var(--sx-soft);
+  font: 500 var(--sx-fs-small) / 1 var(--sx-font-body);
   cursor: pointer;
-  transition: border-color 150ms, color 150ms;
+  transition: border-color .3s var(--sx-ease);
 
-  &:hover { border-color: var(--accent); }
-  &.selected { border-color: var(--accent); color: var(--accent); }
+  &.selected { border-color: var(--sx-amber); color: var(--sx-amber); }
+  &:focus-visible { outline: 2px solid var(--sx-amber); outline-offset: 3px; }
+
+  @media (hover: hover) { &:hover { border-color: var(--sx-amber); } }
 }
 
-/* Fields (mirrors the previous contact form styles) */
-form { display: flex; flex-direction: column; gap: 1.5rem; }
+/* Fields */
+form { display: flex; flex-direction: column; gap: 24px; }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--sx-space-2);
 
   label {
-    font-family: "Overpass", sans-serif;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font: 500 var(--sx-fs-eyebrow) / 1.5 var(--sx-font-mono);
+    letter-spacing: .14em;
     text-transform: uppercase;
-    color: var(--dim);
+    color: var(--sx-muted);
   }
 
   input, textarea {
-    background: var(--surface);
-    border: 1px solid var(--border-2);
-    color: var(--text);
-    font-family: "Overpass", sans-serif;
-    font-size: 1rem;
-    padding: 14px 16px;
-    outline: none;
+    min-height: 48px;
+    padding: 13px 16px;
+    background: var(--sx-inset);
+    border: 1px solid var(--sx-line-2);
+    border-radius: var(--sx-radius-sm);
+    color: var(--sx-text);
+    font: 400 16px / 1.5 var(--sx-font-body);
     resize: vertical;
-    transition: border-color 200ms;
+    transition: border-color .3s var(--sx-ease);
 
-    /* See contact.scss — a border token as text colour was unreadable. */
-    &::placeholder { color: var(--muted); }
-    &:focus { border-color: var(--accent); }
+    &::placeholder { color: var(--sx-muted); }
+    &:focus { border-color: var(--sx-amber); }
+    &:focus-visible { outline: 2px solid var(--sx-amber); outline-offset: 2px; }
   }
 }
 
@@ -168,64 +174,60 @@ form { display: flex; flex-direction: column; gap: 1.5rem; }
 /* Navigation */
 .wizard-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: var(--sx-space-6);
+
+  .sx-btn:disabled { opacity: .6; cursor: not-allowed; }
 }
 
-/* The wizard's two quiet buttons: "back" between the steps and "send another"
-   on the success screen. They differ in padding and size and in nothing else.
-   Deliberately NOT global — both belong to this component alone, and a global
-   class is exactly the trap that .btn-quiet was renamed to escape. */
-.btn-back,
-.btn-quiet {
-  border: 1px solid var(--border-2);
-  color: var(--muted);
-  background: none;
-  font-family: "Syne", sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: border-color 150ms, color 150ms;
+/* Messages. Their own names: the old global .error-msg, .success-msg and
+   .privacy-note still style the old site check. */
+.wz-note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--sx-muted);
 
-  &:hover { border-color: var(--accent); color: var(--accent); }
+  a { color: var(--sx-soft); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: var(--sx-text); }
 }
 
-.btn-back {
-  padding: 12px 28px;
-  font-size: 0.85rem;
+.wz-error {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--sx-amber);
+  border-radius: var(--sx-radius-sm);
+  font-size: 15px;
+  color: var(--sx-text);
+
+  a { color: var(--sx-amber); text-decoration: underline; text-underline-offset: 3px; }
 }
 
-/* Pulled out of .success-msg so it can share the rule above — two nesting
-   levels cannot sit in one grouped selector without dragging two different
-   specificities along. Angular appends [_ngcontent] to EVERY compound, so the
-   old selector weighed 0-4-0 (.success-msg[a] .btn-quiet[a]) and the new one
-   weighs 0-2-0. Nothing else targets the class, and the sweep proves the
-   computed values did not move. */
-.btn-quiet {
-  padding: 10px 28px;
-  font-size: 0.8rem;
+.wz-done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sx-space-6);
 }
 
-/* Shape and states come from the shared .btn-submit/.btn-next in styles.scss;
-   the wizard's pair is tighter than the site check's. */
-.btn-next,
-.btn-submit {
-  padding: 12px 36px;
-  font-size: 0.85rem;
+.wz-done__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--sx-amber);
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--sx-amber);
 }
 
-/* Layout and type come from the shared .success-msg in styles.scss. This one
-   sits on the raised surface and runs a size larger than the site check's. */
-.success-msg {
-  padding: 3rem;
-  background: var(--surface);
+.wz-done__title { margin: 0; font: 600 var(--sx-fs-h3) / 1.2 var(--sx-font-display); }
+.wz-done__text { margin: 0; color: var(--sx-soft); }
 
-  h3 { font-size: 1.5rem; }
-}
-
-@media (max-width: 560px) {
+@include bp.down(sm) {
   .type-grid { grid-template-columns: minmax(0, 1fr); }
-  .wizard-progress { gap: 1rem; li .step-label { display: none; } }
+  .wizard-progress { gap: var(--sx-space-6); li .step-label { display: none; } }
   .wizard-progress li.active .step-label { display: inline; }
 }

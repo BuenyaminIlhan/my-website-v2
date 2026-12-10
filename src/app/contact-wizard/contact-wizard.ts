@@ -26,7 +26,6 @@ export class ContactWizard {
     const index = this.lang.t().wizard.types.findIndex(t => t.key === this.projectType());
     return index < 0 ? 0 : index;
   });
-  readonly budget      = signal<string>('');
   readonly timeline    = signal<string>('');
   readonly details     = signal('');
   readonly name        = signal('');
@@ -108,7 +107,6 @@ export class ContactWizard {
     const t = this.lang.t();
     const lines = [
       `${t.contact.topic}: ${this.typeLabel()}`,
-      this.budget() ? `${t.wizard.budgetLabel}: ${this.budget()}` : '',
       this.timeline() ? `${t.wizard.timelineLabel}: ${this.timeline()}` : '',
       '',
       this.details(),
@@ -131,7 +129,6 @@ export class ContactWizard {
           name: this.name(),
           email: this.email(),
           topic: this.typeLabel(),
-          budget: this.budget(),
           timeline: this.timeline(),
           scope: this.details(),
           message: this.message(),
@@ -161,7 +158,6 @@ export class ContactWizard {
     this.sent.set(false);
     this.step.set(1);
     this.projectType.set('');
-    this.budget.set('');
     this.timeline.set('');
   }
 }

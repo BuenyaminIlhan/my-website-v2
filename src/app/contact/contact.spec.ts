@@ -51,7 +51,7 @@ describe('Contact', () => {
   /* The placeholder colour was --border-2, a BORDER token: 1.35:1 against
      the field in dark mode, effectively invisible. Any token whose name says
      "border" is wrong here, so the rule is pinned to --muted by name — the
-     computed value is a CSS variable the suite cannot resolve. */
+     computed value is a CSS variable the suite cannot resolve (--sx-muted in the wizard). */
   it('colours placeholders with a text token, never a border token', () => {
     const rules = Array.from(document.styleSheets)
       .flatMap(sheet => { try { return Array.from(sheet.cssRules); } catch { return []; } })
@@ -60,7 +60,8 @@ describe('Contact', () => {
 
     expect(rules.length).toBeGreaterThan(0);
     for (const rule of rules) {
-      expect(rule.style.color).toBe('var(--muted)');
+      // The wizard now reads the new token of the same role.
+      expect(['var(--muted)', 'var(--sx-muted)']).toContain(rule.style.color);
       expect(rule.style.color).not.toContain('border');
     }
   });
