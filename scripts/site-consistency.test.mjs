@@ -103,3 +103,21 @@ test('the installed app is as dark as the page and tells the same offer', () => 
     assert.doesNotMatch(manifest.name, /[–—]/, `${file} name has a dash`);
   }
 });
+
+test('the page shell carries the texts of the new home page, not the old offer', () => {
+  // Every prerendered page overwrites these, but a page that fails to do so must not
+  // fall back to an offer that no longer exists.
+  const html = read('src/index.html');
+  const texts = read('src/app/i18n/de.ts');
+  const title = /homeTitle: '([^']+)'/.exec(texts)?.[1];
+  const description = /homeDesc: '([^']+)'/.exec(texts)?.[1];
+  const content = (attr, name) => new RegExp(`<meta ${attr}="${name}" content="([^"]*)">`).exec(html)?.[1];
+  assert.equal(/<title>([^<]*)<\/title>/.exec(html)?.[1], title, 'title');
+  assert.equal(content('name', 'description'), description, 'description');
+  for (const [attr, name] of [['property', 'og:title'], ['name', 'twitter:title']]) assert.equal(content(attr, name), title, name);
+  for (const [attr, name] of [['property', 'og:description'], ['name', 'twitter:description']]) assert.equal(content(attr, name), description, name);
+  for (const [attr, name] of [['property', 'og:image:alt'], ['name', 'twitter:image:alt']]) {
+    assert.match(content(attr, name) ?? '', /Software, die mitdenkt/, name);
+  }
+  assert.doesNotMatch(html.slice(0, html.indexOf('</head>')), /[–—]/, 'a dash in the head');
+});

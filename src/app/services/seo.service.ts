@@ -7,8 +7,22 @@ import { SITE_CONFIG } from '../config/site.config';
 
 const OG_LOCALES: Record<Lang, string> = { de: 'de_DE', en: 'en_US' };
 
-/** Default share image (og:image), also the image of article structured data. */
-export const DEFAULT_OG_IMAGE = SITE_CONFIG.baseUrl + '/assets/img/og-softlyx.png';
+/** The share card per language: the claim on it is written out, so each language has its own. */
+const OG_IMAGE_PATHS: Record<Lang, string> = {
+  de: '/assets/img/og-softlyx.png',
+  en: '/assets/img/og-softlyx-en.png',
+};
+
+/** What the share card shows, for people who cannot see it. */
+const OG_IMAGE_ALT: Record<Lang, string> = {
+  de: 'Softlyx: Software, die mitdenkt. Damit im Büro nichts mehr liegen bleibt.',
+  en: 'Softlyx: software that thinks ahead. So nothing piles up in the office.',
+};
+
+/** Default share image (og:image) of a language, also the image of article structured data. */
+export function defaultOgImage(lang: Lang): string {
+  return SITE_CONFIG.baseUrl + OG_IMAGE_PATHS[lang];
+}
 
 export interface SeoPageInfo {
   title: string;
@@ -47,10 +61,19 @@ export class SeoService {
   private title = inject(Title);
   private document = inject(DOCUMENT);
 
+  private setImageAlt(alt: string | null) {
+    const tags = [{ property: 'og:image:alt' }, { name: 'twitter:image:alt' }] as const;
+    for (const tag of tags) {
+      const [key, value] = Object.entries(tag)[0];
+      if (alt) this.meta.updateTag({ ...tag, content: alt });
+      else this.meta.removeTag(`${key}="${value}"`);
+    }
+  }
+
   update(info: SeoPageInfo) {
     const currentPath = info.paths[info.lang] ?? '';
     const url = absoluteUrl(currentPath);
-    const image = info.ogImage ?? DEFAULT_OG_IMAGE;
+    const image = info.ogImage ?? defaultOgImage(info.lang);
 
     this.title.setTitle(info.title);
     this.meta.updateTag({ name: 'description', content: info.description });
@@ -62,6 +85,8 @@ export class SeoService {
     this.meta.updateTag({ name: 'twitter:title', content: info.title });
     this.meta.updateTag({ name: 'twitter:description', content: info.description });
     this.meta.updateTag({ name: 'twitter:image', content: image });
+    // The description belongs to the card: under a page's own image it would be wrong.
+    this.setImageAlt(info.ogImage ? null : OG_IMAGE_ALT[info.lang]);
 
     // og:locale:alternate — replace the whole set, Meta.updateTag can't handle multiples.
     this.document.head

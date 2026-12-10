@@ -7,7 +7,7 @@ import { BlogArticlePage } from './blog-article';
 import { LangService } from '../services/lang.service';
 import { text } from '../../testing/fixture';
 import { SITE_CONFIG } from '../config/site.config';
-import { DEFAULT_OG_IMAGE } from '../services/seo.service';
+import { defaultOgImage } from '../services/seo.service';
 import { namesOwner } from '../../testing/owner-name';
 
 describe('blog data', () => {
@@ -137,7 +137,7 @@ describe('BlogArticlePage', () => {
     expect(author['logo']).toBe(SITE_CONFIG.baseUrl + '/brand/avatar-square-dark.svg');
     expect(namesOwner(JSON.stringify(payload))).toBe(false);
     expect(payload['publisher']).toEqual(author);
-    expect(payload['image']).toBe(DEFAULT_OG_IMAGE);
+    expect(payload['image']).toBe(defaultOgImage('de'));
     expect(payload['dateModified']).toBe(article.dateIso);
   });
 

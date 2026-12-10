@@ -205,6 +205,32 @@ describe('SeoService', () => {
     });
   });
 
+  describe('share image', () => {
+    it('shows the card of the page language when the page brings no image', () => {
+      service.update({ ...servicePage, lang: 'de' });
+      expect(metaContent('meta[property="og:image"]')).toBe(`${BASE}/assets/img/og-softlyx.png`);
+
+      service.update({ ...servicePage, lang: 'en' });
+      expect(metaContent('meta[property="og:image"]')).toBe(`${BASE}/assets/img/og-softlyx-en.png`);
+      expect(metaContent('meta[name="twitter:image"]')).toBe(`${BASE}/assets/img/og-softlyx-en.png`);
+    });
+
+    it.each(['de', 'en'] as const)('describes the card in the language of the page (%s)', lang => {
+      service.update({ ...servicePage, lang });
+      const alt = metaContent('meta[property="og:image:alt"]');
+      expect(alt).toMatch(lang === 'de' ? /Software, die mitdenkt/ : /software that thinks ahead/);
+      expect(alt).not.toMatch(/[–—]/);
+      expect(metaContent('meta[name="twitter:image:alt"]')).toBe(alt);
+    });
+
+    it('does not describe the card under an image of the page itself', () => {
+      service.update({ ...servicePage, lang: 'de' });
+      service.update({ ...servicePage, lang: 'de', ogImage: `${BASE}/assets/img/custom.jpg` });
+      expect(metaContent('meta[property="og:image:alt"]')).toBeUndefined();
+      expect(metaContent('meta[name="twitter:image:alt"]')).toBeUndefined();
+    });
+  });
+
   describe('setJsonLd', () => {
     it('injects the payload as a parseable ld+json script', () => {
       service.setJsonLd({ '@type': 'BlogPosting', headline: 'Test' });
