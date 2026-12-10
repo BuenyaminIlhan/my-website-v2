@@ -41,9 +41,14 @@ export class ContactWizard {
   readonly error       = signal(false);
 
   constructor() {
+    /* A preselection is handed over once: the form takes it and clears it. Held on to,
+       it followed the visitor to every later visit of the form, also from buttons
+       that preselect nothing (header, hero, "book a call" on the software page). */
     effect(() => {
       const preset = this.inquiry.projectType();
-      if (preset) this.projectType.set(preset);
+      if (!preset) return;
+      this.projectType.set(preset);
+      this.inquiry.projectType.set('');
     });
   }
 

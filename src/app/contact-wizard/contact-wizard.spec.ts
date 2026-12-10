@@ -83,6 +83,26 @@ describe('ContactWizard', () => {
     expect(wizard.projectType()).toBe('optimization');
   });
 
+  it('takes a preselection only once, so the next visit without one starts empty', () => {
+    // The preselection is an app-wide signal. Held on to, it followed the visitor: an
+    // app card set it, and a later "book a call" without one still showed the app.
+    inquiry.projectType.set('mobileApp');
+    create();
+    expect(wizard.projectType()).toBe('mobileApp');
+    expect(inquiry.projectType()).toBe('');
+
+    fixture.destroy();
+    create();
+    expect(wizard.projectType()).toBe('');
+  });
+
+  it('keeps the choice made in the form while no new preselection arrives', () => {
+    create();
+    wizard.selectType('website');
+    fixture.detectChanges();
+    expect(wizard.projectType()).toBe('website');
+  });
+
   it('posts the wizard content and clears the form on success', async () => {
     create();
     wizard.selectType('website');

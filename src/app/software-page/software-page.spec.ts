@@ -8,6 +8,7 @@ import {
 } from './software-page';
 import { LangService } from '../services/lang.service';
 import { InquiryService } from '../services/inquiry.service';
+import { ContactWizard } from '../contact-wizard/contact-wizard';
 import { SITE_CONFIG } from '../config/site.config';
 import { Reveal } from '../motion/reveal/reveal';
 import { routes } from '../app.routes';
@@ -125,6 +126,27 @@ describe('SoftwarePage', () => {
       link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
       expect(inquiry.projectType()).toBe(APP_PROJECT_TYPE);
       expect(APP_PROJECT_TYPE).toBe('mobileApp');
+    });
+
+    it('sends "book a call" to the form without the app a card click preselected earlier', () => {
+      // Order of a real visit: app card, the form, back, "book a call", the form again.
+      const ctrlClick = (link: HTMLAnchorElement) => {
+        link.addEventListener('click', event => event.preventDefault());
+        link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
+      };
+      const formFor = () => {
+        const form = TestBed.createComponent(ContactWizard);
+        form.detectChanges();
+        return form;
+      };
+      const index = t.cards.items.findIndex(c => c.id === 'mobile');
+      ctrlClick(el.querySelectorAll('#bausteine .sw-card')[index].querySelector('a') as HTMLAnchorElement);
+      const first = formFor();
+      expect(first.componentInstance.projectType()).toBe(APP_PROJECT_TYPE);
+      first.destroy();
+
+      ctrlClick(el.querySelector<HTMLAnchorElement>('a.sx-btn--solid') as HTMLAnchorElement);
+      expect(formFor().componentInstance.projectType()).toBe('');
     });
 
     it('lets both main actions lead to the enquiry form on the home page', () => {
