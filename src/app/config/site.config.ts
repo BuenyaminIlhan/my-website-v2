@@ -22,6 +22,13 @@
  * next deploy; the /tr/... -> softlyx.tr 301 in public/.htaccess does NOT come back
  * with it, because browsers cache a permanent redirect. The redirect is a URL move
  * only, never a language or IP sniff.
+ *
+ * features: switches for parts that are built but not released. All start off, and
+ * switching one on is a release decision, made on purpose in this file and in
+ * site.config.spec.ts together (the spec fails until both agree).
+ *   chat      - the chat window on the site.
+ *   siteCheck - the real website check in the hero console (instead of the example).
+ *   demos     - the live demos on the solution pages.
  */
 export const SITE_CONFIG = {
   brandName: 'Softlyx',
@@ -31,6 +38,11 @@ export const SITE_CONFIG = {
   phoneNumber: '491732856136',
   googleReviewUrl: '',
   turkishSiteUrl: 'https://softlyx.tr/',
+  features: {
+    chat: false,
+    siteCheck: false,
+    demos: false,
+  },
 } as const;
 
 /** Where both forms post. Absolute on purpose: `ng serve` posts to the deployed script,
