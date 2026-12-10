@@ -176,7 +176,7 @@ export const digitalCheckEn: DigitalCheckText = {
       {
         question: 'Do I have to keep the whole day free?',
         answer:
-          'No. Your business carries on as normal, and that everyday running is exactly what I want to see. Now ' +
+          'No. Your business carries on as normal, and that day-to-day running is exactly what I want to see. Now ' +
           'and then I will need you and your team for a few questions.',
       },
       {

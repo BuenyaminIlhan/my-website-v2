@@ -16,10 +16,10 @@ function costTable(): { head: string[]; rows: string[][] } {
  *
  * Nothing here is new to the site. Every number is a number of the cost article (or the
  * "24 Stunden" reply time); service-page.spec checks every number on the page. Every
- * other statement repeats one the site already makes; the source
- * is noted above each block ("FAQ" = de.ts faq.items, "Prozess" = de.ts process.steps,
- * "Artikel" = the cost article in blog-data.ts). FAQ 3 and "Telefon" in step 1 were
- * confirmed by the owner on 2026-10-14.
+ * other statement repeats one the site already makes; the source is noted above each
+ * block ("FAQ" = de.ts faq.items, "Prozess" = de.ts process.steps, "Artikel" = the cost
+ * article in blog-data.ts). FAQ 3 and "Telefon" in step 1 were confirmed by the owner on
+ * 2026-10-14.
  */
 export const handwerkerPage: ServicePageContent = {
   metaTitle: 'Website für Handwerker — Kosten, Ablauf & Beispiele | Softlyx',
@@ -68,7 +68,8 @@ export const handwerkerPage: ServicePageContent = {
         'Ihren genauen Preis nenne ich erst nach dem kostenlosen Erstgespräch. Denn eine kompakte Betriebs-Website kostet weniger als zwölf Unterseiten mit Online-Terminbuchung. Sie erhalten ein faires, transparentes Angebot ohne versteckte Kosten.',
       ],
     },
-    // servicePages['sorglos-paket']: zweiter intro-Satz und die included-Liste wörtlich.
+    // servicePages['sorglos-paket']: zweiter intro-Satz sinngemäß in eigenen Worten, die
+    // included-Liste wörtlich.
     {
       h2: 'Das Sorglos-Paket: Sie arbeiten, ich kümmere mich',
       paragraphs: ['Nach dem Launch müssen Sie sich nicht selbst um Hosting, Sicherheitsupdates oder neue Fotos und Öffnungszeiten kümmern. Das übernehme ich.'],

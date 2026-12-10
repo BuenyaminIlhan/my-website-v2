@@ -130,8 +130,9 @@ export function configProblems(config: TextRuleConfig): string[] {
 }
 
 // ---------------------------------------------------------------------------
-// Data. Extend here. Later tasks add: src/app/i18n/de.ts, en.ts, de-handwerker.ts,
-// src/app/blog/blog-data.ts and src/index.html (they still contain dashes today).
+// Data. Extend here. TEXT_SCAN lists the folders of the newer sections. The older files
+// (de.ts, en.ts, de-handwerker.ts, blog-data.ts, index.html) are scanned one by one,
+// with their allowances, from src/testing/existing-copy.ts.
 // ---------------------------------------------------------------------------
 
 export const TEXT_SCAN: readonly ScanTarget[] = [
