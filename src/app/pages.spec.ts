@@ -70,6 +70,19 @@ describe('page components', () => {
     expect(text(fixture)).toContain(lang.t().notFound.title);
   });
 
+  it('closes the 404 page to search engines, and the next page opens again', async () => {
+    const robots = () => document.head.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null;
+
+    const notFound = mount(NotFound);
+    await notFound.whenStable();
+    // The page is also served at /404/ with a plain 200, so it has to say so itself.
+    expect(robots()).toBe('noindex, nofollow');
+
+    const legal = mount(LegalNotice);
+    await legal.whenStable();
+    expect(robots()).toBeNull();
+  });
+
   it('Home emits hreflang="tr" only while the Turkish site URL is set', async () => {
     const trLinks = () =>
       Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang="tr"]'))
