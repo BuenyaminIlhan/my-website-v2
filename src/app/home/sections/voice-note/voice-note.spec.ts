@@ -23,6 +23,7 @@ import { voiceNoteDe } from '../../../i18n/sections/voice-note.de';
 import { voiceNoteEn, type VoiceNoteText } from '../../../i18n/sections/voice-note.en';
 import { checkRule } from '../../../../testing/text-rules';
 import { host } from '../../../../testing/fixture';
+import { compiledCss, splitMedia } from '../../../../testing/compiled-css';
 import { stubIntersectionObserver, IntersectionObserverStub } from '../../../../testing/browser-stubs';
 
 /** The element must exist; fails the test with a clear message otherwise. */
@@ -315,6 +316,45 @@ describe('HomeVoiceNote', () => {
     press();
     expect(state()).toBe('done');
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('puts a new node into the status region after every finished run, so the result is announced again', () => {
+    vi.useFakeTimers();
+    reduced = true;
+    render('en');
+    press();
+    const first = q('[role="status"]').firstElementChild;
+    expect(first?.textContent).toBe(`${voiceNoteEn.announceDone} ${voiceNoteEn.draftTitle}.`);
+    press();
+    const second = q('[role="status"]').firstElementChild;
+    expect(second).not.toBe(first);
+    expect(second?.textContent).toBe(first?.textContent);
+    expect(q('[role="status"]').children.length).toBe(1);
+  });
+
+  it('lets a click on the round play symbol start the sequence, while it stays out of reach of assistive technology', () => {
+    vi.useFakeTimers();
+    render('en');
+    const symbol = q('.voice__play');
+    expect(symbol.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(symbol.hasAttribute('tabindex')).toBe(false);
+    symbol.click();
+    fixture.detectChanges();
+    expect(state()).toBe('playing');
+  });
+
+  it('switches the animations off under reduced motion with rules that outrank the state rules', () => {
+    const css = compiledCss('src/app/home/sections/voice-note/voice-note.scss');
+    const { inside, outside } = splitMedia(css, 'prefers-reduced-motion: reduce');
+    expect(outside).toMatch(/\[data-state="?playing"?\] \.voice__lit\{[^}]*animation:voice-lit/);
+    expect(inside).toMatch(/\[data-state="?playing"?\] \.voice__lit[^{]*\{[^}]*animation:none/);
+    expect(inside).toMatch(/\[data-state="?playing"?\] \.voice__bars rect:nth-child\(n\)[^{]*\{[^}]*animation:none/);
+    expect(inside).not.toContain('!important');
+  });
+
+  it('shows a pointer cursor on the round play symbol', () => {
+    const css = compiledCss('src/app/home/sections/voice-note/voice-note.scss');
+    expect(css).toMatch(/\.voice__play\{[^}]*cursor:pointer/);
   });
 
   describe('waveform', () => {

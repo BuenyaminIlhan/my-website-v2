@@ -88,6 +88,8 @@ export class HomeVoiceNote {
   private readonly typed = signal(0);
   /** Lines of the draft that have come in; only read while writing. */
   private readonly linesIn = signal(0);
+  /** Finished runs. Keys the node in the status region, so every result is announced anew. */
+  readonly runs = signal(0);
 
   /** True while the sequence runs: presses are ignored and the button says so. */
   readonly busy = computed(() => this.state() === 'playing' || this.state() === 'writing');
@@ -157,6 +159,7 @@ export class HomeVoiceNote {
     this.cancel();
     this.typed.set(this.text().draftTitle.length);
     this.linesIn.set(DRAFT_LINE_COUNT);
+    this.runs.update(n => n + 1);
     this.state.set('done');
   }
 

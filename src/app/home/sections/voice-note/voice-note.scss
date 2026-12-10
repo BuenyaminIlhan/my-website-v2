@@ -54,6 +54,7 @@
   height: 36px;
   border: 1px solid var(--sx-line-2);
   border-radius: 50%;
+  cursor: pointer;
 
   svg { width: 12px; height: 12px; fill: var(--sx-text); }
 }
@@ -293,8 +294,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .voice__lit,
-  .voice__bars rect,
+  /* Same selectors as the state rules above, so these win by order, not by !important. */
+  [data-state="playing"] .voice__lit,
+  [data-state="playing"] .voice__bars rect:nth-child(n),
   .voice__typed::after { animation: none; }
 }
 
