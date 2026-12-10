@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { AUTO_DELAY_MS, HomeDeskSwitch, NOTE_TARGETS, REPLAY_DELAY_MS } from './desk-switch';
+import { AUTO_DELAY_MS, AUTO_THRESHOLD, HomeDeskSwitch, NOTE_TARGETS, REPLAY_DELAY_MS } from './desk-switch';
 import { LangService } from '../../../services/lang.service';
 import { REDUCED_MOTION } from '../../../motion/reduced-motion';
 import { deskSwitchDe } from '../../../i18n/sections/desk-switch.de';
@@ -259,6 +259,33 @@ describe('HomeDeskSwitch', () => {
       wait(AUTO_DELAY_MS - 1);
       expect(desk(el).getAttribute('data-mode')).toBe('heute');
       wait(1);
+      expect(desk(el).getAttribute('data-mode')).toBe('mit');
+    });
+
+    it('does not start the pause while less than the threshold of the desk is visible', () => {
+      const el = render();
+      const observer = must(deskObserver(el));
+      observer.trigger(true, AUTO_THRESHOLD - 0.25);
+      expect(vi.getTimerCount()).toBe(0);
+      wait(AUTO_DELAY_MS * 2);
+      expect(desk(el).getAttribute('data-mode')).toBe('heute');
+    });
+
+    it('cancels the running pause when the desk drops below the threshold but stays partly visible', () => {
+      const el = render();
+      const observer = must(deskObserver(el));
+      observer.trigger(true, 1);
+      expect(vi.getTimerCount()).toBe(1);
+      observer.trigger(true, AUTO_THRESHOLD - 0.25);
+      expect(vi.getTimerCount()).toBe(0);
+      wait(AUTO_DELAY_MS * 2);
+      expect(desk(el).getAttribute('data-mode')).toBe('heute');
+    });
+
+    it('starts the pause when exactly the threshold is visible', () => {
+      const el = render();
+      must(deskObserver(el)).trigger(true, AUTO_THRESHOLD);
+      wait(AUTO_DELAY_MS);
       expect(desk(el).getAttribute('data-mode')).toBe('mit');
     });
 

@@ -94,7 +94,9 @@ export class HomeDeskSwitch {
     const view = this.doc.defaultView;
     if (this.prefersReducedMotion() || !view || typeof view.IntersectionObserver !== 'function') return;
     this.observer = new view.IntersectionObserver(entries => {
-      if (!entries.at(-1)?.isIntersecting) {
+      const entry = entries.at(-1);
+      // isIntersecting is true for any overlap, so the ratio decides what counts as "in view".
+      if (!entry?.isIntersecting || entry.intersectionRatio < AUTO_THRESHOLD) {
         this.clearAutoTimer();
         return;
       }
