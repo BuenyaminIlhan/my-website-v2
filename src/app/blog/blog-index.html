@@ -9,7 +9,7 @@
 <section class="sx-section" aria-labelledby="h-blog">
   <div class="sx-wrap">
     <ul class="bl-list">
-      @for (article of articles(); track article.slug) {
+      @for (article of articles(); track article.id) {
         <li>
           <a class="bl-card" [routerLink]="articlePath(article.id)">
             <span class="sx-mono bl-meta">{{ article.content.dateDisplay }} · {{ article.content.readingMinutes }} {{ lang.t().blogUi.minRead }}</span>

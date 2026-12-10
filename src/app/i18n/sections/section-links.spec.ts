@@ -24,6 +24,8 @@ import * as heroDe from './hero.de';
 import * as heroEn from './hero.en';
 import * as questionsDe from './questions.de';
 import * as questionsEn from './questions.en';
+import * as referencesPageDe from './references-page.de';
+import * as referencesPageEn from './references-page.en';
 import * as referencesStripDe from './references-strip.de';
 import * as referencesStripEn from './references-strip.en';
 import * as safetyDe from './safety.de';
@@ -80,6 +82,8 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'hero.en.ts': heroEn,
   'questions.de.ts': questionsDe,
   'questions.en.ts': questionsEn,
+  'references-page.de.ts': referencesPageDe,
+  'references-page.en.ts': referencesPageEn,
   'references-strip.de.ts': referencesStripDe,
   'references-strip.en.ts': referencesStripEn,
   'safety.de.ts': safetyDe,

@@ -63,7 +63,7 @@ describe('BlogIndex', () => {
     const fixture = TestBed.createComponent(BlogIndex);
     fixture.detectChanges();
 
-    const hrefs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a.article-card'))
+    const hrefs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a.bl-card'))
       .map(a => a.getAttribute('href'));
     expect(hrefs).toEqual(articlesFor('de').map(a => '/' + blogArticleUrlPath(a.id, 'de')));
   });

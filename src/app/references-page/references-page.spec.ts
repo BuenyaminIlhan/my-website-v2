@@ -5,7 +5,6 @@ import { By } from '@angular/platform-browser';
 import { Meta, Title } from '@angular/platform-browser';
 import { REFERENCE_DEVICES, ReferencesPage, ReferencesPageText } from './references-page';
 import { LangService } from '../services/lang.service';
-import { InquiryService } from '../services/inquiry.service';
 import { ContactWizard } from '../contact-wizard/contact-wizard';
 import { SITE_CONFIG } from '../config/site.config';
 import { Reveal } from '../motion/reveal/reveal';
@@ -18,6 +17,7 @@ import { referencesPageDe } from '../i18n/sections/references-page.de';
 import { referencesPageEn } from '../i18n/sections/references-page.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
 import { namesOwner } from '../../testing/owner-name';
+import { clickWithModifier, linkStates } from '../../testing/link-state';
 import { host } from '../../testing/fixture';
 import { compiledCss, splitMedia } from '../../testing/compiled-css';
 
@@ -157,11 +157,9 @@ describe('ReferencesPage', () => {
     });
 
     it('sends "book a call" to the form with nothing preselected', () => {
-      const inquiry = TestBed.inject(InquiryService);
-      inquiry.projectType.set('');
-      const link = el.querySelector<HTMLAnchorElement>('a.sx-btn--solid') as HTMLAnchorElement;
-      link.addEventListener('click', event => event.preventDefault());
-      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
+      // A preselection travels with the navigation ([state]); this page hands none on.
+      expect(linkStates(fixture, 'a').every(state => state === undefined)).toBe(true);
+      clickWithModifier(el.querySelector<HTMLAnchorElement>('a.sx-btn--solid') as HTMLAnchorElement);
       const form = TestBed.createComponent(ContactWizard);
       form.detectChanges();
       expect(form.componentInstance.projectType()).toBe('');
