@@ -22,7 +22,7 @@ export const deskSwitchDe: DeskSwitchText = {
   rows: [
     { title: 'Anfrage Schmitz', status: 'vollständig, mit Fotos und Maßen' },
     { title: 'Angebot Bad Schmitz', status: 'Entwurf wartet auf Ihre Freigabe' },
-    { title: 'Rückruf', status: 'erledigt, Termin Dienstag 9 Uhr' },
-    { title: 'Fliesen', status: 'bestellt, Lieferung Donnerstag' },
+    { title: 'Rückruf Schmitz', status: 'eingeplant, heute um 9 Uhr' },
+    { title: 'Fliesen', status: 'Bestellung vorbereitet, wartet auf Ihr Okay' },
   ],
 };

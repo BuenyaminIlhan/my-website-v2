@@ -61,7 +61,7 @@ export const deskSwitchEn: DeskSwitchText = {
   rows: [
     { title: 'Schmitz enquiry', status: 'complete, with photos and measurements' },
     { title: 'Schmitz quote', status: 'draft waiting for your approval' },
-    { title: 'Call back', status: 'done, booked for Tuesday at 9 am' },
-    { title: 'Tiles', status: 'ordered, arriving Thursday' },
+    { title: 'Call back', status: 'scheduled for 9 am today' },
+    { title: 'Tiles', status: 'order prepared, waiting for your okay' },
   ],
 };

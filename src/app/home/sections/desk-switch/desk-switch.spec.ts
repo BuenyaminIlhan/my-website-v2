@@ -100,6 +100,13 @@ describe('HomeDeskSwitch', () => {
     expect(squash(list(el).textContent)).toContain('02 Angebot Bad Schmitz Entwurf wartet auf Ihre Freigabe');
   });
 
+  it('words the sorted rows so that sending and ordering stay with the owner', () => {
+    expect(deskSwitchDe.rows[2]).toEqual({ title: 'Rückruf Schmitz', status: 'eingeplant, heute um 9 Uhr' });
+    expect(deskSwitchDe.rows[3]).toEqual({ title: 'Fliesen', status: 'Bestellung vorbereitet, wartet auf Ihr Okay' });
+    expect(deskSwitchEn.rows[2]).toEqual({ title: 'Call back', status: 'scheduled for 9 am today' });
+    expect(deskSwitchEn.rows[3]).toEqual({ title: 'Tiles', status: 'order prepared, waiting for your okay' });
+  });
+
   it('sends each note to the row named in the prototype', () => {
     const el = render();
     const targets = Array.from(el.querySelectorAll('li.note')).map(n => Number(n.getAttribute('data-to')));
