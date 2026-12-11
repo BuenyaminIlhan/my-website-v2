@@ -1,0 +1,15 @@
+@let t = text();
+@let w = t.window;
+<app-screens-block [text]="t" [reversed]="true" [phonePin]="2">
+  <app-office-phone phone [text]="t.phone" />
+  <app-window-frame window [title]="w.title" [context]="w.context" [time]="w.time">
+    <div class="desk">
+      <app-office-memo class="desk__side" [memo]="w.memo" />
+      <app-office-offer [offer]="w.offer" [lang]="lang()" />
+    </div>
+    <div class="foot">
+      <p class="foot__text"><b class="foot__label">{{ w.foot.label }}</b>&ngsp;{{ w.foot.text }}</p>&ngsp;
+      <div class="acts"><span class="fake">{{ w.foot.edit }}</span>&ngsp;<span class="fake fake--solid">{{ w.foot.approve }}</span></div>
+    </div>
+  </app-window-frame>
+</app-screens-block>

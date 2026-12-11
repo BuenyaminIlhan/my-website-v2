@@ -1,0 +1,104 @@
+/* The camera view on the phone. Fixed colours, set once here on purpose: a photo
+   keeps its colours in every colour scheme of the site. The surround is the dim
+   surface the note lies on, the note is paper lit from the top left, the supplier's
+   letterhead is the blue of its invoice in the hero demo, the handwriting is a
+   ballpoint's blue. Measured with contrast() from scripts/lib/contrast-rules.mjs on
+   the light and on the shaded end of the paper (#fbfaf6, #f1efe8): ink 13.9 and
+   12.6, soft 6.6 and 6.0, letterhead 6.6 and 6.0, handwriting 7.4 and 6.7. The print
+   is 10px and more, larger than in draft 3b (8.5px), so it reads as text, not grey. */
+:host {
+  --cam-light: #4a4e53;
+  --cam-dark: #2b2e32;
+  --cam-mark: #ffffffb3;
+  --slip: #fbfaf6;
+  --slip-shade: #f1efe8;
+  --slip-ink: #2a2926;
+  --slip-soft: #5c5a55;
+  --slip-rule: #e2ddd2;
+  --slip-brand: #25607d;
+  --slip-hand: #1d4fa8;
+
+  position: relative;
+  display: block;
+  padding: 16px 16px 26px;
+  background: radial-gradient(ellipse at 35% 30%, var(--cam-light), var(--cam-dark) 75%);
+}
+
+/* The four corner marks of the camera: one frame, masked down to its corners. The
+   mask's two values are coverage, not colours. */
+.marks {
+  position: absolute;
+  inset: 8px 8px 16px;
+  border: 1.5px solid var(--cam-mark);
+  border-radius: 10px;
+  mask: conic-gradient(at 18px 18px, transparent 75%, #000 0) 0 0 / calc(100% - 18px) calc(100% - 18px);
+  pointer-events: none;
+}
+
+.note {
+  position: relative;
+  padding: 11px 12px 10px;
+  border-radius: 2px;
+  background: linear-gradient(160deg, var(--slip) 35%, var(--slip-shade));
+  color: var(--slip-ink);
+  font: 400 10px / 1.4 var(--sx-font-body);
+  box-shadow: 0 10px 18px -8px var(--sx-ink), 0 1px 2px color-mix(in srgb, var(--sx-ink) 50%, transparent);
+  transform: rotate(-1.2deg);
+}
+
+.note__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid var(--slip-brand);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.note__firm { color: var(--slip-brand); }
+.note__no { font-weight: 600; }
+
+.note__line { margin: 4px 0 0; color: var(--slip-soft); }
+
+.note__rows { margin-top: 4px; }
+
+.note__row {
+  display: grid;
+  margin: 0;
+  grid-template-columns: 3.3em minmax(0, 1fr);
+  gap: 4px;
+  padding: 2px 0;
+  border-bottom: 1px solid var(--slip-rule);
+}
+
+.note__qty { white-space: nowrap; }
+
+/* Written on with a pen after printing: bigger, slanted, a little crooked. */
+.note__row--hand {
+  padding-top: 4px;
+  border-bottom: 0;
+  color: var(--slip-hand);
+  font: italic 600 12.5px / 1.2 var(--sx-font-body);
+  transform: rotate(-2.5deg) translateX(2px);
+  transform-origin: left center;
+}
+
+.note__sig {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 5px 0 0;
+  color: var(--slip-soft);
+}
+
+.note__name {
+  display: inline-block;
+  padding: 0 4px 1px;
+  border-bottom: 1px solid var(--slip-rule);
+  color: var(--slip-hand);
+  font: italic 600 12px / 1.2 var(--sx-font-body);
+  transform: rotate(-3deg);
+}

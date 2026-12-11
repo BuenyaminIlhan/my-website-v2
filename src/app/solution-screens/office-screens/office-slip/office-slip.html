@@ -1,0 +1,13 @@
+@let s = slip();
+<span class="marks" aria-hidden="true"></span>
+<div class="note">
+  <div class="note__top"><span class="note__firm">{{ s.supplier }}</span>&ngsp;<span class="note__no">{{ s.number }}</span></div>
+  <p class="note__line">{{ s.line }}</p>
+  <div class="note__rows">
+    @for (line of s.lines; track line.item) {
+      <p class="note__row"><span class="note__qty">{{ line.qty }}</span>&ngsp;<span>{{ line.item }}</span></p>
+    }
+    <p class="note__row note__row--hand"><span class="note__qty">{{ s.hand.qty }}</span>&ngsp;<span>{{ s.hand.item }}</span></p>
+  </div>
+  <p class="note__sig"><span>{{ s.received }}</span>&ngsp;<span class="note__name">{{ s.signature }}</span></p>
+</div>

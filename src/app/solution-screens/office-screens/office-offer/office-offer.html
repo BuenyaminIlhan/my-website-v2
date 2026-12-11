@@ -1,0 +1,36 @@
+@let o = offer();
+<div class="doc">
+  <div class="top">
+    <p class="firm">
+      <svg width="24" height="24" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" /><path d="M6 15.5v-9l5 5.5 5-5.5v9" /></svg>
+      <span class="firm__name">{{ o.firm }}</span>&ngsp;<span class="firm__addr">{{ o.address }}</span>
+    </p>&ngsp;
+    <p class="no"><span>{{ o.kind }}</span>&ngsp;<b class="no__id">{{ o.id }}</b>&ngsp;<span>{{ o.date }}</span></p>
+  </div>
+  <p class="to">{{ o.to }}</p>
+  <p class="title">{{ o.title }}</p>
+  <div class="tab">
+    <div class="tr tr--head">
+      <span class="c-pos">{{ o.columns.pos }}</span>&ngsp;
+      <span class="c-item">{{ o.columns.item }}</span>&ngsp;
+      <span class="c-qty">{{ o.columns.qty }}</span>&ngsp;
+      <span class="c-unit">{{ o.columns.unit }}&nbsp;{{ currency }}</span>&ngsp;
+      <span class="c-total">{{ o.columns.total }}&nbsp;{{ currency }}</span>
+    </div>
+    @for (row of rows(); track row.pos) {
+      <div class="tr" [class.is-marked]="row.flag">
+        <span class="c-pos">{{ row.pos }}</span>&ngsp;
+        <span class="c-item">{{ row.item }}@if (row.flag) {&ngsp;<span class="flag">{{ row.flag }}</span>}</span>&ngsp;
+        <span class="c-qty">{{ row.qty }}</span>&ngsp;
+        <span class="c-unit">{{ row.unit }}</span>&ngsp;
+        <span class="c-total">{{ row.total }}</span>
+      </div>
+    }
+  </div>
+  <div class="sum">
+    <p><span>{{ o.net }}</span>&ngsp;<span class="sum__value">{{ net() }}</span></p>
+    <p><span>{{ o.vat }}</span>&ngsp;<span class="sum__value">{{ vat() }}</span></p>
+    <p class="sum__total"><span>{{ o.total }}</span>&ngsp;<span class="sum__value">{{ gross() }}</span></p>
+  </div>
+  <p class="src">{{ o.source }}</p>
+</div>

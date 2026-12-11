@@ -1,0 +1,32 @@
+@let p = text();
+<app-phone-frame [time]="p.time">
+  <div class="app">
+    <span class="app__icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 20 20"><path d="M3 6.5h3l1.4-2h5.2l1.4 2h3v9H3z" /><circle cx="10" cy="11" r="2.8" /></svg>
+    </span>
+    <p class="app__text"><b>{{ p.app }}</b>&ngsp;<span>{{ p.appLine }}</span></p>
+  </div>
+  <app-office-slip [slip]="p.slip" />
+  <div class="sheet">
+    <i class="sheet__grab" aria-hidden="true"></i>
+    <div class="sheet__to">
+      <span class="sheet__label">{{ p.bookTo }}</span>&ngsp;<span class="sheet__found">{{ p.found }}</span>&ngsp;<b class="sheet__target">{{ p.target }}</b>
+    </div>
+    <div class="rows">
+      @for (line of p.slip.lines; track line.item) {
+        <div class="row">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
+          <span class="row__item">{{ line.item }}</span>&ngsp;
+          <span class="row__qty">{{ line.qty }}</span>
+        </div>
+      }
+      <div class="row row--unclear">
+        <span class="pin" aria-hidden="true">3</span>
+        <span class="badge" aria-hidden="true">?</span>
+        <span class="row__item"><b>{{ p.unclear.title }}</b>&ngsp;<span class="row__note">{{ p.unclear.text }}</span></span>&ngsp;
+        <span class="row__qty">{{ p.unclear.qty }}</span>
+      </div>
+    </div>
+    <span class="book">{{ p.book }}</span>
+  </div>
+</app-phone-frame>

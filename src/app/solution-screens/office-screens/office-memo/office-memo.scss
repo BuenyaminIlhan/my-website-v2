@@ -1,0 +1,104 @@
+@use '../../screens' as screens;
+
+/* The voice note in the office window: the site's tokens only. */
+:host {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+
+  @container win (max-width: 459px) { padding: 14px 12px; }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pin { @include screens.pin-inline; }
+
+.head__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 14px / 1.3 var(--sx-font-display);
+}
+
+.voice {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 12px;
+  background: var(--sx-inset);
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sx-amber);
+  color: var(--sx-ink);
+
+  path { fill: currentColor; }
+}
+
+/* A width of its own: an SVG otherwise asks for 300px and pushes the box wide. */
+.wave {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 28px;
+
+  rect { fill: var(--sx-line-field); }
+  .is-played { fill: var(--sx-amber); }
+}
+
+.time {
+  flex: none;
+  color: var(--sx-soft);
+  font: 500 12px / 1 var(--sx-font-mono);
+}
+
+.text {
+  margin: 0;
+  color: var(--sx-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.steps {
+  display: grid;
+  gap: 7px;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--sx-soft);
+  font-size: 13px;
+  line-height: 1.35;
+
+  svg {
+    flex: none;
+    color: var(--sx-amber);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
