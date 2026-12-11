@@ -137,6 +137,8 @@ const SCREENS_PARTS = [
   ['example window title bar', '#beispiel .bar', { when: '#beispiel' }],
   ['example caption', '#beispiel .caps > li', { when: '#beispiel' }],
   ['example chip row', '#beispiel .chips', { when: 'app-enquiry-screens' }],
+  ['example list item head', '#beispiel .item__top', { when: 'app-enquiry-screens' }],
+  ['example button row', '#beispiel .acts', { when: 'app-enquiry-screens' }],
   ['example voice note', '#beispiel app-office-memo .voice', { when: 'app-office-screens' }],
   ['example quote', '#beispiel app-office-offer .doc', { when: 'app-office-screens' }],
   ['example quote row', '#beispiel app-office-offer .tr', { when: 'app-office-screens' }],

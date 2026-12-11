@@ -21,6 +21,7 @@ let fixture: ComponentFixture<SolutionPage>;
 const BLOCKS: readonly { key: PageKey; tag: string; texts: Record<Lang, ScreensBlockText> }[] = [
   { key: 'anfrage-assistent', tag: 'app-enquiry-screens', texts: SCREENS_ENQUIRY },
   { key: 'buero-assistent', tag: 'app-office-screens', texts: SCREENS_OFFICE },
+  { key: 'wissens-assistent', tag: 'app-knowledge-screens', texts: SCREENS_KNOWLEDGE },
 ];
 const BLOCK_ROWS = BLOCKS.flatMap((block) => (['de', 'en'] as const).map((lang) => [block.key, lang, block] as const));
 
@@ -68,10 +69,11 @@ describe('the example screens on the solution pages', () => {
     expect(el.querySelector('#h-beispiel')).toBeNull();
   });
 
-  it('are on the pages that have a block, until the last page has one', () => {
+  it('are on every page that has a block, and each of them is rendered below', () => {
     expect(SCREENS_PAGES).toEqual(BLOCKS.map((b) => b.key));
   });
 
+  // Empty while all three pages have a block; it guards a page that loses or lacks one.
   it.each(SOLUTION_PAGE_CASES.filter((c) => !SCREENS_PAGES.includes(c.key)).map((c) => c.key))(
     'add nothing to %s even with the switch on',
     async (key) => {
