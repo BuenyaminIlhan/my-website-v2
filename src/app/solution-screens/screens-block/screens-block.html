@@ -1,0 +1,27 @@
+@let t = text();
+<div class="sx-section__head" sxReveal>
+  <p class="sx-eyebrow">
+    <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ shared().eyebrow }}
+  </p>
+  <h2 class="sx-h2" [id]="headingId">{{ shared().heading }}</h2>
+  <p class="sx-lead">{{ t.lead }}</p>
+</div>
+
+<div class="show" [class.show--reversed]="reversed()">
+  <div class="pic pic--phone" role="img" [attr.aria-label]="t.phoneLabel" sxReveal>
+    <span class="pin" aria-hidden="true">1</span>
+    <ng-content select="[phone]" />
+  </div>
+  <div class="pic pic--window" role="img" [attr.aria-label]="t.windowLabel" sxReveal="1">
+    <ng-content select="[window]" />
+  </div>
+</div>
+
+<ol class="caps">
+  @for (caption of t.captions; track caption.title; let i = $index) {
+    <li [sxReveal]="i">
+      <span class="caps__num" aria-hidden="true">{{ i + 1 }}</span>&ngsp;
+      <p class="caps__text"><strong>{{ caption.title }}</strong>&ngsp;{{ caption.text }}</p>
+    </li>
+  }
+</ol>

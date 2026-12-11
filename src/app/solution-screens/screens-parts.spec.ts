@@ -1,0 +1,83 @@
+import { describe, it, expect } from 'vitest';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { PhoneFrame } from './phone-frame/phone-frame';
+import { WindowFrame } from './window-frame/window-frame';
+import { ScreensBlock } from './screens-block/screens-block';
+import { LangService } from '../services/lang.service';
+import type { ScreensBlockText } from '../i18n/sections/screens.en';
+import { host } from '../../testing/fixture';
+import { said } from '../../testing/solution-pages';
+
+const TEXT: ScreensBlockText = {
+  lead: 'Lead of a probe block.',
+  phoneLabel: 'Probe phone.',
+  windowLabel: 'Probe window.',
+  captions: [
+    { title: 'One', text: 'First.' },
+    { title: 'Two', text: 'Second.' },
+    { title: 'Three', text: 'Third.' },
+  ],
+};
+
+/** The shared parts as a later block uses them: a block with a phone and a window. */
+@Component({
+  selector: 'app-screens-probe',
+  imports: [PhoneFrame, WindowFrame, ScreensBlock],
+  template: `
+    <app-screens-block [text]="text" [reversed]="reversed()">
+      <app-phone-frame phone time="08:15"><p class="probe-screen">Screen</p></app-phone-frame>
+      <app-window-frame window title="Belege" [context]="context()" time="Mi 10:02"><p class="probe-body">Body</p></app-window-frame>
+    </app-screens-block>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ScreensProbe {
+  readonly text = TEXT;
+  readonly reversed = signal(false);
+  readonly context = signal('Haustechnik Muster');
+}
+
+function render() {
+  TestBed.inject(LangService).applyRoute('de', 'anfrage-assistent');
+  const fixture = TestBed.createComponent(ScreensProbe);
+  fixture.detectChanges();
+  return { fixture, el: host(fixture) };
+}
+
+describe('shared parts of the example screens', () => {
+  it('puts the projected phone and window into their pictures, phone first', () => {
+    const { el } = render();
+    const [phone, desk] = Array.from(el.querySelectorAll('[role="img"]'));
+    expect([phone.getAttribute('aria-label'), desk.getAttribute('aria-label')]).toEqual([TEXT.phoneLabel, TEXT.windowLabel]);
+    expect(Array.from(el.querySelectorAll('ol.caps > li')).map((li) => said(li))).toEqual(['1 One First.', '2 Two Second.', '3 Three Third.']);
+    expect(phone.querySelector('.probe-screen')?.closest('.screen')).not.toBeNull();
+    expect(desk.querySelector('.probe-body')?.closest('.win__body')).not.toBeNull();
+    expect(el.querySelector('.show')?.classList.contains('show--reversed')).toBe(false);
+  });
+
+  it('can set the window before the phone', () => {
+    const { fixture, el } = render();
+    fixture.componentInstance.reversed.set(true);
+    fixture.detectChanges();
+    expect(el.querySelector('.show')?.classList.contains('show--reversed')).toBe(true);
+  });
+
+  it('draws the status bar with its clock and hides the camera island and the system icons', () => {
+    const { el } = render();
+    expect(said(el.querySelector('.status__time'))).toBe('08:15');
+    expect(el.querySelector('.status__island')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.status__sys')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('writes title, context and time into the title bar, and leaves the context out when there is none', () => {
+    const { fixture, el } = render();
+    expect(said(el.querySelector('.bar__title'))).toBe('Belege · Haustechnik Muster');
+    expect(said(el.querySelector('.bar__time'))).toBe('Mi 10:02');
+    expect(el.querySelector('.bar__dots')?.getAttribute('aria-hidden')).toBe('true');
+    fixture.componentInstance.context.set('');
+    fixture.detectChanges();
+    expect(said(el.querySelector('.bar__title'))).toBe('Belege');
+    expect(el.querySelector('.bar__context')).toBeNull();
+  });
+});

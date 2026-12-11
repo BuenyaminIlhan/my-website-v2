@@ -1,0 +1,91 @@
+@use '../screens' as screens;
+
+/* Layout of one block (docs/entwurf/entwurf-3b, part B): head, two pictures, three
+   captions. One column first; from 960px the phone (320px) and the window side by
+   side, tops aligned. 960 is no shared breakpoint: it is where a window of about
+   500px fits next to the phone. */
+:host { display: block; }
+
+.show {
+  display: grid;
+  gap: 40px;
+  align-items: start;
+
+  @media (min-width: 960px) {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+.show--reversed {
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+
+    .pic--phone { order: 2; }
+  }
+}
+
+.pic {
+  position: relative;
+  min-width: 0;
+}
+
+/* The phone's picture is as wide as the phone, so the pin sits on its corner at every
+   width; in one column it stands centred. */
+.pic--phone {
+  justify-self: center;
+  width: min(320px, 100%);
+}
+
+.pin {
+  @include screens.pin;
+
+  top: -10px;
+  left: 6px;
+}
+
+.caps {
+  display: grid;
+  gap: 18px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 800px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+
+  > li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--sx-line);
+  }
+}
+
+.caps__num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sx-amber);
+  color: var(--sx-ink);
+  font: 600 12px / 1 var(--sx-font-mono);
+}
+
+.caps__text {
+  margin: 0;
+  color: var(--sx-soft);
+  font-size: 16px;
+  line-height: 1.55;
+
+  strong {
+    display: block;
+    color: var(--sx-text);
+    font-weight: 600;
+  }
+}
