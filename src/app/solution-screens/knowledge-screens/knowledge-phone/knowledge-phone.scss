@@ -1,0 +1,140 @@
+/* The only fixed colours of the phone, set once here on purpose: it shows the internal
+   app of the invented business, and that app keeps its own colours in every colour
+   scheme of our site, as a real app would. The blue, the white, the greys and the page
+   behind the chat are the same as in the phone of the enquiry block (the same business);
+   the dark head, its softer line and the amber of the "went on" note are this app's own.
+   Everything else, the phone's body included, reads the --sx-* tokens.
+   Every text/background pair below was measured with contrast() from
+   scripts/lib/contrast-rules.mjs and reaches 4.5:1:
+     ink on screen 14.8, ink on card 15.9, on-brand on dark head 15.2, soft line on dark
+     head 9.6, on-brand on brand 6.9, source on card 6.9, "went on" note on card 6.3,
+     day line on screen 4.9, placeholder on card 4.9. */
+:host {
+  --app-screen: #f6f7f8;
+  --app-ink: #1d2328;
+  --app-card: #fff;
+  --app-brand: #1f5f86;
+  --app-on-brand: #fff;
+  --app-head: #23262b;
+  --app-on-head: #fff;
+  --app-on-head-soft: #c9ced3;
+  --app-quiet: #646e76;
+  --app-hint: #68737b;
+  --app-note: #7a5b1e;
+  --app-line: #e1e4e7;
+  --app-edge: #d4d9dd;
+  --screen: var(--app-screen);
+  --screen-ink: var(--app-ink);
+
+  display: block;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--app-head);
+  color: var(--app-on-head);
+}
+
+.head__ava {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--app-on-head) 15%, transparent);
+
+  svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+.head__text {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.25;
+
+  b { display: block; font-weight: 700; }
+  span { display: block; color: var(--app-on-head-soft); font-size: 11px; }
+}
+
+.log {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px 12px;
+}
+
+.day {
+  justify-self: center;
+  margin: 0;
+  color: var(--app-quiet);
+  font-size: 10.5px;
+}
+
+.msg {
+  justify-self: start;
+  max-width: 86%;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--app-line);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--app-card);
+  color: var(--app-ink);
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+.msg--employee {
+  justify-self: end;
+  border-color: var(--app-brand);
+  border-radius: 14px 14px 4px;
+  background: var(--app-brand);
+  color: var(--app-on-brand);
+}
+
+/* The line under an answer: where it comes from, or that the question went on. */
+.src {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--app-line);
+  color: var(--app-brand);
+  font: 500 10.5px / 1.35 var(--sx-font-mono);
+
+  svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+.src--none { color: var(--app-note); }
+.src__label { min-width: 0; padding-top: 1px; }
+
+.input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 14px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--app-edge);
+  border-radius: 22px;
+  background: var(--app-card);
+  font-size: 12px;
+}
+
+.input__hint { flex: 1; min-width: 0; color: var(--app-hint); }
+
+.input__send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--app-brand);
+  color: var(--app-on-brand);
+
+  svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
