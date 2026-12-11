@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { assertViewport, judge, judgeJump, unreported } from './lib/layout-rules.mjs';
+import { measureParts } from './lib/layout-probe.mjs';
 import { fileFor } from './lib/static-server.mjs';
 
 /* A page with nothing wrong: header in one row, content below it. */
@@ -15,6 +16,7 @@ function cleanPage(overrides = {}) {
     containers: null,
     parts: { outside: [], missing: [] },
     labels: [],
+    rows: [],
     header: {
       missing: [], phone: true, bottom: 76, content: { who: 'p.sx-eyebrow', top: 130 },
       items: [
@@ -97,6 +99,51 @@ test('an intake demo without its stage blinds the check and is reported', () => 
   const out = judge(cleanPage({ intake: { missing: '.stage', cut: 0 } }), null, ctx);
   assert.match(out.join('\n'), /intake demo: nothing matches \.stage, the check is blind/);
   assert.equal(judge(cleanPage({ intake: { missing: '.stage', cut: 0 } }), null, { ...ctx, home: false }).length, 0);
+});
+
+/* measureParts runs in the page; here a stand-in document holds the elements by selector. */
+function partsOn(present, parts) {
+  const el = sel => ({ sel });
+  const saved = globalThis.document;
+  globalThis.document = {
+    querySelectorAll: sel => (present.includes(sel) ? [el(sel)] : []),
+    querySelector: sel => (present.includes(sel) ? el(sel) : null),
+  };
+  const h = { edge: () => 390, shown: () => true, label: e => e.sel, rect: () => ({ left: 0, right: 300, top: 0, bottom: 10, width: 300, height: 10 }) };
+  try { return measureParts(h, parts); } finally { globalThis.document = saved; }
+}
+
+test('a part required where its block is rendered is required there and nowhere else', () => {
+  const parts = [['example phone', '#beispiel .phone', { when: '#beispiel' }]];
+  /* Switch off: no block, nothing required, nothing reported. */
+  assert.deepEqual(partsOn([], parts), { outside: [], missing: [] });
+  /* Block rendered with its phone: measured and fine. */
+  assert.deepEqual(partsOn(['#beispiel', '#beispiel .phone'], parts), { outside: [], missing: [] });
+  /* Block rendered without its phone: the check would be blind, so it says so. */
+  assert.deepEqual(partsOn(['#beispiel'], parts).missing, ['#beispiel .phone']);
+});
+
+test('the older forms of a required part still hold', () => {
+  const parts = [['always', '.a', true], ['either', '.b', { unless: '.c' }], ['optional', '.d', false]];
+  assert.deepEqual(partsOn([], parts).missing, ['.a', '.b']);
+  assert.deepEqual(partsOn(['.a', '.c'], parts).missing, []);
+});
+
+test('a chip row or title bar that wraps, or a chip that breaks its words, is reported', () => {
+  const rows = [
+    { who: 'div.chips', split: true, broken: [], text: 'Website 3 Fotos vollständig' },
+    { who: 'div.bar', split: false, broken: ['span.bar__title'], text: 'Anfragen · Haustechnik Muster' },
+  ];
+  const out = judge(cleanPage({ rows }), null, { ...ctx, home: false });
+  assert.equal(out.length, 2);
+  assert.match(out[0], /div\.chips "Website 3 Fotos vollständig" wraps onto a second row/);
+  assert.match(out[1], /div\.bar "Anfragen · Haustechnik Muster": span\.bar__title breaks its words onto two lines/);
+});
+
+test('a page that measured no rows has no row violations', () => {
+  const page = cleanPage();
+  delete page.rows;
+  assert.deepEqual(judge(page, null, ctx), []);
 });
 
 test('a broken phone menu is reported', () => {

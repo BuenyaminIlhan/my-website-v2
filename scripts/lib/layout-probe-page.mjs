@@ -5,7 +5,7 @@
  * layout-probe.mjs: these functions run in the page and see only their arguments.
  */
 import {
-  measureColumns, measureContainers, measureDesk, measureIntake, measureLabels, measureParts, measureSweep,
+  measureColumns, measureContainers, measureDesk, measureIntake, measureLabels, measureParts, measureRows, measureSweep,
   pageHelpers, readViewport,
 } from './layout-probe.mjs';
 
@@ -97,6 +97,7 @@ export function measurePage(h, lib, opts) {
     containers: lib.measureContainers(h, opts.containers),
     parts: lib.measureParts(h, opts.parts),
     labels: lib.measureLabels(h, opts.labels),
+    rows: lib.measureRows(h, opts.rows ?? []),
     header: lib.measureHeader(h),
     devices: opts.devices ? lib.measureDevices(h, opts.devices) : null,
     desk: opts.home ? lib.measureDesk(h) : null,
@@ -200,7 +201,7 @@ export async function measureJump(h, lib, opts) {
 
 const LIB = [
   measureSweep, measureColumns, measureContainers, measureParts, measureLabels, measureDesk,
-  measureHeader, measureHero, measureDevices, measureIntake,
+  measureHeader, measureHero, measureDevices, measureIntake, measureRows,
 ];
 
 /**

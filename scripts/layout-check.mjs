@@ -42,6 +42,10 @@ const VIEWPORTS = [
      switches between menu button and navigation. 1000 is the tightest width of
      the navigation row, so the German row is judged there. */
   [999, 900], [1000, 768], [1001, 900],
+  /* 959/960: the example screens of a solution page put phone and window side by
+     side. 1190: their window (container win) is first 700px wide and shows list and
+     open enquiry side by side, its tightest width. */
+  [959, 900], [960, 900], [1190, 900],
   /* 1099/1100: with the intake demo on, copy and demo go side by side here. */
   [1099, 900], [1100, 900],
   [1181, 900], [1245, 900], [1291, 900],
@@ -73,9 +77,9 @@ const ROUTES = [
   { path: '/website-fuer-handwerker' },
   /* The sub-pages in the new look. German only: its words are the longer ones,
      and every extra route adds about four minutes to a full run. */
-  { path: '/anfrage-assistent' },
-  { path: '/buero-assistent' },
-  { path: '/wissens-assistent' },
+  { path: '/anfrage-assistent', screens: true },
+  { path: '/buero-assistent', screens: true },
+  { path: '/wissens-assistent', screens: true },
   { path: '/digital-check' },
   { path: '/software-und-apps' },
   /* The references page: below 640px one device per project, from there on the line-up. */
@@ -123,6 +127,21 @@ const EVERY_PAGE_PARTS = [
   ['help button', '.hp-fab', true],
 ];
 
+/* The block "So sieht das bei Ihnen aus" of a solution page (features.solutionScreens,
+   only on pages that have a block). Its parts are required wherever the block is
+   rendered and skipped where it is not, so the check neither goes blind nor fails
+   while the switch is off. */
+const SCREENS_PARTS = [
+  ['example phone', '#beispiel app-phone-frame .phone', { when: '#beispiel' }],
+  ['example window', '#beispiel app-window-frame .win', { when: '#beispiel' }],
+  ['example window title bar', '#beispiel .bar', { when: '#beispiel' }],
+  ['example caption', '#beispiel .caps > li', { when: '#beispiel' }],
+  ['example chip row', '#beispiel .chips', { when: 'app-enquiry-screens' }],
+];
+
+/* Rows that must keep one line: chip rows and title bars of the example screens. */
+const ROWS = ['#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .item__top'];
+
 /* Containers whose children must stay inside their content box. */
 const CONTAINERS = [
   '.hero__grid', '.hero__cta', '.refs__in', '.refs__list', '#ablauf .top', '.cards', '.voice',
@@ -131,11 +150,14 @@ const CONTAINERS = [
   'app-intake-demo .trades', 'app-intake-demo .flows', 'app-intake-demo .rail', 'app-intake-demo .scene',
   'app-intake-demo .rec__grid', 'app-intake-demo app-intake-paper', 'app-intake-demo app-intake-chat',
   'app-intake-demo app-intake-voice', 'app-intake-demo app-intake-record', 'app-intake-demo .voice__player',
+  '#beispiel .show', '#beispiel .caps', '#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .desk',
+  '#beispiel app-enquiry-list', '#beispiel app-enquiry-case', '#beispiel .screen', '#beispiel .log',
 ];
 
 /* Buttons, chips and switches whose words must stay inside the pill. */
 const LABELS = 'button, .sx-btn, .lang-opt, .nl, .chip, .type-card, .check__badge, .card__label, [class*="__chip"], ' +
-  'app-intake-demo .rail li, app-intake-demo .rec__app, app-intake-demo .rec__badge, app-intake-demo .go__btn';
+  'app-intake-demo .rail li, app-intake-demo .rec__app, app-intake-demo .rec__badge, app-intake-demo .go__btn, ' +
+  '#beispiel .fake, #beispiel .file, #beispiel .attach, #beispiel .bar__title, #beispiel .bar__time, #beispiel .caps__num';
 
 /* Deliberately empty. An allowlist here was used once to ship a real,
    visible defect as green (the clipped contact headline at 320 px), so
@@ -177,8 +199,9 @@ async function measureOne(browser, base, route, [width, height], selfTest) {
   const opts = {
     home: !!route.home,
     containers: CONTAINERS,
-    parts: route.home ? [...HOME_PARTS, ...EVERY_PAGE_PARTS] : EVERY_PAGE_PARTS,
+    parts: [...(route.home ? HOME_PARTS : []), ...(route.screens ? SCREENS_PARTS : []), ...EVERY_PAGE_PARTS],
     labels: LABELS,
+    rows: ROWS,
     devices: route.devices ?? null,
   };
   let m, menu;

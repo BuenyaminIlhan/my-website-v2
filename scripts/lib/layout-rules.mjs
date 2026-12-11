@@ -52,6 +52,11 @@ function pageRules(m, at) {
   }
   for (const sel of m.parts.missing) out.push(`${at}: nothing matches ${sel}, the check is blind`);
   for (const l of m.labels) out.push(`${at}: label "${l.text}" of ${l.who} runs ${l.px}px out of its box`);
+  /* Rows that must keep one line: chip rows, title bars. */
+  for (const r of m.rows ?? []) {
+    if (r.split) out.push(`${at}: ${r.who} "${r.text}" wraps onto a second row`);
+    for (const who of r.broken) out.push(`${at}: ${r.who} "${r.text}": ${who} breaks its words onto two lines`);
+  }
   return out;
 }
 
