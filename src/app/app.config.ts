@@ -1,5 +1,5 @@
 import { ApplicationConfig } from '@angular/core';
-import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideClientHydration, withEventReplay, withIncrementalHydration } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -14,6 +14,9 @@ export const appConfig: ApplicationConfig = {
     ),
     provideAnchorOffset(),
     provideFocusOnPageChange(),
-    provideClientHydration(withEventReplay()),
+    // Incremental hydration: a @defer block with a hydrate trigger arrives rendered in
+    // the prerendered page and loads its code only when the trigger fires (the intake
+    // demo in the hero, home/sections/hero/hero.html).
+    provideClientHydration(withEventReplay(), withIncrementalHydration()),
   ],
 };

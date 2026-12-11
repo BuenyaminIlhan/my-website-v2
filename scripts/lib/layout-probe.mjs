@@ -214,7 +214,10 @@ export function measureContainers(h, selectors) {
 /**
  * Named parts that must sit fully inside the page. With `required`, a selector
  * that matches nothing is reported, so a renamed class cannot switch a check off.
- * Parts that are not rendered at this width (the dial below 900px) are skipped.
+ * `required: { unless: sel }` requires the part only where `sel` matches nothing:
+ * the hero shows either the check console or the intake demo, and each is required
+ * exactly when the other is absent. Parts that are not rendered at this width (the
+ * dial below 900px) are skipped.
  */
 export function measureParts(h, parts) {
   const edge = h.edge();
@@ -222,7 +225,8 @@ export function measureParts(h, parts) {
   const missing = [];
   for (const [name, sel, required] of parts) {
     const els = [...document.querySelectorAll(sel)];
-    if (required && !els.length) missing.push(sel);
+    const needed = required === true || (!!required && !!required.unless && !document.querySelector(required.unless));
+    if (needed && !els.length) missing.push(sel);
     for (const el of els) {
       if (!h.shown(el)) continue;
       const r = h.rect(el);
@@ -244,6 +248,21 @@ export function measureDesk(h) {
     if (px > 0.5) cut.push({ who: h.label(el), px: Math.round(px), text: el.textContent.trim().slice(0, 24) });
   }
   return { missing: false, cut };
+}
+
+/**
+ * The intake demo in the hero, where it is rendered: its stage must hold the whole
+ * scene (wide: at least 392px; narrow: as tall as the scene), so nothing of the
+ * picture is cut off. Null where the demo is not on the page.
+ */
+export function measureIntake(h) {
+  const demo = document.querySelector('app-intake-demo');
+  if (!demo) return null;
+  const stage = demo.querySelector('.stage');
+  const scene = stage?.querySelector('.scene');
+  if (!stage || !scene) return { missing: stage ? '.scene' : '.stage', cut: 0 };
+  if (!h.shown(stage)) return { missing: null, cut: 0 };
+  return { missing: null, cut: Math.round(scene.offsetHeight - stage.clientHeight), stage: stage.clientHeight };
 }
 
 /** Labels of buttons, chips and switches: the words must stay inside the pill. */

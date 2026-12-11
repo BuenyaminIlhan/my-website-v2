@@ -1,0 +1,55 @@
+// Shared parts of the demo's stylesheets. Emits no CSS by itself (silent comments
+// on purpose); each component includes what it needs.
+//
+// A part of a picture carries `is-on` from its step on and `is-now` at its own step
+// while the flow plays (see the components). The prerendered page and a page
+// without script show the finished flow: every part is on there.
+
+// A part that fades and rises into place from its step on.
+@mixin appear {
+  transition: opacity .55s var(--sx-ease), transform .55s var(--sx-ease);
+
+  &:not(.is-on) {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+// The small caption above a column: a bold label, then where or when.
+@mixin caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  margin: 0;
+  font: 500 11px / 1.35 var(--sx-font-mono);
+  letter-spacing: .04em;
+  color: var(--sx-muted);
+
+  b {
+    font-weight: 500;
+    color: var(--sx-soft);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+}
+
+// The amber outline label of a mark ("bitte prüfen").
+@mixin flag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 7px;
+  border-radius: var(--sx-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--sx-amber) 55%, transparent);
+  color: var(--sx-amber-hi);
+  font: 500 10px / 1.2 var(--sx-font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+// The narrow layout of the demo: its own width, not the window's, decides.
+@mixin narrow {
+  @container intake (max-width: 469px) { @content; }
+}

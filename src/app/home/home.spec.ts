@@ -137,7 +137,7 @@ describe('Home', () => {
   it.each([['de', de], ['en', en]] as const)('describes the new offer in %s, in the plain voice of the site', (_, t) => {
     expect(t.meta.homeTitle).toMatch(/^Software\b.* \| Softlyx$/);
     for (const text of [t.meta.homeTitle, t.meta.homeDesc]) {
-      for (const rule of ['dash', 'currency', 'ki', 'owner'] as const) expect(checkRule(rule, text), text).toEqual([]);
+      for (const rule of ['dash', 'currency', 'hype', 'owner'] as const) expect(checkRule(rule, text), text).toEqual([]);
     }
     expect(t.meta.homeDesc).toContain('Siegburg');
   });

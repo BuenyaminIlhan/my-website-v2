@@ -81,6 +81,24 @@ test('home rules only run on the home page', () => {
   assert.equal(judge(page, null, ctx).length, 2);
 });
 
+test('the intake demo is judged only where it is rendered', () => {
+  assert.deepEqual(judge(cleanPage({ intake: null }), null, ctx), []);
+  assert.deepEqual(judge(cleanPage({ intake: { missing: null, cut: 0, stage: 392 } }), null, ctx), []);
+  assert.deepEqual(judge(cleanPage({ intake: { missing: null, cut: 1, stage: 392 } }), null, ctx), []);
+});
+
+test('an intake stage that cuts off its scene is reported', () => {
+  const out = judge(cleanPage({ intake: { missing: null, cut: 24, stage: 392 } }), null, ctx);
+  assert.equal(out.length, 1);
+  assert.match(out[0], /intake demo stage \(392px\) cuts off its scene by 24px/);
+});
+
+test('an intake demo without its stage blinds the check and is reported', () => {
+  const out = judge(cleanPage({ intake: { missing: '.stage', cut: 0 } }), null, ctx);
+  assert.match(out.join('\n'), /intake demo: nothing matches \.stage, the check is blind/);
+  assert.equal(judge(cleanPage({ intake: { missing: '.stage', cut: 0 } }), null, { ...ctx, home: false }).length, 0);
+});
+
 test('a broken phone menu is reported', () => {
   const menu = { open: true, closed: true, links: 5, clipped: ['Lösungen'], sideways: 0, panel: { left: 0, right: 330 }, edge: 320, belowFold: 12 };
   const out = judge(cleanPage(), menu, ctx).join('\n');

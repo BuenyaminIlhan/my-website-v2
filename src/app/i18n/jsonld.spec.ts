@@ -179,11 +179,11 @@ describe('buildSiteGraph', () => {
     }
   });
 
-  it('describes the business in the plain voice of the site: no dashes, no talk of AI', () => {
+  it('describes the business in the plain voice of the site: no dashes, no buzzwords', () => {
     for (const lang of ['de', 'en'] as Lang[]) {
       const json = JSON.stringify(buildSiteGraph(lang));
       expect(checkRule('dash', json), lang).toEqual([]);
-      expect(checkRule('ki', json), lang).toEqual([]);
+      expect(checkRule('hype', json), lang).toEqual([]);
       expect(catalogueOf(lang).name).toBe(lang === 'de' ? 'Software für Ihren Betrieb' : 'Software for your business');
     }
   });

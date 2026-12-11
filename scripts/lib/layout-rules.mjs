@@ -93,6 +93,10 @@ function homeRules(m, at) {
   }
   if (desk.missing) out.push(`${at}: nothing matches #ablauf .desk, the check is blind`);
   for (const c of desk.cut) out.push(`${at}: desk cuts off ${c.who} "${c.text}" by ${c.px}px`);
+  /* The intake demo, where the hero shows it: its stage must hold the whole scene. */
+  const intake = m.intake;
+  if (intake?.missing) out.push(`${at}: intake demo: nothing matches ${intake.missing}, the check is blind`);
+  if (intake && intake.cut > 1) out.push(`${at}: intake demo stage (${intake.stage}px) cuts off its scene by ${intake.cut}px`);
   return out;
 }
 

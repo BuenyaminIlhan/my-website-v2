@@ -1,0 +1,86 @@
+@use '../intake' as intake;
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  align-content: start;
+  min-width: 0;
+
+  @include intake.appear;
+}
+
+.cap { @include intake.caption; }
+
+.voice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-sm);
+  background: var(--sx-inset);
+
+  p { margin: 0; }
+}
+
+.voice__player { display: flex; align-items: center; gap: 10px; }
+
+.voice__play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--sx-amber);
+  color: var(--sx-ink);
+
+  path { fill: currentColor; }
+}
+
+/* A width of its own: an SVG otherwise asks for 300px and pushes the box wide. */
+.wave { flex: 1; min-width: 0; width: 100%; height: 32px; }
+.wave__rest rect { fill: var(--sx-line-2); }
+.wave__done rect { fill: var(--sx-amber); }
+
+/* The filled wave lies over the grey one and is uncovered from the left. Resting: grey;
+   playing: it fills over the time the AI listens (FLOW_TIMING, reading steps of the note:
+   3.4s, kept in step by intake-run.spec.ts); full: from then on, and in the prerendered page. */
+.wave__done { clip-path: inset(0); }
+.wave[data-state="rest"] .wave__done { clip-path: inset(0 100% 0 0); }
+.wave[data-state="play"] .wave__done { animation: intake-wave 3.4s linear forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave[data-state="play"] .wave__done { animation: none; }
+}
+
+@keyframes intake-wave {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+.voice__time { flex: none; font: 500 12px / 1 var(--sx-font-mono); color: var(--sx-soft); }
+.voice__where { font: 500 11px / 1.35 var(--sx-font-mono); color: var(--sx-muted); }
+
+.voice__text {
+  display: grid;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sx-line);
+}
+
+.voice__label {
+  font: 500 10px / 1.4 var(--sx-font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.voice__line {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sx-soft);
+
+  @include intake.appear;
+}
