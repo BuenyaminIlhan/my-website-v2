@@ -34,6 +34,8 @@
  *               its new lead sentence (instead of the check console).
  *   helpPanel - the "Questions?" button at the bottom right with its small window of fixed
  *               answers (shell/help-panel). It is no chat; it says so itself. It is on.
+ *   solutionScreens - the block "So sieht das bei Ihnen aus" on the solution pages: two
+ *               screens of an invented business and three captions (solution-screens).
  */
 export const SITE_CONFIG = {
   brandName: 'Softlyx',
@@ -49,6 +51,7 @@ export const SITE_CONFIG = {
     demos: false,
     intakeDemo: false,
     helpPanel: true,
+    solutionScreens: false,
   },
 } as const;
 
