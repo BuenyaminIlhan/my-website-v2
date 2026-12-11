@@ -1,7 +1,8 @@
 @use '../../screens' as screens;
 
-/* The list of the morning. Its chip rows never wrap: at the narrowest window (320px
-   page) the longest row still fits, and the layout guard reports one that does not. */
+/* The list of the morning. Its chip rows never wrap: in the narrowest window (320px
+   page) the chips get tighter so the longest row fits, and the layout guard reports
+   one that does not. */
 :host {
   @include screens.tints;
 
@@ -88,3 +89,10 @@
 .chip { @include screens.chip; }
 .chip--done { @include screens.chip-done; }
 .chip--open { @include screens.chip-open; }
+
+/* The narrowest window: the longest row ("Website, 1 photo, please check") is 6px
+   wider than the item there. Tighter chips leave it about 8px of room. */
+@container win (max-width: 299px) {
+  .chips { gap: 3px; }
+  .chip { padding: 0 6px; }
+}
