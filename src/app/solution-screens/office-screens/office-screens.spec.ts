@@ -77,9 +77,9 @@ describe.each(['de', 'en'] as const)('OfficeScreens in %s', (lang) => {
     expect(el.querySelectorAll('h1, h2, h3, h4, h5, h6')).toHaveLength(1);
   });
 
-  it('offers each picture as one image with its text alternative, the window first on wide screens', () => {
+  it('offers each picture as one image with its text alternative, the window first as its pin says', () => {
     const el = render(lang);
-    const [phone, desk] = pictures(el);
+    const [desk, phone] = pictures(el);
     expect(pictures(el)).toHaveLength(2);
     expect(phone.getAttribute('aria-label')).toBe(t.phoneLabel);
     expect(desk.getAttribute('aria-label')).toBe(t.windowLabel);
@@ -99,7 +99,7 @@ describe.each(['de', 'en'] as const)('OfficeScreens in %s', (lang) => {
     }
     const fakes = Array.from(host(fixture).querySelectorAll('.fake, .book'));
     expect(fakes.map((f) => f.tagName)).toEqual(['SPAN', 'SPAN', 'SPAN']);
-    expect(fakes.map((f) => said(f))).toEqual([t.phone.book, t.window.foot.edit, t.window.foot.approve]);
+    expect(fakes.map((f) => said(f))).toEqual([t.window.foot.edit, t.window.foot.approve, t.phone.book]);
   });
 
   it('hides the pins and puts them where the captions point: voice note, phone, unclear line', () => {
@@ -109,7 +109,7 @@ describe.each(['de', 'en'] as const)('OfficeScreens in %s', (lang) => {
     for (const pin of pins) expect(pin.getAttribute('aria-hidden')).toBe('true');
     const pin = (n: string) => pins.find((p) => said(p) === n);
     expect(pin('1')?.closest('app-office-memo')).not.toBeNull();
-    expect(pin('2')?.parentElement).toBe(pictures(el)[0]);
+    expect(pin('2')?.parentElement).toBe(pictures(el)[1]);
     expect(pin('3')?.closest('.row--unclear')).not.toBeNull();
   });
 

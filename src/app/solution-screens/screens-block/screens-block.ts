@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { LangService } from '../../services/lang.service';
 import { Reveal } from '../../motion/reveal/reveal';
 import type { Lang } from '../../i18n/translations';
@@ -13,7 +14,7 @@ export const SCREENS_HEADING_ID = 'h-beispiel';
 /**
  * One block "So sieht das bei Ihnen aus": the head (label "Beispiel", h2, lead), two
  * pictures side by side from 960px (the phone 320px wide, then the window; `reversed`
- * swaps them) and three numbered captions.
+ * puts the window first, in the document too) and three numbered captions.
  *
  * Each picture is one image for assistive tech: role="img" with the text alternative
  * from the block's text; what is projected into it carries no roles. The captions are
@@ -22,7 +23,7 @@ export const SCREENS_HEADING_ID = 'h-beispiel';
  */
 @Component({
   selector: 'app-screens-block',
-  imports: [Reveal],
+  imports: [NgTemplateOutlet, Reveal],
   templateUrl: './screens-block.html',
   styleUrl: './screens-block.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,7 +32,7 @@ export class ScreensBlock {
   private readonly lang = inject(LangService);
 
   readonly text = input.required<ScreensBlockText>();
-  /** Window first, phone second. */
+  /** Window first, phone second: on screen from 960px and in the document at every width. */
   readonly reversed = input(false);
   /** Number of the pin on the phone's corner: 1, or 2 where the story starts in the window. */
   readonly phonePin = input(1);

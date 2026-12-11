@@ -20,8 +20,6 @@
 .show--reversed {
   @media (min-width: 960px) {
     grid-template-columns: minmax(0, 1fr) 320px;
-
-    .pic--phone { order: 2; }
   }
 }
 

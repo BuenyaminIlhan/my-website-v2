@@ -58,11 +58,17 @@ describe('shared parts of the example screens', () => {
     expect(el.querySelector('.show')?.classList.contains('show--reversed')).toBe(false);
   });
 
-  it('can set the window before the phone', () => {
+  it('can set the window before the phone, in the document too, each picture keeping its content', () => {
     const { fixture, el } = render();
     fixture.componentInstance.reversed.set(true);
     fixture.detectChanges();
     expect(el.querySelector('.show')?.classList.contains('show--reversed')).toBe(true);
+    const [first, second] = Array.from(el.querySelectorAll('.show > [role="img"]'));
+    expect([first.getAttribute('aria-label'), second.getAttribute('aria-label')]).toEqual([TEXT.windowLabel, TEXT.phoneLabel]);
+    expect(first.querySelector('.probe-body')?.closest('.win__body')).not.toBeNull();
+    expect(second.querySelector('.probe-screen')?.closest('.screen')).not.toBeNull();
+    expect(second.querySelector(':scope > .pin')).not.toBeNull();
+    expect(el.querySelectorAll('.probe-body, .probe-screen')).toHaveLength(2);
   });
 
   it('heads the block with the shared h2 unless the block brings its own', () => {
