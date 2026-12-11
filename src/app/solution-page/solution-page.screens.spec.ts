@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { SCREENS_PAGES, SolutionPage } from './solution-page';
 import { SOLUTION_SCREENS } from '../solution-screens/solution-screens-switch';
 import { SCREENS_ENQUIRY } from '../solution-screens/enquiry-screens/enquiry-screens';
+import { SCREENS_KNOWLEDGE } from '../solution-screens/knowledge-screens/knowledge-screens';
 import { LangService } from '../services/lang.service';
 import { Reveal } from '../motion/reveal/reveal';
 import { PageKey } from '../i18n/route-map';
@@ -49,8 +50,8 @@ describe('the example screens on the solution pages', () => {
     expect(el.querySelector('#h-beispiel')).toBeNull();
   });
 
-  it('are on the enquiry assistant page only, until the other pages have a block', () => {
-    expect(SCREENS_PAGES).toEqual(['anfrage-assistent']);
+  it('are on the enquiry and the knowledge assistant page only, until the office page has a block', () => {
+    expect(SCREENS_PAGES).toEqual(['anfrage-assistent', 'wissens-assistent']);
   });
 
   it.each(SOLUTION_PAGE_CASES.filter((c) => !SCREENS_PAGES.includes(c.key)).map((c) => c.key))(
@@ -75,6 +76,19 @@ describe('the example screens on the solution pages', () => {
     expect(heading?.tagName).toBe('H2');
     expect(said(section)).toContain(SCREENS_ENQUIRY[lang].captions[2].text);
     expect(section?.querySelectorAll('[role="img"]')).toHaveLength(2);
+    expect(el.querySelectorAll('[style]')).toHaveLength(0);
+  });
+
+  it.each(['de', 'en'] as const)('show the block on the knowledge assistant page in %s, right after the tasks', async (lang) => {
+    const el = await render(lang, 'wissens-assistent', true);
+    const section = el.querySelector('section#beispiel') as HTMLElement;
+    expect(section.getAttribute('aria-labelledby')).toBe('h-beispiel');
+    expect([section.previousElementSibling?.id, section.nextElementSibling?.id]).toEqual(['aufgaben', 'ablauf']);
+    expect(section.querySelector('app-knowledge-screens')).not.toBeNull();
+    expect(section.querySelector('app-enquiry-screens')).toBeNull();
+    expect(section.querySelector('#h-beispiel')?.tagName).toBe('H2');
+    expect(said(section)).toContain(SCREENS_KNOWLEDGE[lang].captions[2].text);
+    expect(section.querySelectorAll('[role="img"]')).toHaveLength(2);
     expect(el.querySelectorAll('[style]')).toHaveLength(0);
   });
 

@@ -50,6 +50,8 @@ import * as savingsCalcDe from './savings-calc.de';
 import * as savingsCalcEn from './savings-calc.en';
 import * as screensEnquiryDe from './screens-enquiry.de';
 import * as screensEnquiryEn from './screens-enquiry.en';
+import * as screensKnowledgeDe from './screens-knowledge.de';
+import * as screensKnowledgeEn from './screens-knowledge.en';
 import * as screensDe from './screens.de';
 import * as screensEn from './screens.en';
 import * as shellDe from './shell.de';
@@ -128,6 +130,8 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'savings-calc.en.ts': savingsCalcEn,
   'screens-enquiry.de.ts': screensEnquiryDe,
   'screens-enquiry.en.ts': screensEnquiryEn,
+  'screens-knowledge.de.ts': screensKnowledgeDe,
+  'screens-knowledge.en.ts': screensKnowledgeEn,
   'screens.de.ts': screensDe,
   'screens.en.ts': screensEn,
   'shell.de.ts': shellDe,

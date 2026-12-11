@@ -137,10 +137,14 @@ const SCREENS_PARTS = [
   ['example window title bar', '#beispiel .bar', { when: '#beispiel' }],
   ['example caption', '#beispiel .caps > li', { when: '#beispiel' }],
   ['example chip row', '#beispiel .chips', { when: 'app-enquiry-screens' }],
+  ['example contents column', '#beispiel app-knowledge-contents', { when: 'app-knowledge-screens' }],
+  ['example document page', '#beispiel app-knowledge-page .sheet', { when: 'app-knowledge-screens' }],
+  ['example table row', '#beispiel .table .tr', { when: 'app-knowledge-screens' }],
+  ['example source line', '#beispiel .src', { when: 'app-knowledge-screens' }],
 ];
 
 /* Rows that must keep one line: chip rows and title bars of the example screens. */
-const ROWS = ['#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .item__top'];
+const ROWS = ['#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .item__top', '#beispiel .cite'];
 
 /* Containers whose children must stay inside their content box. */
 const CONTAINERS = [
@@ -152,6 +156,8 @@ const CONTAINERS = [
   'app-intake-demo app-intake-voice', 'app-intake-demo app-intake-record', 'app-intake-demo .voice__player',
   '#beispiel .show', '#beispiel .caps', '#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .desk',
   '#beispiel app-enquiry-list', '#beispiel app-enquiry-case', '#beispiel .screen', '#beispiel .log',
+  '#beispiel .viewer', '#beispiel app-knowledge-contents', '#beispiel app-knowledge-page', '#beispiel .sheet',
+  '#beispiel .table', '#beispiel .tr', '#beispiel .entries',
 ];
 
 /* Buttons, chips and switches whose words must stay inside the pill. */

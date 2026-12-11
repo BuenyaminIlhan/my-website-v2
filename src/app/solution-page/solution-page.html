@@ -67,6 +67,13 @@
             <div class="sol-screens-hold" aria-hidden="true"></div>
           }
         }
+        @case (knowledgeKey) {
+          @defer (on immediate; hydrate on viewport) {
+            <app-knowledge-screens />
+          } @placeholder {
+            <div class="sol-screens-hold" aria-hidden="true"></div>
+          }
+        }
       }
     </div>
   </section>

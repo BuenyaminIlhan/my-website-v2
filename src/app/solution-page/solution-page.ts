@@ -13,6 +13,7 @@ import { whatsappLink } from '../site-check/check-handoff/check-handoff';
 import { Reveal } from '../motion/reveal/reveal';
 import { SOLUTION_SCREENS } from '../solution-screens/solution-screens-switch';
 import { EnquiryScreens } from '../solution-screens/enquiry-screens/enquiry-screens';
+import { KnowledgeScreens } from '../solution-screens/knowledge-screens/knowledge-screens';
 import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
 import { solutionEnquiryEn } from '../i18n/sections/solution-enquiry.en';
 import { solutionOfficeDe } from '../i18n/sections/solution-office.de';
@@ -123,7 +124,7 @@ export const SOLUTION_TEXTS: Partial<Record<PageKey, Record<Lang, SolutionPageTe
  * here needs its @case in solution-page.html; a page without a block renders nothing
  * of it, whatever the switch says.
  */
-export const SCREENS_PAGES: readonly PageKey[] = [ENQUIRY_ASSISTANT_KEY];
+export const SCREENS_PAGES: readonly PageKey[] = [ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY];
 
 /** The kind of project the enquiry form starts with when a visitor comes from here. */
 export const SOLUTION_PROJECT_TYPE: ProjectTypeKey = 'assistant';
@@ -138,7 +139,7 @@ export const SOLUTION_PROJECT_TYPE: ProjectTypeKey = 'assistant';
  */
 @Component({
   selector: 'app-solution-page',
-  imports: [NgTemplateOutlet, RouterLink, Reveal, EnquiryScreens],
+  imports: [NgTemplateOutlet, RouterLink, Reveal, EnquiryScreens, KnowledgeScreens],
   templateUrl: './solution-page.html',
   styleUrl: './solution-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -155,6 +156,7 @@ export class SolutionPage {
   /** The example screens: only with the switch on and only where the page has a block. */
   readonly screens = inject(SOLUTION_SCREENS) && SCREENS_PAGES.includes(this.key);
   protected readonly enquiryKey = ENQUIRY_ASSISTANT_KEY;
+  protected readonly knowledgeKey = KNOWLEDGE_ASSISTANT_KEY;
 
   /** The home page in the current language; the enquiry form sits there under #contact. */
   readonly home = computed(() => newHomePath(this.lang.current()));
