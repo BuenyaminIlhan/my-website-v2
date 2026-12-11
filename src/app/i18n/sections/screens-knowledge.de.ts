@@ -2,11 +2,12 @@ import type { ScreensKnowledgeText } from './screens-knowledge.en';
 
 /**
  * Block „So sieht das bei Ihnen aus“ der Seite Wissens-Assistent: ein Vormittag bei
- * Haustechnik Muster, dem erfundenen Betrieb für Sanitär und Heizung aus dem Kopfbereich.
+ * Haustechnik Muster, demselben erfundenen Betrieb für Sanitär und Heizung wie im Kopfbereich.
  * Ein Mitarbeiter fragt am Handy, die Antwort nennt ihre Quelle, das Fenster zeigt diese
  * Quelle im Dokument. Alle Namen, Dokumente und Zahlen sind erfunden.
  */
 export const screensKnowledgeDe: ScreensKnowledgeText = {
+  heading: 'Antworten aus Ihren Unterlagen, mit Quelle',
   lead:
     'Ein Vormittag bei einem Beispielbetrieb. Jemand aus dem Team fragt am Handy, statt den Chef anzurufen. ' +
     'Die Antwort kommt aus den Unterlagen des Betriebs und zeigt, wo sie steht. Steht etwas nicht drin, ' +

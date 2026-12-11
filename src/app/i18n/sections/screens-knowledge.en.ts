@@ -78,6 +78,7 @@ export interface ScreensKnowledgeText extends ScreensBlockText {
 }
 
 export const screensKnowledgeEn: ScreensKnowledgeText = {
+  heading: 'Answers from your own documents, with the source',
   lead:
     'A late morning at an example business. Someone from the team asks on the phone instead of calling the boss. ' +
     'The answer comes from the business’s own documents and shows where it stands. If something is not in them, ' +

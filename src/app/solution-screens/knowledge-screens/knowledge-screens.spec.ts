@@ -39,9 +39,9 @@ const numbers = (s: string): number[] => (s.match(/\d+/g) ?? []).map(Number);
 describe.each(['de', 'en'] as const)('KnowledgeScreens in %s', (lang) => {
   const t = SCREENS_KNOWLEDGE[lang];
 
-  it('shows every text of the block and the shared head in this language', () => {
+  it('shows every text of the block and the shared label in this language', () => {
     const shown = said(render(lang));
-    const pieces = [...strings(t), SHARED[lang].eyebrow, SHARED[lang].heading];
+    const pieces = [...strings(t), SHARED[lang].eyebrow];
     expect(pieces.length).toBeGreaterThan(40);
     for (const piece of pieces) {
       if (piece === t.phoneLabel || piece === t.windowLabel) continue;
@@ -56,7 +56,8 @@ describe.each(['de', 'en'] as const)('KnowledgeScreens in %s', (lang) => {
     expect(eyebrow?.querySelector('.sx-eyebrow__num')).toBeNull();
     const h2 = el.querySelector('h2');
     expect(h2?.id).toBe(SCREENS_HEADING_ID);
-    expect(said(h2)).toBe(SHARED[lang].heading);
+    expect(said(h2)).toBe(t.heading);
+    expect(t.heading).not.toBe(SHARED[lang].heading);
     expect(said(el.querySelector('.sx-lead'))).toBe(t.lead);
     expect(el.querySelectorAll('h1, h2, h3, h4, h5, h6')).toHaveLength(1);
   });
@@ -186,9 +187,9 @@ describe.each(['de', 'en'] as const)('KnowledgeScreens in %s', (lang) => {
 
 it('follows a language switch', () => {
   const el = render('de');
-  expect(said(el.querySelector('h2'))).toBe(screensDe.heading);
+  expect(said(el.querySelector('h2'))).toBe(SCREENS_KNOWLEDGE.de.heading);
   TestBed.inject(LangService).applyRoute('en', 'wissens-assistent');
   fixture.detectChanges();
-  expect(said(el.querySelector('h2'))).toBe(screensEn.heading);
+  expect(said(el.querySelector('h2'))).toBe(SCREENS_KNOWLEDGE.en.heading);
   expect(said(el)).toContain(SCREENS_KNOWLEDGE.en.window.page.passage);
 });
