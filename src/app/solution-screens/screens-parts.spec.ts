@@ -71,6 +71,20 @@ describe('shared parts of the example screens', () => {
     expect(el.querySelectorAll('.probe-body, .probe-screen')).toHaveLength(2);
   });
 
+  it('puts the phone first again when the block is no longer reversed, each slot still rendered once', () => {
+    const { fixture, el } = render();
+    for (const reversed of [true, false, true, false]) {
+      fixture.componentInstance.reversed.set(reversed);
+      fixture.detectChanges();
+      const labels = Array.from(el.querySelectorAll('.show > [role="img"]')).map((p) => p.getAttribute('aria-label'));
+      expect(labels).toEqual(reversed ? [TEXT.windowLabel, TEXT.phoneLabel] : [TEXT.phoneLabel, TEXT.windowLabel]);
+      expect(el.querySelectorAll('.probe-body')).toHaveLength(1);
+      expect(el.querySelectorAll('.probe-screen')).toHaveLength(1);
+      expect(el.querySelector('.pic--phone .probe-screen')).not.toBeNull();
+      expect(el.querySelector('.pic--window .probe-body')).not.toBeNull();
+    }
+  });
+
   it('heads the block with the shared h2 unless the block brings its own', () => {
     const { fixture, el } = render();
     expect(said(el.querySelector('h2'))).toBe(screensDe.heading);

@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { By } from '@angular/platform-browser';
-import { SCREENS_PAGES, SolutionPage } from './solution-page';
+import { SolutionPage } from './solution-page';
 import { SOLUTION_SCREENS } from '../solution-screens/solution-screens-switch';
 import { SCREENS_ENQUIRY } from '../solution-screens/enquiry-screens/enquiry-screens';
 import { SCREENS_OFFICE } from '../solution-screens/office-screens/office-screens';
@@ -17,7 +17,7 @@ import { SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS, said } from '../../testing/sol
 
 let fixture: ComponentFixture<SolutionPage>;
 
-/** The pages with a block: the block's element and its texts. */
+/** The block of each solution page: its element and its texts. */
 const BLOCKS: readonly { key: PageKey; tag: string; texts: Record<Lang, ScreensBlockText> }[] = [
   { key: 'anfrage-assistent', tag: 'app-enquiry-screens', texts: SCREENS_ENQUIRY },
   { key: 'buero-assistent', tag: 'app-office-screens', texts: SCREENS_OFFICE },
@@ -69,21 +69,17 @@ describe('the example screens on the solution pages', () => {
     expect(el.querySelector('#h-beispiel')).toBeNull();
   });
 
-  it('are on every page that has a block, and each of them is rendered below', () => {
-    expect(SCREENS_PAGES).toEqual(BLOCKS.map((b) => b.key));
+  it('have a block for every solution page, so no page can show an empty section', () => {
+    expect(BLOCKS.map((b) => b.key)).toEqual(SOLUTION_PAGE_CASES.map((c) => c.key));
   });
 
-  // Empty while all three pages have a block; it guards a page that loses or lacks one.
-  it.each(SOLUTION_PAGE_CASES.filter((c) => !SCREENS_PAGES.includes(c.key)).map((c) => c.key))(
-    'add nothing to %s even with the switch on',
-    async (key) => {
-      const off = markup(await render('de', key, false));
-      TestBed.resetTestingModule();
-      const on = await render('de', key, true);
-      expect(on.querySelector('#beispiel')).toBeNull();
-      expect(markup(on)).toBe(off);
-    },
-  );
+  it.each(BLOCKS)('change nothing on $key outside their own section', async ({ key }) => {
+    const off = markup(await render('de', key, false));
+    TestBed.resetTestingModule();
+    const on = await render('de', key, true);
+    on.querySelector('#beispiel')?.remove();
+    expect(markup(on)).toBe(off);
+  });
 
   it.each(BLOCK_ROWS)('show the block on %s in %s, right after the tasks', async (key, lang, block) => {
     const el = await render(lang, key, true);
@@ -95,6 +91,11 @@ describe('the example screens on the solution pages', () => {
     expect(said(section)).toContain(block.texts[lang].captions[2].text);
     expect(section?.querySelectorAll('[role="img"]')).toHaveLength(2);
     expect(el.querySelectorAll('[style]')).toHaveLength(0);
+  });
+
+  it.each(BLOCK_ROWS)('say in plain words on %s in %s that an AI does the work', async (key, lang) => {
+    const section = (await render(lang, key, true)).querySelector('#beispiel');
+    expect(said(section)).toMatch(lang === 'de' ? /\bKI\b/ : /\bAI\b/);
   });
 
   it.each(BLOCKS)('keep the headings of $key in order and never reveal the jump target', async ({ key, tag }) => {

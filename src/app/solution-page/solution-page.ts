@@ -120,13 +120,6 @@ export const SOLUTION_TEXTS: Partial<Record<PageKey, Record<Lang, SolutionPageTe
   [KNOWLEDGE_ASSISTANT_KEY]: { de: solutionKnowledgeDe, en: solutionKnowledgeEn },
 };
 
-/**
- * The pages that have a block "So sieht das bei Ihnen aus" (solution-screens). Each key
- * here needs its @case in solution-page.html; a page without a block renders nothing
- * of it, whatever the switch says.
- */
-export const SCREENS_PAGES: readonly PageKey[] = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY];
-
 /** The kind of project the enquiry form starts with when a visitor comes from here. */
 export const SOLUTION_PROJECT_TYPE: ProjectTypeKey = 'assistant';
 
@@ -154,8 +147,11 @@ export class SolutionPage {
 
   readonly text = computed(() => this.texts[this.lang.current()]);
   readonly demos = inject(SOLUTION_DEMOS);
-  /** The example screens: only with the switch on and only where the page has a block. */
-  readonly screens = inject(SOLUTION_SCREENS) && SCREENS_PAGES.includes(this.key);
+  /**
+   * The example screens "So sieht das bei Ihnen aus" (solution-screens), behind their switch.
+   * Every solution page has its block: a new page needs its @case in solution-page.html.
+   */
+  readonly screens = inject(SOLUTION_SCREENS);
   protected readonly enquiryKey = ENQUIRY_ASSISTANT_KEY;
   protected readonly officeKey = OFFICE_ASSISTANT_KEY;
   protected readonly knowledgeKey = KNOWLEDGE_ASSISTANT_KEY;
