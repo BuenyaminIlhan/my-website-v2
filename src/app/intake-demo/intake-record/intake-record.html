@@ -1,0 +1,58 @@
+@let v = view();
+<p class="cap"><b>{{ text().inSystem }}</b>&ngsp;{{ v.caption }}</p>
+<div class="rec">
+  <div class="rec__bar">
+    <span class="rec__app">
+      <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
+        @switch (v.icon) {
+          @case ('table') { <rect x="3" y="4" width="14" height="12" rx="1.5" /><path d="M3 8h14M8 8v8" /> }
+          @case ('chat') { <path d="M3 4.5h14v9H9l-4 3v-3H3z" /> }
+          @case ('doc') { <path d="M5 2.75h6.5L15 6.25v11H5zM11.5 2.75v3.5H15" /> }
+        }
+      </svg>{{ v.app }}
+    </span>
+    <span class="rec__badge">{{ v.badge }}</span>
+  </div>
+
+  @if (v.fields.length) {
+    <dl class="rec__grid">
+      @for (field of v.fields; track field.label) {
+        <div class="row" [class.is-wide]="field.wide" [class.is-on]="on(field.at)" [class.is-now]="now(field.at)"
+             [class.is-check]="field.mark && on(field.mark.at)">
+          <dt>{{ field.label }}@if (field.mark) {<span class="flag" [class.is-on]="on(field.mark.at)">{{ field.mark.flag }}</span>}</dt>
+          <dd>
+            <span class="v">
+              @if (field.file) {
+                <span class="file"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2" /><circle cx="7.5" cy="8.25" r="1.25" /><path d="M3.5 14.5l4-4 3 3 2-2 4 4" /></svg>{{ field.value }}</span>
+              } @else {
+                {{ field.value }}
+              }
+              @if (field.mark) {<small [class.is-on]="on(field.mark.at)">{{ field.mark.reason }}</small>}
+            </span>
+          </dd>
+        </div>
+      }
+    </dl>
+  } @else {
+    <ol class="pos">
+      @for (p of v.positions; track p.name) {
+        <li class="row" [class.is-on]="on(p.at)" [class.is-now]="now(p.at)" [class.is-check]="p.mark && on(v.markAt)">
+          <span class="pos__name">{{ p.name }}@if (p.mark) {<span class="flag" [class.is-on]="on(v.markAt)">{{ p.mark.flag }}</span>}</span>
+          <span class="pos__qty">{{ p.qty }}</span>
+          @if (p.price) {
+            <span class="pos__sub">{{ text().note.price }} <em>{{ text().note.priceSource }}</em></span>
+          } @else if (p.detail) {
+            <span class="pos__sub">{{ p.detail }}</span>
+          }
+        </li>
+      }
+    </ol>
+    <p class="pos__note" [class.is-on]="on(v.markAt)">{{ v.remark }}</p>
+  }
+
+  <div class="go" [class.is-on]="on(goAt())">
+    <p class="go__state"><b>{{ v.approval.state }}</b>{{ v.approval.text }}</p>
+    <!-- Drawn, not built: part of the picture, it does nothing and takes no focus. -->
+    <span class="go__btn">{{ text().approve }}</span>
+  </div>
+</div>

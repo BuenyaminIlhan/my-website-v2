@@ -1,0 +1,11 @@
+<div class="side__head">
+  <span class="pin" aria-hidden="true">2</span>
+  <p class="side__title">{{ heading() }}</p>
+</div>
+<div class="entries">
+  @for (entry of entries(); track $index) {
+    <div class="entry" [class.is-on]="$index + 1 === current()">
+      <span class="entry__num">{{ $index + 1 }}</span>&ngsp;<span class="entry__title">{{ entry }}</span>
+    </div>
+  }
+</div>

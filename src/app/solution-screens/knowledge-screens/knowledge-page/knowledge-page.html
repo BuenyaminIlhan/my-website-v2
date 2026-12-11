@@ -1,0 +1,24 @@
+@let p = page();
+<div class="sheet">
+  <div class="run"><span class="run__title">{{ p.runTitle }}</span>&ngsp;<span class="run__date">{{ p.runDate }}</span></div>
+  <p class="chapter"><span class="chapter__num">{{ number() }}</span>&ngsp;{{ p.heading }}</p>
+  <p class="para">{{ p.intro }}</p>
+  <p class="cite"><span class="pin" aria-hidden="true">3</span>{{ p.cite }}</p>
+  <p class="para para--passage"><span class="mark">{{ p.passage }}</span></p>
+  <div class="table">
+    <div class="tr tr--head">
+      @for (cell of p.table.head; track $index) {
+        <span class="td">{{ cell }}</span>&ngsp;
+      }
+    </div>
+    @for (row of p.table.rows; track $index) {
+      <div class="tr">
+        @for (cell of row; track $index) {
+          <span class="td">{{ cell }}</span>&ngsp;
+        }
+      </div>
+    }
+  </div>
+  <p class="para">{{ p.closing }}</p>
+  <p class="foot">{{ p.foot }}</p>
+</div>

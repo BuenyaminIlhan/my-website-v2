@@ -1,0 +1,68 @@
+@use '../screens' as screens;
+
+/* The phone's body and glass read the site's tokens; only its screen may carry the
+   colours of what it shows (--screen, --screen-ink, set by the component around it). */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.phone {
+  position: relative;
+  width: min(310px, 100%);
+  margin-inline: auto;
+  padding: 9px;
+  border-radius: 44px;
+  background: var(--sx-surface-2);
+
+  @include screens.lift;
+}
+
+/* The glass edge: a thin light line on the top of the body. */
+.phone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--sx-text) 8%, transparent);
+  pointer-events: none;
+}
+
+.screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 35px;
+  background: var(--screen, var(--sx-surface));
+  color: var(--screen-ink, var(--sx-text));
+  font-family: var(--sx-font-body);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 22px 5px;
+  font: 600 12px / 1 var(--sx-font-body);
+}
+
+.status__time { min-width: 42px; }
+
+.status__island {
+  width: 76px;
+  height: 22px;
+  border-radius: 12px;
+  background: var(--sx-ink);
+}
+
+.status__sys {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 42px;
+
+  svg { flex: none; fill: currentColor; }
+}
+
+.status__shell { fill: none; stroke: currentColor; opacity: .45; }
+.status__tip { opacity: .45; }

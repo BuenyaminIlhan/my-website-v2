@@ -1,0 +1,20 @@
+@let w = inbox();
+<div class="side__head">
+  <span class="pin" aria-hidden="true">2</span>
+  <p class="side__title">{{ w.listHeading }}</p>&ngsp;
+  <span class="side__count">{{ w.count }}</span>
+</div>
+<div class="items">
+  @for (item of w.items; track item.name) {
+    <div class="item" [class.is-open]="item.open">
+      <div class="item__top"><span class="item__name">{{ item.name }}</span>&ngsp;<span class="item__time">{{ item.time }}</span></div>
+      <p class="item__subject">{{ item.subject }}</p>
+      <div class="chips">
+        @for (chip of item.chips; track chip) {
+          <span class="chip">{{ chip }}</span>&ngsp;
+        }
+        <span class="chip" [class.chip--done]="item.state.kind === 'complete'" [class.chip--open]="item.state.kind === 'check'">{{ item.state.label }}</span>
+      </div>
+    </div>
+  }
+</div>

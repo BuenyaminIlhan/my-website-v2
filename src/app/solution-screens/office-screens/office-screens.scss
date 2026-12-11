@@ -1,0 +1,52 @@
+@use '../screens' as screens;
+
+/* The office window of the office block: the voice note and the quote side by side
+   once the window itself is 700px wide (its container `win`), one under the other
+   below, then the bar with the draft's state and its two drawn buttons. */
+:host { display: block; }
+
+.desk { display: grid; }
+
+@container win (min-width: 700px) {
+  .desk { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
+  .desk__side { border-right: 1px solid var(--sx-line); }
+}
+
+/* The foot keeps its words on one line and its buttons on another where the window
+   is too narrow for both; the button row itself never wraps. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--sx-line);
+  background: color-mix(in srgb, var(--sx-text) 3%, var(--sx-surface));
+
+  @container win (max-width: 459px) { padding: 12px; }
+}
+
+.foot__text {
+  margin: 0;
+  color: var(--sx-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.foot__label {
+  margin-right: 4px;
+  color: var(--sx-amber);
+  font: 500 11px / 1.4 var(--sx-font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.fake { @include screens.fake-button; }
+.fake--solid { @include screens.fake-button-solid; }

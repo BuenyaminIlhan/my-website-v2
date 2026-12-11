@@ -1,0 +1,15 @@
+@let t = text();
+<app-screens-block [text]="t">
+  <app-knowledge-phone phone [text]="t.phone" />
+  <app-window-frame window [title]="t.window.title" [time]="t.window.time" [tight]="true">
+    <div class="viewer">
+      <app-knowledge-contents
+        class="viewer__side"
+        [heading]="t.window.contentsHeading"
+        [entries]="t.window.contents"
+        [current]="t.window.current"
+      />
+      <app-knowledge-page [page]="t.window.page" [number]="t.window.current" />
+    </div>
+  </app-window-frame>
+</app-screens-block>

@@ -23,6 +23,8 @@ import { assertViewport, judge, judgeJump, unreported } from './lib/layout-rules
 import { assertMeasured, selectLayout } from './lib/layout-selection.mjs';
 import { guardCleanup, installSignalHandlers } from './lib/run-cleanup.mjs';
 import { serveStatic } from './lib/static-server.mjs';
+import { blockPart, screensExpected } from './lib/layout-screens.mjs';
+import { readFileSync } from 'node:fs';
 
 /* Width × height, not width alone: the hero's fit depends on both, and a
    single height once made every assertion pass by accident. 1366×768 and
@@ -42,6 +44,12 @@ const VIEWPORTS = [
      switches between menu button and navigation. 1000 is the tightest width of
      the navigation row, so the German row is judged there. */
   [999, 900], [1000, 768], [1001, 900],
+  /* 959/960: the example screens of a solution page put phone and window side by
+     side. 1190: their window (container win) is first 700px wide and shows list and
+     open enquiry side by side, its tightest width. */
+  [959, 900], [960, 900], [1190, 900],
+  /* 1099/1100: with the intake demo on, copy and demo go side by side here. */
+  [1099, 900], [1100, 900],
   [1181, 900], [1245, 900], [1291, 900],
   [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080],
   /* Beyond every content cap: without one the measure just kept growing,
@@ -71,9 +79,9 @@ const ROUTES = [
   { path: '/website-fuer-handwerker' },
   /* The sub-pages in the new look. German only: its words are the longer ones,
      and every extra route adds about four minutes to a full run. */
-  { path: '/anfrage-assistent' },
-  { path: '/buero-assistent' },
-  { path: '/wissens-assistent' },
+  { path: '/anfrage-assistent', screens: true },
+  { path: '/buero-assistent', screens: true },
+  { path: '/wissens-assistent', screens: true },
   { path: '/digital-check' },
   { path: '/software-und-apps' },
   /* The references page: below 640px one device per project, from there on the line-up. */
@@ -90,7 +98,14 @@ const JUMPS = [{ id: 'weg', click: true }, { id: 'contact', click: false, edge: 
    selector must match, or the run reports the check as blind. */
 const HOME_PARTS = [
   ['check console', '.hero__console', true],
-  ['check console form', '.check__form', true],
+  /* The hero shows either the check console or the intake demo
+     (SITE_CONFIG.features.intakeDemo): each is required where the other is absent. */
+  ['check console form', '.check__form', { unless: 'app-intake-demo' }],
+  ['intake demo', 'app-intake-demo .intake', { unless: 'app-site-check' }],
+  ['intake demo stage', 'app-intake-demo .stage', { unless: 'app-site-check' }],
+  ['intake demo record', 'app-intake-demo .rec', { unless: 'app-site-check' }],
+  ['intake demo trade', 'app-intake-demo .trade', { unless: 'app-site-check' }],
+  ['intake demo flow', 'app-intake-demo .flow', { unless: 'app-site-check' }],
   ['references', '.refs__list', true],
   ['desk switch', '#ablauf .sw', true],
   ['desk', '#ablauf .desk', true],
@@ -110,17 +125,65 @@ const HOME_PARTS = [
 const EVERY_PAGE_PARTS = [
   ['footer column', '.ftr-in > *', true],
   ['WhatsApp button', '.wa-fab', false],
+  /* Rendered on every page while SITE_CONFIG.features.helpPanel is on; switching that off needs `false` here. */
+  ['help button', '.hp-fab', true],
 ];
+
+/* The block "So sieht das bei Ihnen aus" of a solution page (features.solutionScreens).
+   Its parts are required wherever the block is rendered and skipped where it is not,
+   so the check does not fail while the switch is off. Once the block is expected
+   (the switch is on, or LAYOUT_SCREENS=1 for a build made with it on), the block
+   itself is required as well: see lib/layout-screens.mjs. */
+const SCREENS_EXPECTED = screensExpected(readFileSync(new URL('../src/app/config/site.config.ts', import.meta.url), 'utf8'), process.env);
+const SCREENS_PARTS = [
+  ['example phone', '#beispiel app-phone-frame .phone', { when: '#beispiel' }],
+  ['example window', '#beispiel app-window-frame .win', { when: '#beispiel' }],
+  ['example window title bar', '#beispiel .bar', { when: '#beispiel' }],
+  ['example caption', '#beispiel .caps > li', { when: '#beispiel' }],
+  ['example chip row', '#beispiel .chips', { when: 'app-enquiry-screens' }],
+  ['example list item head', '#beispiel .item__top', { when: 'app-enquiry-screens' }],
+  ['example button row', '#beispiel .acts', { when: 'app-enquiry-screens' }],
+  ['example voice note', '#beispiel app-office-memo .voice', { when: 'app-office-screens' }],
+  ['example quote', '#beispiel app-office-offer .doc', { when: 'app-office-screens' }],
+  ['example quote row', '#beispiel app-office-offer .tr', { when: 'app-office-screens' }],
+  ['example delivery note', '#beispiel app-office-slip .note', { when: 'app-office-screens' }],
+  ['example booking sheet', '#beispiel app-office-phone .sheet', { when: 'app-office-screens' }],
+  ['example player', '#beispiel .player', { when: 'app-office-screens' }],
+  ['example quote sum', '#beispiel .sum > p', { when: 'app-office-screens' }],
+  ['example signature line', '#beispiel .note__sig', { when: 'app-office-screens' }],
+  ['example contents column', '#beispiel app-knowledge-contents', { when: 'app-knowledge-screens' }],
+  ['example document page', '#beispiel app-knowledge-page .sheet', { when: 'app-knowledge-screens' }],
+  ['example table row', '#beispiel .table .tr', { when: 'app-knowledge-screens' }],
+  ['example source line', '#beispiel .src', { when: 'app-knowledge-screens' }],
+  ['example cite line', '#beispiel .cite', { when: 'app-knowledge-screens' }],
+  ['example viewer', '#beispiel .viewer', { when: 'app-knowledge-screens' }],
+];
+
+/* Rows that must keep one line: chip rows, title bars, button rows, the player, the
+   sums and the cite line of the example screens. */
+const ROWS = ['#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .item__top',
+  '#beispiel .player', '#beispiel .sum > p', '#beispiel .note__sig', '#beispiel .cite'];
 
 /* Containers whose children must stay inside their content box. */
 const CONTAINERS = [
   '.hero__grid', '.hero__cta', '.refs__in', '.refs__list', '#ablauf .top', '.cards', '.voice',
   '.calc', '.inst', '.res', '.steps', '.safe', '.safe__list', '.soft', '.about', '.faq',
   '.contact', '.contact__cta', '.check__field', '.type-grid', '.wizard-progress', '.ftr-in',
+  'app-intake-demo .trades', 'app-intake-demo .flows', 'app-intake-demo .rail', 'app-intake-demo .scene',
+  'app-intake-demo .rec__grid', 'app-intake-demo app-intake-paper', 'app-intake-demo app-intake-chat',
+  'app-intake-demo app-intake-voice', 'app-intake-demo app-intake-record', 'app-intake-demo .voice__player',
+  '#beispiel .show', '#beispiel .caps', '#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .desk',
+  '#beispiel app-enquiry-list', '#beispiel app-enquiry-case', '#beispiel .screen', '#beispiel .log',
+  '#beispiel app-office-memo', '#beispiel app-office-offer', '#beispiel .doc', '#beispiel .voice', '#beispiel .foot',
+  '#beispiel .viewer', '#beispiel app-knowledge-contents', '#beispiel app-knowledge-page', '#beispiel .sheet',
+  '#beispiel .table', '#beispiel .tr', '#beispiel .entries',
 ];
 
 /* Buttons, chips and switches whose words must stay inside the pill. */
-const LABELS = 'button, .sx-btn, .lang-opt, .nl, .chip, .type-card, .check__badge, .card__label, [class*="__chip"]';
+const LABELS = 'button, .sx-btn, .lang-opt, .nl, .chip, .type-card, .check__badge, .card__label, [class*="__chip"], ' +
+  'app-intake-demo .rail li, app-intake-demo .rec__app, app-intake-demo .rec__badge, app-intake-demo .go__btn, ' +
+  '#beispiel .fake, #beispiel .file, #beispiel .attach, #beispiel .bar__title, #beispiel .bar__time, #beispiel .caps__num, ' +
+  '#beispiel .flag, #beispiel .book';
 
 /* Deliberately empty. An allowlist here was used once to ship a real,
    visible defect as green (the clipped contact headline at 320 px), so
@@ -162,8 +225,13 @@ async function measureOne(browser, base, route, [width, height], selfTest) {
   const opts = {
     home: !!route.home,
     containers: CONTAINERS,
-    parts: route.home ? [...HOME_PARTS, ...EVERY_PAGE_PARTS] : EVERY_PAGE_PARTS,
+    parts: [
+      ...(route.home ? HOME_PARTS : []),
+      ...(route.screens ? [blockPart(route.path, SCREENS_EXPECTED), ...SCREENS_PARTS] : []),
+      ...EVERY_PAGE_PARTS,
+    ],
     labels: LABELS,
+    rows: ROWS,
     devices: route.devices ?? null,
   };
   let m, menu;

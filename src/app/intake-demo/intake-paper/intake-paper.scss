@@ -1,0 +1,180 @@
+@use '../intake' as intake;
+
+/* The only fixed colours of the demo, set once here on purpose. Paper stays paper
+   in every colour scheme of the site, a supplier's letterhead keeps its own colour,
+   and a PDF file is marked red in every program. Everything else reads the --sx-*
+   tokens. The letterhead blue and green are a shade darker than in draft 3b, so a
+   lit supplier name keeps 4.5:1 (measured on the lit and the current highlight). */
+:host {
+  --paper: #f5f3ee;
+  --paper-ink: #22211e;
+  --paper-soft: #6b6962;
+  --paper-text: #44423d;
+  --paper-rule: #bdb8ad;
+  --paper-line: #e4e0d6;
+  --paper-dots: #c9c5bb;
+  --pdf-red: #b23a2b;
+  --pdf-on-red: #fff;
+  --letterhead-blue: #25607d;
+  --letterhead-rust: #8a3b2e;
+  --letterhead-green: #276348;
+  --letterhead-violet: #5a3f8c;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  align-content: start;
+  min-width: 0;
+
+  @include intake.appear;
+}
+
+.cap { @include intake.caption; }
+
+.pdf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font: 500 11px / 1.3 var(--sx-font-mono);
+  color: var(--sx-soft);
+
+  i {
+    flex: none;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--pdf-red);
+    color: var(--pdf-on-red);
+    font-style: normal;
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.sheet {
+  --tone: var(--letterhead-blue);
+
+  position: relative;
+  overflow: hidden;
+  padding: 12px 13px 11px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font: 400 10px / 1.45 var(--sx-font-body);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sx-text) 8%, transparent),
+    0 22px 40px -24px var(--sx-ink);
+
+  @include intake.narrow { padding: 16px; font-size: 11.5px; }
+}
+
+.sheet[data-tone="rust"] { --tone: var(--letterhead-rust); }
+.sheet[data-tone="green"] { --tone: var(--letterhead-green); }
+.sheet[data-tone="violet"] { --tone: var(--letterhead-violet); }
+
+.sheet__top {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 7px;
+  border-bottom: 2px solid var(--tone);
+  color: var(--tone);
+}
+
+.sheet__logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.1em;
+  line-height: 1.25;
+
+  svg { flex: none; width: 16px; height: 16px; }
+  rect { fill: currentColor; }
+  path { fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; }
+}
+
+.sheet__addr { margin: 0; padding-left: 22px; color: var(--paper-soft); font-size: .85em; }
+
+.sheet__title { margin: 6px 0 0; font-weight: 700; font-size: 1.3em; line-height: 1.2; }
+
+.sheet__meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px 10px;
+  margin: 3px 0 0;
+
+  div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dotted var(--paper-dots); }
+  .is-wide { grid-column: 1 / -1; }
+  dt { color: var(--paper-soft); white-space: nowrap; }
+  dd { margin: 0; font-weight: 600; text-align: right; white-space: nowrap; }
+}
+
+table { width: 100%; margin-top: 7px; border-collapse: collapse; }
+
+th {
+  padding: 2px 0;
+  border-bottom: 1px solid var(--paper-rule);
+  color: var(--paper-soft);
+  font-weight: 600;
+  text-align: left;
+}
+
+td { padding: 2.5px 0; border-bottom: 1px solid var(--paper-line); vertical-align: top; }
+td:first-child, th:first-child { width: 3.7em; white-space: nowrap; }
+td:last-child, th:last-child { padding-left: 6px; text-align: right; white-space: nowrap; }
+
+.sheet__sum {
+  display: grid;
+  gap: 1px;
+  width: 60%;
+  margin: 5px 0 0 auto;
+
+  p { display: flex; justify-content: space-between; gap: 6px; margin: 0; }
+
+  p:last-child {
+    margin-top: 2px;
+    padding-top: 3px;
+    border-top: 1px solid var(--paper-ink);
+    font-weight: 700;
+  }
+}
+
+.sheet__due { margin: 6px 0 0; color: var(--paper-text); }
+
+/* A field the AI has read, and the one it reads right now. */
+[data-read] { border-radius: 3px; transition: background .35s, box-shadow .35s; }
+
+.is-lit {
+  background: color-mix(in srgb, var(--sx-amber) 18%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sx-amber) 60%, transparent);
+}
+
+.is-now {
+  background: color-mix(in srgb, var(--sx-amber) 36%, transparent);
+  box-shadow: 0 0 0 1.5px var(--sx-amber);
+}
+
+/* The reading line: shown only while the AI reads; the script moves it from field to field. */
+.scan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--sx-amber);
+  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--sx-amber) 50%, transparent);
+  transition: top .6s var(--sx-ease), opacity .4s var(--sx-ease);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 2px;
+    height: 36px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--sx-amber) 11%, transparent));
+  }
+}
+
+.is-reading .scan { opacity: 1; }

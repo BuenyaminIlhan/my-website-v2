@@ -1,0 +1,22 @@
+@let m = memo();
+<div class="head">
+  <span class="pin" aria-hidden="true">1</span>
+  <p class="head__title">{{ m.heading }}</p>
+</div>
+<div class="voice">
+  <div class="player">
+    <span class="play" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" /></svg></span>
+    <svg class="wave" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true">
+      @for (bar of bars; track bar.x) {
+        <rect [attr.x]="bar.x" [attr.y]="bar.y" width="3" [attr.height]="bar.height" rx="1.5" [class.is-played]="bar.played" />
+      }
+    </svg>
+    <span class="time">{{ m.duration }}</span>
+  </div>
+  <p class="text">{{ m.transcript }}</p>
+</div>
+<div class="steps">
+  @for (step of m.steps; track step) {
+    <p class="step"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>{{ step }}</p>
+  }
+</div>

@@ -24,14 +24,17 @@ const KEY: PageKey = 'anfrage-assistent';
 describe('SolutionPage', () => {
   let fixture: ComponentFixture<SolutionPage>;
 
-  const render = (lang: Lang, demos = false, key: PageKey = KEY): HTMLElement => {
+  /** The page holds a @defer block (the example screens), so its template is resolved asynchronously first. */
+  const render = async (lang: Lang, demos = false, key: PageKey = KEY): Promise<HTMLElement> => {
     TestBed.configureTestingModule({
+      imports: [SolutionPage],
       providers: [
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { data: { lang, pageKey: key } } } },
         { provide: SOLUTION_DEMOS, useValue: demos },
       ],
     });
+    await TestBed.compileComponents();
     TestBed.inject(LangService).applyRoute(lang, key);
     fixture = TestBed.createComponent(SolutionPage);
     fixture.detectChanges();
@@ -54,7 +57,7 @@ describe('SolutionPage', () => {
     const home = lang === 'de' ? '/' : '/en';
     const path = lang === 'de' ? `/${page.slugs.de}/` : `/en/${page.slugs.en}/`;
     let el: HTMLElement;
-    beforeEach(() => { el = render(lang, false, key); });
+    beforeEach(async () => { el = await render(lang, false, key); });
 
     it('shows every text of the page in this language', () => {
       const shown = said(el);
@@ -210,8 +213,8 @@ describe('SolutionPage', () => {
       expect(SITE_CONFIG.features.demos).toBe(false);
     });
 
-    it.each(SOLUTION_PAGE_CASES.map(c => [c.key, c] as const))('renders its place on %s once the switch is on', (key, page) => {
-      const el = render('en', true, key);
+    it.each(SOLUTION_PAGE_CASES.map(c => [c.key, c] as const))('renders its place on %s once the switch is on', async (key, page) => {
+      const el = await render('en', true, key);
       const demo = el.querySelector('section#demo');
       expect(said(demo?.querySelector('h2') ?? null)).toBe(page.texts.en.demo.heading);
       expect(said(demo)).toContain(page.texts.en.demo.lead);
@@ -221,8 +224,8 @@ describe('SolutionPage', () => {
     });
   });
 
-  it('never reveals a jump target or anything that holds one', () => {
-    const el = render('de', true);
+  it('never reveals a jump target or anything that holds one', async () => {
+    const el = await render('de', true);
     const labels = new Set(Array.from(el.querySelectorAll('[aria-labelledby]')).map(s => s.getAttribute('aria-labelledby')));
     const targets = Array.from(el.querySelectorAll('[id]')).filter(n => !labels.has(n.id));
     expect(targets.length).toBeGreaterThan(5);
@@ -233,19 +236,19 @@ describe('SolutionPage', () => {
     }
   });
 
-  it('carries no inline styles in the markup', () => {
-    expect(render('de', true).querySelectorAll('[style]').length).toBe(0);
+  it('carries no inline styles in the markup', async () => {
+    expect((await render('de', true)).querySelectorAll('[style]').length).toBe(0);
   });
 
-  it('removes its structured data when the page is left', () => {
-    render('de');
+  it('removes its structured data when the page is left', async () => {
+    await render('de');
     expect(document.getElementById('page-jsonld')).not.toBeNull();
     fixture.destroy();
     expect(document.getElementById('page-jsonld')).toBeNull();
   });
 
-  it('follows a language switch', () => {
-    const el = render('de');
+  it('follows a language switch', async () => {
+    const el = await render('de');
     TestBed.inject(LangService).applyRoute('en', KEY);
     fixture.detectChanges();
     expect(said(el.querySelector('h1'))).toBe(solutionEnquiryEn.head.title);
@@ -253,10 +256,12 @@ describe('SolutionPage', () => {
     expect(solutionEnquiryDe.head.title).not.toBe(solutionEnquiryEn.head.title);
   });
 
-  it('refuses a page key without texts instead of rendering an empty page', () => {
+  it('refuses a page key without texts instead of rendering an empty page', async () => {
     TestBed.configureTestingModule({
+      imports: [SolutionPage],
       providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { data: { pageKey: 'legal' } } } }],
     });
+    await TestBed.compileComponents();
     expect(() => TestBed.createComponent(SolutionPage)).toThrow(/no texts for page "legal"/);
   });
 });

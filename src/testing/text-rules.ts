@@ -3,12 +3,16 @@
  *
  * The real files are scanned by src/app/i18n/text-rules.spec.ts, so the check runs
  * inside `ng test` and with it inside `guardian verify`. To extend it, edit the data
- * at the bottom (TEXT_SCAN, TEXT_EXCEPTIONS, KI_ALLOWLIST); the rules need no change.
+ * at the bottom (TEXT_SCAN, TEXT_EXCEPTIONS); the rules need no change.
+ *
+ * KI (AI) itself is named plainly on the site since 2026-12-11 ("die KI liest die
+ * Rechnung"). What stays forbidden is the hype around it: the `hype` rule catches the
+ * buzzwords and promises in HYPE_WORDS, in German and English.
  * Keep this file free of non-erasable TypeScript syntax (no enums, no namespaces).
  */
 import { namesOwner } from './owner-name';
 
-export type RuleId = 'dash' | 'currency' | 'ki' | 'owner';
+export type RuleId = 'dash' | 'currency' | 'hype' | 'owner';
 
 export interface Violation {
   rule: RuleId;
@@ -25,16 +29,8 @@ export interface RuleException {
   reason: string;
 }
 
-/** One exact phrase that may use the otherwise forbidden KI wording in one file. */
-export interface KiAllowance {
-  file: string;
-  phrase: string;
-  reason: string;
-}
-
 export interface TextRuleConfig {
   exceptions: readonly RuleException[];
-  kiAllowlist: readonly KiAllowance[];
 }
 
 /** What gets scanned: every file with one of the extensions directly inside a folder. */
@@ -50,41 +46,50 @@ type Finder = (line: string) => string | undefined;
 
 const DASH = /[–—]/;
 const CURRENCY = /€|\bEUR\b|\bEuros?\b/i;
-const KI_WORDING = [
-  /\bKI\b/,
-  /künstliche[rnms]?\s+intelligenz/i,
-  /\bAI\b/,
-  /artificial\s+intelligence/i,
+/**
+ * Buzzwords and promises around AI, German and English. Matched at the start of a word
+ * and in any case, so inflected forms count too ("vollautomatische", "Revolutionäres").
+ * Spaces or hyphens inside a phrase may vary ("game changing", "AI powered").
+ */
+export const HYPE_WORDS: readonly string[] = [
+  'vollautomatisch',
+  'revolutionär',
+  'bahnbrechend',
+  'KI-gestützt',
+  'KI-basiert',
+  'KI-Power',
+  'magisch',
+  'fully automatic',
+  'revolutionary',
+  'game-changing',
+  'AI-powered',
+  'cutting-edge',
 ];
+
+const escape = (word: string): string => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/* A letter or digit before the word means it is part of another word. Not `\b`: in
+   JavaScript only ASCII letters are word characters, so an umlaut right before a
+   listed word would count as the start of a word. */
+const HYPE = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${HYPE_WORDS.map((w) => escape(w).replace(/[ -]/g, '[\\s-]?')).join('|')})`,
+  'iu',
+);
 
 const firstMatch = (pattern: RegExp, line: string): string | undefined => pattern.exec(line)?.[0];
 
 const findDash: Finder = (line) => firstMatch(DASH, line);
 const findCurrency: Finder = (line) => firstMatch(CURRENCY, line);
-const findKi: Finder = (line) => {
-  for (const pattern of KI_WORDING) {
-    const found = firstMatch(pattern, line);
-    if (found) return found;
-  }
-  return undefined;
-};
+const findHype: Finder = (line) => firstMatch(HYPE, line);
 const findOwner: Finder = (line) => (namesOwner(line) ? line.trim() : undefined);
 
 const FINDERS: Record<RuleId, Finder> = {
   dash: findDash,
   currency: findCurrency,
-  ki: findKi,
+  hype: findHype,
   owner: findOwner,
 };
 
 export const RULE_IDS = Object.keys(FINDERS) as RuleId[];
-
-/** Hides the allowed phrases (same length, so columns stay put) before the KI rule reads. */
-function maskAllowed(text: string, phrases: readonly string[]): string {
-  let masked = text;
-  for (const phrase of phrases) masked = masked.split(phrase).join(' '.repeat(phrase.length));
-  return masked;
-}
 
 /** One rule over one text, no exceptions applied. Pure. */
 export function checkRule(rule: RuleId, text: string): Violation[] {
@@ -102,12 +107,9 @@ export function checkRule(rule: RuleId, text: string): Violation[] {
 /** All rules over one file's text, honouring the exceptions for that file. Pure. */
 export function checkText(file: string, text: string, config: TextRuleConfig): Violation[] {
   const skipped = new Set(config.exceptions.filter((e) => e.file === file).map((e) => e.rule));
-  const phrases = config.kiAllowlist.filter((a) => a.file === file).map((a) => a.phrase);
   const violations: Violation[] = [];
   for (const rule of RULE_IDS) {
-    if (skipped.has(rule)) continue;
-    const subject = rule === 'ki' ? maskAllowed(text, phrases) : text;
-    violations.push(...checkRule(rule, subject));
+    if (!skipped.has(rule)) violations.push(...checkRule(rule, text));
   }
   return violations;
 }
@@ -122,9 +124,6 @@ export function configProblems(config: TextRuleConfig): string[] {
   const problems: string[] = [];
   for (const e of config.exceptions) {
     if (!e.reason.trim()) problems.push(`exception ${e.file}/${e.rule} has no reason`);
-  }
-  for (const a of config.kiAllowlist) {
-    if (!a.reason.trim() || !a.phrase.trim()) problems.push(`KI allowance in ${a.file} is incomplete`);
   }
   return problems;
 }
@@ -152,31 +151,6 @@ export const TEXT_EXCEPTIONS: readonly RuleException[] = [
   },
 ];
 
-/** Phrases that may use the KI wording. Empty on purpose: add file, exact phrase, reason. */
-export const KI_ALLOWLIST: readonly KiAllowance[] = [
-  {
-    file: 'safety.de.ts',
-    phrase: 'In vielen dieser Lösungen arbeitet künstliche Intelligenz.',
-    reason: 'The safety section is the one place on the page that names the technology behind the solutions.',
-  },
-  {
-    file: 'safety.de.ts',
-    phrase: 'Wo eine KI antwortet, steht das auch da.',
-    reason: 'The safety section promises that answers from the technology are labelled as such.',
-  },
-  {
-    file: 'safety.en.ts',
-    phrase: 'In many of these solutions, artificial intelligence does part of the work.',
-    reason: 'The safety section is the one place on the page that names the technology behind the solutions.',
-  },
-  {
-    file: 'safety.en.ts',
-    phrase: 'Where an AI replies, it says so.',
-    reason: 'The safety section promises that answers from the technology are labelled as such.',
-  },
-];
-
 export const TEXT_RULE_CONFIG: TextRuleConfig = {
   exceptions: TEXT_EXCEPTIONS,
-  kiAllowlist: KI_ALLOWLIST,
 };

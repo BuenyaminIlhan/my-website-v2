@@ -32,6 +32,36 @@
   }
 }
 
+/* With the intake demo: its column is wider (560px, from 1220px 600px), so copy and
+   demo stand side by side only from 1100px; below that the demo sits under the copy,
+   at most 760px wide. The headline shrinks a little to leave the copy its room. */
+.hero__grid--intake {
+  @include bp.up(lg) { grid-template-columns: minmax(0, 1fr); }
+
+  @include bp.up(xl) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    gap: 56px;
+  }
+
+  @include bp.up(xxl) { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); }
+
+  .hero__copy { @include bp.down(xl) { max-width: 680px; } }
+  .hero__title { @include bp.up(xl) { font-size: clamp(40px, 4.9vw, 74px); } }
+}
+
+.hero__console--intake { max-width: 760px; }
+
+/* Room of the demo until its code has come (only after a navigation inside the site). */
+.hero__intake-hold {
+  min-height: 746px;
+
+  @include bp.down(sm) { min-height: 1100px; }
+
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-surface);
+}
+
 .hero__copy {
   padding-top: var(--sx-space-2);
 
@@ -75,6 +105,30 @@
   flex-wrap: wrap;
   gap: var(--sx-space-5);
   margin-top: 40px;
+}
+
+/* What every intake example has in common, under the buttons (only with the demo). */
+.hero__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 500 12px / 1.5 var(--sx-font-mono);
+  letter-spacing: .06em;
+  color: var(--sx-muted);
+
+  li { display: flex; align-items: center; gap: 8px; }
+
+  li::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sx-amber);
+  }
 }
 
 .hero__ruler {

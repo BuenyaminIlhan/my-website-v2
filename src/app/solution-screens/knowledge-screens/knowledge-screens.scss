@@ -1,0 +1,10 @@
+/* The document window of the knowledge block: contents and page side by side once the
+   window itself is 600px wide (its container `win`), the contents above the page below. */
+:host { display: block; }
+
+.viewer { display: grid; }
+
+@container win (min-width: 600px) {
+  .viewer { grid-template-columns: 190px minmax(0, 1fr); }
+  .viewer__side { border-right: 1px solid var(--sx-line); }
+}

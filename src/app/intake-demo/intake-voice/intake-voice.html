@@ -1,0 +1,26 @@
+<p class="cap"><b>{{ text().incoming }}</b>&ngsp;{{ note().source }}</p>
+<div class="voice">
+  <div class="voice__player">
+    <span class="voice__play"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg></span>
+    <svg class="wave" [attr.data-state]="waveState()" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true">
+      <g class="wave__rest">
+        @for (bar of bars; track $index) {
+          <rect [attr.x]="bar.x" [attr.y]="bar.y" width="3" [attr.height]="bar.height" rx="1.5" />
+        }
+      </g>
+      <g class="wave__done">
+        @for (bar of bars; track $index) {
+          <rect [attr.x]="bar.x" [attr.y]="bar.y" width="3" [attr.height]="bar.height" rx="1.5" />
+        }
+      </g>
+    </svg>
+    <span class="voice__time">{{ note().duration }}</span>
+  </div>
+  <p class="voice__where">{{ note().place }}</p>
+  <div class="voice__text">
+    <p class="voice__label">{{ text().note.transcript }}</p>
+    @for (line of note().transcript; track $index; let i = $index) {
+      <p class="voice__line" [class.is-on]="step() >= i + 2">{{ line }}</p>
+    }
+  </div>
+</div>

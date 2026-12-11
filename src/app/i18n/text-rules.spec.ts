@@ -34,7 +34,7 @@ interface NodeBuiltins {
 const nodeProcess = (globalThis as unknown as { process: NodeBuiltins }).process;
 const fs = nodeProcess.getBuiltinModule('node:fs');
 
-const EMPTY: TextRuleConfig = { exceptions: [], kiAllowlist: [] };
+const EMPTY: TextRuleConfig = { exceptions: [] };
 
 describe('text rules', () => {
   describe('dash', () => {
@@ -59,34 +59,36 @@ describe('text rules', () => {
     it('is honoured as an exception for a named file only', () => {
       const config: TextRuleConfig = {
         exceptions: [{ file: 'savings-calc.de.ts', rule: 'currency', reason: 'example' }],
-        kiAllowlist: [],
       };
       expect(checkText('savings-calc.de.ts', '120 € im Monat', config)).toEqual([]);
       expect(checkText('hero.de.ts', '120 € im Monat', config)).toHaveLength(1);
     });
   });
 
-  describe('ki', () => {
+  describe('hype', () => {
     it.each([
-      'Der KI-Assistent hilft',
-      'künstliche Intelligenz im Alltag',
-      'Mit Künstlicher Intelligenz',
-      'our AI helper',
-      'artificial intelligence at work',
+      'Vollautomatische Buchhaltung',
+      'eine revolutionäre Lösung',
+      'Bahnbrechend einfach',
+      'KI-gestützte Angebote',
+      'ki-basiert und schnell',
+      'Mit KI-Power ins neue Jahr',
+      'Das wirkt magisch',
+      'fully automatic replies',
+      'a revolutionary tool',
+      'game changing software',
+      'AI-powered quotes',
+      'cutting edge tech',
     ])('fires on %s', (text) => {
-      expect(checkRule('ki', text).length).toBeGreaterThan(0);
+      expect(checkRule('hype', text)).toHaveLength(1);
     });
-    it('passes words that merely contain the letters', () => {
-      expect(checkRule('ki', 'Kinder, Kind, said, Kiosk, main')).toEqual([]);
+    it('lets the plain naming of AI pass', () => {
+      expect(checkRule('hype', 'Die KI liest die Rechnung, und Sie geben frei.')).toEqual([]);
+      expect(checkRule('hype', 'The AI reads the invoice; you approve it.')).toEqual([]);
+      expect(checkRule('hype', 'künstliche Intelligenz, artificial intelligence')).toEqual([]);
     });
-    it('is honoured for an allow-listed phrase in its file only', () => {
-      const config: TextRuleConfig = {
-        exceptions: [],
-        kiAllowlist: [{ file: 'chat.de.ts', phrase: 'KI-Assistent', reason: 'product name' }],
-      };
-      expect(checkText('chat.de.ts', 'Der KI-Assistent hilft', config)).toEqual([]);
-      expect(checkText('chat.de.ts', 'Der KI-Assistent und die KI', config)).toHaveLength(1);
-      expect(checkText('hero.de.ts', 'Der KI-Assistent hilft', config)).toHaveLength(1);
+    it('passes words that only contain a listed word', () => {
+      expect(checkRule('hype', 'unmagisch, Automatik, Revolution, edge case')).toEqual([]);
     });
   });
 
@@ -117,9 +119,8 @@ describe('text rules', () => {
     it('notices an entry without a reason', () => {
       const bad: TextRuleConfig = {
         exceptions: [{ file: 'a.ts', rule: 'dash', reason: ' ' }],
-        kiAllowlist: [{ file: 'a.ts', phrase: 'KI', reason: '' }],
       };
-      expect(configProblems(bad)).toHaveLength(2);
+      expect(configProblems(bad)).toHaveLength(1);
     });
   });
 
@@ -155,7 +156,6 @@ describe('text rules', () => {
     /** Every other rule runs as for the sections; dash and currency run on the masked text. */
     const withoutAllowed = (file: string): TextRuleConfig => ({
       exceptions: ALLOWED.map(({ rule }) => ({ file, rule, reason: 'checked with the allowances' })),
-      kiAllowlist: [],
     });
 
     // Neither rule is ever switched off for a whole file here: only exact phrases may keep the sign.

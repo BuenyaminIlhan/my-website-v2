@@ -1,0 +1,32 @@
+@let t = text();
+<div class="choices">
+  <p class="label" aria-hidden="true">{{ t.tradesLabel }}</p>
+  <div class="trades" role="group" [attr.aria-label]="t.tradesLabel">
+    @for (id of trades; track id) {
+      <button class="trade" type="button" [attr.aria-controls]="controls()"
+              [attr.aria-pressed]="trade() === id" (click)="tradeChange.emit(id)">{{ t.trades[id].label }}</button>
+    }
+  </div>
+  <div class="flows" role="group" [attr.aria-label]="t.flowsLabel">
+    @for (id of flows; track id) {
+      <button class="flow" type="button" [attr.aria-controls]="controls()"
+              [attr.aria-pressed]="flow() === id" (click)="flowChange.emit(id)">
+        <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+          @switch (id) {
+            @case ('invoice') { <path d="M5 2.75h6.5L15 6.25v11H5z" /><path d="M11.5 2.75v3.5H15M7.5 10h5M7.5 13h5" /> }
+            @case ('request') { <path d="M3 4.5h14v9H9l-4 3v-3H3z" /> }
+            @case ('note') { <rect x="7.5" y="2.75" width="5" height="9" rx="2.5" /><path d="M4.75 9.5a5.25 5.25 0 0 0 10.5 0M10 14.75v2.5" /> }
+          }
+        </svg>{{ t.flows[id] }}
+      </button>
+    }
+  </div>
+</div>
+
+<ol class="rail" [attr.aria-label]="t.stepsLabel">
+  @for (step of t.steps; track $index; let i = $index) {
+    <li [class.is-done]="i < phase()" [attr.aria-current]="i === phase() ? 'step' : null">
+      <span class="rail__n" aria-hidden="true">0{{ i + 1 }}</span>&ngsp;<span>{{ step }}</span>
+    </li>
+  }
+</ol>

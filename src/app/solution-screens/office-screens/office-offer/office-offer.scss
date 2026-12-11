@@ -1,0 +1,191 @@
+@use '../../screens' as screens;
+
+/* The quote on paper. Fixed colours, set once here on purpose: paper stays paper in
+   every colour scheme of the site, and the business's letterhead keeps its own blue
+   (the same as on its website in the enquiry block). The paper itself is the site's
+   --sx-paper. Measured with contrast() from scripts/lib/contrast-rules.mjs, all on
+   --sx-paper (#f5f3ee) unless named: ink 14.5, soft 4.9, text 9.1, letterhead 6.2;
+   on the marked row (--mark): ink 14.5, soft 4.9, flag ink 6.2. */
+:host {
+  --paper-ink: #{screens.$paper-ink};
+  --paper-soft: #{screens.$paper-soft};
+  --paper-text: #{screens.$paper-text};
+  --paper-rule: #{screens.$paper-rule};
+  --paper-line: #e4e0d6;
+  --letterhead: #{screens.$business-brand};
+  --mark: #fff1db;
+  --mark-edge: #d08a2e;
+  --mark-ink: #{screens.$business-mark-ink};
+
+  display: block;
+  min-width: 0;
+  padding: 18px;
+  background: var(--sx-inset);
+  container: offer / inline-size;
+
+  @container win (max-width: 459px) { padding: 14px 12px; }
+}
+
+.doc {
+  isolation: isolate;
+  padding: 18px 18px 14px;
+  border-radius: 4px;
+  background: var(--sx-paper);
+  color: var(--paper-ink);
+  font: 400 11px / 1.45 var(--sx-font-body);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sx-text) 8%, transparent), 0 22px 40px -24px var(--sx-ink);
+
+
+  @container offer (max-width: 359px) { padding: 14px 12px 12px; }
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 9px;
+  border-bottom: 2px solid var(--letterhead);
+}
+
+.firm {
+  display: grid;
+  margin: 0;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: center;
+  color: var(--letterhead);
+
+  svg { grid-row: span 2; }
+  rect { fill: currentColor; }
+  path { fill: none; stroke: var(--sx-paper); stroke-width: 1.8; stroke-linejoin: round; }
+}
+
+.firm__name { font-weight: 700; font-size: 14px; line-height: 1.2; }
+.firm__addr { color: var(--paper-soft); font-size: 10px; }
+
+.no {
+  margin: 0;
+  color: var(--paper-text);
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: right;
+
+  span { display: block; }
+}
+
+.no__id {
+  display: block;
+  color: var(--paper-ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Narrow paper: the number block goes under the firm, on one line where it fits. */
+@container offer (max-width: 359px) {
+  .top { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+
+  .no {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: baseline;
+    text-align: left;
+  }
+
+  .no span, .no .no__id { display: inline; }
+}
+
+.to { margin: 9px 0 0; color: var(--paper-text); }
+.title { margin: 6px 0 0; font-weight: 700; font-size: 13px; }
+
+/* Five columns for every row (subgrid), so the amounts stand in clean columns. */
+.tab {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  column-gap: 10px;
+  margin-top: 6px;
+
+  @container offer (max-width: 359px) { column-gap: 8px; }
+}
+
+.tr {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--paper-line);
+
+  /* Narrow paper: the item takes the first line, the numbers the second. */
+  @container offer (max-width: 359px) {
+    row-gap: 2px;
+
+    .c-item { grid-column: 2 / -1; }
+    .c-qty { grid-area: 2 / 3; }
+    .c-unit { grid-area: 2 / 4; }
+    .c-total { grid-area: 2 / 5; }
+  }
+}
+
+.tr--head {
+  padding: 3px 0;
+  border-bottom-color: var(--paper-rule);
+  color: var(--paper-soft);
+  font-weight: 600;
+}
+
+.c-pos { color: var(--paper-soft); }
+
+.c-qty, .c-unit, .c-total {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* The row whose quantity is only estimated: a light band across the paper. */
+.is-marked::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
+  background: var(--mark);
+}
+
+.flag {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 6px;
+  border: 1px solid var(--mark-edge);
+  border-radius: 8px;
+  color: var(--mark-ink);
+  font: 500 9.5px / 1.5 var(--sx-font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sum {
+  display: grid;
+  gap: 1px;
+  width: min(100%, 17em);
+  margin: 7px 0 0 auto;
+
+  p { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
+}
+
+.sum__value { font-variant-numeric: tabular-nums; }
+
+.sum .sum__total {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px solid var(--paper-ink);
+  font-weight: 700;
+}
+
+.src {
+  margin: 10px 0 0;
+  color: var(--paper-soft);
+  font-size: 10px;
+}

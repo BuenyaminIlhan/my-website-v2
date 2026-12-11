@@ -1,0 +1,16 @@
+<p class="cap">
+  <b>{{ text().incoming }}</b>&ngsp;{{ text().request.source(request().when) }}
+  <span class="legend"><i></i>{{ request().customer }}<i class="is-bot"></i>{{ text().request.assistant }}</span>
+</p>
+<div class="log">
+  @for (message of request().messages; track $index; let i = $index; let odd = $odd) {
+    <p class="bubble" [class.bubble--bot]="odd" [class.is-on]="shown(i)">
+      <span class="bubble__who">{{ odd ? text().request.assistant : request().customer }}</span>{{ message }}
+      @if (i === 2) {
+        <span class="file">
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2" /><circle cx="7.5" cy="8.25" r="1.25" /><path d="M3.5 14.5l4-4 3 3 2-2 4 4" /></svg>{{ request().attachment }}
+        </span>
+      }
+    </p>
+  }
+</div>

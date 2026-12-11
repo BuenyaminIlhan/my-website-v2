@@ -1,0 +1,103 @@
+/* Bottom right, as the WhatsApp button is bottom left. Look and sizes follow the draft
+   (entwurf-3, part C). Colours come from the --sx-* tokens only, steps of them through
+   color-mix. Without script the button does nothing, and on paper it is noise. */
+:host {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 90;
+}
+
+.hp-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 22px 0 18px;
+  border-radius: var(--sx-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--sx-amber) 60%, transparent);
+  background: var(--sx-surface-2);
+  color: var(--sx-text);
+  font: 600 16px / 1 var(--sx-font-body);
+  cursor: pointer;
+  box-shadow:
+    0 12px 30px -8px color-mix(in srgb, var(--sx-ink) 85%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--sx-ink) 50%, transparent);
+  transition: border-color .3s, background .3s, transform .3s var(--sx-ease);
+
+  &:hover {
+    border-color: var(--sx-amber);
+    background: color-mix(in srgb, var(--sx-text) 4%, var(--sx-surface-2));
+    transform: translateY(-2px);
+  }
+  &:focus-visible { outline: 2px solid var(--sx-amber); outline-offset: 3px; }
+}
+
+.hp-fab__ico {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sx-amber);
+  color: var(--sx-ink);
+}
+
+.hp-fab__x { display: none; }
+.hp-fab[aria-expanded='true'] .hp-fab__q { display: none; }
+.hp-fab[aria-expanded='true'] .hp-fab__x { display: block; }
+
+/* The frame is the content's own (help-panel-content.scss), so while the content is still
+   loading nothing is drawn here. The wrapper only places it and caps its height: the
+   content shrinks inside it and its body scrolls. */
+.hp-window {
+  position: absolute;
+  right: 0;
+  bottom: 74px;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(640px, calc(100vh - 190px));
+  max-height: min(640px, calc(100dvh - 190px));
+  display: flex;
+  flex-direction: column;
+
+  &[hidden] { display: none; }
+}
+
+/* Shown in place of the window when its code cannot be loaded. */
+.hp-error {
+  margin: 0;
+  padding: 14px 18px 4px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: 20px;
+  background: var(--sx-surface);
+  box-shadow: 0 30px 70px -20px var(--sx-ink);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--sx-text);
+
+  .sx-link { display: flex; width: fit-content; }
+}
+
+/* On a phone the host spans the screen with 16px at each side, so the window takes the
+   room from it (100% of the host) and not from 100vw, which counts a scrollbar too. The
+   host lets clicks through to the WhatsApp button beneath its left part. */
+@media (max-width: 600px) {
+  :host {
+    left: 16px;
+    right: 16px;
+    bottom: 20px;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .hp-fab,
+  .hp-window { pointer-events: auto; }
+
+  .hp-fab { height: 54px; padding: 0 18px 0 12px; }
+  .hp-window { bottom: 66px; width: min(380px, 100%); max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); }
+}
+
+@media (scripting: none), print {
+  :host { display: none; }
+}

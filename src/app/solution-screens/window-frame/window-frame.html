@@ -1,0 +1,10 @@
+<div class="win" [class.win--tight]="tight()">
+  <div class="bar">
+    <span class="bar__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="bar__title">{{ title() }}@if (context()) {<span class="bar__context">&nbsp;·&nbsp;{{ context() }}</span>}</span>
+    <span class="bar__time">{{ time() }}</span>
+  </div>
+  <div class="win__body">
+    <ng-content />
+  </div>
+</div>

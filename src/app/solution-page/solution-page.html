@@ -53,6 +53,39 @@
   </div>
 </section>
 
+<!-- The block "So sieht das bei Ihnen aus" (features.solutionScreens), on the pages
+     that have one. Prerendered finished, hydrated with its own chunk once in view; after
+     a navigation inside the site it loads at once, the placeholder keeping its room. -->
+@if (screens) {
+  <section class="sx-section" id="beispiel" aria-labelledby="h-beispiel">
+    <div class="sx-wrap">
+      @switch (key) {
+        @case (enquiryKey) {
+          @defer (on immediate; hydrate on viewport) {
+            <app-enquiry-screens />
+          } @placeholder {
+            <div class="sol-screens-hold" aria-hidden="true"></div>
+          }
+        }
+        @case (officeKey) {
+          @defer (on immediate; hydrate on viewport) {
+            <app-office-screens />
+          } @placeholder {
+            <div class="sol-screens-hold" aria-hidden="true"></div>
+          }
+        }
+        @case (knowledgeKey) {
+          @defer (on immediate; hydrate on viewport) {
+            <app-knowledge-screens />
+          } @placeholder {
+            <div class="sol-screens-hold" aria-hidden="true"></div>
+          }
+        }
+      }
+    </div>
+  </section>
+}
+
 <section class="sx-section" id="ablauf" aria-labelledby="h-ablauf">
   <div class="sx-wrap">
     <div class="sx-section__head" sxReveal>

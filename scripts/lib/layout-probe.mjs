@@ -214,15 +214,23 @@ export function measureContainers(h, selectors) {
 /**
  * Named parts that must sit fully inside the page. With `required`, a selector
  * that matches nothing is reported, so a renamed class cannot switch a check off.
+ * `required: { unless: sel }` requires the part only where `sel` matches nothing:
+ * the hero shows either the check console or the intake demo, and each is required
+ * exactly when the other is absent. `required: { when: sel }` requires it only where
+ * `sel` matches: the parts of a block that a release switch may leave out (the
+ * example screens of the solution pages) are required wherever the block is there.
  * Parts that are not rendered at this width (the dial below 900px) are skipped.
  */
 export function measureParts(h, parts) {
   const edge = h.edge();
   const out = [];
   const missing = [];
+  const needs = r => r === true ||
+    (!!r && !!r.unless && !document.querySelector(r.unless)) ||
+    (!!r && !!r.when && !!document.querySelector(r.when));
   for (const [name, sel, required] of parts) {
     const els = [...document.querySelectorAll(sel)];
-    if (required && !els.length) missing.push(sel);
+    if (needs(required) && !els.length) missing.push(sel);
     for (const el of els) {
       if (!h.shown(el)) continue;
       const r = h.rect(el);
@@ -244,6 +252,43 @@ export function measureDesk(h) {
     if (px > 0.5) cut.push({ who: h.label(el), px: Math.round(px), text: el.textContent.trim().slice(0, 24) });
   }
   return { missing: false, cut };
+}
+
+/**
+ * The intake demo in the hero, where it is rendered: its stage must hold the whole
+ * scene (wide: at least 392px; narrow: as tall as the scene), so nothing of the
+ * picture is cut off. Null where the demo is not on the page.
+ */
+export function measureIntake(h) {
+  const demo = document.querySelector('app-intake-demo');
+  if (!demo) return null;
+  const stage = demo.querySelector('.stage');
+  const scene = stage?.querySelector('.scene');
+  if (!stage || !scene) return { missing: stage ? '.scene' : '.stage', cut: 0 };
+  if (!h.shown(stage)) return { missing: null, cut: 0 };
+  return { missing: null, cut: Math.round(scene.offsetHeight - stage.clientHeight), stage: stage.clientHeight };
+}
+
+/**
+ * Rows that must keep one line: a row of chips, a window's title bar. Every shown
+ * child in the flow must share one row with the others, and its own words must stay
+ * on one line. Reports each row that breaks either.
+ */
+export function measureRows(h, selectors) {
+  const out = [];
+  for (const sel of selectors) {
+    for (const row of document.querySelectorAll(sel)) {
+      if (!h.shown(row)) continue;
+      const kids = [...row.children].filter(k => h.shown(k) && !['absolute', 'fixed'].includes(getComputedStyle(k).position));
+      const rects = kids.map(k => k.getBoundingClientRect());
+      const split = rects.length > 1 && Math.max(...rects.map(r => r.top)) >= Math.min(...rects.map(r => r.bottom)) - 0.5;
+      const broken = kids.filter(k => (h.textBox(k)?.lines ?? 1) > 1).map(k => h.label(k));
+      if (split || broken.length) {
+        out.push({ who: h.label(row), split, broken, text: row.textContent.trim().replace(/\s+/g, ' ').slice(0, 32) });
+      }
+    }
+  }
+  return out;
 }
 
 /** Labels of buttons, chips and switches: the words must stay inside the pill. */

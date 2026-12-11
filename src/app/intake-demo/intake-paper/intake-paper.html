@@ -1,0 +1,32 @@
+<p class="cap"><b>{{ text().incoming }}</b>&ngsp;{{ text().invoice.received }}</p>
+<p class="pdf"><i>{{ text().invoice.pdf }}</i><span>{{ invoice().file }}</span></p>
+<div class="sheet" #sheet [attr.data-tone]="tone()" [class.is-reading]="reading()">
+  <div class="sheet__top">
+    <p class="sheet__logo">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" rx="4" /><path d="M5.5 12.5l7-7M5.5 8.5l3-3" /></svg>
+      <span data-read="2" [class.is-lit]="lit(2)" [class.is-now]="now(2)">{{ invoice().supplier }}</span>
+    </p>
+    <p class="sheet__addr">{{ invoice().address }}</p>
+  </div>
+  <p class="sheet__title">{{ text().invoice.heading }}</p>
+  <dl class="sheet__meta">
+    <div><dt>{{ text().invoice.number }}</dt><dd><span data-read="3" [class.is-lit]="lit(3)" [class.is-now]="now(3)">{{ invoice().number }}</span></dd></div>
+    <div><dt>{{ text().invoice.date }}</dt><dd><span data-read="4" [class.is-lit]="lit(4)" [class.is-now]="now(4)">{{ invoice().date }}</span></dd></div>
+    <div class="is-wide"><dt>{{ invoice().refLabel }}</dt><dd><span data-read="5" [class.is-lit]="lit(5)" [class.is-now]="now(5)">{{ invoice().ref }}</span></dd></div>
+  </dl>
+  <table>
+    <thead><tr><th>{{ text().invoice.qty }}</th><th>{{ text().invoice.item }}</th><th>{{ text().invoice.amount }}</th></tr></thead>
+    <tbody>
+      @for (line of lines(); track $index) {
+        <tr><td>{{ line.qty }}</td><td>{{ line.item }}</td><td>{{ line.amount }}</td></tr>
+      }
+    </tbody>
+  </table>
+  <div class="sheet__sum">
+    <p><span>{{ text().invoice.net }}</span>&ngsp;<span>{{ net() }}</span></p>
+    <p><span>{{ text().invoice.vat }}</span>&ngsp;<span>{{ vat() }}</span></p>
+    <p><span>{{ text().invoice.total }}</span>&ngsp;<span data-read="6" [class.is-lit]="lit(6)" [class.is-now]="now(6)">{{ gross() }}</span></p>
+  </div>
+  <p class="sheet__due"><span data-read="7" [class.is-lit]="lit(7)" [class.is-now]="now(7)">{{ text().invoice.due(invoice().due) }}</span>{{ text().invoice.dueRest }}</p>
+  <span class="scan" #scan aria-hidden="true"></span>
+</div>

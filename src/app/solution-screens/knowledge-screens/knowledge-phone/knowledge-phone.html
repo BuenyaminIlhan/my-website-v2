@@ -1,0 +1,32 @@
+@let t = text();
+<app-phone-frame [time]="t.time">
+  <div class="head">
+    <span class="head__ava" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 20 20"><path d="M10 5.5C8.6 4.2 6.4 3.75 3.5 4v11.5c2.9-.25 5.1.2 6.5 1.5 1.4-1.3 3.6-1.75 6.5-1.5V4c-2.9-.25-5.1.2-6.5 1.5zM10 5.5V17" /></svg>
+    </span>
+    <p class="head__text"><b>{{ t.title }}</b>&ngsp;<span>{{ t.subtitle }}</span></p>
+  </div>
+  <div class="log">
+    <p class="day">{{ t.day }}</p>
+    @for (message of t.messages; track $index) {
+      <p class="msg" [class.msg--employee]="message.from === 'employee'">
+        {{ message.text }}
+        @if (message.source; as source) {
+          &ngsp;<span class="src" [class.src--none]="source.kind === 'forwarded'">
+            @if (source.kind === 'document') {
+              <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5z M11.5 2.75v3.5H15" /></svg>
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v9H9l-4 3v-3H3z" /></svg>
+            }<span class="src__label">{{ source.label }}</span>
+          </span>
+        }
+      </p>
+    }
+  </div>
+  <div class="input">
+    <span class="input__hint">{{ t.placeholder }}</span>
+    <i class="input__send" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 6h8M6.5 2.5L10 6l-3.5 3.5" /></svg>
+    </i>
+  </div>
+</app-phone-frame>

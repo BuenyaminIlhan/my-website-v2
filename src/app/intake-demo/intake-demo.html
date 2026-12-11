@@ -1,0 +1,52 @@
+@let t = text();
+<div class="intake">
+  <!-- The frame is a layer behind the content, like the check console's. -->
+  <div class="intake__frame" aria-hidden="true"><div class="intake__glow"></div><span class="intake__ticks"></span></div>
+
+  <div class="intake__in">
+    <div class="intake__head">
+      <h2 class="intake__title"><span class="intake__live" aria-hidden="true"></span>{{ t.title }}</h2>
+      <span class="intake__badge">{{ t.badge }}</span>
+    </div>
+
+    <app-intake-choices [text]="t" [trade]="run.trade()" [flow]="run.flow()" [phase]="run.phase()" controls="intake-stage"
+                        (tradeChange)="select($event)" (flowChange)="choose($event)" />
+
+    <div class="stage" id="intake-stage" role="img" [attr.aria-label]="picture()">
+      <div class="scene">
+        @switch (run.flow()) {
+          @case ('invoice') {
+            <app-intake-paper [invoice]="scenes().invoice" [text]="t" [lang]="language()" [tone]="tone()"
+                              [step]="run.step()" [running]="run.running()" [reading]="run.reading()" />
+          }
+          @case ('request') {
+            <app-intake-chat [request]="scenes().request" [text]="t" [step]="run.step()" />
+          }
+          @case ('note') {
+            <app-intake-voice [note]="scenes().note" [text]="t" [step]="run.step()" [reading]="run.reading()" />
+          }
+        }
+        <app-intake-record [flow]="run.flow()" [scenes]="scenes()" [text]="t" [lang]="language()"
+                           [step]="run.step()" [running]="run.running()" />
+      </div>
+    </div>
+
+    <div class="intake__foot">
+      <p class="intake__status" aria-hidden="true">{{ status() }}</p>
+      <p class="sr-only" role="status">{{ announcement() }}</p>
+      <button class="sx-link intake__again" type="button" (click)="replay()">{{ t.again }}</button>
+      <details class="astext">
+        <summary>{{ t.asText }}</summary>
+        <div class="astext__body">
+          <h3>{{ summary().heading }}</h3>
+          <dl>
+            @for (item of summary().items; track item.term) {
+              <div><dt>{{ item.term }}</dt><dd>{{ item.text }}</dd></div>
+            }
+          </dl>
+        </div>
+      </details>
+    </div>
+    <p class="intake__notice"><b>{{ t.noticeBrand }}</b>&ngsp;{{ t.notice }}</p>
+  </div>
+</div>

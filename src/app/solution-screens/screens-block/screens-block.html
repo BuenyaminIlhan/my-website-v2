@@ -1,0 +1,37 @@
+@let t = text();
+<div class="sx-section__head" sxReveal>
+  <p class="sx-eyebrow">
+    <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ shared().eyebrow }}
+  </p>
+  <h2 class="sx-h2" [id]="headingId">{{ t.heading ?? shared().heading }}</h2>
+  <p class="sx-lead">{{ t.lead }}</p>
+</div>
+
+<!-- The picture the story starts with stands first in the document as well: one column,
+     a screen reader and a page without styles all meet the pictures in the order of
+     their pins. -->
+<div class="show" [class.show--reversed]="reversed()">
+  <ng-container [ngTemplateOutlet]="reversed() ? window : phone" />
+  <ng-container [ngTemplateOutlet]="reversed() ? phone : window" />
+</div>
+
+<ng-template #phone>
+  <div class="pic pic--phone" role="img" [attr.aria-label]="t.phoneLabel" [sxReveal]="reversed() ? 1 : 0">
+    <span class="pin" aria-hidden="true">{{ phonePin() }}</span>
+    <ng-content select="[phone]" />
+  </div>
+</ng-template>
+<ng-template #window>
+  <div class="pic pic--window" role="img" [attr.aria-label]="t.windowLabel" [sxReveal]="reversed() ? 0 : 1">
+    <ng-content select="[window]" />
+  </div>
+</ng-template>
+
+<ol class="caps">
+  @for (caption of t.captions; track caption.title; let i = $index) {
+    <li [sxReveal]="i">
+      <span class="caps__num" aria-hidden="true">{{ i + 1 }}</span>&ngsp;
+      <p class="caps__text"><strong>{{ caption.title }}</strong>&ngsp;{{ caption.text }}</p>
+    </li>
+  }
+</ol>

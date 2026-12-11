@@ -1,0 +1,190 @@
+@use '../../screens' as screens;
+
+/* Fixed colours, set once here on purpose: the phone shows the business's own site
+   app, which keeps its colours in every colour scheme of our site, as a real app
+   would. Brand, ink, line and white are the same as on the business's website in the
+   enquiry block. Measured with contrast() from scripts/lib/contrast-rules.mjs:
+   on-app on app 15.8, app line on app 8.7, ink on sheet 15.9, soft on sheet 6.0,
+   ink on unclear 14.6, unclear ink on unclear 6.4, on-badge on badge 4.7, on-brand
+   on brand 6.9. The badge is darker than in draft 3b, whose white "?" reached 2.7:1. */
+:host {
+  --app: #1e2328;
+  --app-ink: #fff;
+  --app-line: #b9c1c8;
+  --app-chip: #343a40;
+  --sheet: #fff;
+  --sheet-ink: #{screens.$app-ink};
+  --sheet-soft: #5b656d;
+  --sheet-line: #{screens.$app-line};
+  --sheet-grab: #c9ced3;
+  --sheet-tick: #2f8a57;
+  --unclear: #fff4e3;
+  --unclear-ink: #{screens.$business-mark-ink};
+  --badge: #b35c00;
+  --on-badge: #fff;
+  --brand: #{screens.$business-brand};
+  --on-brand: #fff;
+  --screen: var(--app);
+  --screen-ink: var(--app-ink);
+
+  display: block;
+  min-width: 0;
+}
+
+.app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 12px;
+}
+
+.app__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--app-chip);
+
+  svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+.app__text {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.25;
+
+  b { display: block; font-weight: 700; }
+  span { display: block; color: var(--app-line); font-size: 11px; }
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-top: -10px;
+  padding: 8px 14px 16px;
+  border-radius: 18px 18px 0 0;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+}
+
+.sheet__grab {
+  justify-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sheet-grab);
+}
+
+.sheet__to {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  align-items: baseline;
+  color: var(--sheet-soft);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.sheet__found {
+  font: 500 10.5px / 1.3 var(--sx-font-mono);
+  white-space: nowrap;
+}
+
+.sheet__target {
+  grid-column: 1 / -1;
+  color: var(--sheet-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.rows { display: grid; }
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--sheet-line);
+  font-size: 12px;
+  line-height: 1.35;
+
+  svg {
+    margin-top: 1px;
+    color: var(--sheet-tick);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.row__item { min-width: 0; }
+
+.row__qty {
+  color: var(--sheet-soft);
+  font: 500 11px / 1.5 var(--sx-font-mono);
+  white-space: nowrap;
+}
+
+/* Not booked: the line added by hand, across the whole sheet, until someone checks. */
+.row--unclear {
+  margin: 8px -14px 0;
+  padding: 8px 14px;
+  border-bottom: 0;
+  background: var(--unclear);
+
+  b { display: block; font-weight: 700; }
+  .row__qty { color: var(--unclear-ink); font-weight: 600; }
+}
+
+.row__note {
+  display: block;
+  margin-top: 2px;
+  color: var(--unclear-ink);
+  font-size: 11px;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--badge);
+  color: var(--on-badge);
+  font: 700 10px / 1 var(--sx-font-body);
+}
+
+/* Pin 3 under the unclear row's quantity, where the column is empty; its ring is the
+   row's own ground, not the page. The row keeps the room for it. */
+.row--unclear { min-height: 68px; }
+
+.pin {
+  @include screens.pin;
+
+  right: 12px;
+  bottom: 8px;
+  box-shadow: 0 0 0 3px var(--unclear);
+}
+
+.book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  margin-top: 4px;
+  border-radius: 19px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}

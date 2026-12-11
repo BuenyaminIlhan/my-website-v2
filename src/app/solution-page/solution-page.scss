@@ -76,3 +76,8 @@
   border-radius: var(--sx-radius-lg);
   background: var(--sx-inset);
 }
+
+/* ── Example screens (only while features.solutionScreens is on): the room the block
+   needs while its chunk loads after a navigation inside the site. The block styles
+   itself (solution-screens). ── */
+.sol-screens-hold { min-height: 900px; }
