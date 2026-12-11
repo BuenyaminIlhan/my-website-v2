@@ -1,22 +1,23 @@
 @use '../../screens' as screens;
 
 /* The only fixed colours of the page, set once here on purpose: paper stays paper in
-   every colour scheme of the site, and a highlighter stays yellow. Everything else
-   reads the --sx-* tokens. Pairs measured with contrast() from
-   scripts/lib/contrast-rules.mjs, all above 4.5:1:
+   every colour scheme of the site, and a highlighter stays yellow. The paper itself is
+   the site's --sx-paper (#f5f3ee), the inks are the ones the quote in the office block
+   uses (_screens.scss). Everything else reads the --sx-* tokens. Pairs measured with
+   contrast() from scripts/lib/contrast-rules.mjs, all above 4.5:1:
      ink on paper 14.5, text on paper 9.1, running head and foot on paper 4.95,
      cite line on paper 6.2, ink on highlight 11.9, table head on its band 5.3.
    The grey of the running head is a shade darker than in draft 3b (it reached 4.1:1). */
 :host {
-  --paper: #f5f3ee;
-  --paper-ink: #22211e;
-  --paper-text: #44423d;
-  --paper-soft: #6b6962;
-  --paper-rule: #bdb8ad;
+  --paper: var(--sx-paper);
+  --paper-ink: #{screens.$paper-ink};
+  --paper-text: #{screens.$paper-text};
+  --paper-soft: #{screens.$paper-soft};
+  --paper-rule: #{screens.$paper-rule};
   --paper-line: #dcd7cc;
   --paper-band: #e9e6dc;
   --paper-band-ink: #5f5d56;
-  --paper-cite: #8a4900;
+  --paper-cite: #{screens.$business-mark-ink};
   --marker: #ffd89a;
 
   display: block;

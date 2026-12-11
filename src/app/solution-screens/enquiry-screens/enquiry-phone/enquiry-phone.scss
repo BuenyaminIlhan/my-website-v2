@@ -1,3 +1,5 @@
+@use '../../screens' as screens;
+
 /* The only fixed colours of the block, set once here on purpose: the phone shows the
    website of the invented business, and that website keeps its own colours in every
    colour scheme of our site, as a real website would. Everything else, the phone's
@@ -10,20 +12,20 @@
    The day line and the placeholder are darker than in draft 3b, whose greys reached
    only 3.5:1 and 3.1:1. */
 :host {
-  --site-screen: #f6f7f8;
-  --site-ink: #1d2328;
+  --site-screen: #{screens.$app-screen};
+  --site-ink: #{screens.$app-ink};
   --site-card: #fff;
-  --site-brand: #1f5f86;
+  --site-brand: #{screens.$business-brand};
   --site-on-brand: #fff;
   --site-on-brand-soft: #dfe9f0;
   --site-tagline: #66717a;
-  --site-quiet: #646e76;
-  --site-hint: #68737b;
+  --site-quiet: #{screens.$app-quiet};
+  --site-hint: #{screens.$app-hint};
   --site-note: #e8eef2;
   --site-note-ink: #45525c;
   --site-chip: #2f6b8f;
-  --site-line: #e1e4e7;
-  --site-edge: #d4d9dd;
+  --site-line: #{screens.$app-line};
+  --site-edge: #{screens.$app-edge};
   --screen: var(--site-screen);
   --screen-ink: var(--site-ink);
 

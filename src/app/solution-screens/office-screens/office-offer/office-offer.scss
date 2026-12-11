@@ -1,3 +1,5 @@
+@use '../../screens' as screens;
+
 /* The quote on paper. Fixed colours, set once here on purpose: paper stays paper in
    every colour scheme of the site, and the business's letterhead keeps its own blue
    (the same as on its website in the enquiry block). The paper itself is the site's
@@ -5,15 +7,15 @@
    --sx-paper (#f5f3ee) unless named: ink 14.5, soft 4.9, text 9.1, letterhead 6.2;
    on the marked row (--mark): ink 14.5, soft 4.9, flag ink 6.2. */
 :host {
-  --paper-ink: #22211e;
-  --paper-soft: #6b6962;
-  --paper-text: #44423d;
-  --paper-rule: #bdb8ad;
+  --paper-ink: #{screens.$paper-ink};
+  --paper-soft: #{screens.$paper-soft};
+  --paper-text: #{screens.$paper-text};
+  --paper-rule: #{screens.$paper-rule};
   --paper-line: #e4e0d6;
-  --letterhead: #1f5f86;
+  --letterhead: #{screens.$business-brand};
   --mark: #fff1db;
   --mark-edge: #d08a2e;
-  --mark-ink: #8a4900;
+  --mark-ink: #{screens.$business-mark-ink};
 
   display: block;
   min-width: 0;

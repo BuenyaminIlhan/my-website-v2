@@ -1,3 +1,5 @@
+@use '../../screens' as screens;
+
 /* The only fixed colours of the phone, set once here on purpose: it shows the internal
    app of the invented business, and that app keeps its own colours in every colour
    scheme of our site, as a real app would. The blue, the white, the greys and the page
@@ -10,19 +12,19 @@
      head 9.6, on-brand on brand 6.9, source on card 6.9, "went on" note on card 6.3,
      day line on screen 4.9, placeholder on card 4.9. */
 :host {
-  --app-screen: #f6f7f8;
-  --app-ink: #1d2328;
+  --app-screen: #{screens.$app-screen};
+  --app-ink: #{screens.$app-ink};
   --app-card: #fff;
-  --app-brand: #1f5f86;
+  --app-brand: #{screens.$business-brand};
   --app-on-brand: #fff;
   --app-head: #23262b;
   --app-on-head: #fff;
   --app-on-head-soft: #c9ced3;
-  --app-quiet: #646e76;
-  --app-hint: #68737b;
+  --app-quiet: #{screens.$app-quiet};
+  --app-hint: #{screens.$app-hint};
   --app-note: #7a5b1e;
-  --app-line: #e1e4e7;
-  --app-edge: #d4d9dd;
+  --app-line: #{screens.$app-line};
+  --app-edge: #{screens.$app-edge};
   --screen: var(--app-screen);
   --screen-ink: var(--app-ink);
 

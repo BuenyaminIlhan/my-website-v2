@@ -1,8 +1,25 @@
 // Shared parts of the pictures in the blocks "So sieht das bei Ihnen aus"
 // (solution-screens). Emits no CSS by itself (silent comments on purpose); each
 // component includes what it needs. Colours come from the --sx-* tokens only; the
-// one exception, a business's own website on the phone, declares its fixed colours
-// on the host of the component that draws it.
+// one exception are the things of the invented business (its website, its app, its
+// paper), which keep their own colours in every colour scheme of the site. Each
+// picture declares them on its host, with the reason and the measured contrast.
+
+// What more than one picture shows of that business has its value here, once: its
+// blue, the amber ink of a marked spot, the ink on its paper and the greys of its
+// phone screens. A picture's own colours stay in the picture.
+$business-brand: #1f5f86;
+$business-mark-ink: #8a4900;
+$paper-ink: #22211e;
+$paper-text: #44423d;
+$paper-soft: #6b6962;
+$paper-rule: #bdb8ad;
+$app-screen: #f6f7f8;
+$app-ink: #1d2328;
+$app-quiet: #646e76;
+$app-hint: #68737b;
+$app-line: #e1e4e7;
+$app-edge: #d4d9dd;
 
 // The amber tints of the pictures, from the tokens. Include on a component's host.
 @mixin tints {
