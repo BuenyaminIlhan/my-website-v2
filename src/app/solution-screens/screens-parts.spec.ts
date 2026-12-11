@@ -6,6 +6,7 @@ import { WindowFrame } from './window-frame/window-frame';
 import { ScreensBlock } from './screens-block/screens-block';
 import { LangService } from '../services/lang.service';
 import type { ScreensBlockText } from '../i18n/sections/screens.en';
+import { screensDe } from '../i18n/sections/screens.de';
 import { host } from '../../testing/fixture';
 import { said } from '../../testing/solution-pages';
 
@@ -25,7 +26,7 @@ const TEXT: ScreensBlockText = {
   selector: 'app-screens-probe',
   imports: [PhoneFrame, WindowFrame, ScreensBlock],
   template: `
-    <app-screens-block [text]="text" [reversed]="reversed()">
+    <app-screens-block [text]="text()" [reversed]="reversed()" [phonePin]="phonePin()">
       <app-phone-frame phone time="08:15"><p class="probe-screen">Screen</p></app-phone-frame>
       <app-window-frame window title="Belege" [context]="context()" time="Mi 10:02"><p class="probe-body">Body</p></app-window-frame>
     </app-screens-block>
@@ -33,8 +34,9 @@ const TEXT: ScreensBlockText = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class ScreensProbe {
-  readonly text = TEXT;
+  readonly text = signal<ScreensBlockText>(TEXT);
   readonly reversed = signal(false);
+  readonly phonePin = signal(1);
   readonly context = signal('Haustechnik Muster');
 }
 
@@ -61,6 +63,24 @@ describe('shared parts of the example screens', () => {
     fixture.componentInstance.reversed.set(true);
     fixture.detectChanges();
     expect(el.querySelector('.show')?.classList.contains('show--reversed')).toBe(true);
+  });
+
+  it('heads the block with the shared h2 unless the block brings its own', () => {
+    const { fixture, el } = render();
+    expect(said(el.querySelector('h2'))).toBe(screensDe.heading);
+    fixture.componentInstance.text.set({ ...TEXT, heading: 'Eigene Überschrift' });
+    fixture.detectChanges();
+    expect(said(el.querySelector('h2'))).toBe('Eigene Überschrift');
+  });
+
+  it('numbers the pin on the phone 1, or as the block says', () => {
+    const { fixture, el } = render();
+    const pin = () => el.querySelector('[role="img"] > .pin');
+    expect(said(pin())).toBe('1');
+    fixture.componentInstance.phonePin.set(2);
+    fixture.detectChanges();
+    expect(said(pin())).toBe('2');
+    expect(pin()?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('draws the status bar with its clock and hides the camera island and the system icons', () => {

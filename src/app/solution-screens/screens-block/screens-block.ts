@@ -33,6 +33,8 @@ export class ScreensBlock {
   readonly text = input.required<ScreensBlockText>();
   /** Window first, phone second. */
   readonly reversed = input(false);
+  /** Number of the pin on the phone's corner: 1, or 2 where the story starts in the window. */
+  readonly phonePin = input(1);
 
   readonly shared = computed(() => SHARED[this.lang.current()]);
   readonly headingId = SCREENS_HEADING_ID;

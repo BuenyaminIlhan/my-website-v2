@@ -18,6 +18,8 @@ export interface ScreensCaption {
 
 /** What every block says around its two pictures. */
 export interface ScreensBlockText {
+  /** The block's own h2, in place of the shared one. */
+  readonly heading?: string;
   /** Under the h2. Must make clear that the business and its data are invented. */
   readonly lead: string;
   /** Text alternative of the phone picture: what it shows, in one or two sentences. */
