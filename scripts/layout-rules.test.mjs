@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { assertViewport, judge, judgeJump, unreported } from './lib/layout-rules.mjs';
 import { measureParts } from './lib/layout-probe.mjs';
 import { fileFor } from './lib/static-server.mjs';
+import { SCREENS_BLOCKS, blockPart, screensExpected } from './lib/layout-screens.mjs';
+import { readFeature } from './site-config-reader.mjs';
 
 /* A page with nothing wrong: header in one row, content below it. */
 function cleanPage(overrides = {}) {
@@ -225,4 +227,55 @@ test('the static server maps routes to index.html and never leaves its root', ()
   assert.equal(fileFor(root, '/missing'), null);
   assert.equal(fileFor(root, '/../../etc/passwd'), null);
   assert.equal(fileFor(root, '/%2e%2e/%2e%2e/etc/passwd'), null);
+});
+
+/* The example screens of the solution pages: when the guard insists on the block. */
+const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+test('a release switch is read from the config as text: on, off, or not there', () => {
+  const config = "  features: {\n    intakeDemo: false,\n    solutionScreens: true,\n  },";
+  assert.equal(readFeature(config, 'solutionScreens'), true);
+  assert.equal(readFeature(config, 'intakeDemo'), false);
+  assert.equal(readFeature(config, 'screens'), undefined);
+  assert.equal(readFeature(' *   solutionScreens - the block on the solution pages', 'solutionScreens'), undefined);
+  assert.equal(typeof readFeature(source('src/app/config/site.config.ts'), 'solutionScreens'), 'boolean');
+});
+
+test('the example block is expected with the switch on, or when the run says the build has it', () => {
+  const on = '    solutionScreens: true,';
+  const off = '    solutionScreens: false,';
+  assert.equal(screensExpected(on, {}), true);
+  assert.equal(screensExpected(off, {}), false);
+  assert.equal(screensExpected(off, { LAYOUT_SCREENS: '1' }), true);
+  assert.equal(screensExpected(off, { LAYOUT_SCREENS: '0' }), false);
+  assert.equal(screensExpected('', {}), false);
+});
+
+test('an expected block that is not rendered is reported, an unexpected one is not', () => {
+  const page = { querySelector: () => null, querySelectorAll: () => [] };
+  const h = { edge: () => 1280, shown: () => true, rect: () => ({}), label: () => '' };
+  const measure = (parts) => {
+    const before = globalThis.document;
+    globalThis.document = page;
+    try { return measureParts(h, parts).missing; } finally { globalThis.document = before; }
+  };
+  assert.deepEqual(blockPart('/buero-assistent', true), ['example block', '#beispiel app-office-screens', true]);
+  assert.deepEqual(measure([blockPart('/buero-assistent', true)]), ['#beispiel app-office-screens']);
+  assert.deepEqual(measure([blockPart('/buero-assistent', false)]), []);
+  assert.deepEqual(measure([blockPart('/no-such-page', true)]), ['#beispiel app-no-block-listed']);
+});
+
+test('every block the guard asks for is a component, sits in the page and has its route', () => {
+  const root = new URL('../src/app/solution-screens/', import.meta.url);
+  const selectors = readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.endsWith('-screens'))
+    .map((dir) => source(`src/app/solution-screens/${dir.name}/${dir.name}.ts`).match(/selector: '([^']+)'/)?.[1]);
+  assert.deepEqual(Object.values(SCREENS_BLOCKS).sort(), selectors.sort());
+  const page = source('src/app/solution-page/solution-page.html');
+  const guard = source('scripts/layout-check.mjs');
+  for (const [path, tag] of Object.entries(SCREENS_BLOCKS)) {
+    assert.ok(page.includes(`<${tag} />`), `${tag} is not in solution-page.html`);
+    assert.ok(guard.includes(`{ path: '${path}', screens: true }`), `${path} is no route with screens in layout-check.mjs`);
+  }
+  assert.equal(guard.match(/screens: true/g).length, Object.keys(SCREENS_BLOCKS).length);
 });

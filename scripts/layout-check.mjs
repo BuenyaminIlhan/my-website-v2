@@ -23,6 +23,8 @@ import { assertViewport, judge, judgeJump, unreported } from './lib/layout-rules
 import { assertMeasured, selectLayout } from './lib/layout-selection.mjs';
 import { guardCleanup, installSignalHandlers } from './lib/run-cleanup.mjs';
 import { serveStatic } from './lib/static-server.mjs';
+import { blockPart, screensExpected } from './lib/layout-screens.mjs';
+import { readFileSync } from 'node:fs';
 
 /* Width × height, not width alone: the hero's fit depends on both, and a
    single height once made every assertion pass by accident. 1366×768 and
@@ -127,10 +129,12 @@ const EVERY_PAGE_PARTS = [
   ['help button', '.hp-fab', true],
 ];
 
-/* The block "So sieht das bei Ihnen aus" of a solution page (features.solutionScreens,
-   only on pages that have a block). Its parts are required wherever the block is
-   rendered and skipped where it is not, so the check neither goes blind nor fails
-   while the switch is off. */
+/* The block "So sieht das bei Ihnen aus" of a solution page (features.solutionScreens).
+   Its parts are required wherever the block is rendered and skipped where it is not,
+   so the check does not fail while the switch is off. Once the block is expected
+   (the switch is on, or LAYOUT_SCREENS=1 for a build made with it on), the block
+   itself is required as well: see lib/layout-screens.mjs. */
+const SCREENS_EXPECTED = screensExpected(readFileSync(new URL('../src/app/config/site.config.ts', import.meta.url), 'utf8'), process.env);
 const SCREENS_PARTS = [
   ['example phone', '#beispiel app-phone-frame .phone', { when: '#beispiel' }],
   ['example window', '#beispiel app-window-frame .win', { when: '#beispiel' }],
@@ -144,10 +148,15 @@ const SCREENS_PARTS = [
   ['example quote row', '#beispiel app-office-offer .tr', { when: 'app-office-screens' }],
   ['example delivery note', '#beispiel app-office-slip .note', { when: 'app-office-screens' }],
   ['example booking sheet', '#beispiel app-office-phone .sheet', { when: 'app-office-screens' }],
+  ['example player', '#beispiel .player', { when: 'app-office-screens' }],
+  ['example quote sum', '#beispiel .sum > p', { when: 'app-office-screens' }],
+  ['example signature line', '#beispiel .note__sig', { when: 'app-office-screens' }],
   ['example contents column', '#beispiel app-knowledge-contents', { when: 'app-knowledge-screens' }],
   ['example document page', '#beispiel app-knowledge-page .sheet', { when: 'app-knowledge-screens' }],
   ['example table row', '#beispiel .table .tr', { when: 'app-knowledge-screens' }],
   ['example source line', '#beispiel .src', { when: 'app-knowledge-screens' }],
+  ['example cite line', '#beispiel .cite', { when: 'app-knowledge-screens' }],
+  ['example viewer', '#beispiel .viewer', { when: 'app-knowledge-screens' }],
 ];
 
 /* Rows that must keep one line: chip rows, title bars, button rows, the player, the
@@ -216,7 +225,11 @@ async function measureOne(browser, base, route, [width, height], selfTest) {
   const opts = {
     home: !!route.home,
     containers: CONTAINERS,
-    parts: [...(route.home ? HOME_PARTS : []), ...(route.screens ? SCREENS_PARTS : []), ...EVERY_PAGE_PARTS],
+    parts: [
+      ...(route.home ? HOME_PARTS : []),
+      ...(route.screens ? [blockPart(route.path, SCREENS_EXPECTED), ...SCREENS_PARTS] : []),
+      ...EVERY_PAGE_PARTS,
+    ],
     labels: LABELS,
     rows: ROWS,
     devices: route.devices ?? null,
