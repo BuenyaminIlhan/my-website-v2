@@ -56,4 +56,10 @@
 @container win (max-width: 459px) {
   .bar { gap: 10px; padding: 0 12px; }
   .bar__context { display: none; }
+  .win--tight .bar__dots,
+  .win--tight .bar__time { display: none; }
+}
+
+@container win (max-width: 299px) {
+  .win--tight .bar { font-size: 10.5px; }
 }

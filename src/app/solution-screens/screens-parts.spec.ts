@@ -75,6 +75,7 @@ describe('shared parts of the example screens', () => {
     expect(said(el.querySelector('.bar__title'))).toBe('Belege · Haustechnik Muster');
     expect(said(el.querySelector('.bar__time'))).toBe('Mi 10:02');
     expect(el.querySelector('.bar__dots')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.win')?.classList.contains('win--tight')).toBe(false);
     fixture.componentInstance.context.set('');
     fixture.detectChanges();
     expect(said(el.querySelector('.bar__title'))).toBe('Belege');

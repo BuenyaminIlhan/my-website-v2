@@ -22,4 +22,9 @@ export class WindowFrame {
   readonly context = input('');
   /** Day and time on the right of the bar. */
   readonly time = input.required<string>();
+  /**
+   * For a long title (a file name): below 460px of window the dots and the time leave the
+   * bar, below 300px the bar's type gets smaller, so the title stays whole on one line.
+   */
+  readonly tight = input(false);
 }
