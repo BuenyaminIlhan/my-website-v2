@@ -10,8 +10,8 @@ export const screensKnowledgeDe: ScreensKnowledgeText = {
   heading: 'Antworten aus Ihren Unterlagen, mit Quelle',
   lead:
     'Ein Vormittag bei einem Beispielbetrieb. Jemand aus dem Team fragt am Handy, statt den Chef anzurufen. ' +
-    'Die Antwort kommt aus den Unterlagen des Betriebs und zeigt, wo sie steht. Steht etwas nicht drin, ' +
-    'sagt der Assistent das.',
+    'Eine KI antwortet aus den Unterlagen des Betriebs und zeigt, wo die Antwort steht. Steht etwas nicht drin, ' +
+    'sagt sie das.',
   phoneLabel:
     'Beispielbild, ein Handy: Ein Mitarbeiter von Haustechnik Muster fragt, wie lange der Estrich aufgeheizt wird, und die ' +
     'Antwort nennt Dokument und Seite. Bei einer zweiten Frage, zu der nichts hinterlegt ist, sagt der Assistent das und gibt sie ans Büro weiter.',
@@ -21,7 +21,7 @@ export const screensKnowledgeDe: ScreensKnowledgeText = {
   phone: {
     time: '11:05',
     title: 'Wissen, Haustechnik Muster',
-    subtitle: 'Antwortet aus freigegebenen Unterlagen',
+    subtitle: 'KI, antwortet aus freigegebenen Unterlagen',
     day: 'Heute, 11:04',
     messages: [
       { from: 'employee', text: 'Wie lange heizen wir den Estrich bei Fußbodenheizung auf?' },
@@ -78,11 +78,13 @@ export const screensKnowledgeDe: ScreensKnowledgeText = {
     },
     {
       title: 'Nur aus Ihren Unterlagen',
-      text: 'Der Assistent liest, was Sie freigegeben haben. Fehlt etwas, sagt er das und gibt die Frage ans Büro weiter.',
+      text:
+        'Der Assistent liest, was Sie freigegeben haben, hier die Arbeitsanweisung zur Fußbodenheizung. ' +
+        'Fehlt etwas, sagt er das und gibt die Frage ans Büro weiter.',
     },
     {
       title: 'Mit Quelle zum Nachlesen',
-      text: 'Jede Antwort nennt Dokument und Seite. Ein Klick zeigt die Stelle, aus der sie stammt.',
+      text: 'Eine Antwort aus Ihren Unterlagen nennt Dokument und Seite. Ein Klick zeigt die Stelle, aus der sie stammt.',
     },
   ],
 };

@@ -81,8 +81,8 @@ export const screensKnowledgeEn: ScreensKnowledgeText = {
   heading: 'Answers from your own documents, with the source',
   lead:
     'A late morning at an example business. Someone from the team asks on the phone instead of calling the boss. ' +
-    'The answer comes from the business’s own documents and shows where it stands. If something is not in them, ' +
-    'the assistant says so.',
+    'An AI answers from the business’s own documents and shows where the answer is written. If something is not in them, ' +
+    'it says so.',
   phoneLabel:
     'Example picture, a phone: an employee of Haustechnik Muster asks how long the screed is heated, and the answer names ' +
     'document and page. For a second question with nothing on file, the assistant says so and passes it on to the office.',
@@ -92,7 +92,7 @@ export const screensKnowledgeEn: ScreensKnowledgeText = {
   phone: {
     time: '11:05',
     title: 'Knowledge, Haustechnik Muster',
-    subtitle: 'Answers from approved documents',
+    subtitle: 'AI, answers from approved documents',
     day: 'Today, 11:04',
     messages: [
       { from: 'employee', text: 'How long do we heat up the screed for underfloor heating?' },
@@ -126,7 +126,7 @@ export const screensKnowledgeEn: ScreensKnowledgeText = {
       heading: 'Function heating',
       intro:
         'Function heating checks that the underfloor heating warms evenly and that all heating circuits work. ' +
-        'It does not replace heating before the floor covering.',
+        'It does not replace floor-ready heating.',
       cite: 'quoted in the answer, 11:05',
       passage:
         'Heat up cement screed after 21 days at the earliest. 3 days at 25 °C flow temperature, ' +
@@ -149,11 +149,13 @@ export const screensKnowledgeEn: ScreensKnowledgeText = {
     },
     {
       title: 'Only from your documents',
-      text: 'The assistant reads what you have approved. If something is missing, it says so and passes the question on to the office.',
+      text:
+        'The assistant reads what you have approved, here the work instruction on underfloor heating. ' +
+        'If something is missing, it says so and passes the question on to the office.',
     },
     {
       title: 'With a source to read',
-      text: 'Every answer names document and page. One click shows the passage it comes from.',
+      text: 'An answer from your documents names document and page. One click shows the passage it comes from.',
     },
   ],
 };

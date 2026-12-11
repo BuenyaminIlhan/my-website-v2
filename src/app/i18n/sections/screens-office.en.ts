@@ -136,10 +136,10 @@ export interface ScreensOfficeText extends ScreensBlockText {
 }
 
 export const screensOfficeEn: ScreensOfficeText = {
-  heading: 'Notes and photos become paperwork that is already done',
+  heading: 'Notes and photos become paperwork that is already prepared',
   lead:
-    'Two processes from an example business. A voice note becomes a quote on your own letterhead. ' +
-    'A photo of a delivery note becomes a booking to the right job.',
+    'Two processes from an example business. An AI turns a voice note into a quote on your own letterhead ' +
+    'and a photo of a delivery note into a booking to the right job. The AI prepares, you approve.',
   windowLabel:
     'Example picture, the office computer: a voice note from the road has become a quote on the letterhead of ' +
     'Haustechnik Muster, with four items and prices from the business’s own price list. It is a draft waiting for approval.',
@@ -166,7 +166,7 @@ export const screensOfficeEn: ScreensOfficeText = {
       date: '9 Dec 2026',
       to: 'Albrecht family, Hennef',
       title: 'Bathroom refit, upper floor',
-      columns: { pos: 'No.', item: 'Item', qty: 'Qty', unit: 'Unit', total: 'Total' },
+      columns: { pos: 'No.', item: 'Item', qty: 'Qty', unit: 'Price', total: 'Total' },
       rows: [
         { item: 'Remove and dispose of bath', quantity: 1, unit: 'lump sum', unitCents: 38000, totalCents: 38000 },
         { item: 'Build walk-in shower 90 × 120 cm', quantity: 1, unit: 'pc', unitCents: 245000, totalCents: 245000 },
@@ -201,7 +201,7 @@ export const screensOfficeEn: ScreensOfficeText = {
       line: '9 Dec 2026, site Lindenstr. 8',
       lines: [
         { qty: '6 pcs', item: 'Press tee 22 mm' },
-        { qty: '12 m', item: 'Copper pipe 22 × 1.0 mm' },
+        { qty: '8 m', item: 'Copper pipe 15 × 1.0 mm' },
         { qty: '1 pc', item: 'Radiator type 22, 600 × 1000' },
         { qty: '2 pcs', item: 'Thermostatic head' },
       ],
@@ -222,7 +222,9 @@ export const screensOfficeEn: ScreensOfficeText = {
     },
     {
       title: 'Photo becomes booking',
-      text: 'The delivery note is photographed, and the material goes to the right job. Nobody has to type it up in the evening.',
+      text:
+        'The delivery note is photographed, and the items are ready for the right job. ' +
+        'One tap books them, and nobody has to type them up in the evening.',
     },
     {
       title: 'Unclear stays open',
