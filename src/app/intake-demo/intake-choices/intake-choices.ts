@@ -18,7 +18,7 @@ export class IntakeChoices {
   readonly text = input.required<IntakeDemoText>();
   readonly trade = input.required<TradeId>();
   readonly flow = input.required<FlowId>();
-  /** The step of the rail that is current: -1 before the first, 4 once all are done. */
+  /** The step of the rail that is current: -1 before the first, 3 at the end, where the approval stays the current step. */
   readonly phase = input.required<number>();
   /** Id of the picture the buttons steer. */
   readonly controls = input.required<string>();

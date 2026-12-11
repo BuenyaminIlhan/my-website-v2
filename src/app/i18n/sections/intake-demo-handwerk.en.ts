@@ -43,7 +43,7 @@ export const intakeHandwerkEn: IntakeTrade = {
     morning: 'Wed 07:30',
     caseId: 'A-0312',
     title: 'Ms Wolters',
-    badge: 'complete',
+    badge: 'prepared',
     rows: [
       { label: 'Request', value: 'Kitchen tap dripping since yesterday' },
       {

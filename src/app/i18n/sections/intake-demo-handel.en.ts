@@ -50,7 +50,7 @@ export const intakeHandelEn: IntakeTrade = {
         value: 'Teapot 1.2 l, blue, 1 piece',
         mark: { flag: 'please check', reason: '“From the shop window” read as this item. Please look in the window.' },
       },
-      { label: 'Stock', value: '2 pieces per till' },
+      { label: 'Stock', value: 'till shows 2 pieces' },
       { label: 'Photos', value: '1 photo', file: true },
       { label: 'Pickup', value: 'Sat around 11 am' },
       { label: 'Contact', value: 'by email' },

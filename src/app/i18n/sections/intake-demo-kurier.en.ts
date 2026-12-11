@@ -8,7 +8,7 @@ export const intakeKurierEn: IntakeTrade = {
     supplier: 'Autoservice Ahorn GmbH',
     address: 'Musterring 5, 53842 Troisdorf',
     number: 'WR-7731',
-    date: '5 Dec 2026',
+    date: '4 Dec 2026',
     refLabel: 'Reg. no.',
     ref: 'SU-XY 12',
     lines: [
@@ -20,7 +20,7 @@ export const intakeKurierEn: IntakeTrade = {
     netCents: 30020,
     vatCents: 5704,
     grossCents: 35724,
-    due: '19 Dec 2026',
+    due: '18 Dec 2026',
     recordId: 'ER-2026-0211',
     recordApp: 'Vehicle costs',
     check: {
@@ -43,7 +43,7 @@ export const intakeKurierEn: IntakeTrade = {
     morning: 'Fri 06:45',
     caseId: 'T-0418',
     title: 'Lindner Werkzeuge',
-    badge: 'complete',
+    badge: 'prepared',
     rows: [
       { label: 'Job', value: '2 pallets, approx. 300 kg each' },
       {
@@ -71,7 +71,7 @@ export const intakeKurierEn: IntakeTrade = {
     positions: [
       { name: 'Delivered in Köln-Porz', qty: '10:40' },
       { name: 'Pallets handed over', qty: '2 of 2' },
-      { name: 'Receipt signed', qty: 'H. Brandt' },
+      { name: 'Receipt signed', qty: 'Mr Brandt' },
       {
         name: 'Pallet damaged outside, goods fine',
         qty: '1 pal.',

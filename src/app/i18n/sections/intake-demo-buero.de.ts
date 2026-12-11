@@ -43,13 +43,13 @@ export const intakeBueroDe: IntakeTrade = {
     morning: 'Di 08:10',
     caseId: 'A-0144',
     title: 'Café Lindgrün',
-    badge: 'vollständig',
+    badge: 'vorbereitet',
     rows: [
       { label: 'Anliegen', value: 'Flyer für ein Café, ca. 1.000 Stück' },
       {
         label: 'Termin',
         value: 'Wunsch Di vormittags',
-        mark: { flag: 'bitte prüfen', reason: 'Gelesen als morgen. Der Dienstag danach käme auch in Frage.' },
+        mark: { flag: 'bitte prüfen', reason: 'Gelesen als heute. Der Dienstag danach käme auch in Frage.' },
       },
       { label: 'Unterlagen', value: '1 Datei', file: true },
       { label: 'Frist', value: 'Ende Januar' },
@@ -66,7 +66,7 @@ export const intakeBueroDe: IntakeTrade = {
     title: 'Gespräch Café Lindgrün',
     transcript: [
       '„Café Lindgrün: Flyer tausend Stück, Logo bleibt, Fotos macht die Inhaberin selbst.“',
-      '„Entwurf bis zum Zwanzigsten, Druck Ende Januar. Angebot schicke ich bis Freitag.“',
+      '„Entwurf bis zum zwanzigsten Januar, Druck Ende Januar. Angebot schicke ich bis Freitag.“',
     ],
     positions: [
       { name: 'Angebot schicken', qty: 'bis Fr', detail: 'zuständig: Sie' },

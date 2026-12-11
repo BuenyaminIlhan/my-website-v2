@@ -43,13 +43,13 @@ export const intakeBueroEn: IntakeTrade = {
     morning: 'Tue 08:10',
     caseId: 'A-0144',
     title: 'Café Lindgrün',
-    badge: 'complete',
+    badge: 'prepared',
     rows: [
       { label: 'Request', value: 'Flyers for a café, approx. 1,000' },
       {
         label: 'Meeting',
         value: 'Preferred Tue morning',
-        mark: { flag: 'please check', reason: 'Read as tomorrow. The Tuesday after would also fit.' },
+        mark: { flag: 'please check', reason: 'Read as today. The Tuesday after would also fit.' },
       },
       { label: 'Files', value: '1 file', file: true },
       { label: 'Deadline', value: 'End of January' },
@@ -66,7 +66,7 @@ export const intakeBueroEn: IntakeTrade = {
     title: 'Meeting Café Lindgrün',
     transcript: [
       '“Café Lindgrün: flyers, a thousand, logo stays, the owner takes the photos herself.”',
-      '“Draft by the twentieth, print at the end of January. I will send the quote by Friday.”',
+      '“Draft by the twentieth of January, print at the end of January. I will send the quote by Friday.”',
     ],
     positions: [
       { name: 'Send quote', qty: 'by Fri', detail: 'assigned: you' },

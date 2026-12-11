@@ -43,7 +43,7 @@ export const intakeHandwerkDe: IntakeTrade = {
     morning: 'Mi 07:30',
     caseId: 'A-0312',
     title: 'Frau Wolters',
-    badge: 'vollständig',
+    badge: 'vorbereitet',
     rows: [
       { label: 'Anliegen', value: 'Küchenarmatur tropft seit gestern' },
       {

@@ -8,7 +8,7 @@ export const intakeKurierDe: IntakeTrade = {
     supplier: 'Autoservice Ahorn GmbH',
     address: 'Musterring 5, 53842 Troisdorf',
     number: 'WR-7731',
-    date: '05.12.2026',
+    date: '04.12.2026',
     refLabel: 'Kennzeichen',
     ref: 'SU-XY 12',
     lines: [
@@ -20,7 +20,7 @@ export const intakeKurierDe: IntakeTrade = {
     netCents: 30020,
     vatCents: 5704,
     grossCents: 35724,
-    due: '19.12.2026',
+    due: '18.12.2026',
     recordId: 'ER-2026-0211',
     recordApp: 'Fahrzeugkosten',
     check: {
@@ -43,7 +43,7 @@ export const intakeKurierDe: IntakeTrade = {
     morning: 'Fr 06:45',
     caseId: 'T-0418',
     title: 'Lindner Werkzeuge',
-    badge: 'vollständig',
+    badge: 'vorbereitet',
     rows: [
       { label: 'Auftrag', value: '2 Europaletten, je ca. 300 kg' },
       {
