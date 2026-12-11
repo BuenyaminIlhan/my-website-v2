@@ -1,0 +1,86 @@
+@use '../../screens' as screens;
+
+/* The open enquiry: head, the details as label and value, the prepared reply with
+   its two drawn buttons, the note on prices. */
+:host {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+
+  @container win (max-width: 459px) { padding: 14px 12px; }
+}
+
+.case__title {
+  margin: 0;
+  font: 600 19px / 1.25 var(--sx-font-display);
+  letter-spacing: -.01em;
+}
+
+.case__line {
+  margin: 4px 0 0;
+  color: var(--sx-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.rows { display: grid; }
+
+.row {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--sx-line-soft);
+  font-size: 14px;
+  line-height: 1.45;
+
+  /* In a narrow window the value gets the room: the longest label still fits. */
+  @container win (max-width: 459px) { grid-template-columns: 6.25em minmax(0, 1fr); }
+}
+
+.row__label { color: var(--sx-muted); font-size: 13px; }
+.row__value { min-width: 0; font-weight: 600; }
+.file { @include screens.file; }
+
+.draft {
+  position: relative;
+  padding: 12px 14px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: 12px;
+  background: var(--sx-inset);
+}
+
+.pin {
+  @include screens.pin;
+
+  top: -12px;
+  right: 10px;
+}
+
+.draft__label { @include screens.label; }
+
+.draft__text {
+  margin: 0;
+  color: var(--sx-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fake { @include screens.fake-button; }
+.fake--solid { @include screens.fake-button-solid; }
+
+.hint {
+  margin: 0;
+  color: var(--sx-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}

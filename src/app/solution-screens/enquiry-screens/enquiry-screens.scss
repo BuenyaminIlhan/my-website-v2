@@ -1,0 +1,11 @@
+/* The office window of the enquiry block: the list and the open enquiry side by side
+   once the window itself is 700px wide (its container `win`), one under the other
+   below. 700, not the draft's 660: at 660 the list's longest chip row had no room. */
+:host { display: block; }
+
+.desk { display: grid; }
+
+@container win (min-width: 700px) {
+  .desk { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
+  .desk__side { border-right: 1px solid var(--sx-line); }
+}

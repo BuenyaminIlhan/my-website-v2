@@ -1,0 +1,24 @@
+@let c = detail();
+<div class="case__head">
+  <p class="case__title">{{ c.heading }}</p>&ngsp;
+  <p class="case__line">{{ c.line }}</p>
+</div>
+<div class="rows">
+  @for (row of c.rows; track row.label) {
+    <div class="row">
+      <span class="row__label">{{ row.label }}</span>&ngsp;
+      @if (row.file) {
+        <span class="row__value"><span class="file"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2" /><circle cx="7.5" cy="8.25" r="1.25" /><path d="M3.5 14.5l4-4 3 3 2-2 4 4" /></svg>{{ row.value }}</span></span>
+      } @else {
+        <span class="row__value">{{ row.value }}</span>
+      }
+    </div>
+  }
+</div>
+<div class="draft">
+  <span class="pin" aria-hidden="true">3</span>
+  <span class="draft__label">{{ c.draftLabel }}</span>&ngsp;
+  <p class="draft__text">{{ c.draft }}</p>&ngsp;
+  <div class="acts"><span class="fake">{{ c.edit }}</span>&ngsp;<span class="fake fake--solid">{{ c.send }}</span></div>
+</div>
+<p class="hint">{{ c.hint }}</p>

@@ -11,6 +11,8 @@ import { newHomePath } from '../i18n/new-home';
 import { buildServiceGraph } from '../i18n/jsonld';
 import { whatsappLink } from '../site-check/check-handoff/check-handoff';
 import { Reveal } from '../motion/reveal/reveal';
+import { SOLUTION_SCREENS } from '../solution-screens/solution-screens-switch';
+import { EnquiryScreens } from '../solution-screens/enquiry-screens/enquiry-screens';
 import { solutionEnquiryDe } from '../i18n/sections/solution-enquiry.de';
 import { solutionEnquiryEn } from '../i18n/sections/solution-enquiry.en';
 import { solutionOfficeDe } from '../i18n/sections/solution-office.de';
@@ -20,8 +22,9 @@ import { solutionKnowledgeEn } from '../i18n/sections/solution-knowledge.en';
 
 // The contract of a solution page. Every solution writes one object of this shape per
 // language (i18n/sections/solution-<name>.de.ts and .en.ts); the page renders it in a
-// fixed order: head, problem, tasks, steps, benefits, demo (behind features.demos),
-// safety, questions, contact.
+// fixed order: head, problem, tasks, the example screens (behind features.solutionScreens,
+// where the page has a block), steps, benefits, demo (behind features.demos), safety,
+// questions, contact.
 
 /** Heading block of one part of the page: number, label, h2, optional lead. */
 export interface SolutionSectionHead {
@@ -115,19 +118,27 @@ export const SOLUTION_TEXTS: Partial<Record<PageKey, Record<Lang, SolutionPageTe
   [KNOWLEDGE_ASSISTANT_KEY]: { de: solutionKnowledgeDe, en: solutionKnowledgeEn },
 };
 
+/**
+ * The pages that have a block "So sieht das bei Ihnen aus" (solution-screens). Each key
+ * here needs its @case in solution-page.html; a page without a block renders nothing
+ * of it, whatever the switch says.
+ */
+export const SCREENS_PAGES: readonly PageKey[] = [ENQUIRY_ASSISTANT_KEY];
+
 /** The kind of project the enquiry form starts with when a visitor comes from here. */
 export const SOLUTION_PROJECT_TYPE: ProjectTypeKey = 'assistant';
 
 /**
  * One solution page, rendered from a typed text object: head, the problem from the
- * owner's day, what the assistant does, how it starts, what it brings, the demo (only
+ * owner's day, what the assistant does, an example in two screens (only while
+ * features.solutionScreens is on, lazily loaded), how it starts, what it brings, the demo (only
  * while features.demos is on), what stays with the owner, questions, contact. Static
  * content; the only motion is the shared scroll reveal. Both actions lead to the
  * enquiry form on the home page or to WhatsApp; this page has no form of its own.
  */
 @Component({
   selector: 'app-solution-page',
-  imports: [NgTemplateOutlet, RouterLink, Reveal],
+  imports: [NgTemplateOutlet, RouterLink, Reveal, EnquiryScreens],
   templateUrl: './solution-page.html',
   styleUrl: './solution-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -141,6 +152,9 @@ export class SolutionPage {
 
   readonly text = computed(() => this.texts[this.lang.current()]);
   readonly demos = inject(SOLUTION_DEMOS);
+  /** The example screens: only with the switch on and only where the page has a block. */
+  readonly screens = inject(SOLUTION_SCREENS) && SCREENS_PAGES.includes(this.key);
+  protected readonly enquiryKey = ENQUIRY_ASSISTANT_KEY;
 
   /** The home page in the current language; the enquiry form sits there under #contact. */
   readonly home = computed(() => newHomePath(this.lang.current()));

@@ -1,0 +1,10 @@
+@let t = text();
+<app-screens-block [text]="t">
+  <app-enquiry-phone phone [text]="t.phone" />
+  <app-window-frame window [title]="t.window.title" [context]="t.window.context" [time]="t.window.time">
+    <div class="desk">
+      <app-enquiry-list class="desk__side" [inbox]="t.window" />
+      <app-enquiry-case [detail]="t.window.case" />
+    </div>
+  </app-window-frame>
+</app-screens-block>

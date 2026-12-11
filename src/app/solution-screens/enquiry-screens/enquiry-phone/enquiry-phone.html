@@ -1,0 +1,32 @@
+@let t = text();
+<app-phone-frame [time]="t.time">
+  <div class="site">
+    <b class="site__name">{{ t.site }}</b>&ngsp;<span class="site__tag">{{ t.tagline }}</span>
+  </div>
+  <div class="head">
+    <span class="head__ava" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 20 20"><path d="M3 4.5h14v9H9l-4 3v-3H3z" /></svg>
+    </span>
+    <p class="head__text"><b>{{ t.chatTitle }}</b>&ngsp;<span>{{ t.chatSubtitle }}</span></p>
+  </div>
+  <p class="notice">{{ t.notice }}</p>
+  <div class="log">
+    <p class="day">{{ t.day }}</p>
+    @for (message of t.messages; track $index) {
+      <p class="msg" [class.msg--customer]="message.from === 'customer'">
+        {{ message.text }}
+        @if (message.attachment; as attachment) {
+          &ngsp;<span class="attach">
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2" /><circle cx="7.5" cy="8.25" r="1.25" /><path d="M3.5 14.5l4-4 3 3 2-2 4 4" /></svg>{{ attachment }}
+          </span>
+        }
+      </p>
+    }
+  </div>
+  <div class="input">
+    <span class="input__hint">{{ t.placeholder }}</span>
+    <i class="input__send" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 6h8M6.5 2.5L10 6l-3.5 3.5" /></svg>
+    </i>
+  </div>
+</app-phone-frame>

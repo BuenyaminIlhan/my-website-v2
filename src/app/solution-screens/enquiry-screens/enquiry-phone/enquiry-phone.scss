@@ -1,0 +1,166 @@
+/* The only fixed colours of the block, set once here on purpose: the phone shows the
+   website of the invented business, and that website keeps its own colours in every
+   colour scheme of our site, as a real website would. Everything else, the phone's
+   body included, reads the --sx-* tokens.
+   Every text/background pair below was measured with contrast() from
+   scripts/lib/contrast-rules.mjs and reaches 4.5:1:
+     ink on screen 14.8, ink on card 15.9, brand on screen 6.4, tagline on screen 4.7,
+     day line on screen 4.9, on-brand on brand 6.9, on-brand-soft on brand 5.6,
+     note ink on note 6.9, placeholder on card 4.9, on-brand on chip 5.8.
+   The day line and the placeholder are darker than in draft 3b, whose greys reached
+   only 3.5:1 and 3.1:1. */
+:host {
+  --site-screen: #f6f7f8;
+  --site-ink: #1d2328;
+  --site-card: #fff;
+  --site-brand: #1f5f86;
+  --site-on-brand: #fff;
+  --site-on-brand-soft: #dfe9f0;
+  --site-tagline: #66717a;
+  --site-quiet: #646e76;
+  --site-hint: #68737b;
+  --site-note: #e8eef2;
+  --site-note-ink: #45525c;
+  --site-chip: #2f6b8f;
+  --site-line: #e1e4e7;
+  --site-edge: #d4d9dd;
+  --screen: var(--site-screen);
+  --screen-ink: var(--site-ink);
+
+  display: block;
+  min-width: 0;
+}
+
+.site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--site-line);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.site__name { color: var(--site-brand); font-size: 13.5px; font-weight: 700; }
+.site__tag { color: var(--site-tagline); }
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--site-brand);
+  color: var(--site-on-brand);
+}
+
+.head__ava {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-on-brand) 15%, transparent);
+
+  svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+.head__text {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.25;
+
+  b { display: block; font-weight: 700; }
+  span { display: block; color: var(--site-on-brand-soft); font-size: 11px; }
+}
+
+.notice {
+  margin: 8px 12px 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--site-note);
+  color: var(--site-note-ink);
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.log {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px 12px;
+}
+
+.day {
+  justify-self: center;
+  margin: 0;
+  color: var(--site-quiet);
+  font-size: 10.5px;
+}
+
+.msg {
+  justify-self: start;
+  max-width: 86%;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--site-line);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--site-card);
+  color: var(--site-ink);
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+
+.msg--customer {
+  justify-self: end;
+  border-color: var(--site-brand);
+  border-radius: 14px 14px 4px;
+  background: var(--site-brand);
+  color: var(--site-on-brand);
+}
+
+.attach {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  height: 22px;
+  margin-top: 6px;
+  padding: 0 8px 0 6px;
+  border-radius: 6px;
+  background: var(--site-chip);
+  font: 500 10.5px / 1 var(--sx-font-mono);
+  white-space: nowrap;
+
+  svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+.input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 14px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--site-edge);
+  border-radius: 22px;
+  background: var(--site-card);
+  font-size: 12px;
+}
+
+.input__hint { flex: 1; min-width: 0; color: var(--site-hint); }
+
+.input__send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--site-brand);
+  color: var(--site-on-brand);
+
+  svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+}
