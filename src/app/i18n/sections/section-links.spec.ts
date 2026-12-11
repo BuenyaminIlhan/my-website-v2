@@ -48,6 +48,10 @@ import * as safetyDe from './safety.de';
 import * as safetyEn from './safety.en';
 import * as savingsCalcDe from './savings-calc.de';
 import * as savingsCalcEn from './savings-calc.en';
+import * as screensEnquiryDe from './screens-enquiry.de';
+import * as screensEnquiryEn from './screens-enquiry.en';
+import * as screensDe from './screens.de';
+import * as screensEn from './screens.en';
 import * as shellDe from './shell.de';
 import * as shellEn from './shell.en';
 import * as softwarePageDe from './software-page.de';
@@ -122,6 +126,10 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'safety.en.ts': safetyEn,
   'savings-calc.de.ts': savingsCalcDe,
   'savings-calc.en.ts': savingsCalcEn,
+  'screens-enquiry.de.ts': screensEnquiryDe,
+  'screens-enquiry.en.ts': screensEnquiryEn,
+  'screens.de.ts': screensDe,
+  'screens.en.ts': screensEn,
   'shell.de.ts': shellDe,
   'shell.en.ts': shellEn,
   'software-page.de.ts': softwarePageDe,
