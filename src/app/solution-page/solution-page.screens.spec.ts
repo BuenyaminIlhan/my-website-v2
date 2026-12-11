@@ -5,7 +5,9 @@ import { By } from '@angular/platform-browser';
 import { SCREENS_PAGES, SolutionPage } from './solution-page';
 import { SOLUTION_SCREENS } from '../solution-screens/solution-screens-switch';
 import { SCREENS_ENQUIRY } from '../solution-screens/enquiry-screens/enquiry-screens';
+import { SCREENS_OFFICE } from '../solution-screens/office-screens/office-screens';
 import { SCREENS_KNOWLEDGE } from '../solution-screens/knowledge-screens/knowledge-screens';
+import type { ScreensBlockText } from '../i18n/sections/screens.en';
 import { LangService } from '../services/lang.service';
 import { Reveal } from '../motion/reveal/reveal';
 import { PageKey } from '../i18n/route-map';
@@ -14,6 +16,13 @@ import { host } from '../../testing/fixture';
 import { SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS, said } from '../../testing/solution-pages';
 
 let fixture: ComponentFixture<SolutionPage>;
+
+/** The pages with a block: the block's element and its texts. */
+const BLOCKS: readonly { key: PageKey; tag: string; texts: Record<Lang, ScreensBlockText> }[] = [
+  { key: 'anfrage-assistent', tag: 'app-enquiry-screens', texts: SCREENS_ENQUIRY },
+  { key: 'buero-assistent', tag: 'app-office-screens', texts: SCREENS_OFFICE },
+];
+const BLOCK_ROWS = BLOCKS.flatMap((block) => (['de', 'en'] as const).map((lang) => [block.key, lang, block] as const));
 
 /** Renders a solution page with the switch for the example screens set, the @defer block settled. */
 async function render(lang: Lang, key: PageKey, screens: boolean): Promise<HTMLElement> {
@@ -34,6 +43,15 @@ async function render(lang: Lang, key: PageKey, screens: boolean): Promise<HTMLE
   return host(fixture);
 }
 
+/** The block's section: labelled by its h2, between the tasks and the steps. */
+function expectPlace(section: Element): void {
+  expect(section.getAttribute('aria-labelledby')).toBe('h-beispiel');
+  expect(section.classList.contains('sx-section')).toBe(true);
+  expect(section.previousElementSibling?.id).toBe('aufgaben');
+  expect(section.nextElementSibling?.id).toBe('ablauf');
+  expect(section.querySelector('#h-beispiel')?.tagName).toBe('H2');
+}
+
 /** The page's markup without Angular's per-run attribute names. */
 const markup = (el: HTMLElement): string => el.innerHTML.replace(/_ng(content|host)-[a-z0-9-]+/g, '_ng');
 
@@ -46,12 +64,12 @@ describe('the example screens on the solution pages', () => {
   it.each(SOLUTION_PAGE_ROWS)('leave no trace on %s in %s while the switch is off', async (key, lang) => {
     const el = await render(lang, key, false);
     expect(el.querySelector('#beispiel')).toBeNull();
-    expect(el.querySelector('app-enquiry-screens, [role="img"]')).toBeNull();
+    expect(el.querySelector(`${BLOCKS.map((b) => b.tag).join(', ')}, [role="img"]`)).toBeNull();
     expect(el.querySelector('#h-beispiel')).toBeNull();
   });
 
-  it('are on the enquiry and the knowledge assistant page only, until the office page has a block', () => {
-    expect(SCREENS_PAGES).toEqual(['anfrage-assistent', 'wissens-assistent']);
+  it('are on the pages that have a block, until the last page has one', () => {
+    expect(SCREENS_PAGES).toEqual(BLOCKS.map((b) => b.key));
   });
 
   it.each(SOLUTION_PAGE_CASES.filter((c) => !SCREENS_PAGES.includes(c.key)).map((c) => c.key))(
@@ -65,40 +83,25 @@ describe('the example screens on the solution pages', () => {
     },
   );
 
-  it.each(['de', 'en'] as const)('show the block on the enquiry assistant page in %s, right after the tasks', async (lang) => {
-    const el = await render(lang, 'anfrage-assistent', true);
+  it.each(BLOCK_ROWS)('show the block on %s in %s, right after the tasks', async (key, lang, block) => {
+    const el = await render(lang, key, true);
     const section = el.querySelector('section#beispiel');
-    expect(section?.getAttribute('aria-labelledby')).toBe('h-beispiel');
-    expect(section?.classList.contains('sx-section')).toBe(true);
-    expect(section?.previousElementSibling?.id).toBe('aufgaben');
-    expect(section?.nextElementSibling?.id).toBe('ablauf');
-    const heading = section?.querySelector('#h-beispiel');
-    expect(heading?.tagName).toBe('H2');
-    expect(said(section)).toContain(SCREENS_ENQUIRY[lang].captions[2].text);
+    expect(section).not.toBeNull();
+    expectPlace(section as Element);
+    expect(section?.querySelector(block.tag)).not.toBeNull();
+    for (const other of BLOCKS.filter((b) => b !== block)) expect(section?.querySelector(other.tag)).toBeNull();
+    expect(said(section)).toContain(block.texts[lang].captions[2].text);
     expect(section?.querySelectorAll('[role="img"]')).toHaveLength(2);
     expect(el.querySelectorAll('[style]')).toHaveLength(0);
   });
 
-  it.each(['de', 'en'] as const)('show the block on the knowledge assistant page in %s, right after the tasks', async (lang) => {
-    const el = await render(lang, 'wissens-assistent', true);
-    const section = el.querySelector('section#beispiel') as HTMLElement;
-    expect(section.getAttribute('aria-labelledby')).toBe('h-beispiel');
-    expect([section.previousElementSibling?.id, section.nextElementSibling?.id]).toEqual(['aufgaben', 'ablauf']);
-    expect(section.querySelector('app-knowledge-screens')).not.toBeNull();
-    expect(section.querySelector('app-enquiry-screens')).toBeNull();
-    expect(section.querySelector('#h-beispiel')?.tagName).toBe('H2');
-    expect(said(section)).toContain(SCREENS_KNOWLEDGE[lang].captions[2].text);
-    expect(section.querySelectorAll('[role="img"]')).toHaveLength(2);
-    expect(el.querySelectorAll('[style]')).toHaveLength(0);
-  });
-
-  it('keep the headings of the page in order and never reveal the jump target', async () => {
-    const el = await render('de', 'anfrage-assistent', true);
+  it.each(BLOCKS)('keep the headings of $key in order and never reveal the jump target', async ({ key, tag }) => {
+    const el = await render('de', key, true);
     const levels = Array.from(el.querySelectorAll('h1, h2, h3')).map((h) => Number(h.tagName[1]));
     levels.forEach((level, i) => { if (i > 0) expect(level - levels[i - 1]).toBeLessThanOrEqual(1); });
     const section = el.querySelector('#beispiel');
     const revealed = fixture.debugElement.queryAll(By.directive(Reveal)).map((d) => d.nativeElement as Element);
-    expect(revealed.some((r) => r.contains(el.querySelector('app-enquiry-screens')))).toBe(false);
+    expect(revealed.some((r) => r.contains(el.querySelector(tag)))).toBe(false);
     expect(revealed.some((r) => r === section || r.contains(section))).toBe(false);
     expect(revealed.filter((r) => section?.contains(r))).toHaveLength(6);
   });

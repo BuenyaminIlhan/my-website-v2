@@ -137,14 +137,21 @@ const SCREENS_PARTS = [
   ['example window title bar', '#beispiel .bar', { when: '#beispiel' }],
   ['example caption', '#beispiel .caps > li', { when: '#beispiel' }],
   ['example chip row', '#beispiel .chips', { when: 'app-enquiry-screens' }],
+  ['example voice note', '#beispiel app-office-memo .voice', { when: 'app-office-screens' }],
+  ['example quote', '#beispiel app-office-offer .doc', { when: 'app-office-screens' }],
+  ['example quote row', '#beispiel app-office-offer .tr', { when: 'app-office-screens' }],
+  ['example delivery note', '#beispiel app-office-slip .note', { when: 'app-office-screens' }],
+  ['example booking sheet', '#beispiel app-office-phone .sheet', { when: 'app-office-screens' }],
   ['example contents column', '#beispiel app-knowledge-contents', { when: 'app-knowledge-screens' }],
   ['example document page', '#beispiel app-knowledge-page .sheet', { when: 'app-knowledge-screens' }],
   ['example table row', '#beispiel .table .tr', { when: 'app-knowledge-screens' }],
   ['example source line', '#beispiel .src', { when: 'app-knowledge-screens' }],
 ];
 
-/* Rows that must keep one line: chip rows and title bars of the example screens. */
-const ROWS = ['#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .item__top', '#beispiel .cite'];
+/* Rows that must keep one line: chip rows, title bars, button rows, the player, the
+   sums and the cite line of the example screens. */
+const ROWS = ['#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .item__top',
+  '#beispiel .player', '#beispiel .sum > p', '#beispiel .note__sig', '#beispiel .cite'];
 
 /* Containers whose children must stay inside their content box. */
 const CONTAINERS = [
@@ -156,6 +163,7 @@ const CONTAINERS = [
   'app-intake-demo app-intake-voice', 'app-intake-demo app-intake-record', 'app-intake-demo .voice__player',
   '#beispiel .show', '#beispiel .caps', '#beispiel .chips', '#beispiel .bar', '#beispiel .acts', '#beispiel .desk',
   '#beispiel app-enquiry-list', '#beispiel app-enquiry-case', '#beispiel .screen', '#beispiel .log',
+  '#beispiel app-office-memo', '#beispiel app-office-offer', '#beispiel .doc', '#beispiel .voice', '#beispiel .foot',
   '#beispiel .viewer', '#beispiel app-knowledge-contents', '#beispiel app-knowledge-page', '#beispiel .sheet',
   '#beispiel .table', '#beispiel .tr', '#beispiel .entries',
 ];
@@ -163,7 +171,8 @@ const CONTAINERS = [
 /* Buttons, chips and switches whose words must stay inside the pill. */
 const LABELS = 'button, .sx-btn, .lang-opt, .nl, .chip, .type-card, .check__badge, .card__label, [class*="__chip"], ' +
   'app-intake-demo .rail li, app-intake-demo .rec__app, app-intake-demo .rec__badge, app-intake-demo .go__btn, ' +
-  '#beispiel .fake, #beispiel .file, #beispiel .attach, #beispiel .bar__title, #beispiel .bar__time, #beispiel .caps__num';
+  '#beispiel .fake, #beispiel .file, #beispiel .attach, #beispiel .bar__title, #beispiel .bar__time, #beispiel .caps__num, ' +
+  '#beispiel .flag, #beispiel .book';
 
 /* Deliberately empty. An allowlist here was used once to ship a real,
    visible defect as green (the clipped contact headline at 320 px), so

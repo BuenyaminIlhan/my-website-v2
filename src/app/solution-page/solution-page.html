@@ -67,6 +67,13 @@
             <div class="sol-screens-hold" aria-hidden="true"></div>
           }
         }
+        @case (officeKey) {
+          @defer (on immediate; hydrate on viewport) {
+            <app-office-screens />
+          } @placeholder {
+            <div class="sol-screens-hold" aria-hidden="true"></div>
+          }
+        }
         @case (knowledgeKey) {
           @defer (on immediate; hydrate on viewport) {
             <app-knowledge-screens />

@@ -52,6 +52,8 @@ import * as screensEnquiryDe from './screens-enquiry.de';
 import * as screensEnquiryEn from './screens-enquiry.en';
 import * as screensKnowledgeDe from './screens-knowledge.de';
 import * as screensKnowledgeEn from './screens-knowledge.en';
+import * as screensOfficeDe from './screens-office.de';
+import * as screensOfficeEn from './screens-office.en';
 import * as screensDe from './screens.de';
 import * as screensEn from './screens.en';
 import * as shellDe from './shell.de';
@@ -132,6 +134,8 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'screens-enquiry.en.ts': screensEnquiryEn,
   'screens-knowledge.de.ts': screensKnowledgeDe,
   'screens-knowledge.en.ts': screensKnowledgeEn,
+  'screens-office.de.ts': screensOfficeDe,
+  'screens-office.en.ts': screensOfficeEn,
   'screens.de.ts': screensDe,
   'screens.en.ts': screensEn,
   'shell.de.ts': shellDe,
