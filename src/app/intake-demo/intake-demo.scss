@@ -116,11 +116,12 @@
 }
 
 /* A narrower two-column demo (560px beside the copy from 1100 to 1219px, and phones
-   turned sideways): the columns wrap more. Tallest scene measured 469px in German
-   (Handwerk, Sprachnotiz) and 434px in English (Trades, Voice note) at 528px. */
+   turned sideways): the columns wrap more. Tallest scene measured over the whole range,
+   from 471 to 554px: 469px in German (Handwerk, Sprachnotiz) and 440px in English
+   (Trades, Voice note, at the narrow end). */
 @container intake (min-width: 470px) and (max-width: 555px) {
   .stage { min-height: 476px; }
-  .stage:lang(en) { min-height: 442px; }
+  .stage:lang(en) { min-height: 448px; }
 }
 
 .intake__foot {
