@@ -72,7 +72,7 @@
   color: var(--sx-amber-hi);
 }
 
-// The chip of a state that still waits for one detail ("vorbereitet"): only outlined.
+// The chip of a state that still waits for one detail ("bitte prüfen"): only outlined.
 @mixin chip-open {
   border-color: var(--tint-line);
   color: var(--sx-amber-hi);

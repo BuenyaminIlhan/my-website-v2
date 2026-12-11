@@ -2,9 +2,10 @@ import type { ScreensEnquiryText } from './screens-enquiry.en';
 
 /**
  * Block „So sieht das bei Ihnen aus“ der Seite Anfrage-Assistent: ein Abend und ein Morgen
- * bei Haustechnik Muster, dem erfundenen Betrieb für Sanitär und Heizung aus dem
- * Kopfbereich. Die Liste zeigt den Morgen der Anfrage aus dem Kopfbereich, daher steht
- * Frau Wolters (dort Vorgang A-0312) mit darin. Alle Namen und Zahlen sind erfunden.
+ * bei Haustechnik Muster. Es ist derselbe erfundene Betrieb für Sanitär und Heizung wie
+ * im Kopfbereich, der dort keinen Namen trägt. Die Liste zeigt den Morgen der Anfrage aus
+ * dem Kopfbereich, daher steht Frau Wolters (dort Vorgang A-0312) mit darin, markiert
+ * wie dort, weil ihre Hausnummer fehlt. Alle Namen und Zahlen sind erfunden.
  */
 export const screensEnquiryDe: ScreensEnquiryText = {
   lead:
@@ -14,7 +15,7 @@ export const screensEnquiryDe: ScreensEnquiryText = {
     'Beispielbild, ein Handy: Abends fragt ein Kunde im Chat auf der Website von Haustechnik Muster nach einem neuen Bad. ' +
     'Der Assistent fragt nach Ort, Größe, Fotos und Zeitraum und sagt, wann sich der Betrieb meldet.',
   windowLabel:
-    'Beispielbild, der Rechner im Büro am nächsten Morgen: drei neue Anfragen in einer Liste. Geöffnet ist die Anfrage ' +
+    'Beispielbild, der Rechner im Büro am nächsten Morgen: drei neue Anfragen in einer Liste, eine davon mit dem Hinweis „bitte prüfen“. Geöffnet ist die Anfrage ' +
     'von Familie Hoffmann mit allen Angaben und einer vorbereiteten Antwort, die noch nicht gesendet ist.',
   phone: {
     time: '21:52',
@@ -30,7 +31,7 @@ export const screensEnquiryDe: ScreensEnquiryText = {
         from: 'assistant',
         text: 'Ja, gern. Damit Herr Muster Ihnen ein passendes Angebot machen kann: Wo ist das Bad, wie groß ist es ungefähr, und haben Sie Fotos?',
       },
-      { from: 'customer', text: 'In Lohmar, etwa 7 m². Fotos anbei.', attachment: '3 Fotos' },
+      { from: 'customer', text: 'In Lohmar, Birkenweg 4, etwa 7 m². Fotos anbei.', attachment: '3 Fotos' },
       { from: 'assistant', text: 'Danke! Bis wann soll es fertig sein, und wie erreicht man Sie am besten?' },
       { from: 'customer', text: 'Bis zum Frühjahr. Per Mail oder ab 17 Uhr am Telefon.' },
       { from: 'assistant', text: 'Alles notiert. Herr Muster meldet sich bis morgen Mittag bei Ihnen.' },
@@ -49,7 +50,7 @@ export const screensEnquiryDe: ScreensEnquiryText = {
         time: 'Di 21:47',
         subject: 'Küchenarmatur tropft, Siegburg',
         chips: ['Website', '1 Foto'],
-        state: { kind: 'prepared', label: 'vorbereitet' },
+        state: { kind: 'check', label: 'bitte prüfen' },
       },
       {
         name: 'Familie Hoffmann',
@@ -71,7 +72,7 @@ export const screensEnquiryDe: ScreensEnquiryText = {
       heading: 'Bad erneuern, Wanne gegen Dusche',
       line: 'Vorgang A-0313 von Familie Hoffmann, Website, Di 08.12., 21:52',
       rows: [
-        { label: 'Ort', value: 'Lohmar' },
+        { label: 'Ort', value: 'Lohmar, Birkenweg 4' },
         { label: 'Größe', value: 'etwa 7 m², Angabe der Kunden' },
         { label: 'Fotos', value: '3 Fotos', file: true },
         { label: 'Zeitraum', value: 'bis Frühjahr 2027' },
@@ -93,7 +94,7 @@ export const screensEnquiryDe: ScreensEnquiryText = {
     },
     {
       title: 'Morgens in Ihrer Liste',
-      text: 'Drei Anfragen sind über Nacht gekommen, von der Website und über WhatsApp. Fehlt noch eine Angabe, steht das dabei.',
+      text: 'Drei Anfragen sind über Nacht gekommen, von der Website und über WhatsApp. Fehlt noch eine Angabe, ist die Anfrage markiert.',
     },
     {
       title: 'Sie schicken ab',

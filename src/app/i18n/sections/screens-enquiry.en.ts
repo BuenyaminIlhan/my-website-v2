@@ -2,9 +2,10 @@ import type { ScreensBlockText } from './screens.en';
 
 /**
  * Block "So sieht das bei Ihnen aus" of the enquiry assistant page: an evening and a
- * morning at Haustechnik Muster, the invented plumbing and heating business of the hero
- * demo. The inbox shows the morning of the hero's enquiry scene, so Ms Wolters (case
- * A-0312 there) is in the list too. Every name and number is invented.
+ * morning at Haustechnik Muster. It is the same invented plumbing and heating business
+ * as in the hero demo, which gives it no name. The inbox shows the morning of the hero's
+ * enquiry scene, so Ms Wolters (case A-0312 there) is in the list too, marked as there
+ * because her house number is missing. Every name and number is invented.
  */
 
 /** One message in the chat on the business's website. */
@@ -39,8 +40,8 @@ export interface ScreensInboxItem {
   readonly subject: string;
   /** Channel and facts, as small chips. */
   readonly chips: readonly string[];
-  /** "complete": every detail is there; "prepared": one detail is still missing. */
-  readonly state: { readonly kind: 'complete' | 'prepared'; readonly label: string };
+  /** "complete": every detail is there; "check": one detail is still missing, the label says so. */
+  readonly state: { readonly kind: 'complete' | 'check'; readonly label: string };
   /** The item open on the right. Exactly one item carries it. */
   readonly open?: true;
 }
@@ -92,7 +93,7 @@ export const screensEnquiryEn: ScreensEnquiryText = {
     'Example picture, a phone: in the evening a customer asks in the chat on the website of Haustechnik Muster ' +
     'about a new bathroom. The assistant asks for the place, size, photos and timeframe and says when the business will reply.',
   windowLabel:
-    'Example picture, the office computer the next morning: three new enquiries in a list. The Hoffmann family’s ' +
+    'Example picture, the office computer the next morning: three new enquiries in a list, one of them marked “please check”. The Hoffmann family’s ' +
     'enquiry is open with every detail and a prepared reply that has not been sent.',
   phone: {
     time: '21:52',
@@ -108,7 +109,7 @@ export const screensEnquiryEn: ScreensEnquiryText = {
         from: 'assistant',
         text: 'Yes, gladly. So that Mr Muster can make you a suitable quote: where is the bathroom, roughly how big is it, and do you have photos?',
       },
-      { from: 'customer', text: 'In Lohmar, about 7 m². Photos attached.', attachment: '3 photos' },
+      { from: 'customer', text: 'In Lohmar, Birkenweg 4, about 7 m². Photos attached.', attachment: '3 photos' },
       { from: 'assistant', text: 'Thank you! By when should it be finished, and what is the best way to reach you?' },
       { from: 'customer', text: 'By the spring. By email, or by phone from 5 pm.' },
       { from: 'assistant', text: 'All noted. Mr Muster will get back to you by midday tomorrow.' },
@@ -127,7 +128,7 @@ export const screensEnquiryEn: ScreensEnquiryText = {
         time: 'Tue 21:47',
         subject: 'Kitchen tap dripping, Siegburg',
         chips: ['Website', '1 photo'],
-        state: { kind: 'prepared', label: 'prepared' },
+        state: { kind: 'check', label: 'please check' },
       },
       {
         name: 'Hoffmann family',
@@ -149,7 +150,7 @@ export const screensEnquiryEn: ScreensEnquiryText = {
       heading: 'New bathroom, shower instead of bath',
       line: 'Case A-0313 from the Hoffmann family, website, Tue 8 Dec, 21:52',
       rows: [
-        { label: 'Place', value: 'Lohmar' },
+        { label: 'Place', value: 'Lohmar, Birkenweg 4' },
         { label: 'Size', value: 'about 7 m², as given by the customers' },
         { label: 'Photos', value: '3 photos', file: true },
         { label: 'Timeframe', value: 'by spring 2027' },
@@ -171,7 +172,7 @@ export const screensEnquiryEn: ScreensEnquiryText = {
     },
     {
       title: 'In the morning in your list',
-      text: 'Three enquiries came in overnight, from the website and on WhatsApp. If a detail is still missing, the list says so.',
+      text: 'Three enquiries came in overnight, from the website and on WhatsApp. If a detail is still missing, the enquiry is marked.',
     },
     {
       title: 'You send it',

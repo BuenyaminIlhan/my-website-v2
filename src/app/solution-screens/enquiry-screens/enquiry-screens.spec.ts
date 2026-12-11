@@ -148,26 +148,30 @@ describe.each(['de', 'en'] as const)('EnquiryScreens in %s', (lang) => {
     expect(attachments).toHaveLength(1);
     expect(open.chips).toContain(attachments[0]);
     expect(t.window.case.rows.find((row) => row.file)?.value).toBe(attachments[0]);
+    // The place in the open enquiry is the one the customer wrote, street included.
+    expect(t.phone.messages[2].text).toContain(t.window.case.rows[0].value);
     expect(dayAndClock(open.time)[1]).toBe(t.phone.time);
     expect(t.phone.day).toContain(':');
     expect(t.phone.messages.map((m) => m.from)).toEqual(['customer', 'assistant', 'customer', 'assistant', 'customer', 'assistant']);
   });
 
-  it('shows the morning of the hero demo: its enquiry is in the list, still prepared, and this case follows it', () => {
+  it('shows the morning of the hero demo: its enquiry is in the list, marked as there, and this case follows it', () => {
     const hero = HERO[lang].request;
     const item = t.window.items.find((i) => i.name === hero.title);
     expect(item?.time).toBe(hero.when);
-    expect(item?.state).toEqual({ kind: 'prepared', label: hero.badge });
+    const flag = hero.rows.find((row) => row.mark)?.mark?.flag;
+    expect(flag).toBeTruthy();
+    expect(item?.state).toEqual({ kind: 'check', label: flag });
     expect(t.window.time.endsWith(hero.morning.split(' ')[1])).toBe(true);
     expect(t.window.time.startsWith(hero.morning.split(' ')[0])).toBe(true);
     const next = `A-${String(Number(hero.caseId.slice(2)) + 1).padStart(4, '0')}`;
     expect(t.window.case.line).toContain(next);
     const states = t.window.items.map((i) => i.state.kind);
-    expect(states.filter((k) => k === 'prepared')).toHaveLength(1);
-    expect(said(render(lang).querySelector('.chip--open'))).toBe(hero.badge);
+    expect(states.filter((k) => k === 'check')).toHaveLength(1);
+    expect(said(render(lang).querySelector('.chip--open'))).toBe(flag);
   });
 
-  it('keeps every chip row and the window title on one line by design', () => {
+  it('gives every list item three chips and shows title, context and both clocks', () => {
     const el = render(lang);
     for (const row of Array.from(el.querySelectorAll('.chips'))) expect(row.children.length).toBe(3);
     expect(said(el.querySelector('.bar__title'))).toBe(`${t.window.title} · ${t.window.context}`);
