@@ -1,3 +1,4 @@
+import type { Lang } from '../../../i18n/translations';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
@@ -7,6 +8,7 @@ import { LangService } from '../../../services/lang.service';
 import { REDUCED_MOTION } from '../../../motion/reduced-motion';
 import { savingsCalcDe } from '../../../i18n/sections/savings-calc.de';
 import { savingsCalcEn } from '../../../i18n/sections/savings-calc.en';
+import { savingsCalcTr } from '../../../i18n/sections/savings-calc.tr';
 import { host } from '../../../../testing/fixture';
 
 function must<T>(value: T | null | undefined): T {
@@ -23,7 +25,7 @@ describe('HomeSavingsCalc', () => {
   let fixture: ComponentFixture<HomeSavingsCalc>;
   let el: HTMLElement;
 
-  const render = (lang: 'de' | 'en', options: { reduced?: boolean; platform?: string } = {}) => {
+  const render = (lang: Lang, options: { reduced?: boolean; platform?: string } = {}) => {
     const { reduced = false, platform } = options;
     const providers: { provide: unknown; useValue: unknown }[] = [{ provide: REDUCED_MOTION, useValue: () => reduced }];
     if (platform) providers.push({ provide: PLATFORM_ID, useValue: platform });
@@ -58,9 +60,15 @@ describe('HomeSavingsCalc', () => {
       lang: 'en', text: savingsCalcEn, start: ['14', '€560', '€6,720'],
       hoursOut: '10 hrs', rateOut: '€40', hoursWords: '10 hours a week', rateWords: '40 euros an hour',
     },
+    {
+      // softlyx.tr counts in lira: 1,000 TL an office hour, slider from 500 to 3,000 (owner, 2026-12-18).
+      lang: 'tr', text: savingsCalcTr, start: ['14', '₺14.000', '₺168.000'],
+      hoursOut: '10 saat', rateOut: '₺1.000', hoursWords: 'haftada 10 saat', rateWords: 'saatte 1.000 lira',
+      rate: ['500', '3000', '100', '1000'],
+    },
   ] as const;
 
-  describe.each(cases)('in $lang', ({ lang, text, start, hoursOut, rateOut, hoursWords, rateWords }) => {
+  describe.each(cases)('in $lang', ({ lang, text, start, hoursOut, rateOut, hoursWords, rateWords, ...rest }) => {
     beforeEach(() => { render(lang); });
 
     it('has the head with eyebrow, one h2, the lead and no h1', () => {
@@ -86,7 +94,8 @@ describe('HomeSavingsCalc', () => {
       const hours = input('calc-hours');
       const rate = input('calc-rate');
       expect([hours.min, hours.max, hours.step, hours.value]).toEqual(['2', '30', '1', '10']);
-      expect([rate.min, rate.max, rate.step, rate.value]).toEqual(['25', '80', '5', '40']);
+      const expected = 'rate' in rest ? rest.rate : ['25', '80', '5', '40'];
+      expect([rate.min, rate.max, rate.step, rate.value]).toEqual(expected);
     });
 
     it('shows the start values, the spoken values and the results', () => {
