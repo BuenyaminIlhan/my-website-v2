@@ -35,17 +35,18 @@ afterEach(() => document.head.querySelectorAll('link[rel="alternate"][hreflang]'
 
 /*
  * The legal pages of softlyx.tr, taken over from the former site on 2026-12-18. Their wording
- * is the owner's; only dashes as punctuation were changed. These cases pin what must not drift.
+ * is the owner's; only dashes as punctuation were changed, and on the owner's word two passages
+ * about things the new site does not do were removed. These cases pin what must not drift.
  */
 describe('Gizlilik Politikası (softlyx.tr)', () => {
-  it('is the KVKK notice of the site, under its Turkish title, with all fourteen parts', () => {
+  it('is the KVKK notice of the site, under its Turkish title, with all thirteen parts', () => {
     const el = render(PrivacyPolicyTr, 'privacy');
     expect(said(el.querySelector('h1'))).toBe(tr.footer.privacy);
     expect(said(el.querySelector('.lg__note'))).toMatch(/^Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu/);
     const headings = [...el.querySelectorAll('h2')].map(h => said(h));
-    expect(headings).toHaveLength(14);
+    expect(headings).toHaveLength(13);
     expect(headings[0]).toBe('1. Veri sorumlusu');
-    expect(headings[13]).toBe("14. Avrupa Birliği'nden ziyaret edenler için");
+    expect(headings[12]).toBe("13. Avrupa Birliği'nden ziyaret edenler için");
   });
 
   it('names the address of the Künye and the one mail address of the site', () => {
@@ -70,7 +71,13 @@ describe('Gizlilik Politikası (softlyx.tr)', () => {
   it('has no dash as punctuation in what the visitor reads', () => {
     const el = render(PrivacyPolicyTr, 'privacy');
     expect(checkRule('dash', said(el))).toEqual([]);
-    expect([...el.querySelectorAll('li')].map(li => said(li))[0]).toMatch(/^theme: renk şeması tercihiniz/);
+  });
+
+  it('describes only what the new site does: no browser storage, no IP terminal', () => {
+    // The site stores nothing in the browser and has no IP display (owner, 2026-12-18).
+    const text = said(render(PrivacyPolicyTr, 'privacy'));
+    expect(text).not.toMatch(/localStorage|yerel depo|terminal|IP adresinizin gösterilmesi/i);
+    expect(text).toContain('hiçbir çerez kullanmaz');
   });
 
   it('sets the Turkish meta texts and lists the privacy pages of both sites as alternates', () => {
