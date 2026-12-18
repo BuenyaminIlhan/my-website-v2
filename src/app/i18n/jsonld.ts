@@ -60,6 +60,9 @@ const HOME_URL = absoluteUrl(requiredPagePath('home', SITES[SITE_ID].defaultLoca
 /** The logo wordmark, given to search engines as an alternate spelling of the brand. */
 const BRAND_WORDMARK = 'softlyx_';
 
+/** Places the owner also visits that have no page of their own (Waldbröl: Oberbergischer Kreis). */
+const EXTRA_PLACES_DE: readonly string[] = ['Troisdorf', 'Lohmar', 'Much', 'Waldbröl'];
+
 /** Where the business sits and works, per site: its address, its service area and its country. */
 interface BusinessPlace {
   address: Record<string, string>;
@@ -72,8 +75,9 @@ interface BusinessPlace {
  * customers there, and the Google Business Profile hides its address as a service-area
  * business (owner's SEO brief of 2026-12-18). The area is where the owner visits customers —
  * customers do not come to him. It mirrors the service area of the Google Business Profile
- * (user decision 2026-10-21); the site texts name the same four places, each with a page of
- * its own (area-places.de.ts). Websites themselves are delivered nationwide, see the Service
+ * (user decision 2026-10-21); the site texts name the four places with a page of their own
+ * (area-places.de.ts). Troisdorf, Lohmar, Much and Waldbröl are in the profile and here
+ * only, without a page or visible text (owner, 2026-12-19). Websites themselves are delivered nationwide, see the Service
  * nodes. Both lists of places are read here, so both stay in one chunk with the footer.
  *
  * softlyx.tr: the town of the Turkish legal notice (Künye) and the seven cities that have a
@@ -84,6 +88,8 @@ export const BUSINESS_PLACE: Readonly<Record<SiteId, BusinessPlace>> = {
     address: { '@type': 'PostalAddress', postalCode: '53721', addressLocality: 'Siegburg', addressCountry: 'DE' },
     areaServed: [
       ...Object.values(AREA_PLACES_DE).map(name => ({ '@type': 'City', name })),
+      // Also in the Business Profile since 2026-12-19, without a page of their own.
+      ...EXTRA_PLACES_DE.map(name => ({ '@type': 'City', name })),
       { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
     ],
     country: 'DE',

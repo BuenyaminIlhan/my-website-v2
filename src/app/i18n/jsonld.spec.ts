@@ -133,6 +133,11 @@ describe('buildSiteGraph', () => {
         { '@type': 'City', name: 'Bonn' },
         { '@type': 'City', name: 'Köln' },
         { '@type': 'City', name: 'Sankt Augustin' },
+        // Added to the Business Profile on 2026-12-19; Waldbröl lies in the Oberbergischer Kreis.
+        { '@type': 'City', name: 'Troisdorf' },
+        { '@type': 'City', name: 'Lohmar' },
+        { '@type': 'City', name: 'Much' },
+        { '@type': 'City', name: 'Waldbröl' },
         { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
       ]);
     }
@@ -280,7 +285,8 @@ describe('buildSiteGraph', () => {
 
 /**
  * The texts that promise visits name the same places as areaServed above: the Business
- * Profile is a service-area business, and Google compares profile and site.
+ * Profile is a service-area business, and Google compares profile and site. The four towns
+ * without a page (Troisdorf, Lohmar, Much, Waldbröl) are in areaServed only, not in texts.
  */
 describe('service area in the site texts', () => {
   const PLACES: Record<'de' | 'en', string[]> = {
