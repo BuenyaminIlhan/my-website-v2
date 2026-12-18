@@ -133,6 +133,11 @@ describe('buildSiteGraph', () => {
         { '@type': 'City', name: 'Bonn' },
         { '@type': 'City', name: 'Köln' },
         { '@type': 'City', name: 'Sankt Augustin' },
+        // Added to the Business Profile on 2026-12-19; Waldbröl lies in the Oberbergischer Kreis.
+        { '@type': 'City', name: 'Troisdorf' },
+        { '@type': 'City', name: 'Lohmar' },
+        { '@type': 'City', name: 'Much' },
+        { '@type': 'City', name: 'Waldbröl' },
         { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
       ]);
     }

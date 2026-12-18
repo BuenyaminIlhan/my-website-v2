@@ -79,11 +79,16 @@ interface BusinessPlace {
  * softlyx.tr: the town of the Turkish legal notice (Künye) and the seven cities that have a
  * page of their own.
  */
+/** Places the owner also visits that have no page of their own (Waldbröl: Oberbergischer Kreis). */
+const EXTRA_PLACES_DE: readonly string[] = ['Troisdorf', 'Lohmar', 'Much', 'Waldbröl'];
+
 export const BUSINESS_PLACE: Readonly<Record<SiteId, BusinessPlace>> = {
   de: {
     address: { '@type': 'PostalAddress', postalCode: '53721', addressLocality: 'Siegburg', addressCountry: 'DE' },
     areaServed: [
       ...Object.values(AREA_PLACES_DE).map(name => ({ '@type': 'City', name })),
+      // Also in the Business Profile since 2026-12-19, without a page of their own.
+      ...EXTRA_PLACES_DE.map(name => ({ '@type': 'City', name })),
       { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
     ],
     country: 'DE',
