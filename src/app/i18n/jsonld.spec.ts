@@ -285,7 +285,8 @@ describe('buildSiteGraph', () => {
 
 /**
  * The texts that promise visits name the same places as areaServed above: the Business
- * Profile is a service-area business, and Google compares profile and site.
+ * Profile is a service-area business, and Google compares profile and site. The four towns
+ * without a page (Troisdorf, Lohmar, Much, Waldbröl) are in areaServed only, not in texts.
  */
 describe('service area in the site texts', () => {
   const PLACES: Record<'de' | 'en', string[]> = {
