@@ -77,6 +77,10 @@ ErrorDocument 404 /404/index.html
   ExpiresActive On
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType application/javascript "access plus 1 year"
+  # The server labels .js as text/javascript (measured 2026-12-18), which the line
+  # above never matched: every script went out without a lifetime. Bundles are
+  # hashed, so a year is safe.
+  ExpiresByType text/javascript "access plus 1 year"
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 month"
   ExpiresByType image/jpeg "access plus 1 month"
@@ -84,4 +88,17 @@ ErrorDocument 404 /404/index.html
   ExpiresByType image/webp "access plus 1 month"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType application/xml "access plus 1 day"
+</IfModule>
+
+# Compress text on the way out. Measured 2026-12-18: HTML came gzipped, but CSS,
+# JavaScript and the TTF fonts went out raw. Apache does not compress a response
+# twice, so HTML is unaffected. Wrapped like the block above: a host without the
+# module skips it instead of failing. AddOutputFilterByType belongs to mod_filter in
+# Apache 2.4, hence the second guard: unknown directives answer every request with 500.
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json
+    AddOutputFilterByType DEFLATE application/xml image/svg+xml text/plain application/manifest+json
+    AddOutputFilterByType DEFLATE font/ttf application/font-sfnt
+  </IfModule>
 </IfModule>

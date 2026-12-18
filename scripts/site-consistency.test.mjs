@@ -140,3 +140,29 @@ test('nothing in the sources refers to the removed IP endpoint, and the file is 
   for (const dir of ['src', 'public']) walk(dir);
   assert.deepEqual(hits, [], 'files that still refer to api/ip.php');
 });
+
+test('every font face loads a WOFF2 file that exists', () => {
+  // TTF went out uncompressed and was three times the size (2026-12-18).
+  const css = read('src/styles.scss');
+  const urls = [...css.matchAll(/@font-face\s*{[^}]*?src:\s*url\("([^"]+)"\)\s*format\("([^"]+)"\)/g)];
+  assert.ok(urls.length >= 2, 'no font faces found');
+  for (const [, url, format] of urls) {
+    assert.match(url, /\.woff2$/, url);
+    assert.equal(format, 'woff2', url);
+    assert.ok(existsSync(new URL(`../public${url}`, import.meta.url)), `public${url} is missing`);
+  }
+});
+
+test('.htaccess gives scripts a lifetime and compresses text only behind module guards', () => {
+  const htaccess = read('public/.htaccess');
+  // Apache labels .js as text/javascript on this host; application/javascript alone matched nothing.
+  assert.match(htaccess, /^\s*ExpiresByType text\/javascript "access plus 1 year"$/m);
+  const deflate = /<IfModule mod_deflate\.c>\s*<IfModule mod_filter\.c>([\s\S]*?)<\/IfModule>\s*<\/IfModule>/.exec(htaccess);
+  assert.ok(deflate, 'compression block missing or not guarded by both modules');
+  for (const type of ['text/css', 'text/javascript', 'font/ttf']) assert.ok(deflate[1].includes(type), type);
+  // Outside the guarded block the directive must not appear: without mod_filter it is a 500.
+  const directives = (text) => (text.match(/^\s*AddOutputFilterByType /gm) ?? []).length;
+  assert.equal(directives(htaccess), directives(deflate[1]));
+  // Every block that is opened is closed again.
+  assert.equal((htaccess.match(/<IfModule /g) ?? []).length, (htaccess.match(/<\/IfModule>/g) ?? []).length);
+});
