@@ -16,43 +16,31 @@ Nach jedem Merge auf `main`: `git switch main && git pull`, dann `npm run deploy
 
 ```
 deploy/
-  caddy/softlyx.tr.Caddyfile        Regeln, falls Caddy die Seite ausliefert
-  nginx/softlyx.tr.conf             dieselben Regeln, falls nginx sie ausliefert
-  nginx/softlyx-tr-headers.conf     Sicherheits-Kopfzeilen, von softlyx.tr.conf eingebunden
+  nginx/softlyx-tr-redirects.conf   Weiterleitungen, auf dem VPS eingebunden
+  caddy/softlyx.tr.Caddyfile        dieselben Regeln als Reserve, falls der VPS je auf Caddy wechselt
 ```
 
-Beide Regelwerke leiten die alten Adressen weiter (301):
+Die Weiterleitungen (301):
 - `/en` und `/en/...` zu `https://softlyx.de/en/...` (Englisch gibt es nur noch auf softlyx.de)
 - `/blog` und `/hizmet-bolgeleri` zur Startseite
 - die zwei alten Blogartikel zu den passenden Leistungsseiten
+- dazu `index.csr.html` mit 404, sie trägt den deutschen Kopf
 
 `scripts/deploy-config.test.mjs` prüft, dass jede der 20 alten Adressen entweder weiter existiert oder in beiden Regelwerken weitergeleitet wird.
 
-## Welcher Server läuft?
+## nginx auf dem VPS
 
-Die Unterlagen des alten TR-Repos beschreiben Caddy, die Live-Seite meldete sich am 2026-12-18 mit `server: nginx`. Auf dem Server nachsehen:
+Der VPS liefert softlyx.tr mit nginx aus. Seine Konfiguration (Header, Cache, 404 für `.php`, versteckte Dateien und `/404`) wird im Infra-Repo gepflegt und bleibt, wie sie ist. Die Caddy-Datei hier ist nur Reserve und kann davon abweichen. Dieses Repo liefert nur die Datei mit den Weiterleitungen. Sie liegt als `/etc/nginx/softlyx/snippets/softlyx-tr-redirects.conf` auf dem VPS und ist im HTTPS-Block von softlyx.tr direkt unter `include /etc/nginx/softlyx/snippets/security-headers.conf;` eingebunden.
 
-```bash
-sudo ss -ltnp | grep -E ':(80|443) '
-```
+`npm run deploy:tr` prüft nach jedem Upload, dass `/blog`, `/en/` und `/index.csr.html` richtig antworten. Fehlt das Include auf dem VPS, bricht es mit einer Meldung ab.
 
-Die Zeile nennt das Programm, das die Ports 80 und 443 hält (`caddy` oder `nginx`). Laufen beide, steht meist nginx vorne und reicht an Caddy weiter. Dann gehören die Weiterleitungen in nginx.
-
-## Regeln einspielen
-
-**Caddy:** `deploy/caddy/softlyx.tr.Caddyfile` nach `/etc/caddy/sites/softlyx.tr.Caddyfile` kopieren, dann
-
-```bash
-sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
-```
-
-**nginx:** `deploy/nginx/softlyx-tr-headers.conf` nach `/etc/nginx/snippets/` kopieren. In `deploy/nginx/softlyx.tr.conf` die Zeilen `ssl_certificate` und `ssl_certificate_key` aus dem heutigen softlyx.tr-Block übernehmen, dann die Datei an die Stelle des heutigen Blocks legen (vorher eine Kopie des alten Blocks sichern) und
+Ändern sich die Weiterleitungen, die Datei auf dem VPS ersetzen, vorher die alte sichern, dann
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-`nginx -t` bzw. `caddy validate` prüft die Konfiguration, bevor sie aktiv wird. Bei einem Fehler bleibt die alte Konfiguration in Kraft.
+`nginx -t` prüft die Konfiguration, bevor sie aktiv wird. Bei einem Fehler bleibt die alte Konfiguration in Kraft.
 
 ## Einmalig einrichten
 

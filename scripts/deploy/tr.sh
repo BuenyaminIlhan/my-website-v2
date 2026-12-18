@@ -22,11 +22,16 @@ OUT="dist/softlyx-tr/browser"
 TARGET="${TR_SSH_USER}@${TR_SSH_HOST}"
 # Only the deploy key, never the agent's or the default keys: another key of the
 # same user may not be pinned to rrsync, and then ":/" would be the real root.
-SSH=(ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i "$TR_SSH_KEY_FILE" -o StrictHostKeyChecking=yes -o BatchMode=yes)
+SSH=(ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i "$TR_SSH_KEY_FILE" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20)
 
 # rrsync refuses anything that is not rsync. A shell command that runs means the
 # key is not pinned, and --delete would reach outside the site: stop.
-if "${SSH[@]}" "$TARGET" true > /dev/null 2>&1; then
+# Judged by the output, not the exit code: a probe with `true` once returned 0
+# against a pinned key (2026-12-18). Only stdout counts, because rrsync may
+# quote the refused command in its error message on stderr.
+marker="softlyx-shell-probe-$$"
+probe="$("${SSH[@]}" "$TARGET" echo "$marker" 2> /dev/null || true)"
+if grep -qF "$marker" <<<"$probe"; then
   fail "the deploy key opens a shell on $TR_SSH_HOST; pin it to rrsync first (deploy/README.md)."
 fi
 # The target root must be the site: an index.html there, no system directories.
@@ -47,3 +52,16 @@ rsync -az --delete --delay-updates --delete-delay --chmod=D755,F644 \
   "$OUT/" "$TARGET:/"
 
 check_live "https://softlyx.tr/" "$OUT/index.html" tr
+
+# The redirects live in an nginx include on the VPS (deploy/nginx/softlyx-tr-redirects.conf).
+# If the server block loses that include, nothing else would notice.
+expect_status() {
+  local path="$1" status="$2" location="${3:-}" head
+  head="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "https://softlyx.tr$path")"
+  # curl prints "404 " (empty redirect_url) for a page that does not redirect.
+  [ "$head" = "$status $location" ] || fail "https://softlyx.tr$path answers '$head', expected '$status $location'."
+}
+expect_status /blog 301 https://softlyx.tr/
+expect_status /en/ 301 https://softlyx.de/en/
+expect_status /index.csr.html 404
+echo 'The redirects of the former addresses are live.'

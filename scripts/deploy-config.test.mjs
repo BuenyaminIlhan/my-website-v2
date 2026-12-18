@@ -33,7 +33,7 @@ const routes = JSON.parse(read('src/app/i18n/routes.json'));
 const turkishPaths = new Set(
   Object.values(routes.pages).flatMap((slugs) => (slugs.tr === undefined ? [] : [slugs.tr === '' ? '/' : `/${slugs.tr}`])),
 );
-const nginx = read('deploy/nginx/softlyx.tr.conf');
+const nginx = read('deploy/nginx/softlyx-tr-redirects.conf');
 const caddy = read('deploy/caddy/softlyx.tr.Caddyfile');
 const ci = read('.github/workflows/ci.yml');
 const common = read('scripts/deploy/common.sh');
@@ -126,6 +126,12 @@ test('GitHub only checks: no upload, no server secrets, pinned actions', () => {
   for (const action of uses) assert.match(action, /@[0-9a-f]{40}$/, action);
 });
 
+test('the nginx file only adds locations, so the live headers stay as they are', () => {
+  const lines = nginx.split('\n').filter((line) => line.trim() !== '' && !line.startsWith('#'));
+  for (const line of lines) assert.match(line, /^location (~ \^\S+|= \S+) \{ return (301 https:\/\/softlyx\.(tr|de)\/\S*|404); \}$/, line);
+  assert.doesNotMatch(nginx, /server|add_header|include|root /);
+});
+
 test('the German fallback page never answers on softlyx.tr', () => {
   assert.ok(nginx.includes('location = /index.csr.html { return 404; }'), 'nginx');
   assert.match(caddy, /@csr path \/index\.csr\.html\s*\n\s*handle @csr \{\s*\n\s*error 404/, 'Caddy');
@@ -140,17 +146,22 @@ test('the Turkish upload is guarded and checks that it landed', () => {
   assert.match(tr, /StrictHostKeyChecking=yes/);
   assert.match(tr, /check_live "https:\/\/softlyx\.tr\/" "\$OUT\/index\.html" tr$/m);
   assert.match(de, /check_live "https:\/\/softlyx\.de\/" "\$OUT\/index\.html" de$/m);
+  // The redirects sit in an include on the VPS: each deploy checks they still answer.
+  assert.ok(tr.indexOf('expect_status /blog 301 https://softlyx.tr/') > tr.indexOf('check_live'), 'redirects checked after the upload');
+  assert.match(tr, /^expect_status \/en\/ 301 https:\/\/softlyx\.de\/en\/$/m);
+  assert.match(tr, /^expect_status \/index\.csr\.html 404$/m);
   assert.match(common, /built="\$\(grep -m1 -oE 'main-\[A-Za-z0-9\]\+\\\.js' "\$index" \|\| true\)"/, 'health check compares with the build');
 });
 
 test('the Turkish upload only ever uses the pinned deploy key on the site directory', () => {
-  assert.match(tr, /SSH=\(ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i "\$TR_SSH_KEY_FILE" -o StrictHostKeyChecking=yes -o BatchMode=yes\)/);
-  const shellProbe = tr.indexOf('"${SSH[@]}" "$TARGET" true');
+  assert.match(tr, /SSH=\(ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i "\$TR_SSH_KEY_FILE" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20\)/);
+  const shellProbe = tr.indexOf('"${SSH[@]}" "$TARGET" echo "$marker" 2> /dev/null');
   const listing = tr.indexOf('rsync --list-only');
   const build = tr.indexOf('npm run build:tr');
   const upload = tr.indexOf('rsync -az');
   assert.ok(shellProbe > 0 && listing > shellProbe && build > listing && upload > build, 'probes run before build and upload');
-  assert.match(tr, /then\n {2}fail "the deploy key opens a shell/, 'a working shell stops the deploy');
+  // Judged by stdout, not by the exit code.
+  assert.match(tr, /if grep -qF "\$marker" <<<"\$probe"; then\n {2}fail "the deploy key opens a shell/, 'a working shell stops the deploy');
   assert.match(tr, /index\\\.html\$' <<<"\$listing" \|\| fail/);
   assert.match(tr, /-e "\$\{SSH\[\*\]\}" \\\n {2}"\$OUT\/" "\$TARGET:\/"/);
 });
