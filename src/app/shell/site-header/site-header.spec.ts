@@ -102,6 +102,10 @@ describe('SiteHeader', () => {
     });
 
     it('closes on Escape and gives the focus back to the button', () => {
+      // The button exists only in the narrow layout; the test window is wide, where the
+      // stylesheet hides it, and jsdom (like a browser) does not focus a hidden element
+      // since 30.1. Show it as the narrow layout does.
+      button().style.display = 'inline-flex';
       button().click();
       fixture.detectChanges();
       links()[0].focus();
