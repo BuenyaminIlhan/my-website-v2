@@ -1,13 +1,13 @@
 // Works out which hashed bundle files on the server belong to older deploys.
 //
 // This lives in its own file, and has its own tests, because it is the whole safety
-// argument of the bundle sweep in .github/workflows/server-cleanup.yml. Inside a YAML
+// argument of the bundle sweep in scripts/deploy/sweep-de.sh. Inside a shell script
 // `run:` block none of it could be re-run, and a later edit could have weakened it
 // without anything noticing.
 //
 // It is deliberately a pure function over two lists. Everything that talks to the
-// server, and the check that the server actually serves this build, stays in the
-// workflow — this file only answers "given these two lists, which names are stale".
+// server, and the check that the server actually serves this build, stays in
+// scripts/deploy/sweep-core.sh — this file only answers "given these two lists, which names are stale".
 
 /**
  * Anchored on both ends, and the character class contains neither a slash nor a space,
@@ -60,7 +60,7 @@ export function missingFromServer(serverListing, shipped) {
   return bundlesIn(shipped).filter(name => !onServer.has(name));
 }
 
-/* Thin CLI so the workflow can call this without inlining logic again:
+/* Thin CLI so the sweep can call this without inlining logic again:
      node scripts/stale-bundles.mjs           <listing-file> <dist-dir>   -> stale names
      node scripts/stale-bundles.mjs --missing <listing-file> <dist-dir>   -> names gone from the server
    One name per line, nothing else, so the caller can read it with `while read`. */

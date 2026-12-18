@@ -289,9 +289,8 @@ from visible text, so this guard keeps the name out of the metadata, not out of 
 search result.
 
 The old card `og-image.jpg` (name in large type) is removed from `public/`. The deploy
-never deletes on the server, so it is on the known-leftovers list of
-`.github/workflows/server-cleanup.yml` — run that with `confirm=loeschen` after the
-deploy, or the old URL keeps serving it to image search and preview caches.
+never deletes on the server; the former cleanup workflow removed it from the server
+(checked 2026-12-18: 404). Old bundles are swept with `npm run sweep:de` (deploy/README.md).
 
 The share card `public/assets/img/og-softlyx.png` and its alt text are **German only**,
 also on `/en/` pages — the static alt in `src/index.html` describes exactly that card. A
