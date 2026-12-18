@@ -184,11 +184,17 @@ describe('DigitalCheckPage', () => {
       expect(t.path.items.map(s => s.number)).toEqual(['01', '02', '03', '04']);
     });
 
-    it('comes to the business as a rule, as the home page says, and remotely where that suits better', () => {
-      const usual = lang === 'de' ? 'In der Regel komme ich zu Ihnen in den Betrieb.' : 'As a rule I come to your business.';
+    it('meets mostly in a live video meeting, as the home page says, and comes to the business on request', () => {
+      // Owner's decision of 2026-12-18 ("Live überwiegend"); the pages for the places say the same.
+      const usual = lang === 'de' ? 'Meistens treffen wir uns per Live-Meeting' : 'Mostly we meet in a live video call';
       expect(t.day.lead?.startsWith(usual)).toBe(true);
       const remote = t.questions.items.find(q => /Ferne|remotely/.test(q.question));
       expect(remote?.answer.startsWith(usual)).toBe(true);
+      const home = (lang === 'de' ? firstStepsDe : firstStepsEn).steps[0].body;
+      expect(home.startsWith(usual)).toBe(true);
+      for (const text of [t.day.lead ?? '', remote?.answer ?? '', home]) {
+        expect(text).not.toMatch(/In der Regel komme ich|As a rule I come|^Ich komme in Ihren Betrieb|^I come to your business/);
+      }
     });
 
     it('says after the result that it belongs to the business', () => {

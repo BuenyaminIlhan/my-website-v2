@@ -131,8 +131,8 @@ export const de: LangTranslations = {
     'website-fuer-handwerker': handwerkerPage,
   },
   meta: {
-    homeTitle: 'Software, die mitdenkt, für Ihren Betrieb | Softlyx',
-    homeDesc: 'Software, die Anfragen entgegennimmt, Angebote vorbereitet und festhält, was heute auf Zetteln steht. Für Betriebe in Siegburg, Köln und Bonn.',
+    homeTitle: 'Software für Handwerksbetriebe in Siegburg, Bonn & Köln | Softlyx',
+    homeDesc: 'Softlyx aus Siegburg entwickelt Software, Apps und Websites für Handwerksbetriebe im Rhein-Sieg-Kreis, in Bonn und Köln. Jetzt Digital-Check anfragen.',
     blogTitle: 'Ratgeber: Websites & digitale Tipps für Unternehmen | Softlyx',
     blogDesc: 'Ehrliche Antworten auf die Fragen, die sich Unternehmen vor dem Website-Projekt stellen: von Kosten über Baukasten-Vergleiche bis SEO. Ohne Fachchinesisch.',
     legalTitle: 'Impressum | Softlyx',

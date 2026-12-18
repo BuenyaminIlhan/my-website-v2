@@ -61,7 +61,7 @@ export const digitalCheckEn: DigitalCheckText = {
     eyebrow: 'The day',
     heading: 'How the day goes',
     lead:
-      'As a rule I come to your business. If it suits you better, we do the day remotely. I look at how ' +
+      'Mostly we meet in a live video call. If it suits you better, I come to your business. I look at how ' +
       'information moves around your business today: enquiries, jobs, appointments and materials. On paper, over ' +
       'the phone, on WhatsApp and in Excel.',
     items: [
@@ -170,7 +170,7 @@ export const digitalCheckEn: DigitalCheckText = {
       {
         question: 'Do you come to us, or can it be done remotely?',
         answer:
-          'As a rule I come to your business. If it suits you better, we do the day remotely. We agree on that ' +
+          'Mostly we meet in a live video call. If it suits you better, I come to your business. We agree on that ' +
           'on our call beforehand.',
       },
       {

@@ -2,7 +2,7 @@ import { Route, Routes } from '@angular/router';
 import { Lang } from './i18n/translations';
 import { langGuard } from './i18n/lang.guard';
 import {
-  DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, REFERENCES_PAGE_KEY,
+  AREA_PAGE_KEYS, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, REFERENCES_PAGE_KEY,
   SOFTWARE_PAGE_KEY, blogArticleRoutePath, requiredSlug, slugFor,
 } from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
@@ -50,6 +50,16 @@ const loadSolutionPage = () => import('./solution-page/solution-page').then(m =>
 const loadDigitalCheckPage = () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage);
 const loadSoftwarePage = () => import('./software-page/software-page').then(m => m.SoftwarePage);
 const loadReferencesPage = () => import('./references-page/references-page').then(m => m.ReferencesPage);
+
+const loadAreaPage = () => import('./area-page/area-page').then(m => m.AreaPage);
+
+/** The pages for the places Softlyx works in; German only, so other locales get none. */
+function areaRoutes(lang: Lang): Routes {
+  return AREA_PAGE_KEYS.flatMap(key => {
+    const slug = slugFor(key, lang);
+    return slug === undefined ? [] : [{ path: slug, data: { lang, pageKey: key }, canActivate: [langGuard], loadComponent: loadAreaPage }];
+  });
+}
 
 function localServiceRoutes(lang: Lang): Routes {
   return LOCAL_SERVICE_KEYS.flatMap(key => {
@@ -139,6 +149,7 @@ function localeRoutes(lang: Lang): Routes {
   return [
     ...pageRoutes(lang),
     ...localServiceRoutes(lang),
+    ...areaRoutes(lang),
     ...blogRoutes(lang),
     ...notFoundRoutes(lang),
   ];

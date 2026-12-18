@@ -111,8 +111,10 @@ test('the page shell carries the texts of the new home page, not the old offer',
   const texts = read('src/app/i18n/de.ts');
   const title = /homeTitle: '([^']+)'/.exec(texts)?.[1];
   const description = /homeDesc: '([^']+)'/.exec(texts)?.[1];
-  const content = (attr, name) => new RegExp(`<meta ${attr}="${name}" content="([^"]*)">`).exec(html)?.[1];
-  assert.equal(/<title>([^<]*)<\/title>/.exec(html)?.[1], title, 'title');
+  // The texts hold a plain "&" (the home title names "Bonn & Köln"); HTML has to escape it.
+  const unescape = text => text?.replaceAll('&amp;', '&');
+  const content = (attr, name) => unescape(new RegExp(`<meta ${attr}="${name}" content="([^"]*)">`).exec(html)?.[1]);
+  assert.equal(unescape(/<title>([^<]*)<\/title>/.exec(html)?.[1]), title, 'title');
   assert.equal(content('name', 'description'), description, 'description');
   for (const [attr, name] of [['property', 'og:title'], ['name', 'twitter:title']]) assert.equal(content(attr, name), title, name);
   for (const [attr, name] of [['property', 'og:description'], ['name', 'twitter:description']]) assert.equal(content(attr, name), description, name);

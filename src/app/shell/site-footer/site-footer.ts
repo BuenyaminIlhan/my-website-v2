@@ -5,7 +5,8 @@ import { SITE_CONFIG } from '../../config/site.config';
 import { sectionText } from '../../i18n/sections/section-text';
 import { shellDe } from '../../i18n/sections/shell.de';
 import { shellEn } from '../../i18n/sections/shell.en';
-import { PageKey, REFERENCES_PAGE_KEY, SOFTWARE_PAGE_KEY } from '../../i18n/route-map';
+import { AREA_PAGE_KEYS, PageKey, REFERENCES_PAGE_KEY, SOFTWARE_PAGE_KEY } from '../../i18n/route-map';
+import { AREA_PLACES_DE } from '../../i18n/sections/area-places.de';
 import { MotionPause } from '../../motion/motion-pause';
 
 /** One page link of the footer; `path` is an in-app path. */
@@ -66,6 +67,8 @@ export class SiteFooter {
     return [
       { id: 'ftr-services', title: text.servicesGroup, links: services },
       { id: 'ftr-more', title: text.moreGroup, links: [...this.link(text.references, REFERENCES_PAGE_KEY), ...this.link(text.guide, 'blog')] },
+      // German only: in English the pages do not exist, so the group is empty and hidden.
+      { id: 'ftr-area', title: text.areaGroup, links: AREA_PAGE_KEYS.flatMap(key => this.link(AREA_PLACES_DE[key], key)) },
       {
         id: 'ftr-legal',
         title: text.legalGroup,

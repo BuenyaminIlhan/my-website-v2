@@ -20,6 +20,8 @@ export interface ShellText {
     software: string;
     moreGroup: string;
     legalGroup: string;
+    /** The group that links the pages for the places Softlyx works in (German only). */
+    areaGroup: string;
     guide: string;
     /** The page with all references, first in the "more" group. */
     references: string;
@@ -50,6 +52,7 @@ export const shellDe: ShellText = {
     software: 'Software und Apps im Überblick',
     moreGroup: 'Mehr',
     legalGroup: 'Rechtliches',
+    areaGroup: 'Einsatzgebiet',
     guide: 'Ratgeber',
     references: 'Referenzen',
     turkishSite: 'Türkçe',

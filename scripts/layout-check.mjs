@@ -76,6 +76,8 @@ const ROUTES = [
   { path: '/wissens-assistent' },
   { path: '/digital-check' },
   { path: '/software-und-apps' },
+  /* One page for a place stands for all four: same template, German only (SEO brief 2026-12-18). */
+  { path: '/software-handwerk-sankt-augustin' },
   /* The references page: below 640px one device per project, from there on the line-up. */
   { path: '/referenzen', devices: DEVICES },
 ];

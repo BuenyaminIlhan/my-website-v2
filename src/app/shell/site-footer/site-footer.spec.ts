@@ -200,6 +200,24 @@ describe('SiteFooter', () => {
     ]));
   });
 
+  it('links the four places of the service area in German, under their own heading', () => {
+    create('de');
+    const group = el().querySelector('nav[aria-labelledby="ftr-area"]');
+    expect(group?.querySelector('#ftr-area')?.textContent?.trim()).toBe('Einsatzgebiet');
+    expect(Array.from(group?.querySelectorAll('a') ?? []).map(a => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+      ['Siegburg', '/software-handwerk-siegburg'],
+      ['Bonn', '/software-handwerk-bonn'],
+      ['Köln', '/software-handwerk-koeln'],
+      ['Sankt Augustin', '/software-handwerk-sankt-augustin'],
+    ]);
+  });
+
+  it('has no service area group in English, where the pages do not exist', () => {
+    create('en');
+    expect(el().querySelector('#ftr-area')).toBeNull();
+    expect(hrefs().some(h => h?.includes('software-handwerk'))).toBe(false);
+  });
+
   it('has no guide and no tradespeople link in English', () => {
     create('en');
     expect(hrefs()).not.toContain('/en/blog');

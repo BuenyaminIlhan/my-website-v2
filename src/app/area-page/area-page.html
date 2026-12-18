@@ -1,0 +1,72 @@
+<section class="sp-head" aria-labelledby="h-area">
+  <div class="sx-wrap">
+    <p class="sx-eyebrow">
+      <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().head.eyebrow }}
+    </p>
+    <h1 class="sp-head__title ar-title" id="h-area">{{ text().head.title }}</h1>
+    <p class="sx-lead sp-head__lead">{{ text().head.lead }}</p>
+    <ng-container *ngTemplateOutlet="cta" />
+  </div>
+</section>
+
+@for (section of sections(); track section.heading; let i = $index) {
+  <section class="sx-section" [attr.aria-labelledby]="'h-area-' + i">
+    <div class="sx-wrap sp-split">
+      <div sxReveal>
+        <p class="sx-eyebrow">
+          <span class="sx-eyebrow__num">0{{ i + 1 }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().city }}
+        </p>
+        <h2 class="sx-h2 sp-split__heading" [id]="'h-area-' + i">{{ section.heading }}</h2>
+      </div>
+      <div sxReveal="1">
+        @for (paragraph of section.paragraphs; track $index) {
+          <p class="sp-text ar-par">@for (part of paragraph; track $index) {@if (part.kind === 'link') {<a class="ar-link" [routerLink]="part.path">{{ part.text }}</a>} @else {{{ part.text }}}}</p>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<section class="sx-section" aria-labelledby="h-area-questions">
+  <div class="sx-wrap sp-split">
+    <div sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__num">0{{ sections().length + 1 }}</span>&ngsp;<span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ contact.questionsEyebrow }}
+      </p>
+      <h2 class="sx-h2 sp-split__heading" id="h-area-questions">{{ text().questions.heading }}</h2>
+    </div>
+    <div sxReveal="1">
+      @for (item of text().questions.items; track item.question; let first = $first) {
+        <details class="sp-q" [attr.open]="first ? '' : null">
+          <summary class="sp-q__sum">
+            <h3 class="sp-q__q">{{ item.question }}</h3>
+            <span class="sp-q__pm" aria-hidden="true"></span>
+          </summary>&ngsp;
+          <p class="sp-text sp-q__a">{{ item.answer }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="sx-section" aria-labelledby="h-area-contact">
+  <div class="sx-wrap" sxReveal>
+    <h2 class="sx-h2 sp-close__heading" id="h-area-contact">{{ contact.heading }}</h2>
+    <p class="sx-lead sp-head__lead">{{ contact.lead }}</p>
+    <dl class="ar-contact">
+      @if (phoneHref) {
+        <div><dt>{{ contact.phoneLabel }}</dt>&ngsp;<dd><a class="ar-link" [href]="phoneHref">{{ phoneText }}</a></dd></div>
+      }
+      <div><dt>{{ contact.mailLabel }}</dt>&ngsp;<dd><a class="ar-link" [href]="mailHref">{{ mailText }}</a></dd></div>
+    </dl>
+    <ng-container *ngTemplateOutlet="cta" />
+  </div>
+</section>
+
+<ng-template #cta>
+  @if (digitalCheckPath; as path) {
+    <div class="sp-cta">
+      <a class="sx-btn sx-btn--solid" [routerLink]="path">{{ contact.cta }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    </div>
+  }
+</ng-template>

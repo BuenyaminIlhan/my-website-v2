@@ -21,6 +21,7 @@ export const shellEn: ShellText = {
     software: 'Software and apps at a glance',
     moreGroup: 'More',
     legalGroup: 'Legal',
+    areaGroup: 'Service area',
     guide: 'Guide',
     references: 'Projects',
     turkishSite: 'Türkçe',

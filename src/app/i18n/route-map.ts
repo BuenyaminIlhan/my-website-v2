@@ -14,6 +14,19 @@ export const KNOWLEDGE_ASSISTANT_KEY = 'wissens-assistent' satisfies PageKey;
 export const REFERENCES_PAGE_KEY = 'referenzen' satisfies PageKey;
 
 /**
+ * The pages for the places Softlyx works in, German only (SEO brief of 2026-12-18). They
+ * mirror the service area of the Google Business Profile; the footer links all of them.
+ */
+export const AREA_PAGE_KEYS = [
+  'software-handwerk-siegburg',
+  'software-handwerk-bonn',
+  'software-handwerk-koeln',
+  'software-handwerk-sankt-augustin',
+] as const satisfies readonly PageKey[];
+
+export type AreaPageKey = (typeof AREA_PAGE_KEYS)[number];
+
+/**
  * Pages that exist but are closed to search engines: the page sets noindex, and
  * scripts/generate-sitemap.mjs leaves them out (it reads the same "noindex" list).
  * JSON has no comments, so the reason lives here: today the list is empty. It held

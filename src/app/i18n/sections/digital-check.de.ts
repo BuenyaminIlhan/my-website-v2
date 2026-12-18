@@ -62,7 +62,7 @@ export const digitalCheckDe: DigitalCheckText = {
     eyebrow: 'Der Tag',
     heading: 'So läuft der Tag ab',
     lead:
-      'In der Regel komme ich zu Ihnen in den Betrieb. Wenn es besser passt, machen wir den Tag aus der Ferne. ' +
+      'Meistens treffen wir uns per Live-Meeting. Wenn es besser passt, komme ich auch zu Ihnen in den Betrieb. ' +
       'Ich schaue mir an, wie Informationen heute bei Ihnen laufen: Anfragen, Aufträge, Termine und Material. Auf ' +
       'Zetteln, am Telefon, über WhatsApp und in Excel.',
     items: [
@@ -176,7 +176,7 @@ export const digitalCheckDe: DigitalCheckText = {
       {
         question: 'Kommen Sie zu uns, oder geht das auch aus der Ferne?',
         answer:
-          'In der Regel komme ich zu Ihnen in den Betrieb. Wenn es besser passt, machen wir den Tag aus der Ferne. ' +
+          'Meistens treffen wir uns per Live-Meeting. Wenn es besser passt, komme ich auch zu Ihnen in den Betrieb. ' +
           'Das besprechen wir vorher im Gespräch.',
       },
       {

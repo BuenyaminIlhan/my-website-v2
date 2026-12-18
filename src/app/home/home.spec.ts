@@ -142,6 +142,17 @@ describe('Home', () => {
     expect(t.meta.homeDesc).toContain('Siegburg');
   });
 
+  it('targets local search for craft businesses in German, within the lengths Google shows', () => {
+    // Wording fixed by the owner's SEO brief of 2026-12-18 (step 2); the English page keeps its own.
+    expect(de.meta.homeTitle).toBe('Software für Handwerksbetriebe in Siegburg, Bonn & Köln | Softlyx');
+    expect(de.meta.homeDesc).toBe(
+      'Softlyx aus Siegburg entwickelt Software, Apps und Websites für Handwerksbetriebe im Rhein-Sieg-Kreis, ' +
+      'in Bonn und Köln. Jetzt Digital-Check anfragen.',
+    );
+    expect([...de.meta.homeTitle].length).toBeLessThanOrEqual(65);
+    expect([...de.meta.homeDesc].length).toBeLessThanOrEqual(160);
+  });
+
   it('lets the language switch move between the two home pages', () => {
     const lang = TestBed.inject(LangService);
 
