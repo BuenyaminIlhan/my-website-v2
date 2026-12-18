@@ -69,7 +69,17 @@ export DE_SFTP_USER=DEIN-SFTP-NUTZER
 
 1. **Altes Repository stilllegen:** Im Repository `softlyx-tr` GitHub Actions abschalten, sonst spielen zwei Stellen auf denselben Server aus.
 2. **Regeln einspielen** (siehe oben), damit die alten Adressen ab dem ersten Deploy weiterleiten.
-3. **Secrets aufräumen:** Die GitHub-Secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` braucht nur noch der manuelle Aufräum-Workflow `server-cleanup.yml`. Wer den nicht mehr nutzt, löscht sie. Diesen Workflow nie starten, während `npm run deploy:de` läuft.
+3. **Secrets aufräumen:** Die GitHub-Secrets `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` braucht nichts mehr. Sie können gelöscht werden.
+
+## Alte Dateien auf softlyx.de aufräumen
+
+`npm run deploy:de` lädt ohne Löschen hoch, damit Seiten, die gerade im Browser offen sind, ihre Dateien behalten. Dadurch sammeln sich alte `main-`, `chunk-` und `styles-`Dateien auf dem Server. Ab und zu, nach einem Deploy, im eigenen SSH-Fenster:
+
+```bash
+npm run sweep:de
+```
+
+Das Skript fragt einmal nach dem SFTP-Passwort, baut den aktuellen Stand und löscht erst nach drei Prüfungen: Der Server liefert genau diesen Bau aus, alle Dateien dieses Baus liegen dort, und keine Seite auf dem Server verweist auf eine Datei der Löschliste. Dabei werden auch alte Seiten geholt, die der Bau nicht mehr kennt; sie werden angezeigt, und braucht eine davon noch eine alte Datei, bricht das Skript ab. Mitgelöscht wird die stillgelegte `api/ip.php`. Dann zeigt es die Liste und löscht nur, wenn man `alte-bundles-loeschen` eintippt. Direkt vor dem Löschen prüft es noch einmal, dass kein anderer Stand live gegangen ist, danach, dass nichts fehlt und nichts von der Liste übrig ist. Ging doch etwas schief: `npm run deploy:de` lädt alles wieder hoch.
 
 ## Rückweg
 

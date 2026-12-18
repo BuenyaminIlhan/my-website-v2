@@ -40,6 +40,7 @@ const common = read('scripts/deploy/common.sh');
 const tr = read('scripts/deploy/tr.sh');
 const de = read('scripts/deploy/de.sh');
 const all = read('scripts/deploy/all.sh');
+const sweep = read('scripts/deploy/sweep-de.sh');
 const pkg = JSON.parse(read('package.json'));
 
 test('every former softlyx.tr address is a page of the new build or moves with a 301', () => {
@@ -195,4 +196,24 @@ test('the Turkish guard refuses the German seat and euro, and lets lira through'
   assert.equal(runGuard({ 'main-abc.js': 'Siegburg €', 'index.csr.html': 'Siegburg' }).status, 0);
   // Words that only contain the letters stay allowed.
   assert.equal(runGuard({ 'index.html': '<p>Europa, Eurasya, neurology</p>' }).status, 0);
+});
+
+test('the bundle sweep runs locally, behind the same gate as the deploys', () => {
+  // What the sweep deletes, and when it refuses, is tested by behaviour in sweep-core.test.mjs.
+  assert.equal(pkg.scripts['sweep:de'], 'bash scripts/deploy/sweep-de.sh');
+  assert.ok(!existsSync(new URL('../.github/workflows/server-cleanup.yml', import.meta.url)), 'the GitHub cleanup is gone');
+  const gate = ['take_deploy_lock', 'require_released_main', 'install_exact_dependencies', 'npm run test:sweep', 'npm run build', 'sweep-core.sh" "$DIR"']
+    .map((step) => sweep.indexOf(step));
+  assert.ok(gate.every((at, i) => at > 0 && (i === 0 || at > gate[i - 1])), `gate in order ${gate}`);
+  assert.match(sweep, /sweep-core\.sh" "\$DIR" < \/dev\/tty \|\| core_ok=0$/m, 'the confirmation comes from the owner at the terminal');
+  const core = read('scripts/deploy/sweep-core.sh');
+  for (const script of [sweep, core]) assert.doesNotMatch(script, /auto-confirm/);
+  assert.match(core, /open --env-password -u \$DE_SFTP_USER/);
+});
+
+test('no workflow carries server credentials any more', () => {
+  const dir = new URL('../.github/workflows/', import.meta.url);
+  for (const file of readdirSync(dir)) {
+    assert.doesNotMatch(readFileSync(new URL(file, dir), 'utf8'), /secrets\.|lftp|rsync|sftp/i, file);
+  }
 });

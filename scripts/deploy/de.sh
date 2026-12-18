@@ -22,7 +22,7 @@ npm run test:sweep
 npm run build
 
 # No --delete: hashed bundles of older builds stay, so pages still open in a
-# browser keep working. Old files are swept by the server-cleanup workflow.
+# browser keep working. Old bundles are swept by npm run sweep:de.
 open_cmd="open -u $DE_SFTP_USER sftp://$DE_SFTP_HOST"
 [ -n "${LFTP_PASSWORD:-}" ] && open_cmd="open --env-password -u $DE_SFTP_USER sftp://$DE_SFTP_HOST"
 lftp -e "set net:max-retries 3; $open_cmd; mirror --reverse --parallel=5 $OUT/ /website/; quit"
