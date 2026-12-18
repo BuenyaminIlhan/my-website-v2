@@ -100,15 +100,17 @@ describe('buildSiteGraph', () => {
     expect(namesOwner('%E0%A4%A broken escape, &#99999999; huge entity')).toBe(false);
   });
 
-  it('gives the business the full address and the number for voice calls', () => {
+  it('gives the business its town without a street, its mail and the number for voice calls', () => {
     const service = nodeOf(buildSiteGraph('de'), 'ProfessionalService') as unknown as {
       address: Record<string, string>;
       telephone: string;
     };
 
-    expect(service.address['streetAddress']).toBe('Beethovenstr. 13');
-    expect(service.address['postalCode']).toBe('53721');
-    expect(service.address['addressLocality']).toBe('Siegburg');
+    // The street stays out: Softlyx receives no customers there (SEO brief of 2026-12-18).
+    expect(service.address).toEqual({
+      '@type': 'PostalAddress', postalCode: '53721', addressLocality: 'Siegburg', addressCountry: 'DE',
+    });
+    expect((service as unknown as { email: string }).email).toBe(SITE_CONFIG.email);
     // Literal on purpose: it has to equal the Business Profile and the legal notice
     // (0173 2856136). WhatsApp has a different number.
     expect(service.telephone).toBe('+491732856136');
@@ -121,10 +123,12 @@ describe('buildSiteGraph', () => {
         areaServed: { '@type': string; name: string }[];
       };
       // Literal on purpose: it has to equal the service area of the Business Profile.
+      // Sankt Augustin since the SEO brief of 2026-12-18; it lies in the Rhein-Sieg-Kreis.
       expect(service.areaServed).toEqual([
         { '@type': 'City', name: 'Siegburg' },
-        { '@type': 'City', name: 'Köln' },
         { '@type': 'City', name: 'Bonn' },
+        { '@type': 'City', name: 'Köln' },
+        { '@type': 'City', name: 'Sankt Augustin' },
         { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
       ]);
     }

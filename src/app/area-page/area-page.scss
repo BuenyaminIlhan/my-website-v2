@@ -1,0 +1,46 @@
+@use '../../styles/breakpoints' as bp;
+@use '../../styles/page-parts' as parts;
+
+/* Shared look of the relaunch: sx-* classes and --sx-* tokens, the page parts from
+   styles/_page-parts.scss. ar-* is what the pages for the places alone need: running
+   text with links, and the contact lines. Static page: the only motion is the reveal. */
+
+.sp-head { @include parts.page-head; }
+.sp-head__title { @include parts.page-title; }
+
+/* "Handwerksbetriebe" is wider than a phone even at the phone size of the shared
+   titles (measured at 320 and 390px): a little smaller still, the word kept whole. */
+.ar-title {
+  @include parts.phone-title;
+  @include bp.down(sm) { font-size: clamp(27px, 8.4vw, 40px); }
+}
+.sp-head__lead { @include parts.page-lead; }
+.sp-cta { @include parts.actions; }
+.sp-text { @include parts.text; }
+.sp-split { @include parts.split; }
+.sp-split__heading { @include parts.split-heading; }
+@include parts.questions('.sp-q');
+.sp-close__heading { @include parts.close-heading; }
+
+/* Paragraphs of one part follow each other with a line of air. */
+.ar-par + .ar-par { margin-top: 18px; }
+
+.ar-link {
+  @include parts.text-link;
+  overflow-wrap: anywhere;
+}
+
+/* Phone and mail: the label small and muted above the value. */
+.ar-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 40px;
+  margin: 28px 0 0;
+
+  dt { @include parts.label; }
+
+  dd {
+    margin: 6px 0 0;
+    font-size: var(--sx-fs-text);
+  }
+}

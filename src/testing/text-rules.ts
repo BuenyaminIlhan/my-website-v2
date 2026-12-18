@@ -141,6 +141,11 @@ export const TEXT_SCAN: readonly ScanTarget[] = [
 
 export const TEXT_EXCEPTIONS: readonly RuleException[] = [
   {
+    file: 'area-pages.de.ts',
+    rule: 'currency',
+    reason: 'Names the client Euro Kurier; area-page.spec.ts checks that the pages name no amount.',
+  },
+  {
     file: 'savings-calc.de.ts',
     rule: 'currency',
     reason: 'The one savings example on the site names an amount in euros.',

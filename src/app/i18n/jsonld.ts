@@ -1,5 +1,5 @@
 import { Lang, ServicePageContent } from './translations';
-import { absoluteUrl, PageKey, requiredPagePath, urlPathFor } from './route-map';
+import { AreaPageKey, absoluteUrl, PageKey, requiredPagePath, urlPathFor } from './route-map';
 import { SITE_CONFIG } from '../config/site.config';
 import { solutionsDe } from './sections/solutions.de';
 import { SolutionsText, solutionsEn } from './sections/solutions.en';
@@ -49,15 +49,14 @@ const HOME_URL = absoluteUrl(requiredPagePath('home', 'de'));
 const BRAND_WORDMARK = 'softlyx_';
 
 /**
- * The business address for local search. Address and phone mirror the Google Business
- * Profile and must be kept in sync with it.
+ * The business address for local search: the town only, no street. Softlyx receives no
+ * customers there, and the Google Business Profile hides its address as a service-area
+ * business (owner's SEO brief of 2026-12-18).
  */
 const BUSINESS_ADDRESS = {
   '@type': 'PostalAddress',
-  streetAddress: 'Beethovenstr. 13',
   postalCode: '53721',
   addressLocality: 'Siegburg',
-  addressRegion: 'Nordrhein-Westfalen',
   addressCountry: 'DE',
 };
 
@@ -68,8 +67,9 @@ const BUSINESS_ADDRESS = {
  */
 const SERVICE_AREA = [
   { '@type': 'City', name: 'Siegburg' },
-  { '@type': 'City', name: 'Köln' },
   { '@type': 'City', name: 'Bonn' },
+  { '@type': 'City', name: 'Köln' },
+  { '@type': 'City', name: 'Sankt Augustin' },
   { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
 ];
 
@@ -103,7 +103,12 @@ export function e164(digits: string): { telephone: string } | Record<string, nev
   return digits ? { telephone: `+${digits}` } : {};
 }
 
-function serviceNode(lang: Lang, homeUrl: string): object {
+/**
+ * The business for local search: who it is, where it is based, where it works and how to
+ * reach it. The same node, under the same @id, on the home page and on the pages for the
+ * places, so search engines read one business.
+ */
+function businessNode(lang: Lang): Record<string, unknown> {
   return {
     ...serviceRef(),
     alternateName: BRAND_WORDMARK,
@@ -113,6 +118,13 @@ function serviceNode(lang: Lang, homeUrl: string): object {
     address: BUSINESS_ADDRESS,
     // The voice line, not WhatsApp: a different number (user, 2026-10-13).
     ...e164(SITE_CONFIG.phoneNumber),
+    email: SITE_CONFIG.email,
+  };
+}
+
+function serviceNode(lang: Lang, homeUrl: string): object {
+  return {
+    ...businessNode(lang),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       // The solutions section carries the #offers anchor the older pages link to.
@@ -233,6 +245,29 @@ export function buildServiceGraph(lang: Lang, key: PageKey, service: ServiceSumm
         provider: serviceRef(),
         areaServed: ['DE'],
         ...(service.parts ? partsCatalog(service.name, service.parts) : {}),
+      },
+    ],
+  };
+}
+
+/**
+ * JSON-LD @graph of a page for one place: the breadcrumb, the business with its address
+ * and service area, and the offer for that place, provided by the business.
+ */
+export function buildAreaGraph(key: AreaPageKey, page: { name: string; city: string }): object {
+  const url = pageUrl('de', key, 'buildAreaGraph');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumb('de', page.name, url),
+      businessNode('de'),
+      {
+        '@type': 'Service',
+        name: page.name,
+        url,
+        inLanguage: 'de',
+        provider: { '@id': `${BASE}/#service` },
+        areaServed: { '@type': 'City', name: page.city },
       },
     ],
   };

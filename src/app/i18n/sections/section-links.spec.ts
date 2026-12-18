@@ -3,6 +3,8 @@ import routesJson from '../routes.json';
 import { PageKey, pagePathFor } from '../route-map';
 import { Lang, SUPPORTED_LOCALES } from '../translations';
 import * as aboutDe from './about.de';
+import * as areaPagesDe from './area-pages.de';
+import * as areaPlacesDe from './area-places.de';
 import * as aboutEn from './about.en';
 import * as checkAssistantDe from './check-assistant.de';
 import * as checkAssistantEn from './check-assistant.en';
@@ -64,6 +66,8 @@ const fs = (globalThis as unknown as { process: NodeBuiltins }).process.getBuilt
 const SECTION_TEXTS: Record<string, unknown> = {
   'about.de.ts': aboutDe,
   'about.en.ts': aboutEn,
+  'area-pages.de.ts': areaPagesDe,
+  'area-places.de.ts': areaPlacesDe,
   'check-assistant.de.ts': checkAssistantDe,
   'check-assistant.en.ts': checkAssistantEn,
   'check-handoff.de.ts': checkHandoffDe,
