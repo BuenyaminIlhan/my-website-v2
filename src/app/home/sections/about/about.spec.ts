@@ -43,8 +43,9 @@ describe('HomeAbout', () => {
       const img = el.querySelector('picture img');
       expect(img?.getAttribute('src')).toBe('assets/img/Profile_2.jpg');
       expect(el.querySelector('picture source')?.getAttribute('srcset')).toBe('assets/img/Profile_2.webp');
-      expect(img?.getAttribute('width')).toBe('1535');
-      expect(img?.getAttribute('height')).toBe('2126');
+      // Shown at most 360px wide: 1080px covers phones with three device pixels per CSS pixel.
+      expect(img?.getAttribute('width')).toBe('1080');
+      expect(img?.getAttribute('height')).toBe('1496');
       expect(img?.getAttribute('loading')).toBe('lazy');
       expect(img?.getAttribute('decoding')).toBe('async');
       expect(img?.getAttribute('alt')).toBe(text.portraitAlt);
