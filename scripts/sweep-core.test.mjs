@@ -46,7 +46,8 @@ for (const raw of script.split(';')) {
 `;
 
 const page = (...bundles) => `<!doctype html><html><head><link href="${bundles.find((b) => b.endsWith('.css'))}"></head>` +
-  `<body>${bundles.filter((b) => b.endsWith('.js')).map((b) => `<script src="${b}"></script>`).join('')}</body></html>`;
+  `<body>${bundles.filter((b) => b.endsWith('.js')).map((b) => `<script src="${b}"></script>`).join('')}` +
+  `<script id="ng-state" type="application/json">{"__nghData__":[{"t":{"6":"t5"}}]}</script></body></html>`;
 
 const NEW = ['main-NEW1.js', 'chunk-NEW2.js', 'styles-NEW3.css'];
 const OLD = ['main-OLD1.js', 'chunk-OLD2.js'];
@@ -192,5 +193,45 @@ test('an old page that already points at a long gone file is reported, not blame
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /On the server but not in this build: uralt\/index\.html/);
   assert.match(r.stdout, /already name files that are not there[\s\S]*main-ANCIENT0\.js/);
+  assert.equal(r.removed.length, 3);
+});
+
+test('a page that differs only in its hydration numbering counts as this build', () => {
+  // The real prerender numbers ng-state differently from build to build (seen live 2026-12-19).
+  const env = setup((server) => {
+    const file = join(server, 'kunden', 'index.html');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('"t5"', '"t55"'));
+  });
+  const r = run(env, 'alte-bundles-loeschen');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.removed.length, 3);
+});
+
+test('stripping the hydration state never hides an extra script or a tag inside it', () => {
+  // Same ng-state, but an old bundle right behind it: still refused.
+  const extra = setup((server) => {
+    const file = join(server, 'kunden', 'index.html');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('</script></body>', '</script><script src="main-OLD1.js"></script></body>'));
+  });
+  let r = run(extra, 'alte-bundles-loeschen');
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.removed, []);
+  // A tag inside the state block does not match the pattern, so the page is compared byte for byte.
+  const tagged = setup((server) => {
+    const file = join(server, 'kunden', 'index.html');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('"t5"', '"<b>"'));
+  });
+  r = run(tagged, 'alte-bundles-loeschen');
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.removed, []);
+});
+
+test('the root document may differ in its hydration numbering too', () => {
+  const env = setup((server) => {
+    const file = join(server, 'index.html');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('"t5"', '"t99"'));
+  });
+  const r = run(env, 'alte-bundles-loeschen');
+  assert.equal(r.status, 0, r.stderr);
   assert.equal(r.removed.length, 3);
 });

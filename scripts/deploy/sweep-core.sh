@@ -52,6 +52,19 @@ list_server() {
   lf "find /website/;" | sed -E 's#^/website/##' | grep -vE '(^$|/$)' | sort -u
 }
 
+# Angular numbers the hydration state of a prerendered page differently from build to
+# build (the ng-state script), even from the same source. Everything else must match.
+page_body() {
+  sed -E 's#<script id="ng-state" type="application/json">[^<]*</script>##g' "$1"
+}
+
+# Same page apart from the hydration numbering. Both files must be readable: two empty
+# outputs would otherwise compare equal.
+same_page() {
+  [ -r "$1" ] && [ -r "$2" ] || return 1
+  cmp -s <(page_body "$1") <(page_body "$2")
+}
+
 served_refs() {
   grep -ohE "$BUNDLE_REF" "$@" 2> /dev/null | sort -u || true
 }
@@ -63,7 +76,7 @@ lf "get /website/index.html -o $T/served-index.html;" > /dev/null || fail "could
 
 # A: the server serves exactly this build's root document, so "not in this build"
 #    means "not part of the live release".
-cmp -s "$T/served-index.html" "$DIR/index.html" \
+same_page "$T/served-index.html" "$DIR/index.html" \
   || fail "the server serves another release than this build. Run npm run deploy:de first."
 
 # B: the deploy of this build finished: every bundle it ships is on the server.
@@ -117,10 +130,11 @@ for page in "$T"/served/*.html; do
     bad=1
   fi
   if grep -qxF "$doc" "$T/build-docs.txt"; then
-    # A page of this build must be served exactly as built: that proves it complete
-    # and that it loads only what this build ships (also pages without bundles,
-    # like the Google verification file).
-    cmp -s "$page" "$DIR/$doc" || { echo "The page $doc on the server differs from this build." >&2; bad=1; }
+    # A page of this build must be served as built, apart from the hydration
+    # numbering: that proves it complete and that it loads only what this build
+    # ships (also pages without bundles, like the Google verification file).
+    same_page "$page" "$DIR/$doc" \
+      || { echo "The page $doc on the server differs from this build." >&2; bad=1; }
   else
     echo "On the server but not in this build: $doc"
     [ -s "$T/refs.txt" ] || echo "  (it names no bundle; if it is a page of an old release, check it by hand)"
@@ -147,7 +161,7 @@ fi
 
 # The answer may have taken a while: check A again right before deleting.
 lf "get /website/index.html -o $T/served-again.html;" > /dev/null || fail "could not fetch index.html again."
-cmp -s "$T/served-again.html" "$DIR/index.html" || fail "a different release went live meanwhile. Nothing deleted."
+same_page "$T/served-again.html" "$DIR/index.html" || fail "a different release went live meanwhile. Nothing deleted."
 
 # One rm per name; bundle names matched the anchored pattern of stale-bundles.mjs,
 # the leftovers are fixed above.
@@ -188,6 +202,6 @@ while read -r f; do
   fi
 done < "$T/delete.txt"
 [ "$removal_ok" -eq 1 ] && [ "$left" -eq 0 ] || fail "the removal did not finish ($left file(s) left)."
-cmp -s "$T/after-index.html" "$DIR/index.html" \
+same_page "$T/after-index.html" "$DIR/index.html" \
   || echo 'Note: a different release is live now than when this run started; it is intact.'
 echo "Removed $(wc -l < "$T/delete.txt") files. Everything the site references is in place."
