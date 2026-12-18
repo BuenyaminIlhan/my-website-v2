@@ -6,6 +6,7 @@ import { newHomePath } from '../../../i18n/new-home';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { contactDe } from '../../../i18n/sections/contact.de';
 import { contactEn } from '../../../i18n/sections/contact.en';
+import { contactTr } from '../../../i18n/sections/contact.tr';
 import { Reveal } from '../../../motion/reveal/reveal';
 import { whatsappLink } from '../../../site-check/check-handoff/check-handoff';
 import { ContactWizard } from '../../../contact-wizard/contact-wizard';
@@ -46,7 +47,7 @@ export const DIAL_TICKS: readonly DialTick[] = Array.from({ length: TICK_COUNT }
 })
 export class HomeContact {
   private lang = inject(LangService);
-  readonly text = sectionText({ de: contactDe, en: contactEn });
+  readonly text = sectionText({ de: contactDe, en: contactEn, tr: contactTr });
   readonly ticks = DIAL_TICKS;
   readonly dialTop = 200 - OUTER_RADIUS;
 

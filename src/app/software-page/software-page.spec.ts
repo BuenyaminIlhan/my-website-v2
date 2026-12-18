@@ -215,6 +215,7 @@ describe('SoftwarePage', () => {
       expect(alternates).toEqual({
         de: absoluteUrl('software-und-apps'),
         en: absoluteUrl('en/software-and-apps'),
+        tr: 'https://softlyx.tr/yazilim-ve-uygulamalar/',
         'x-default': absoluteUrl('software-und-apps'),
       });
     });

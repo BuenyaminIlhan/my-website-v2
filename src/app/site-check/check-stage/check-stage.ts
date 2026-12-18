@@ -24,6 +24,7 @@ import { RingGauge } from '../../shared/ring-gauge/ring-gauge';
 import { sectionText } from '../../i18n/sections/section-text';
 import { checkDe } from '../../i18n/sections/check.de';
 import { CheckStageText, checkEn } from '../../i18n/sections/check.en';
+import { checkTr } from '../../i18n/sections/check.tr';
 
 type LogKey = keyof CheckStageText['log'];
 type LogKind = 'cmd' | 'out' | 'ok';
@@ -103,7 +104,7 @@ export class CheckStage {
   /** Read once: the stage is built when a run starts. */
   private readonly reduced = this.prefersReducedMotion();
 
-  private readonly texts = sectionText({ de: checkDe, en: checkEn });
+  private readonly texts = sectionText({ de: checkDe, en: checkEn, tr: checkTr });
   protected readonly text = computed(() => this.texts().stage);
 
   /** The sketch always shows the example address, never what the visitor typed. */

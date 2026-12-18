@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, effect, inject } from '@angular/core';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
 import { urlPathsFor } from '../i18n/route-map';
 import { buildSiteGraph } from '../i18n/jsonld';
-import { SITE_CONFIG } from '../config/site.config';
 import { HomeHero } from './sections/hero/hero';
 import { HomeReferencesStrip } from './sections/references-strip/references-strip';
 import { HomeSolutions } from './sections/solutions/solutions';
@@ -31,20 +30,16 @@ export class Home implements OnDestroy {
   private lang = inject(LangService);
   private seo = inject(SeoService);
 
-  /** Only the home page has a Turkish counterpart we know the URL of; a signal so specs can set it. */
-  readonly turkishSiteUrl = signal<string>(SITE_CONFIG.turkishSiteUrl);
-
   constructor() {
     effect(() => {
       const t = this.lang.t();
       const lang = this.lang.current();
-      const trUrl = this.turkishSiteUrl();
       this.seo.update({
         title: t.meta.homeTitle,
         description: t.meta.homeDesc,
         lang,
+        // All three languages, on both sites: hreflang names softlyx.tr for Turkish.
         paths: urlPathsFor('home'),
-        externalAlternates: trUrl ? [{ hreflang: 'tr', href: trUrl }] : [],
       });
       this.seo.setJsonLd(buildSiteGraph(lang));
     });

@@ -215,6 +215,7 @@ describe('DigitalCheckPage', () => {
       expect(alternates).toEqual({
         de: absoluteUrl('digital-check'),
         en: absoluteUrl('en/digital-check'),
+        tr: 'https://softlyx.tr/dijital-check-up/',
         'x-default': absoluteUrl('digital-check'),
       });
     });

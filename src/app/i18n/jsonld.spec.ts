@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
-import { buildReferencesGraph, buildServicePageGraph, buildSiteGraph, e164 } from './jsonld';
+import { BUSINESS_PLACE, buildAreaGraph, buildReferencesGraph, buildServicePageGraph, buildSiteGraph, e164 } from './jsonld';
 import {
   ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, absoluteUrl, PageKey, urlPathFor,
 } from './route-map';
 import { de } from './de';
 import { en } from './en';
+import { tr } from './tr';
 import { Lang, LangTranslations } from './translations';
 import { SeoService } from '../services/seo.service';
 import { SITE_CONFIG } from '../config/site.config';
@@ -16,9 +17,12 @@ import { solutionsDe } from './sections/solutions.de';
 import { solutionsEn } from './sections/solutions.en';
 import { softwareDe } from './sections/software.de';
 import { softwareEn } from './sections/software.en';
+import { solutionsTr } from './sections/solutions.tr';
+import { softwareTr } from './sections/software.tr';
+import { AREA_PLACES_TR } from './sections/area-places.tr';
 
 const BASE = SITE_CONFIG.baseUrl;
-const T: Record<Lang, LangTranslations> = { de, en };
+const T: Record<Lang, LangTranslations> = { de, en, tr };
 
 interface Catalogue {
   '@id': string;
@@ -61,7 +65,7 @@ describe('buildSiteGraph', () => {
   }
 
   it('keeps the owner\'s name out of everything Google shows (user decision 2026-10-14)', () => {
-    for (const lang of ['de', 'en'] as Lang[]) {
+    for (const lang of ['de', 'en', 'tr'] as Lang[]) {
       const t = T[lang];
       expect(namesOwner(JSON.stringify(buildSiteGraph(lang)))).toBe(false);
       for (const [key, page] of Object.entries(t.servicePages)) {
@@ -151,8 +155,8 @@ describe('buildSiteGraph', () => {
   });
 
   it('offers the three solutions and the three kinds of software of the home page, in that order', () => {
-    const sections = { de: [solutionsDe, softwareDe], en: [solutionsEn, softwareEn] } as const;
-    for (const lang of ['de', 'en'] as Lang[]) {
+    const sections = { de: [solutionsDe, softwareDe], en: [solutionsEn, softwareEn], tr: [solutionsTr, softwareTr] } as const;
+    for (const lang of ['de', 'en', 'tr'] as Lang[]) {
       const [solutions, software] = sections[lang];
       const offered = catalogueOf(lang).itemListElement.map(e => e.itemOffered);
       expect(offered.map(({ name, description }) => ({ name, description }))).toEqual(
@@ -279,13 +283,13 @@ describe('buildSiteGraph', () => {
  * Profile is a service-area business, and Google compares profile and site.
  */
 describe('service area in the site texts', () => {
-  const PLACES: Record<Lang, string[]> = {
+  const PLACES: Record<'de' | 'en', string[]> = {
     de: ['Siegburg', 'Köln', 'Bonn', 'Rhein-Sieg-Kreis'],
     en: ['Siegburg', 'Cologne', 'Bonn', 'Rhein-Sieg district'],
   };
 
   /** Every place, in whatever grammatical form the sentence needs ("im Rhein-Sieg-Kreis"). */
-  const namesArea = (lang: Lang, text: string) => PLACES[lang].every(place => text.includes(place));
+  const namesArea = (lang: 'de' | 'en', text: string) => PLACES[lang].every(place => text.includes(place));
 
   it('offers the first meeting in person in the service area on the craftsmen page', () => {
     const steps = de.servicePages['website-fuer-handwerker'].sections?.find(s => s.ordered)?.list ?? [];
@@ -308,5 +312,42 @@ describe('buildReferencesGraph', () => {
 
   it('refuses a page without a URL in that locale', () => {
     expect(() => buildReferencesGraph('en', 'blog', { name: 'x', projects })).toThrow(/no URL/);
+  });
+});
+
+describe('structured data of softlyx.tr', () => {
+  it('places the business in Turgutlu and serves the seven cities with a page of their own', () => {
+    expect(BUSINESS_PLACE.tr.address).toEqual({
+      '@type': 'PostalAddress', postalCode: '45400', addressLocality: 'Turgutlu', addressRegion: 'Manisa', addressCountry: 'TR',
+    });
+    expect(BUSINESS_PLACE.tr.areaServed).toEqual(Object.values(AREA_PLACES_TR).map(name => ({ '@type': 'City', name })));
+    expect(BUSINESS_PLACE.tr.country).toBe('TR');
+    expect(BUSINESS_PLACE.de.country).toBe('DE');
+  });
+
+  it('gives the Turkish solutions the addresses of their pages on softlyx.tr, in Turkish words', () => {
+    const graph = buildSiteGraph('tr') as { '@graph': Record<string, unknown>[] };
+    const service = graph['@graph'][0] as { description: string; hasOfferCatalog: Catalogue };
+    expect(service.description).toBe(tr.meta.homeDesc);
+    expect(service.hasOfferCatalog.name).toBe('Hizmetler');
+    expect(service.hasOfferCatalog['@id']).toBe('https://softlyx.tr/#offers');
+    expect(service.hasOfferCatalog.itemListElement.slice(0, 3).map(e => e.itemOffered.url)).toEqual([
+      'https://softlyx.tr/talep-asistani/', 'https://softlyx.tr/ofis-asistani/', 'https://softlyx.tr/bilgi-asistani/',
+    ]);
+    expect(checkRule('dash', JSON.stringify(graph))).toEqual([]);
+  });
+
+  it('builds the graph of a Turkish city page in Turkish, with the Turkish home as first crumb', () => {
+    const graph = buildAreaGraph('tr', 'manisa-web-tasarim', { name: 'Manisa', city: 'Manisa' }) as { '@graph': Record<string, unknown>[] };
+    const [crumbs, , service] = graph['@graph'] as [
+      { itemListElement: { name: string; item: string }[] }, unknown, { url: string; inLanguage: string; areaServed: unknown },
+    ];
+    expect(crumbs.itemListElement.map(c => [c.name, c.item])).toEqual([
+      ['Ana sayfa', 'https://softlyx.tr/'],
+      ['Manisa', 'https://softlyx.tr/manisa-web-tasarim/'],
+    ]);
+    expect(service.url).toBe('https://softlyx.tr/manisa-web-tasarim/');
+    expect(service.inLanguage).toBe('tr');
+    expect(service.areaServed).toEqual({ '@type': 'City', name: 'Manisa' });
   });
 });

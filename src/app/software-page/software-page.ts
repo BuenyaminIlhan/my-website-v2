@@ -18,6 +18,8 @@ import { referencesStripDe } from '../i18n/sections/references-strip.de';
 import { referencesStripEn } from '../i18n/sections/references-strip.en';
 import { softwarePageDe } from '../i18n/sections/software-page.de';
 import { softwarePageEn } from '../i18n/sections/software-page.en';
+import { referencesStripTr } from '../i18n/sections/references-strip.tr';
+import { softwarePageTr } from '../i18n/sections/software-page.tr';
 
 /** The building blocks of the page, in the order the page shows them. */
 export type SoftwareCardId = 'webapp' | 'mobile' | 'website' | 'optimisation' | 'care';
@@ -68,8 +70,8 @@ export const SOFTWARE_CARD_TARGETS: Readonly<Record<SoftwareCardId, PageKey | nu
 /** The kind of project the enquiry form starts with when a visitor comes from the app card. */
 export const APP_PROJECT_TYPE: ProjectTypeKey = 'mobileApp';
 
-const TEXTS: Record<Lang, SoftwarePageText> = { de: softwarePageDe, en: softwarePageEn };
-const REFERENCES = { de: referencesStripDe, en: referencesStripEn };
+const TEXTS: Record<Lang, SoftwarePageText> = { de: softwarePageDe, en: softwarePageEn, tr: softwarePageTr };
+const REFERENCES = { de: referencesStripDe, en: referencesStripEn, tr: referencesStripTr };
 
 /**
  * A card with where its link leads: the enquiry form, or the in-app path of its page

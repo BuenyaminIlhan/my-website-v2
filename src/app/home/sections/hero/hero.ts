@@ -5,6 +5,7 @@ import { newHomePath } from '../../../i18n/new-home';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { heroDe } from '../../../i18n/sections/hero.de';
 import { heroEn } from '../../../i18n/sections/hero.en';
+import { heroTr } from '../../../i18n/sections/hero.tr';
 import { SignalLines } from '../../../motion/signal-lines/signal-lines';
 import { SiteCheck } from '../../../site-check/site-check';
 
@@ -22,7 +23,7 @@ import { SiteCheck } from '../../../site-check/site-check';
 })
 export class HomeHero {
   private lang = inject(LangService);
-  readonly text = sectionText({ de: heroDe, en: heroEn });
+  readonly text = sectionText({ de: heroDe, en: heroEn, tr: heroTr });
   /** True while the console runs or shows its result: it then spans the whole grid. */
   protected readonly staged = signal(false);
 

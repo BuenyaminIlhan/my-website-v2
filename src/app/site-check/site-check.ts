@@ -23,6 +23,7 @@ import { CheckStage } from './check-stage/check-stage';
 import { sectionText } from '../i18n/sections/section-text';
 import { checkDe } from '../i18n/sections/check.de';
 import { checkEn } from '../i18n/sections/check.en';
+import { checkTr } from '../i18n/sections/check.tr';
 
 /** How long the frame takes to grow into its new size, per phase it grows into (prototype values). */
 const MORPH_MS: Readonly<Record<CheckPhase, number>> = { idle: 900, running: 900, done: 1000 };
@@ -74,7 +75,7 @@ export class SiteCheck {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  private readonly texts = sectionText({ de: checkDe, en: checkEn });
+  private readonly texts = sectionText({ de: checkDe, en: checkEn, tr: checkTr });
   protected readonly text = computed(() => this.texts().frame);
 
   /**

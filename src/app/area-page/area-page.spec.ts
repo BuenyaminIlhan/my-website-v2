@@ -6,7 +6,15 @@ import { AreaPage, AreaPageText, displayPhone } from './area-page';
 import { LangService } from '../services/lang.service';
 import { SITE_CONFIG } from '../config/site.config';
 import { routes } from '../app.routes';
-import { AREA_PAGE_KEYS, AreaPageKey, absoluteUrl, slugFor } from '../i18n/route-map';
+import { AREA_PAGE_KEYS, AREA_PAGE_KEYS_TR, AreaPageKey, AreaPageKeyTr, absoluteUrl, slugFor } from '../i18n/route-map';
+import { areaPagesTr } from '../i18n/sections/area-pages.tr';
+import { AREA_PLACES_TR } from '../i18n/sections/area-places.tr';
+import { contactTr } from '../i18n/sections/contact.tr';
+import { questionsTr } from '../i18n/sections/questions.tr';
+import { digitalCheckTr } from '../i18n/sections/digital-check.tr';
+import { deskSwitchTr } from '../i18n/sections/desk-switch.tr';
+import { AREA_CONTACT, areaLangOf } from './area-contact';
+import { Lang } from '../i18n/translations';
 import { areaContactDe, areaPagesDe } from '../i18n/sections/area-pages.de';
 import { AREA_PLACES_DE } from '../i18n/sections/area-places.de';
 import { host } from '../../testing/fixture';
@@ -27,11 +35,11 @@ const wordsOf = (t: AreaPageText): number =>
 describe('AreaPage', () => {
   let fixture: ComponentFixture<AreaPage>;
 
-  const render = (key: AreaPageKey): HTMLElement => {
+  const render = (key: AreaPageKey | AreaPageKeyTr, lang: Lang = 'de'): HTMLElement => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { data: { pageKey: key } } } }],
     });
-    TestBed.inject(LangService).applyRoute('de', key);
+    TestBed.inject(LangService).applyRoute(lang, key);
     fixture = TestBed.createComponent(AreaPage);
     fixture.detectChanges();
     return host(fixture);
@@ -133,6 +141,64 @@ describe('AreaPage', () => {
       expect(types).toEqual(['BreadcrumbList', 'ProfessionalService', 'Service']);
       expect(graph['@graph'][2]['areaServed']).toEqual({ '@type': 'City', name: city });
       expect(JSON.stringify(graph)).not.toContain('streetAddress');
+    });
+  });
+
+  it('has the seven Turkish city pages, each at its own Turkish address and in no other language', () => {
+    expect(AREA_PAGE_KEYS_TR).toEqual(Object.keys(AREA_PLACES_TR));
+    expect(Object.keys(areaPagesTr).sort()).toEqual([...AREA_PAGE_KEYS_TR].sort());
+    for (const key of AREA_PAGE_KEYS_TR) {
+      expect(slugFor(key, 'tr')).toBe(key);
+      expect(slugFor(key, 'de')).toBeUndefined();
+      expect(slugFor(key, 'en')).toBeUndefined();
+    }
+  });
+
+  it('puts the Turkish contact block together from approved Turkish texts, word for word', () => {
+    expect(AREA_CONTACT.tr).toEqual({
+      heading: contactTr.heading,
+      lead: contactTr.lead,
+      cta: digitalCheckTr.name,
+      phoneLabel: deskSwitchTr.notes.find(note => note.icon === 'phone')?.source,
+      mailLabel: deskSwitchTr.notes.find(note => note.icon === 'mail')?.source,
+      questionsEyebrow: questionsTr.eyebrow,
+    });
+    expect(AREA_CONTACT.de).toBe(areaContactDe);
+    expect([areaLangOf('tr'), areaLangOf('de'), areaLangOf('en')]).toEqual(['tr', 'de', 'de']);
+  });
+
+  describe.each(AREA_PAGE_KEYS_TR.map(key => [AREA_PLACES_TR[key], key] as const))('for %s on softlyx.tr', (city, key) => {
+    const t = areaPagesTr[key];
+    let el: HTMLElement;
+    beforeEach(() => { el = render(key, 'tr'); });
+
+    it('shows the Turkish texts of the place under the one h1', () => {
+      expect(t.city).toBe(city);
+      expect(el.querySelectorAll('h1').length).toBe(1);
+      expect(said(el.querySelector('h1'))).toBe(t.head.title);
+      expect(TestBed.inject(Title).getTitle()).toBe(t.metaTitle);
+      expect(said(el.querySelector('#h-area-contact'))).toBe(contactTr.heading);
+      expect(said(el.querySelector('#h-area-questions'))).toBe(t.questions.heading);
+    });
+
+    it('is a Turkish page only: its one alternate and x-default on softlyx.tr', () => {
+      const alternates = Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]'))
+        .map(l => [l.getAttribute('hreflang'), l.getAttribute('href')]);
+      const own = `https://softlyx.tr/${key}/`;
+      expect(alternates).toEqual([['tr', own], ['x-default', own]]);
+    });
+
+    it('links the Turkish pages, the Dijital Check-up as the action', () => {
+      const hrefs = Array.from(el.querySelectorAll('a')).map(a => a.getAttribute('href'));
+      expect(hrefs.filter(h => h === '/dijital-check-up')).toHaveLength(2);
+      expect(said(el.querySelector('a.sx-btn--solid'))).toContain('Dijital Check-up');
+      expect(hrefs.some(h => /^\/(digital-check|software-und-apps|referenzen|en\/)/.test(h ?? ''))).toBe(false);
+    });
+
+    it('describes the offer for this place to search engines in Turkish', () => {
+      const graph = JSON.parse(document.getElementById('page-jsonld')?.textContent ?? '{}') as { '@graph': Record<string, unknown>[] };
+      expect(graph['@graph'][2]['inLanguage']).toBe('tr');
+      expect(graph['@graph'][2]['areaServed']).toEqual({ '@type': 'City', name: city });
     });
   });
 });

@@ -1,7 +1,8 @@
 import routesJson from './routes.json';
 import blogRegistry from '../blog/blog-registry.json';
-import { Lang, SUPPORTED_LOCALES } from './translations';
+import { ALL_LOCALES, Lang } from './translations';
 import { SITE_CONFIG } from '../config/site.config';
+import { siteOf } from '../config/sites';
 
 export type PageKey = keyof typeof routesJson.pages;
 
@@ -14,8 +15,9 @@ export const KNOWLEDGE_ASSISTANT_KEY = 'wissens-assistent' satisfies PageKey;
 export const REFERENCES_PAGE_KEY = 'referenzen' satisfies PageKey;
 
 /**
- * The pages for the places Softlyx works in, German only (SEO brief of 2026-12-18). They
- * mirror the service area of the Google Business Profile; the footer links all of them.
+ * The pages for the places Softlyx works in on softlyx.de, German only (SEO brief of
+ * 2026-12-18). They mirror the service area of the Google Business Profile; the footer
+ * links all of them.
  */
 export const AREA_PAGE_KEYS = [
   'software-handwerk-siegburg',
@@ -25,6 +27,25 @@ export const AREA_PAGE_KEYS = [
 ] as const satisfies readonly PageKey[];
 
 export type AreaPageKey = (typeof AREA_PAGE_KEYS)[number];
+
+/**
+ * The city pages of softlyx.tr, Turkish only. Key = slug, as in area-places.tr.ts; Manisa
+ * and İzmir keep the addresses of the former Turkish site.
+ */
+export const AREA_PAGE_KEYS_TR = [
+  'manisa-web-tasarim',
+  'izmir-web-tasarim',
+  'denizli-yazilim-firmasi',
+  'usak-yazilim-firmasi',
+  'afyon-yazilim-firmasi',
+  'bursa-yazilim-firmasi',
+  'balikesir-yazilim-firmasi',
+] as const satisfies readonly PageKey[];
+
+export type AreaPageKeyTr = (typeof AREA_PAGE_KEYS_TR)[number];
+
+/** Every city page of both sites; each exists in one language only. */
+export const ALL_AREA_PAGE_KEYS: readonly (AreaPageKey | AreaPageKeyTr)[] = [...AREA_PAGE_KEYS, ...AREA_PAGE_KEYS_TR];
 
 /**
  * Pages that exist but are closed to search engines: the page sets noindex, and
@@ -58,13 +79,14 @@ export function requiredSlug(key: PageKey, lang: Lang): string {
 }
 
 /**
- * URL path (relative to the site root, no leading slash) of a page in a locale.
- * '' = German home, 'en' = English home, 'en/website-development', …
+ * URL path (relative to the root of the language's site, no leading slash) of a page in a
+ * locale. The default language of a site has no prefix: '' = German home on softlyx.de,
+ * 'en' = English home, 'en/website-development', '' = Turkish home on softlyx.tr, 'kunye', …
  */
 export function urlPathFor(key: PageKey, lang: Lang): string | undefined {
   const slug = slugFor(key, lang);
   if (slug === undefined) return undefined;
-  const prefix = lang === 'de' ? '' : lang;
+  const prefix = lang === siteOf(lang).defaultLocale ? '' : lang;
   return [prefix, slug].filter(Boolean).join('/');
 }
 
@@ -82,10 +104,14 @@ export function urlPathFor(key: PageKey, lang: Lang): string | undefined {
  * The paths above carry no slash at either end, but this is the single owner of the
  * rule and public, so it normalises rather than trusting its callers: a stray slash
  * on either side is stripped instead of doubled.
+ *
+ * Without a language the path is on the site being built. With one it is on the site of
+ * that language: hreflang links point across both domains (softlyx.de and softlyx.tr).
  */
-export function absoluteUrl(path: string): string {
+export function absoluteUrl(path: string, lang?: Lang): string {
+  const base = lang === undefined ? SITE_CONFIG.baseUrl : siteOf(lang).baseUrl;
   const trimmed = path.replace(/^\/+|\/+$/g, '');
-  return trimmed ? `${SITE_CONFIG.baseUrl}/${trimmed}/` : `${SITE_CONFIG.baseUrl}/`;
+  return trimmed ? `${base}/${trimmed}/` : `${base}/`;
 }
 
 /**
@@ -110,10 +136,13 @@ export function requiredPagePath(key: PageKey, lang: Lang): string {
   return path;
 }
 
-/** URL paths of a page in every locale where it exists — input for canonical + hreflang. */
+/**
+ * URL paths of a page in every locale where it exists, on both sites — input for canonical
+ * and hreflang. Each path is relative to the root of its language's site.
+ */
 export function urlPathsFor(key: PageKey): Partial<Record<Lang, string>> {
   const paths: Partial<Record<Lang, string>> = {};
-  for (const lang of SUPPORTED_LOCALES) {
+  for (const lang of ALL_LOCALES) {
     const p = urlPathFor(key, lang);
     if (p !== undefined) paths[lang] = p;
   }
@@ -152,7 +181,7 @@ export function blogArticlePagePath(articleId: string, lang: Lang): string | nul
 
 export function blogArticleUrlPaths(articleId: string): Partial<Record<Lang, string>> {
   const paths: Partial<Record<Lang, string>> = {};
-  for (const lang of SUPPORTED_LOCALES) {
+  for (const lang of ALL_LOCALES) {
     const p = blogArticleUrlPath(articleId, lang);
     if (p !== undefined) paths[lang] = p;
   }

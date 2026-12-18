@@ -4,11 +4,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LangService } from '../services/lang.service';
 import { SeoService } from '../services/seo.service';
 import { SITE_CONFIG } from '../config/site.config';
-import { AreaPageKey, DIGITAL_CHECK_KEY, PageKey, pagePathFor, urlPathsFor } from '../i18n/route-map';
+import { AreaPageKey, AreaPageKeyTr, DIGITAL_CHECK_KEY, PageKey, pagePathFor, urlPathsFor } from '../i18n/route-map';
 import { buildAreaGraph } from '../i18n/jsonld';
 import { Reveal } from '../motion/reveal/reveal';
 import type { SolutionQuestion } from '../solution-page/solution-page';
-import { areaContactDe, areaPagesDe } from '../i18n/sections/area-pages.de';
+import { areaPagesDe } from '../i18n/sections/area-pages.de';
+import { areaPagesTr } from '../i18n/sections/area-pages.tr';
+import { AREA_CONTACT, AreaLang, areaLangOf } from './area-contact';
 
 /** A link inside running text: the words shown and the page they lead to. */
 export interface AreaLink {
@@ -24,7 +26,7 @@ export interface AreaSection {
   paragraphs: readonly AreaParagraph[];
 }
 
-/** The texts of one page for a place Softlyx works in. German only. */
+/** The texts of one page for a place Softlyx works in. Each page exists in one language. */
 export interface AreaPageText {
   /** The place: footer link, last breadcrumb and area of the page for search engines. */
   city: string;
@@ -43,10 +45,14 @@ export function displayPhone(digits: string): string {
   return `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
 }
 
+/** The texts of every city page of both sites, by page key. */
+const AREA_TEXTS: Readonly<Record<AreaPageKey | AreaPageKeyTr, AreaPageText>> = { ...areaPagesDe, ...areaPagesTr };
+
 /**
  * A page for one place Softlyx works in (SEO brief of 2026-12-18): the everyday problem,
  * what Softlyx builds, how the start goes, the link to the place, three questions and
- * the way to get in touch. German only; the route says which place.
+ * the way to get in touch. German pages on softlyx.de, Turkish ones on softlyx.tr; the
+ * route says which place and which language.
  */
 @Component({
   selector: 'app-area-page',
@@ -59,9 +65,11 @@ export class AreaPage {
   private readonly lang = inject(LangService);
   private readonly seo = inject(SeoService);
 
-  readonly key = inject(ActivatedRoute).snapshot.data['pageKey'] as AreaPageKey;
-  readonly text = computed(() => areaPagesDe[this.key]);
-  readonly contact = areaContactDe;
+  readonly key = inject(ActivatedRoute).snapshot.data['pageKey'] as AreaPageKey | AreaPageKeyTr;
+  /** The language of the page; the langGuard has set it before the page is built. */
+  private readonly pageLang: AreaLang = areaLangOf(this.lang.current());
+  readonly text = computed(() => AREA_TEXTS[this.key]);
+  readonly contact = AREA_CONTACT[this.pageLang];
 
   /** Every paragraph with its links resolved; a link to a page that does not exist stays text. */
   readonly sections = computed(() =>
@@ -71,7 +79,7 @@ export class AreaPage {
     })),
   );
 
-  readonly digitalCheckPath = pagePathFor(DIGITAL_CHECK_KEY, 'de');
+  readonly digitalCheckPath = pagePathFor(DIGITAL_CHECK_KEY, this.pageLang);
   readonly phoneHref = SITE_CONFIG.phoneNumber ? `tel:+${SITE_CONFIG.phoneNumber}` : null;
   readonly phoneText = SITE_CONFIG.phoneNumber ? displayPhone(SITE_CONFIG.phoneNumber) : '';
   readonly mailHref = `mailto:${SITE_CONFIG.email}`;
@@ -84,7 +92,7 @@ export class AreaPage {
 
   private shown(part: string | AreaLink): ShownPart {
     if (typeof part === 'string') return { kind: 'text', text: part };
-    const path = pagePathFor(part.page, 'de');
+    const path = pagePathFor(part.page, this.pageLang);
     return path === null ? { kind: 'text', text: part.text } : { kind: 'link', text: part.text, path };
   }
 
@@ -95,6 +103,6 @@ export class AreaPage {
       lang: this.lang.current(),
       paths: urlPathsFor(this.key),
     });
-    this.seo.setJsonLd(buildAreaGraph(this.key, { name: text.head.title, city: text.city }));
+    this.seo.setJsonLd(buildAreaGraph(this.pageLang, this.key, { name: text.head.title, city: text.city }));
   }
 }

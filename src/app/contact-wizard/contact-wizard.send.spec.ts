@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { WA_WINDOW } from '@ng-web-apis/common';
 import { ContactWizard } from './contact-wizard';
 import { LangService } from '../services/lang.service';
 import { MAIL_ENDPOINT, SITE_CONFIG } from '../config/site.config';
@@ -15,7 +16,7 @@ describe('ContactWizard request and markup', () => {
   let wizard: ContactWizard;
   let fetchMock: ReturnType<typeof vi.fn>;
 
-  const create = (lang: 'de' | 'en' = 'de') => {
+  const create = (lang: 'de' | 'en' | 'tr' = 'de') => {
     TestBed.inject(LangService).applyRoute(lang, 'home');
     fixture = TestBed.createComponent(ContactWizard);
     wizard = fixture.componentInstance;
@@ -110,6 +111,34 @@ describe('ContactWizard request and markup', () => {
     expect(trap?.getAttribute('aria-hidden')).toBe('true');
     expect(trap?.querySelector('input')?.getAttribute('tabindex')).toBe('-1');
     expect(trap?.querySelector('input')?.getAttribute('autocomplete')).toBe('off');
+  });
+
+  it('opens the visitor\'s mail app with name and address on a site without a mail script', async () => {
+    // softlyx.tr: no mail script on its server, so the form never posts there.
+    const fakeWindow = { location: { href: '' } };
+    TestBed.overrideProvider(WA_WINDOW, { useValue: fakeWindow });
+    create('tr');
+    wizard.mailEndpoint.set('');
+    wizard.name.set('Ahmet Yılmaz');
+    wizard.email.set('ahmet@ornek.com');
+    wizard.message.set('Merhaba & selam');
+
+    await wizard.send();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fakeWindow.location.href).toBe(wizard.mailtoHref());
+    const body = decodeURIComponent(new URL(fakeWindow.location.href).searchParams.get('body') ?? '');
+    expect(body).toContain('Adınız: Ahmet Yılmaz');
+    expect(body).toContain('E-posta adresiniz: ahmet@ornek.com');
+    expect(body).toContain('Merhaba & selam');
+    expect(wizard.sending()).toBe(false);
+    expect(wizard.error()).toBe(false);
+  });
+
+  it('keeps name and address out of the fallback mail where the form posts', () => {
+    create();
+    wizard.name.set('Max');
+    expect(decodeURIComponent(wizard.mailtoHref())).not.toContain('Max');
   });
 
   it('announces a failed send and offers the mail way out', async () => {

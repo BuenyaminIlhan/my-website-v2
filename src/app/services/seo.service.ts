@@ -1,22 +1,27 @@
 import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
-import { Lang } from '../i18n/translations';
+import { Lang, SUPPORTED_LOCALES } from '../i18n/translations';
 import { absoluteUrl } from '../i18n/route-map';
 import { SITE_CONFIG } from '../config/site.config';
 
-const OG_LOCALES: Record<Lang, string> = { de: 'de_DE', en: 'en_US' };
+const OG_LOCALES: Record<Lang, string> = { de: 'de_DE', en: 'en_US', tr: 'tr_TR' };
 
-/** The share card per language: the claim on it is written out, so each language has its own. */
+/**
+ * The share card per language: the claim on it is written out, so each language has its own.
+ * Turkish has no card of its own yet and shows the German one (plan of 2026-12-18).
+ */
 const OG_IMAGE_PATHS: Record<Lang, string> = {
   de: '/assets/img/og-softlyx.png',
   en: '/assets/img/og-softlyx-en.png',
+  tr: '/assets/img/og-softlyx.png',
 };
 
-/** What the share card shows, for people who cannot see it. */
+/** What the share card shows, for people who cannot see it: the German card says the German claim. */
 const OG_IMAGE_ALT: Record<Lang, string> = {
   de: 'Softlyx: Software, die mitdenkt. Damit im Büro nichts mehr liegen bleibt.',
   en: 'Softlyx: software that thinks ahead. So nothing piles up in the office.',
+  tr: 'Softlyx: Software, die mitdenkt. Damit im Büro nichts mehr liegen bleibt.',
 };
 
 /** Default share image (og:image) of a language, also the image of article structured data. */
@@ -30,16 +35,11 @@ export interface SeoPageInfo {
   /** Language of the current page — drives og:locale and hreflang bookkeeping. */
   lang: Lang;
   /**
-   * URL path per locale (relative to the site root, no leading slash; '' = root),
-   * only for locales where the page exists. Drives canonical + hreflang alternates.
+   * URL path per locale (relative to the root of that locale's site, no leading slash;
+   * '' = root), only for locales where the page exists, on both sites. Drives canonical
+   * and the hreflang alternates, which point across softlyx.de and softlyx.tr.
    */
   paths: Partial<Record<Lang, string>>;
-  /**
-   * hreflang alternates on other domains (e.g. the Turkish site), appended
-   * after the internal ones. Only pages that have a real counterpart there
-   * pass any — a link to a non-existent page is worse than none.
-   */
-  externalAlternates?: ExternalAlternate[];
   ogImage?: string;
   /**
    * Closes the page to search engines (robots noindex, nofollow). Every update() sets or
@@ -47,12 +47,6 @@ export interface SeoPageInfo {
    * session does not carry it along.
    */
   noindex?: boolean;
-}
-
-export interface ExternalAlternate {
-  hreflang: string;
-  /** Absolute URL, exactly as the other site canonicalises it. */
-  href: string;
 }
 
 /**
@@ -65,6 +59,17 @@ function serializeJsonLd(data: object): string {
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026');
+}
+
+/**
+ * The page x-default points to: the German original where there is one, otherwise the
+ * page itself (a city page of softlyx.tr exists in Turkish only). Nothing where the page
+ * has no address in its own language either.
+ */
+export function xDefaultOf(paths: Partial<Record<Lang, string>>, current: Lang): { lang: Lang; path: string } | null {
+  if (paths.de !== undefined) return { lang: 'de', path: paths.de };
+  const own = paths[current];
+  return own === undefined ? null : { lang: current, path: own };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -104,15 +109,16 @@ export class SeoService {
     this.document.head
       .querySelectorAll('meta[property="og:locale:alternate"]')
       .forEach(el => el.remove());
+    // Only the languages of this site: the card of a page on the other domain is not this page's.
     for (const [lang] of this.entries(info.paths)) {
-      if (lang === info.lang) continue;
+      if (lang === info.lang || !SUPPORTED_LOCALES.includes(lang)) continue;
       this.meta.addTag({ property: 'og:locale:alternate', content: OG_LOCALES[lang] });
     }
 
     const canonical = this.document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) canonical.href = url;
 
-    this.setHreflang(info.paths, info.externalAlternates ?? []);
+    this.setHreflang(info.paths, info.lang);
     this.setRobots(info.noindex ?? false);
   }
 
@@ -121,7 +127,7 @@ export class SeoService {
     else this.meta.removeTag('name="robots"');
   }
 
-  private setHreflang(paths: Partial<Record<Lang, string>>, external: ExternalAlternate[]) {
+  private setHreflang(paths: Partial<Record<Lang, string>>, current: Lang) {
     this.document.head
       .querySelectorAll('link[rel="alternate"][hreflang]')
       .forEach(el => el.remove());
@@ -132,10 +138,9 @@ export class SeoService {
       link.setAttribute('href', href);
       this.document.head.appendChild(link);
     };
-    for (const [lang, path] of this.entries(paths)) add(lang, absoluteUrl(path));
-    for (const alt of external) add(alt.hreflang, alt.href);
-    // x-default points to the German original.
-    if (paths.de !== undefined) add('x-default', absoluteUrl(paths.de));
+    for (const [lang, path] of this.entries(paths)) add(lang, absoluteUrl(path, lang));
+    const fallback = xDefaultOf(paths, current);
+    if (fallback) add('x-default', absoluteUrl(fallback.path, fallback.lang));
   }
 
   private entries(paths: Partial<Record<Lang, string>>): [Lang, string][] {

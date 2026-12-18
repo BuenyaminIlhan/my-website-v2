@@ -1,6 +1,6 @@
 // Blog articles exist in German only (local German search queries). No English
 // blog: mixed-language listings would hurt rather than help EN indexing. The
-// Turkish articles live on the Turkish site (see SITE_CONFIG.turkishSiteUrl).
+// Turkish articles of the former softlyx.tr have no texts in this repository yet (open point).
 // Slugs and dates live in blog-registry.json (shared with the sitemap generator).
 
 import registryJson from './blog-registry.json';

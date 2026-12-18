@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { announcesSitemap } from './robots-check.mjs';
-import { readBaseUrl } from './site-config-reader.mjs';
+import { readSites } from './site-config-reader.mjs';
 
 const BASE = 'https://softlyx.de';
 
@@ -24,10 +24,15 @@ test('rejects a sitemap on another host, a missing line and a near miss', () => 
   assert.equal(announcesSitemap('# Sitemap: https://softlyx.de/sitemap.xml\n', BASE), false);
 });
 
-test('the shipped robots.txt announces the sitemap under the configured address', () => {
-  const config = readFileSync(new URL('../src/app/config/site.config.ts', import.meta.url), 'utf8');
-  const base = readBaseUrl(config);
-  assert.ok(base, 'site.config.ts has no baseUrl entry');
-  const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
-  assert.equal(announcesSitemap(robots, base), true);
+test('the shipped robots.txt of each site announces its own sitemap under its address', () => {
+  const sites = readSites();
+  assert.deepEqual(Object.keys(sites).sort(), ['de', 'tr']);
+  for (const [id, site] of Object.entries(sites)) {
+    assert.ok(site.baseUrl, `site ${id} has no baseUrl`);
+    const robots = readFileSync(new URL(`../${site.robotsFile}`, import.meta.url), 'utf8');
+    assert.equal(announcesSitemap(robots, site.baseUrl), true, site.robotsFile);
+  }
+  // Each robots.txt names its own sitemap only, never the one of the other domain.
+  const de = readFileSync(new URL(`../${sites.de.robotsFile}`, import.meta.url), 'utf8');
+  assert.equal(announcesSitemap(de, sites.tr.baseUrl), false);
 });

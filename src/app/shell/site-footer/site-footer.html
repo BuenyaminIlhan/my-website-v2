@@ -15,8 +15,8 @@
           @for (link of group.links; track link.path) {
             <li><a [routerLink]="link.path">{{ link.label }}</a></li>
           }
-          @if (group.id === 'ftr-more' && turkishSiteUrl(); as trUrl) {
-            <li><a class="site-switch" [href]="trUrl" hreflang="tr" lang="tr" rel="noopener">{{ text().footer.turkishSite }}</a></li>
+          @if (group.id === 'ftr-more' && countrySite(); as site) {
+            <li><a class="site-switch" [href]="site.url" [attr.hreflang]="site.lang" [attr.lang]="site.lang" rel="noopener">{{ text().footer.turkishSite }}</a></li>
           }
         </ul>
       </nav>

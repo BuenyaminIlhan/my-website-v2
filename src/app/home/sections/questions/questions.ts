@@ -3,6 +3,7 @@ import { Reveal } from '../../../motion/reveal/reveal';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { questionsDe } from '../../../i18n/sections/questions.de';
 import { questionsEn } from '../../../i18n/sections/questions.en';
+import { questionsTr } from '../../../i18n/sections/questions.tr';
 
 /**
  * Five questions built from the native details and summary elements: they open and
@@ -17,5 +18,5 @@ import { questionsEn } from '../../../i18n/sections/questions.en';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeQuestions {
-  readonly text = sectionText({ de: questionsDe, en: questionsEn });
+  readonly text = sectionText({ de: questionsDe, en: questionsEn, tr: questionsTr });
 }

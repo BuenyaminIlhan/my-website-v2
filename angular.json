@@ -89,6 +89,37 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "site-tr": {
+              "outputPath": "dist/softlyx-tr",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/config/site-id.ts",
+                  "with": "src/app/config/site-id.tr.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "ignore": [
+                    ".htaccess",
+                    "send_mail/**",
+                    "google*.html",
+                    "robots.txt",
+                    "manifest*.json"
+                  ]
+                },
+                {
+                  "glob": "**/*",
+                  "input": "public-tr"
+                },
+                {
+                  "glob": "favicon.svg",
+                  "input": "src",
+                  "output": "/"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

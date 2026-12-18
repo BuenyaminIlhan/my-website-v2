@@ -8,6 +8,7 @@ import { REDUCED_MOTION } from '../../../motion/reduced-motion';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { solutionsDe } from '../../../i18n/sections/solutions.de';
 import { solutionsEn } from '../../../i18n/sections/solutions.en';
+import { solutionsTr } from '../../../i18n/sections/solutions.tr';
 
 const CARD_SELECTOR = '.card';
 
@@ -25,7 +26,7 @@ const CARD_SELECTOR = '.card';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeSolutions {
-  readonly text = sectionText({ de: solutionsDe, en: solutionsEn });
+  readonly text = sectionText({ de: solutionsDe, en: solutionsEn, tr: solutionsTr });
   protected readonly lang = inject(LangService);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

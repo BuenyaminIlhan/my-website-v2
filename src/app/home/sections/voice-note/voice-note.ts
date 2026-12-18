@@ -5,6 +5,7 @@ import { onMotionSwitch } from '../../../motion/motion-pause';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { voiceNoteDe } from '../../../i18n/sections/voice-note.de';
 import { voiceNoteEn } from '../../../i18n/sections/voice-note.en';
+import { voiceNoteTr } from '../../../i18n/sections/voice-note.tr';
 
 /**
  * idle: placeholder, grey wave. playing: the wave lights up. writing: the draft
@@ -79,7 +80,7 @@ export function waveBars(heights: readonly number[]): WaveBar[] {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeVoiceNote {
-  readonly text = sectionText({ de: voiceNoteDe, en: voiceNoteEn });
+  readonly text = sectionText({ de: voiceNoteDe, en: voiceNoteEn, tr: voiceNoteTr });
   readonly bars = waveBars(waveHeights());
   readonly barWidth = WAVE_BAR_WIDTH;
   readonly viewBox = `0 0 ${WAVE_WIDTH} ${WAVE_HEIGHT}`;

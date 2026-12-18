@@ -15,6 +15,7 @@
  * type annotations on import, so there is one rule, not two copies.
  *
  *   npm run test:head        (runs after every `npm run build`, i.e. in the deploy)
+ *   node scripts/head-check.mjs tr            (the build of softlyx.tr, after `npm run build:tr`)
  *   node --test scripts/head-check.test.mjs   (the page check against fixtures)
  *
  * Silence is not a pass: a dist folder with too few pages is reported, never
@@ -24,6 +25,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { namesOwner } from '../src/testing/owner-name.ts';
+import { readSites, siteById } from './site-config-reader.mjs';
 
 const SCRIPT_OR_STYLE = /<(script|style)[^>]*>[^]*?<\/\1>/g;
 const JSON_LD = /<script[^>]+application\/ld\+json[^>]*>([^]*?)<\/script>/g;
@@ -111,7 +113,7 @@ const pages = (dir) =>
 
 function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const dist = join(root, 'dist', 'my-website-v2', 'browser');
+  const dist = join(root, siteById(readSites(), process.argv[2] ?? 'de').outDir);
   if (!existsSync(dist)) {
     console.error('No build output at ' + dist + ' — run `ng build` first.');
     process.exit(1);

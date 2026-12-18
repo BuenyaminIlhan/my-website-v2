@@ -1,0 +1,21 @@
+{
+  "de": {
+    "baseUrl": "https://softlyx.de",
+    "locales": [
+      "de",
+      "en"
+    ],
+    "defaultLocale": "de",
+    "outDir": "dist/my-website-v2/browser",
+    "robotsFile": "public/robots.txt"
+  },
+  "tr": {
+    "baseUrl": "https://softlyx.tr",
+    "locales": [
+      "tr"
+    ],
+    "defaultLocale": "tr",
+    "outDir": "dist/softlyx-tr/browser",
+    "robotsFile": "public-tr/robots.txt"
+  }
+}

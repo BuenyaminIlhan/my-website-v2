@@ -1,3 +1,12 @@
+import { SITES, SiteId, countrySiteOf } from './sites';
+import { SITE_ID } from './site-id';
+
+/** What differs between the two sites besides the address. Empty = not on that site. */
+const SITE_CONTACT = {
+  de: { whatsappNumber: '4917656987311', phoneNumber: '491732856136', mailScript: '/send_mail/send_mail.php' },
+  tr: { whatsappNumber: '', phoneNumber: '', mailScript: '' },
+} as const satisfies Record<SiteId, { whatsappNumber: string; phoneNumber: string; mailScript: string }>;
+
 /**
  * Central site configuration.
  *
@@ -12,17 +21,17 @@
  * the invitation to a review appear on the references page. While it is empty the
  * page ships nothing of it.
  *
- * baseUrl: the site's one address (softlyx.de since 2026-10-16); canonical, hreflang,
- * structured data, the sitemap and the form endpoint derive from it. The README section
- * "Domain" lists the plain files that repeat it. email deliberately stays on the old
- * domain ilhan-buenyamin.com.
+ * baseUrl: the address of the site being built (SITES in sites.ts: softlyx.de, or softlyx.tr
+ * in the build configuration site-tr); canonical, structured data, the sitemap and the form
+ * endpoint derive from it. The README section "Domain" lists the plain files that repeat it.
+ * email deliberately stays on the old domain ilhan-buenyamin.com, on both sites for now.
  *
- * turkishSiteUrl: absolute URL of the Turkish site's home page, exactly as that
- * site canonicalises it — set since the site answers. Emptying it again withdraws
- * the hreflang="tr" on the home page and the "Türkçe" link in the footer with the
- * next deploy; the /tr/... -> softlyx.tr 301 in public/.htaccess does NOT come back
- * with it, because browsers cache a permanent redirect. The redirect is a URL move
- * only, never a language or IP sniff.
+ * Contact per site (SITE_CONTACT): softlyx.tr has no WhatsApp number, no telephone and no
+ * mail script on its server; its enquiry form hands the enquiry to the visitor's mail app.
+ *
+ * countrySite: the footer link to the other country site (softlyx.tr from softlyx.de and
+ * back), its home page and language. The /tr/... -> softlyx.tr 301 in public/.htaccess is
+ * a URL move only, never a language or IP sniff.
  *
  * features: switches for parts that are built but not released. All start off, and
  * switching one on is a release decision, made on purpose in this file and in
@@ -33,12 +42,12 @@
  */
 export const SITE_CONFIG = {
   brandName: 'Softlyx',
-  baseUrl: 'https://softlyx.de',
+  baseUrl: SITES[SITE_ID].baseUrl,
   email: 'mail@ilhan-buenyamin.com',
-  whatsappNumber: '4917656987311',
-  phoneNumber: '491732856136',
+  whatsappNumber: SITE_CONTACT[SITE_ID].whatsappNumber as string,
+  phoneNumber: SITE_CONTACT[SITE_ID].phoneNumber as string,
   googleReviewUrl: '',
-  turkishSiteUrl: 'https://softlyx.tr/',
+  countrySite: countrySiteOf(SITE_ID),
   features: {
     chat: false,
     siteCheck: false,
@@ -47,8 +56,14 @@ export const SITE_CONFIG = {
 } as const;
 
 /** Where both forms post. Absolute on purpose: `ng serve` posts to the deployed script,
- *  which allows localhost via CORS — a relative URL would break local development. */
-export const MAIL_ENDPOINT = `${SITE_CONFIG.baseUrl}/send_mail/send_mail.php`;
+ *  which allows localhost via CORS — a relative URL would break local development.
+ *  Empty on a site without a mail script (softlyx.tr): the form then opens a prefilled mail. */
+export const MAIL_ENDPOINT = mailEndpointOf(SITE_CONFIG.baseUrl, SITE_CONTACT[SITE_ID].mailScript);
+
+/** The form endpoint of a site: its address plus the script path, or '' where it has no script. */
+export function mailEndpointOf(baseUrl: string, script: string): string {
+  return script ? `${baseUrl}${script}` : '';
+}
 
 /** A prefilled mail to the site's address — the way out both forms offer when sending
  *  fails. Subject and body are encoded, so a `&` or `#` in what the visitor typed

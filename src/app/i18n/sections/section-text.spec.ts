@@ -5,7 +5,7 @@ import { LangService } from '../../services/lang.service';
 import { sectionText } from './section-text';
 
 describe('sectionText', () => {
-  const texts = { de: { title: 'Hallo' }, en: { title: 'Hello' } };
+  const texts = { de: { title: 'Hallo' }, en: { title: 'Hello' }, tr: { title: 'Merhaba' } };
 
   it('follows the current language and is callable in an injection context', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -16,5 +16,7 @@ describe('sectionText', () => {
     expect(text().title).toBe('Hallo');
     lang.applyRoute('en', 'home');
     expect(text().title).toBe('Hello');
+    lang.applyRoute('tr', 'home');
+    expect(text().title).toBe('Merhaba');
   });
 });

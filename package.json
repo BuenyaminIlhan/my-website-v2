@@ -5,13 +5,14 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build && node scripts/generate-sitemap.mjs && npm run test:head",
+    "build:tr": "ng build --configuration production,site-tr && node scripts/generate-sitemap.mjs tr && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/head-check.mjs tr",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:layout": "node scripts/layout-check.mjs",
     "test:contrast": "node scripts/contrast-check.mjs",
     "test:sweep": "node --test scripts/stale-bundles.test.mjs",
     "test:buttons": "node scripts/button-style-check.mjs",
-    "test:head": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/head-check.test.mjs scripts/robots-check.test.mjs scripts/site-consistency.test.mjs scripts/layout-rules.test.mjs scripts/contrast-rules.test.mjs scripts/layout-selection.test.mjs scripts/button-rules.test.mjs scripts/browser-launch.test.mjs scripts/run-cleanup.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/head-check.mjs"
+    "test:head": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/head-check.test.mjs scripts/robots-check.test.mjs scripts/site-consistency.test.mjs scripts/layout-rules.test.mjs scripts/contrast-rules.test.mjs scripts/layout-selection.test.mjs scripts/button-rules.test.mjs scripts/browser-launch.test.mjs scripts/run-cleanup.test.mjs scripts/sitemap-entries.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/head-check.mjs"
   },
   "private": true,
   "packageManager": "npm@11.12.0",

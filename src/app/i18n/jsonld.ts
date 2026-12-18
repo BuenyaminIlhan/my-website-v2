@@ -1,21 +1,32 @@
 import { Lang, ServicePageContent } from './translations';
-import { AreaPageKey, absoluteUrl, PageKey, requiredPagePath, urlPathFor } from './route-map';
+import { AreaPageKey, AreaPageKeyTr, absoluteUrl, PageKey, requiredPagePath, urlPathFor } from './route-map';
 import { SITE_CONFIG } from '../config/site.config';
+import { SITES, SiteId } from '../config/sites';
+import { SITE_ID } from '../config/site-id';
+import { tr } from './tr';
+import { AREA_PLACES_DE } from './sections/area-places.de';
+import { AREA_PLACES_TR } from './sections/area-places.tr';
 import { solutionsDe } from './sections/solutions.de';
 import { SolutionsText, solutionsEn } from './sections/solutions.en';
 import { softwareDe } from './sections/software.de';
 import { SoftwareText, softwareEn } from './sections/software.en';
 import { referencesPageDe } from './sections/references-page.de';
 import { referencesPageEn } from './sections/references-page.en';
+import { solutionsTr } from './sections/solutions.tr';
+import { softwareTr } from './sections/software.tr';
+import { referencesPageTr } from './sections/references-page.tr';
 
 const BASE = SITE_CONFIG.baseUrl;
 
+/** Turkish: the description of the Turkish home page, the approved text closest to this line. */
 const SERVICE_DESC: Record<Lang, string> = {
+  tr: tr.meta.homeDesc,
   de: 'Softlyx baut Software für Betriebe: Sie nimmt Anfragen entgegen, bereitet Angebote vor und hält das Wissen im Betrieb. Dazu Web-Apps, Apps für iPhone und Android und Websites.',
   en: 'Softlyx builds software for businesses: it takes enquiries, prepares quotes and keeps the know-how in the business. Plus web apps, apps for iPhone and Android, and websites.',
 };
 
-const CATALOG_NAME: Record<Lang, string> = { de: 'Software für Ihren Betrieb', en: 'Software for your business' };
+/** Turkish as on the former softlyx.tr. */
+const CATALOG_NAME: Record<Lang, string> = { de: 'Software für Ihren Betrieb', en: 'Software for your business', tr: 'Hizmetler' };
 
 /**
  * The offer as the home page tells it: the three solutions, then the three kinds of
@@ -25,12 +36,13 @@ const CATALOG_NAME: Record<Lang, string> = { de: 'Software für Ihren Betrieb', 
 const OFFER_SECTIONS: Record<Lang, { solutions: SolutionsText; software: SoftwareText }> = {
   de: { solutions: solutionsDe, software: softwareDe },
   en: { solutions: solutionsEn, software: softwareEn },
+  tr: { solutions: solutionsTr, software: softwareTr },
 };
 
 /** The address of a page an offer has, from the route map; nothing where it has none. */
 function offerUrl(page: PageKey | undefined, lang: Lang): { url?: string } {
   const path = page === undefined ? undefined : urlPathFor(page, lang);
-  return path === undefined ? {} : { url: absoluteUrl(path) };
+  return path === undefined ? {} : { url: absoluteUrl(path, lang) };
 }
 
 function offersOf(lang: Lang): { name: string; description: string; url?: string }[] {
@@ -42,36 +54,49 @@ function offersOf(lang: Lang): { name: string; description: string; url?: string
   ];
 }
 
-/** The German home page — the address every own-site reference below points at. */
-const HOME_URL = absoluteUrl(requiredPagePath('home', 'de'));
+/** The home page of this site in its own language — the address every own-site reference below points at. */
+const HOME_URL = absoluteUrl(requiredPagePath('home', SITES[SITE_ID].defaultLocale));
 
 /** The logo wordmark, given to search engines as an alternate spelling of the brand. */
 const BRAND_WORDMARK = 'softlyx_';
 
-/**
- * The business address for local search: the town only, no street. Softlyx receives no
- * customers there, and the Google Business Profile hides its address as a service-area
- * business (owner's SEO brief of 2026-12-18).
- */
-const BUSINESS_ADDRESS = {
-  '@type': 'PostalAddress',
-  postalCode: '53721',
-  addressLocality: 'Siegburg',
-  addressCountry: 'DE',
-};
+/** Where the business sits and works, per site: its address, its service area and its country. */
+interface BusinessPlace {
+  address: Record<string, string>;
+  areaServed: readonly Record<string, string>[];
+  country: string;
+}
 
 /**
- * Where the owner visits customers — customers do not come to him. It mirrors the service
- * area of the Google Business Profile (user decision 2026-10-21); the site texts name the
- * same four places. Websites themselves are delivered nationwide, see the Service nodes.
+ * softlyx.de: the address for local search is the town only, no street. Softlyx receives no
+ * customers there, and the Google Business Profile hides its address as a service-area
+ * business (owner's SEO brief of 2026-12-18). The area is where the owner visits customers —
+ * customers do not come to him. It mirrors the service area of the Google Business Profile
+ * (user decision 2026-10-21); the site texts name the same four places, each with a page of
+ * its own (area-places.de.ts). Websites themselves are delivered nationwide, see the Service
+ * nodes. Both lists of places are read here, so both stay in one chunk with the footer.
+ *
+ * softlyx.tr: the town of the Turkish legal notice (Künye) and the seven cities that have a
+ * page of their own.
  */
-const SERVICE_AREA = [
-  { '@type': 'City', name: 'Siegburg' },
-  { '@type': 'City', name: 'Bonn' },
-  { '@type': 'City', name: 'Köln' },
-  { '@type': 'City', name: 'Sankt Augustin' },
-  { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
-];
+export const BUSINESS_PLACE: Readonly<Record<SiteId, BusinessPlace>> = {
+  de: {
+    address: { '@type': 'PostalAddress', postalCode: '53721', addressLocality: 'Siegburg', addressCountry: 'DE' },
+    areaServed: [
+      ...Object.values(AREA_PLACES_DE).map(name => ({ '@type': 'City', name })),
+      { '@type': 'AdministrativeArea', name: 'Rhein-Sieg-Kreis' },
+    ],
+    country: 'DE',
+  },
+  tr: {
+    address: { '@type': 'PostalAddress', postalCode: '45400', addressLocality: 'Turgutlu', addressRegion: 'Manisa', addressCountry: 'TR' },
+    areaServed: Object.values(AREA_PLACES_TR).map(name => ({ '@type': 'City', name })),
+    country: 'TR',
+  },
+};
+
+/** The place of the site being built. */
+const PLACE = BUSINESS_PLACE[SITE_ID];
 
 const PROJECTS = [
   { pos: 1, type: 'WebApplication', name: 'HausVio', url: 'https://hausvio.de/', category: 'BusinessApplication' },
@@ -113,9 +138,9 @@ function businessNode(lang: Lang): Record<string, unknown> {
     ...serviceRef(),
     alternateName: BRAND_WORDMARK,
     description: SERVICE_DESC[lang],
-    areaServed: SERVICE_AREA,
+    areaServed: PLACE.areaServed,
     knowsLanguage: ['de', 'en', 'tr'],
-    address: BUSINESS_ADDRESS,
+    address: PLACE.address,
     // The voice line, not WhatsApp: a different number (user, 2026-10-13).
     ...e164(SITE_CONFIG.phoneNumber),
     email: SITE_CONFIG.email,
@@ -152,7 +177,7 @@ function websiteNode(lang: Lang): object {
 }
 
 /** What the site calls its list of projects: the name of the references page. */
-const PROJECTS_NAME: Record<Lang, string> = { de: referencesPageDe.name, en: referencesPageEn.name };
+const PROJECTS_NAME: Record<Lang, string> = { de: referencesPageDe.name, en: referencesPageEn.name, tr: referencesPageTr.name };
 
 function projectsNode(lang: Lang): object {
   return {
@@ -174,14 +199,15 @@ function projectsNode(lang: Lang): object {
   };
 }
 
-const HOME_CRUMB: Record<Lang, string> = { de: 'Startseite', en: 'Home' };
+/** Turkish as on the former softlyx.tr. */
+const HOME_CRUMB: Record<Lang, string> = { de: 'Startseite', en: 'Home', tr: 'Ana sayfa' };
 
 /** Home, then the page itself: the breadcrumb Google can show instead of the bare URL. */
 function breadcrumb(lang: Lang, name: string, url: string): object {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: HOME_CRUMB[lang], item: absoluteUrl(requiredPagePath('home', lang)) },
+      { '@type': 'ListItem', position: 1, name: HOME_CRUMB[lang], item: absoluteUrl(requiredPagePath('home', lang), lang) },
       { '@type': 'ListItem', position: 2, name, item: url },
     ],
   };
@@ -192,7 +218,7 @@ function pageUrl(lang: Lang, key: PageKey, who: string): string {
   // Falling back to '' would name the home page as this page and the last crumb.
   const path = urlPathFor(key, lang);
   if (path === undefined) throw new Error(`${who}: page "${key}" has no URL in locale "${lang}"`);
-  return absoluteUrl(path);
+  return absoluteUrl(path, lang);
 }
 
 /** One part of a service that is offered on its own; url only where it has a page. */
@@ -243,7 +269,7 @@ export function buildServiceGraph(lang: Lang, key: PageKey, service: ServiceSumm
         url,
         inLanguage: lang,
         provider: serviceRef(),
-        areaServed: ['DE'],
+        areaServed: [PLACE.country],
         ...(service.parts ? partsCatalog(service.name, service.parts) : {}),
       },
     ],
@@ -254,18 +280,18 @@ export function buildServiceGraph(lang: Lang, key: PageKey, service: ServiceSumm
  * JSON-LD @graph of a page for one place: the breadcrumb, the business with its address
  * and service area, and the offer for that place, provided by the business.
  */
-export function buildAreaGraph(key: AreaPageKey, page: { name: string; city: string }): object {
-  const url = pageUrl('de', key, 'buildAreaGraph');
+export function buildAreaGraph(lang: Lang, key: AreaPageKey | AreaPageKeyTr, page: { name: string; city: string }): object {
+  const url = pageUrl(lang, key, 'buildAreaGraph');
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      breadcrumb('de', page.name, url),
-      businessNode('de'),
+      breadcrumb(lang, page.name, url),
+      businessNode(lang),
       {
         '@type': 'Service',
         name: page.name,
         url,
-        inLanguage: 'de',
+        inLanguage: lang,
         provider: { '@id': `${BASE}/#service` },
         areaServed: { '@type': 'City', name: page.city },
       },
@@ -324,7 +350,7 @@ export function buildServicePageGraph(lang: Lang, key: PageKey, page: ServicePag
 export function buildSiteGraph(lang: Lang): object {
   // The catalogue's @id is derived from this URL, so it has to be the same one
   // SeoService writes as the canonical link on the page, hence the shared helper.
-  const homeUrl = absoluteUrl(requiredPagePath('home', lang));
+  const homeUrl = absoluteUrl(requiredPagePath('home', lang), lang);
 
   return {
     '@context': 'https://schema.org',

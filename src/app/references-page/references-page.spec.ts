@@ -186,6 +186,7 @@ describe('ReferencesPage', () => {
       expect(alternates).toEqual({
         de: absoluteUrl('referenzen'),
         en: absoluteUrl('en/projects'),
+        tr: 'https://softlyx.tr/referanslar/',
         'x-default': absoluteUrl('referenzen'),
       });
     });

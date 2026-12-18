@@ -6,7 +6,8 @@ import { LangService } from '../../services/lang.service';
 import { Lang } from '../../i18n/translations';
 import { shellDe } from '../../i18n/sections/shell.de';
 import { shellEn } from '../../i18n/sections/shell.en';
-import { SITE_CONFIG } from '../../config/site.config';
+import { shellTr } from '../../i18n/sections/shell.tr';
+import { countrySiteOf } from '../../config/sites';
 import { host } from '../../../testing/fixture';
 import { namesOwner } from '../../../testing/owner-name';
 import { compiledCss } from '../../../testing/compiled-css';
@@ -74,7 +75,7 @@ describe('SiteFooter', () => {
 
     it('opens the Turkish site safely and marks its language', () => {
       const link = el().querySelector<HTMLAnchorElement>('a.site-switch') as HTMLAnchorElement;
-      expect(link.getAttribute('href')).toBe(SITE_CONFIG.turkishSiteUrl);
+      expect(link.getAttribute('href')).toBe('https://softlyx.tr/');
       expect(link.getAttribute('rel')).toContain('noopener');
       expect(link.getAttribute('hreflang')).toBe('tr');
       expect(link.getAttribute('lang')).toBe('tr');
@@ -226,11 +227,49 @@ describe('SiteFooter', () => {
     expect(hrefs()).toEqual(expect.arrayContaining(['/en/legal-notice', '/en/privacy-policy']));
   });
 
-  it('drops the Turkish link when the site is not configured', () => {
+  it('drops the country link when no other site is configured', () => {
     create('de');
-    fixture.componentInstance.turkishSiteUrl.set('');
+    fixture.componentInstance.countrySite.set(null);
     fixture.detectChanges();
     expect(el().querySelector('a.site-switch')).toBeNull();
     expect(el().textContent).not.toContain('Türkçe');
+  });
+
+  describe('on softlyx.tr', () => {
+    beforeEach(() => {
+      create('tr');
+      fixture.componentInstance.countrySite.set(countrySiteOf('tr'));
+      fixture.detectChanges();
+    });
+
+    it('links the German site as "Deutsch" and marks that language', () => {
+      const link = el().querySelector<HTMLAnchorElement>('a.site-switch') as HTMLAnchorElement;
+      expect(link.getAttribute('href')).toBe('https://softlyx.de/');
+      expect(link.getAttribute('hreflang')).toBe('de');
+      expect(link.getAttribute('lang')).toBe('de');
+      expect(link.textContent?.trim()).toBe(shellTr.footer.turkishSite);
+      expect(shellTr.footer.turkishSite).toBe('Deutsch');
+    });
+
+    it('links the seven Turkish city pages under their own heading, and none of the German ones', () => {
+      const group = el().querySelector('nav[aria-labelledby="ftr-area"]');
+      expect(group?.querySelector('#ftr-area')?.textContent?.trim()).toBe(shellTr.footer.areaGroup);
+      expect(Array.from(group?.querySelectorAll('a') ?? []).map(a => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+        ['Manisa', '/manisa-web-tasarim'],
+        ['İzmir', '/izmir-web-tasarim'],
+        ['Denizli', '/denizli-yazilim-firmasi'],
+        ['Uşak', '/usak-yazilim-firmasi'],
+        ['Afyonkarahisar', '/afyon-yazilim-firmasi'],
+        ['Bursa', '/bursa-yazilim-firmasi'],
+        ['Balıkesir', '/balikesir-yazilim-firmasi'],
+      ]);
+      expect(hrefs().some(h => h?.includes('software-handwerk'))).toBe(false);
+    });
+
+    it('links the Turkish legal pages and services, without guide and tradespeople page', () => {
+      expect(hrefs()).toEqual(expect.arrayContaining(['/kunye', '/gizlilik-politikasi', '/web-sitesi-yaptirma', '/referanslar']));
+      expect(hrefs()).not.toContain('/blog');
+      expect(hrefs().some(h => h?.includes('handwerker'))).toBe(false);
+    });
   });
 });

@@ -9,6 +9,7 @@ import { CountUp, countUp } from '../../../motion/count-up';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { savingsCalcDe } from '../../../i18n/sections/savings-calc.de';
 import { savingsCalcEn } from '../../../i18n/sections/savings-calc.en';
+import { savingsCalcTr } from '../../../i18n/sections/savings-calc.tr';
 import { HOURS_RANGE, RATE_RANGE, Savings, SliderRange, calculateSavings, snapToRange } from './savings';
 
 /** How long the figures glide to a new value. */
@@ -60,7 +61,7 @@ function fill(template: string, values: Record<string, string>): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeSavingsCalc {
-  readonly text = sectionText({ de: savingsCalcDe, en: savingsCalcEn });
+  readonly text = sectionText({ de: savingsCalcDe, en: savingsCalcEn, tr: savingsCalcTr });
   protected readonly hoursRange = HOURS_RANGE;
   protected readonly rateRange = RATE_RANGE;
 

@@ -4,7 +4,7 @@ import {
   SOFTWARE_PAGE_KEY, absoluteUrl, isNoindex, pagePathFor, requiredPagePath, slugFor, urlPathFor, urlPathsFor,
   blogArticleUrlPath, blogArticleUrlPaths, blogArticlePagePath, blogArticleRoutePath,
 } from './route-map';
-import { SUPPORTED_LOCALES } from './translations';
+import { ALL_LOCALES, SUPPORTED_LOCALES } from './translations';
 import { SITE_CONFIG } from '../config/site.config';
 import routesJson from './routes.json';
 import blogRegistry from '../blog/blog-registry.json';
@@ -12,6 +12,13 @@ import blogRegistry from '../blog/blog-registry.json';
 describe('route-map', () => {
   describe('absoluteUrl', () => {
     const BASE = SITE_CONFIG.baseUrl;
+
+    it('builds an address on the site of the language it is given', () => {
+      expect(absoluteUrl('', 'tr')).toBe('https://softlyx.tr/');
+      expect(absoluteUrl('kunye', 'tr')).toBe('https://softlyx.tr/kunye/');
+      expect(absoluteUrl('en/legal-notice', 'en')).toBe('https://softlyx.de/en/legal-notice/');
+      expect(absoluteUrl('legal-notice', 'de')).toBe('https://softlyx.de/legal-notice/');
+    });
 
     it('builds every address on softlyx.de, the domain the site moved to on 2026-10-16', () => {
       expect(absoluteUrl('')).toBe('https://softlyx.de/');
@@ -41,6 +48,13 @@ describe('route-map', () => {
     it('prefixes every non-German locale with its language code', () => {
       expect(urlPathFor('home', 'en')).toBe('en');
       expect(urlPathFor('legal', 'en')).toBe('en/legal-notice');
+    });
+
+    it('keeps Turkish at the root of softlyx.tr, without a prefix', () => {
+      expect(urlPathFor('home', 'tr')).toBe('');
+      expect(urlPathFor('legal', 'tr')).toBe('kunye');
+      expect(urlPathFor('website-erstellen-lassen', 'tr')).toBe('web-sitesi-yaptirma');
+      expect(pagePathFor('home', 'tr')).toBe('/');
     });
 
     it('uses the localized slug, not the German one, for service pages', () => {
@@ -89,7 +103,7 @@ describe('route-map', () => {
       expect(REFERENCES_PAGE_KEY).toBe('referenzen');
       expect(urlPathFor(REFERENCES_PAGE_KEY, 'de')).toBe('referenzen');
       expect(urlPathFor(REFERENCES_PAGE_KEY, 'en')).toBe('en/projects');
-      expect(urlPathsFor(REFERENCES_PAGE_KEY)).toEqual({ de: 'referenzen', en: 'en/projects' });
+      expect(urlPathsFor(REFERENCES_PAGE_KEY)).toEqual({ de: 'referenzen', en: 'en/projects', tr: 'referanslar' });
     });
   });
 
@@ -105,16 +119,21 @@ describe('route-map', () => {
   });
 
   describe('urlPathsFor', () => {
-    it('lists every locale a page exists in — input for canonical + hreflang', () => {
+    it('lists every locale a page exists in, on both sites — input for canonical + hreflang', () => {
       expect(urlPathsFor('privacy')).toEqual({
         de: 'privacy-policy',
         en: 'en/privacy-policy',
+        tr: 'gizlilik-politikasi',
       });
     });
 
-    it('lists exactly the supported locales for a page that exists everywhere', () => {
-      expect(Object.keys(urlPathsFor('home'))).toEqual(['de', 'en']);
+    it('lists all three languages for a page that exists everywhere, while this build serves de and en', () => {
+      expect(Object.keys(urlPathsFor('home'))).toEqual(['de', 'en', 'tr']);
       expect(SUPPORTED_LOCALES).toEqual(['de', 'en']);
+    });
+
+    it('lists a Turkish city page in Turkish only', () => {
+      expect(urlPathsFor('manisa-web-tasarim')).toEqual({ tr: 'manisa-web-tasarim' });
     });
 
     it('omits locales where the page is missing instead of falling back', () => {
@@ -166,11 +185,11 @@ describe('route-map', () => {
   });
 
   describe('slug tables', () => {
-    // Guards against Turkish quietly coming back: a "tr" slug here would be
-    // silently ignored by the route tree but would still leak into the sitemap.
-    const supported = new Set<string>(SUPPORTED_LOCALES);
+    // Guards against a language without a site: its slug would be ignored by every route
+    // tree but would still leak into the sitemap.
+    const supported = new Set<string>(ALL_LOCALES);
 
-    it('routes.json only names supported locales', () => {
+    it('routes.json only names the languages of the two sites', () => {
       for (const [key, slugs] of Object.entries(routesJson.pages)) {
         const foreign = Object.keys(slugs).filter(l => !supported.has(l));
         expect(foreign, `page "${key}"`).toEqual([]);
@@ -187,7 +206,7 @@ describe('route-map', () => {
       expect(Object.keys(routesJson.pages)).not.toContain('vorschau');
     });
 
-    it('blog-registry.json only names supported locales', () => {
+    it('blog-registry.json only names the languages of the two sites', () => {
       for (const article of blogRegistry.articles) {
         const foreign = Object.keys(article.slugs).filter(l => !supported.has(l));
         expect(foreign, `article "${article.id}"`).toEqual([]);

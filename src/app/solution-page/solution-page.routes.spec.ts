@@ -49,10 +49,12 @@ describe('solution page routes', () => {
 describe('solution pages in the sitemap', () => {
   // scripts/generate-sitemap.mjs lists every page of routes.json in every language it
   // has a slug for, except the ones marked noindex. That is the input checked here.
-  it.each(SOLUTION_PAGE_CASES.map(c => [c.key, c] as const))('lists %s in German and English and keeps it open to search engines', (key, page) => {
+  it.each(SOLUTION_PAGE_CASES.map(c => [c.key, c] as const))('lists %s in German, English and Turkish and keeps it open to search engines', (key, page) => {
     expect((routesJson.pages as Record<string, unknown>)[key]).toEqual(page.slugs);
     expect(isNoindex(key)).toBe(false);
-    expect(urlPathsFor(key)).toEqual({ de: page.slugs.de, en: `en/${page.slugs.en}` });
+    // Turkish lives at the root of softlyx.tr, without a prefix.
+    expect(urlPathsFor(key)).toEqual({ de: page.slugs.de, en: `en/${page.slugs.en}`, tr: page.slugs.tr });
+    expect(pagePathFor(key, 'tr')).toBe(`/${page.slugs.tr}`);
     expect(pagePathFor(key, 'de')).toBe(`/${page.slugs.de}`);
     expect(pagePathFor(key, 'en')).toBe(`/en/${page.slugs.en}`);
   });
