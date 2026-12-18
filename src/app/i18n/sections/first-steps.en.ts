@@ -42,7 +42,8 @@ export const firstStepsEn: FirstStepsText = {
       title: 'One day at your business',
       sub: 'The digital check',
       body:
-        'I come to your business, watch and ask questions. Afterwards you have it in writing: where time is lost, ' +
+        'Mostly we meet in a live video call, at your business if you prefer. I watch and ask questions. ' +
+        'Afterwards you have it in writing: where time is lost, ' +
         'what is worth fixing and what it will cost.',
       link: { page: 'digital-check', label: 'More about the digital check' },
     },

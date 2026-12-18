@@ -13,7 +13,8 @@ export const firstStepsDe: FirstStepsText = {
       title: 'Ein Tag bei Ihnen',
       sub: 'Der Digital-Check',
       body:
-        'Ich komme in Ihren Betrieb, schaue zu und frage nach. Danach haben Sie schriftlich, wo Zeit verloren ' +
+        'Meistens treffen wir uns per Live-Meeting, auf Wunsch auch in Ihrem Betrieb. Ich schaue zu und frage ' +
+        'nach. Danach haben Sie schriftlich, wo Zeit verloren ' +
         'geht, was sich lohnt und was es kostet.',
       link: { page: 'digital-check', label: 'Mehr zum Digital-Check' },
     },
