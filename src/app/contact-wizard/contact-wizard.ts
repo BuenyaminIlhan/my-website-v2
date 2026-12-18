@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
+import { WA_WINDOW } from '@ng-web-apis/common';
 import { LangService } from '../services/lang.service';
 import { readPreset } from './form-preset';
 import { MAIL_ENDPOINT, mailtoUrl } from '../config/site.config';
@@ -22,6 +23,16 @@ export class ContactWizard {
   private location = inject(Location);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private injector = inject(Injector);
+  // Injected rather than the global: the server build has no window, and specs hand in a
+  // fake to observe the jump to the mail app.
+  private readonly window = inject(WA_WINDOW);
+
+  /**
+   * Where the form posts, from SITE_CONFIG; a signal so specs can render both states. Empty
+   * on a site without a mail script (softlyx.tr): send() then hands the prefilled mail to
+   * the visitor's mail app instead of posting, as the former softlyx.tr did.
+   */
+  readonly mailEndpoint = signal<string>(MAIL_ENDPOINT);
 
   readonly step        = signal<1 | 2 | 3>(1);
   readonly projectType = signal<string>('');
@@ -151,12 +162,18 @@ export class ContactWizard {
     this.focusHeading();
   }
 
-  /** Mailto fallback with the wizard content prefilled, shown when sending fails. */
+  /**
+   * Mailto with the wizard content prefilled: the fallback when sending fails, and the only
+   * way on a site without a mail script. There it also carries name and address, which the
+   * form asks for and the mail could not reconstruct otherwise.
+   */
   readonly mailtoHref = computed(() => {
     const t = this.lang.t();
+    const sender = this.mailEndpoint() ? [] : [`${t.contact.name}: ${this.name()}`, `${t.contact.email}: ${this.email()}`];
     const lines = [
       `${t.contact.topic}: ${this.typeLabel()}`,
       this.timeline() ? `${t.wizard.timelineLabel}: ${this.timeline()}` : '',
+      ...sender,
       '',
       this.details(),
       this.message(),
@@ -166,11 +183,17 @@ export class ContactWizard {
 
   async send() {
     if (this.sending()) return;
+    const endpoint = this.mailEndpoint();
+    if (!endpoint) {
+      // No mail script on this site: open the visitor's mail app with everything filled in.
+      this.window.location.href = this.mailtoHref();
+      return;
+    }
     this.sending.set(true);
     this.error.set(false);
 
     try {
-      const resp = await fetch(MAIL_ENDPOINT, {
+      const resp = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -192,11 +215,11 @@ export class ContactWizard {
         this.details.set(''); this.honeypot.set('');
         this.focusHeading();
       } else {
-        console.error('[contact-wizard] mail endpoint answered', MAIL_ENDPOINT, resp.status);
+        console.error('[contact-wizard] mail endpoint answered', endpoint, resp.status);
         this.error.set(true);
       }
     } catch (err) {
-      console.error('[contact-wizard] mail endpoint unreachable', MAIL_ENDPOINT, err);
+      console.error('[contact-wizard] mail endpoint unreachable', endpoint, err);
       this.error.set(true);
     } finally {
       this.sending.set(false);

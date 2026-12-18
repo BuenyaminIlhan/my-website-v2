@@ -1,8 +1,9 @@
 import { Route, Routes } from '@angular/router';
-import { Lang } from './i18n/translations';
+import { Lang, SUPPORTED_LOCALES } from './i18n/translations';
+import { siteOf } from './config/sites';
 import { langGuard } from './i18n/lang.guard';
 import {
-  AREA_PAGE_KEYS, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, REFERENCES_PAGE_KEY,
+  ALL_AREA_PAGE_KEYS, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, REFERENCES_PAGE_KEY,
   SOFTWARE_PAGE_KEY, blogArticleRoutePath, requiredSlug, slugFor,
 } from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
@@ -51,11 +52,31 @@ const loadDigitalCheckPage = () => import('./digital-check-page/digital-check-pa
 const loadSoftwarePage = () => import('./software-page/software-page').then(m => m.SoftwarePage);
 const loadReferencesPage = () => import('./references-page/references-page').then(m => m.ReferencesPage);
 
+/*
+ * The legal pages of softlyx.tr are documents of their own under Turkish law (Künye, KVKK
+ * Aydınlatma Metni), not translations of the German ones, so they have their own components.
+ * Each loader is written inline in its route: the build reads `loadComponent: () => import()`
+ * there to put the page's chunks into the prerendered page as modulepreload links.
+ */
+function legalRoute(lang: Lang): Route {
+  const base = { path: requiredSlug('legal', lang), data: { lang, pageKey: 'legal' }, canActivate: [langGuard] };
+  return lang === 'tr'
+    ? { ...base, loadComponent: () => import('./legal-notice/legal-notice-tr').then(m => m.LegalNoticeTr) }
+    : { ...base, loadComponent: () => import('./legal-notice/legal-notice').then(m => m.LegalNotice) };
+}
+
+function privacyRoute(lang: Lang): Route {
+  const base = { path: requiredSlug('privacy', lang), data: { lang, pageKey: 'privacy' }, canActivate: [langGuard] };
+  return lang === 'tr'
+    ? { ...base, loadComponent: () => import('./privacy-policy/privacy-policy-tr').then(m => m.PrivacyPolicyTr) }
+    : { ...base, loadComponent: () => import('./privacy-policy/privacy-policy').then(m => m.PrivacyPolicy) };
+}
+
 const loadAreaPage = () => import('./area-page/area-page').then(m => m.AreaPage);
 
-/** The pages for the places Softlyx works in; German only, so other locales get none. */
+/** The pages for the places Softlyx works in; each exists in one language, the others get none. */
 function areaRoutes(lang: Lang): Routes {
-  return AREA_PAGE_KEYS.flatMap(key => {
+  return ALL_AREA_PAGE_KEYS.flatMap(key => {
     const slug = slugFor(key, lang);
     return slug === undefined ? [] : [{ path: slug, data: { lang, pageKey: key }, canActivate: [langGuard], loadComponent: loadAreaPage }];
   });
@@ -77,18 +98,8 @@ function pageRoutes(lang: Lang): Routes {
       canActivate: [langGuard],
       loadComponent: () => import('./home/home').then(m => m.Home),
     },
-    {
-      path: requiredSlug('legal', lang),
-      data: { lang, pageKey: 'legal' },
-      canActivate: [langGuard],
-      loadComponent: () => import('./legal-notice/legal-notice').then(m => m.LegalNotice),
-    },
-    {
-      path: requiredSlug('privacy', lang),
-      data: { lang, pageKey: 'privacy' },
-      canActivate: [langGuard],
-      loadComponent: () => import('./privacy-policy/privacy-policy').then(m => m.PrivacyPolicy),
-    },
+    legalRoute(lang),
+    privacyRoute(lang),
     ...SERVICE_KEYS.map(key => serviceRoute(key, requiredSlug(key, lang), lang)),
     ...SOLUTION_KEYS.map(key => pageRoute(key, lang, loadSolutionPage)),
     pageRoute(DIGITAL_CHECK_KEY, lang, loadDigitalCheckPage),
@@ -155,9 +166,18 @@ function localeRoutes(lang: Lang): Routes {
   ];
 }
 
-export const routes: Routes = [
-  { path: 'en', children: localeRoutes('en') },
-  // No 'tr' tree: the Turkish site has its own domain, /tr/... is redirected by the web server.
-  // German is the unprefixed default tree; its '**' catch-all must come last.
-  ...localeRoutes('de'),
-];
+/**
+ * The route tree of a site: every other language under its prefix, the default language
+ * unprefixed and last, because its '**' catch-all must come last. softlyx.de: /en/... and
+ * the German tree; softlyx.tr: the Turkish tree only.
+ */
+export function siteRoutes(locales: readonly Lang[]): Routes {
+  const isDefault = (lang: Lang) => siteOf(lang).defaultLocale === lang;
+  return [
+    ...locales.filter(lang => !isDefault(lang)).map(lang => ({ path: lang, children: localeRoutes(lang) })),
+    ...locales.filter(isDefault).flatMap(lang => localeRoutes(lang)),
+  ];
+}
+
+/** The routes of the site being built (SITE_ID): its languages only. */
+export const routes: Routes = siteRoutes(SUPPORTED_LOCALES);

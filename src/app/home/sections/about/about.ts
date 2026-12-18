@@ -3,6 +3,7 @@ import { Reveal } from '../../../motion/reveal/reveal';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { aboutDe } from '../../../i18n/sections/about.de';
 import { aboutEn } from '../../../i18n/sections/about.en';
+import { aboutTr } from '../../../i18n/sections/about.tr';
 
 /**
  * Portrait and two short paragraphs about who runs Softlyx. Static content, the only
@@ -17,5 +18,5 @@ import { aboutEn } from '../../../i18n/sections/about.en';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeAbout {
-  readonly text = sectionText({ de: aboutDe, en: aboutEn });
+  readonly text = sectionText({ de: aboutDe, en: aboutEn, tr: aboutTr });
 }

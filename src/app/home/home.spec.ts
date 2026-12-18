@@ -5,7 +5,6 @@ import { DOCUMENT } from '@angular/common';
 import { Home } from './home';
 import { LangService } from '../services/lang.service';
 import { routes } from '../app.routes';
-import { SITE_CONFIG } from '../config/site.config';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
 import { host } from '../../testing/fixture';
@@ -115,13 +114,13 @@ describe('Home', () => {
       .toBe('https://softlyx.de/');
   });
 
-  it('keeps the language alternates and the Turkish site of the former home page', () => {
+  it('lists the home pages of all three languages, the Turkish one on softlyx.tr', () => {
     const alternates = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'))
       .map(l => [l.getAttribute('hreflang'), l.getAttribute('href')]);
     expect(alternates).toEqual([
       ['de', 'https://softlyx.de/'],
       ['en', 'https://softlyx.de/en/'],
-      ['tr', SITE_CONFIG.turkishSiteUrl],
+      ['tr', 'https://softlyx.tr/'],
       ['x-default', 'https://softlyx.de/'],
     ]);
   });

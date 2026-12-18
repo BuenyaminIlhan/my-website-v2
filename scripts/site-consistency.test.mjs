@@ -9,14 +9,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { readBaseUrl } from './site-config-reader.mjs';
+import { readBaseUrl, readSites } from './site-config-reader.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const BASE = readBaseUrl(read('src/app/config/site.config.ts'));
+const BASE = readBaseUrl('de');
 const HOST = BASE ? new URL(BASE).host : '';
 
-test('site.config.ts names a base URL', () => {
-  assert.ok(BASE, 'site.config.ts has no baseUrl entry');
+test('sites.json names a base URL for softlyx.de', () => {
+  assert.equal(BASE, 'https://softlyx.de');
 });
 
 test('the mail script traps the honeypot field the enquiry form actually sends', () => {
@@ -93,7 +93,9 @@ test('the installed app is as dark as the page and tells the same offer', () => 
   const themeColor = /<meta name="theme-color" content="([^"]+)">/.exec(read('src/index.html'))?.[1];
   assert.ok(ground, 'no --sx-bg in the tokens');
   assert.equal(themeColor, ground, 'theme-color in index.html');
-  for (const [file, texts] of [['public/manifest.json', 'src/app/i18n/de.ts'], ['public/manifest.en.json', 'src/app/i18n/en.ts']]) {
+  for (const [file, texts] of [
+    ['public/manifest.json', 'src/app/i18n/de.ts'], ['public/manifest.en.json', 'src/app/i18n/en.ts'], ['public-tr/manifest.tr.json', 'src/app/i18n/tr.ts'],
+  ]) {
     const manifest = JSON.parse(read(file));
     // A light splash screen before a dark page is the flash the dark-only page avoids.
     assert.equal(manifest.background_color, ground, `${file} background_color`);
@@ -165,4 +167,31 @@ test('.htaccess gives scripts a lifetime and compresses text only behind module 
   assert.equal(directives(htaccess), directives(deflate[1]));
   // Every block that is opened is closed again.
   assert.equal((htaccess.match(/<IfModule /g) ?? []).length, (htaccess.match(/<\/IfModule>/g) ?? []).length);
+});
+
+test('the build configuration site-tr builds softlyx.tr where the scripts look for it, without the files of softlyx.de', () => {
+  const angular = JSON.parse(read('angular.json'));
+  const build = angular.projects['my-website-v2'].architect.build;
+  const tr = build.configurations['site-tr'];
+  const sites = readSites();
+  // The Angular builder writes into <outputPath>/browser; sitemap and head check read sites.json.
+  assert.equal(`${tr.outputPath}/browser`, sites.tr.outDir);
+  assert.equal(build.options.outputPath ?? 'dist/my-website-v2', sites.de.outDir.replace(/\/browser$/, ''));
+  assert.deepEqual(tr.fileReplacements, [{ replace: 'src/app/config/site-id.ts', with: 'src/app/config/site-id.tr.ts' }]);
+  assert.match(read('src/app/config/site-id.ts'), /export const SITE_ID: SiteId = 'de';/);
+  assert.match(read('src/app/config/site-id.tr.ts'), /export const SITE_ID: SiteId = 'tr';/);
+  // Apache rules, the PHP mailer, the Search Console token, robots.txt and the manifests of
+  // softlyx.de do not belong on softlyx.tr; its own robots.txt and manifest come from public-tr.
+  const fromPublic = tr.assets.find((a) => a.input === 'public');
+  for (const file of ['.htaccess', 'send_mail/**', 'google*.html', 'robots.txt', 'manifest*.json']) {
+    assert.ok(fromPublic.ignore.includes(file), `site-tr ships ${file}`);
+  }
+  assert.ok(tr.assets.some((a) => a.input === 'public-tr' && a.glob === '**/*'));
+  assert.ok(existsSync(new URL('../public-tr/manifest.tr.json', import.meta.url)));
+});
+
+test('npm run build:tr builds with site-tr, then writes and checks the sitemap of softlyx.tr', () => {
+  const scripts = JSON.parse(read('package.json')).scripts;
+  assert.match(scripts['build:tr'], /^ng build --configuration production,site-tr && node scripts\/generate-sitemap\.mjs tr && /);
+  assert.match(scripts['build:tr'], /scripts\/head-check\.mjs tr$/);
 });

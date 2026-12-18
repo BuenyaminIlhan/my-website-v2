@@ -13,6 +13,7 @@ import { Reveal } from '../motion/reveal/reveal';
 import type { SolutionSectionHead } from '../solution-page/solution-page';
 import { referencesPageDe } from '../i18n/sections/references-page.de';
 import { referencesPageEn } from '../i18n/sections/references-page.en';
+import { referencesPageTr } from '../i18n/sections/references-page.tr';
 
 /** The projects of the page. A third one is a new id here, an entry in REFERENCE_DEVICES and in both texts. */
 export type ReferenceId = 'zephir' | 'hausvio';
@@ -90,7 +91,7 @@ export type ShownDevice = DeviceImage & { alt: string };
 /** `hasPhone`: the phone capture is the one device shown below 640px, see the stylesheet. */
 export type ShownProject = ReferenceProjectText & { devices: readonly ShownDevice[]; hasPhone: boolean };
 
-const TEXTS: Record<Lang, ReferencesPageText> = { de: referencesPageDe, en: referencesPageEn };
+const TEXTS: Record<Lang, ReferencesPageText> = { de: referencesPageDe, en: referencesPageEn, tr: referencesPageTr };
 
 /**
  * The references: what each project is, for whom, what it solves and what Softlyx built,

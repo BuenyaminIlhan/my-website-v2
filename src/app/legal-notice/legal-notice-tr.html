@@ -1,0 +1,37 @@
+<!-- Taken over from the former softlyx.tr on 2026-12-18. Wording unchanged except dashes
+     as punctuation; the Turkish text is the only and authoritative version. -->
+<section class="lg" aria-labelledby="h-legal-notice">
+  <div class="sx-wrap">
+    <a class="sx-eyebrow lg__back" [routerLink]="lang.homePath()">{{ lang.t().footer.back }}</a>
+
+    <h1 class="lg__title" id="h-legal-notice">{{ lang.t().footer.legal }}</h1>
+
+    <div class="lg__doc">
+      <h2>Hizmet sağlayıcı</h2>
+      <p>Bünyamin Ilhan<br />
+        Ergenekon Mh. Özkök Sk. No 9<br />
+        45400 Turgutlu / Manisa, Türkiye</p>
+
+      <h2>İletişim</h2>
+      <p>Telefon: <a href="tel:+905365619919">+90 536 561 99 19</a><br />
+        E-posta: <a [href]="'mailto:' + siteEmail">{{ siteEmail }}</a></p>
+
+      <h2>İçerikten sorumlu</h2>
+      <p>Bünyamin Ilhan</p>
+
+      <h2>Uyuşmazlık çözümü</h2>
+      <p>Hizmetlerimizle ilgili şikâyet ve itirazlarınızı öncelikle yukarıdaki iletişim
+        adreslerinden bize iletebilirsiniz. Tüketici sıfatıyla, 6502 sayılı Tüketicinin
+        Korunması Hakkında Kanun kapsamında, parasal sınırlara göre yerleşim yerinizin
+        bulunduğu veya işlemin yapıldığı yerdeki Tüketici Hakem Heyetine ya da Tüketici
+        Mahkemesine başvurma hakkınız saklıdır.</p>
+
+      <h2>Kişisel verileriniz</h2>
+      <p>Kişisel verilerinizin 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK)
+        kapsamında nasıl işlendiği, hangi hukuki sebeplere dayandığı ve haklarınızı
+        nasıl kullanabileceğiniz
+        <a [routerLink]="privacyPath">{{ lang.t().footer.privacy }}</a>
+        sayfasında açıklanmıştır.</p>
+    </div>
+  </div>
+</section>

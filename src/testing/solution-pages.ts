@@ -7,6 +7,9 @@ import { solutionOfficeDe } from '../app/i18n/sections/solution-office.de';
 import { solutionOfficeEn } from '../app/i18n/sections/solution-office.en';
 import { solutionKnowledgeDe } from '../app/i18n/sections/solution-knowledge.de';
 import { solutionKnowledgeEn } from '../app/i18n/sections/solution-knowledge.en';
+import { solutionEnquiryTr } from '../app/i18n/sections/solution-enquiry.tr';
+import { solutionOfficeTr } from '../app/i18n/sections/solution-office.tr';
+import { solutionKnowledgeTr } from '../app/i18n/sections/solution-knowledge.tr';
 
 /** One solution page as the specs see it: written out here, not read from the code under test. */
 export interface SolutionPageCase {
@@ -14,33 +17,36 @@ export interface SolutionPageCase {
   /** Slug per language, as it must appear in routes.json. */
   slugs: Record<Lang, string>;
   texts: Record<Lang, SolutionPageText>;
-  /** Base name of the two text files in src/app/i18n/sections. */
+  /** Base name of the text files in src/app/i18n/sections. */
   file: string;
 }
 
 export const SOLUTION_PAGE_CASES: readonly SolutionPageCase[] = [
   {
     key: 'anfrage-assistent',
-    slugs: { de: 'anfrage-assistent', en: 'enquiry-assistant' },
-    texts: { de: solutionEnquiryDe, en: solutionEnquiryEn },
+    slugs: { de: 'anfrage-assistent', en: 'enquiry-assistant', tr: 'talep-asistani' },
+    texts: { de: solutionEnquiryDe, en: solutionEnquiryEn, tr: solutionEnquiryTr },
     file: 'solution-enquiry',
   },
   {
     key: 'buero-assistent',
-    slugs: { de: 'buero-assistent', en: 'office-assistant' },
-    texts: { de: solutionOfficeDe, en: solutionOfficeEn },
+    slugs: { de: 'buero-assistent', en: 'office-assistant', tr: 'ofis-asistani' },
+    texts: { de: solutionOfficeDe, en: solutionOfficeEn, tr: solutionOfficeTr },
     file: 'solution-office',
   },
   {
     key: 'wissens-assistent',
-    slugs: { de: 'wissens-assistent', en: 'knowledge-assistant' },
-    texts: { de: solutionKnowledgeDe, en: solutionKnowledgeEn },
+    slugs: { de: 'wissens-assistent', en: 'knowledge-assistant', tr: 'bilgi-asistani' },
+    texts: { de: solutionKnowledgeDe, en: solutionKnowledgeEn, tr: solutionKnowledgeTr },
     file: 'solution-knowledge',
   },
 ];
 
-/** Every case in both languages, for describe.each: [key, lang, case]. */
-export const SOLUTION_PAGE_ROWS: readonly (readonly [PageKey, Lang, SolutionPageCase])[] = SOLUTION_PAGE_CASES.flatMap(
+/** The languages of softlyx.de, where these specs render the pages. */
+export type DeSiteLang = 'de' | 'en';
+
+/** Every case in both languages of softlyx.de, for describe.each: [key, lang, case]. */
+export const SOLUTION_PAGE_ROWS: readonly (readonly [PageKey, DeSiteLang, SolutionPageCase])[] = SOLUTION_PAGE_CASES.flatMap(
   c => (['de', 'en'] as const).map(lang => [c.key, lang, c] as const),
 );
 

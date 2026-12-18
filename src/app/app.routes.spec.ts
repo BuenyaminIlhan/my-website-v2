@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { Route, Routes } from '@angular/router';
-import { routes } from './app.routes';
+import { routes, siteRoutes } from './app.routes';
+import { LegalNoticeTr } from './legal-notice/legal-notice-tr';
+import { PrivacyPolicyTr } from './privacy-policy/privacy-policy-tr';
 import { articlesFor } from './blog/blog-data';
-import { slugFor } from './i18n/route-map';
+import { AREA_PAGE_KEYS, AREA_PAGE_KEYS_TR, slugFor } from './i18n/route-map';
 import { Lang, SUPPORTED_LOCALES } from './i18n/translations';
 
 /** The routes of one locale: the children of /en, the top level for German. */
@@ -89,5 +91,48 @@ describe('route tree', () => {
 
     expect(articleRoute).toBeDefined();
     expect(articlesFor('de').map(a => a.id)).toContain(articleRoute?.data?.['articleId']);
+  });
+});
+
+/** The route tree of softlyx.tr, as the build configuration site-tr creates it. */
+describe('route tree of softlyx.tr', () => {
+  const trTree = siteRoutes(['tr']);
+  const trPaths = trTree.map(r => r.path);
+
+  it('serves Turkish at the root, without a prefix and without the other languages', () => {
+    expect(trPaths).toContain('');
+    expect(trPaths.some(p => p === 'en' || p === 'de' || p === 'tr')).toBe(false);
+    expect(trTree.every((r: Route) => r.data?.['lang'] === 'tr' && r.canActivate?.length === 1)).toBe(true);
+    expect(trTree[trTree.length - 1].path).toBe('**');
+  });
+
+  it('keeps the addresses of the former softlyx.tr and adds the new pages', () => {
+    expect(trPaths).toEqual(expect.arrayContaining([
+      'kunye', 'gizlilik-politikasi', 'web-sitesi-yaptirma', 'web-uygulamasi-gelistirme', 'web-sitesi-optimizasyonu',
+      'her-sey-dahil-paket', 'talep-asistani', 'ofis-asistani', 'bilgi-asistani', 'dijital-check-up',
+      'yazilim-ve-uygulamalar', 'referanslar', '404', ...AREA_PAGE_KEYS_TR,
+    ]));
+  });
+
+  it('has no blog and none of the German-only pages', () => {
+    expect(trPaths.some(p => p?.startsWith('blog'))).toBe(false);
+    expect(trPaths).not.toContain('website-fuer-handwerker');
+    for (const key of AREA_PAGE_KEYS) expect(trPaths).not.toContain(key);
+  });
+
+  it('loads the Turkish legal notice and privacy policy, documents of their own', async () => {
+    const load = async (path: string) => trTree.find(r => r.path === path)?.loadComponent?.();
+    expect(await load('kunye')).toBe(LegalNoticeTr);
+    expect(await load('gizlilik-politikasi')).toBe(PrivacyPolicyTr);
+  });
+
+  it('routes every Turkish city page to the city page with its key', () => {
+    for (const key of AREA_PAGE_KEYS_TR) {
+      expect(trTree.find(r => r.path === key)?.data?.['pageKey']).toBe(key);
+    }
+  });
+
+  it('builds the tree of softlyx.de the same way as the shipped one', () => {
+    expect(siteRoutes(['de', 'en']).map(r => r.path)).toEqual(routes.map(r => r.path));
   });
 });

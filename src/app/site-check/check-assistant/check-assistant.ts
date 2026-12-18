@@ -8,6 +8,7 @@ import {
 import { sectionText } from '../../i18n/sections/section-text';
 import { checkAssistantDe } from '../../i18n/sections/check-assistant.de';
 import { checkAssistantEn } from '../../i18n/sections/check-assistant.en';
+import { checkAssistantTr } from '../../i18n/sections/check-assistant.tr';
 
 /**
  * The example assistant of the check result: a fixed plumbing and heating firm answers
@@ -24,7 +25,7 @@ import { checkAssistantEn } from '../../i18n/sections/check-assistant.en';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckAssistant {
-  protected readonly text = sectionText({ de: checkAssistantDe, en: checkAssistantEn });
+  protected readonly text = sectionText({ de: checkAssistantDe, en: checkAssistantEn, tr: checkAssistantTr });
 
   private readonly asked = signal<readonly string[]>([]);
   private readonly done = signal<readonly ChatMessage[]>([]);

@@ -59,7 +59,7 @@ describe('LangService', () => {
       expect(document.documentElement.getAttribute('lang')).toBe('en');
     });
 
-    it('serves exactly German and English — Turkish moved to its own domain', () => {
+    it('serves exactly German and English on softlyx.de — Turkish is the build of softlyx.tr', () => {
       expect(service.locales).toEqual(['de', 'en']);
     });
 
@@ -69,6 +69,14 @@ describe('LangService', () => {
 
       service.applyRoute('de', 'home');
       expect(manifestHref()).toBe('manifest.json');
+    });
+
+    it('serves Turkish with its own texts and manifest when a route asks for it', () => {
+      service.applyRoute('tr', 'home');
+      expect(service.t().nav.cta).toBe('Proje talebi');
+      expect(document.documentElement.getAttribute('lang')).toBe('tr');
+      expect(manifestHref()).toBe('manifest.tr.json');
+      expect(service.pathIn('tr')).toBe('/');
     });
 
     it('swaps the translation bundle the rest of the app reads', () => {

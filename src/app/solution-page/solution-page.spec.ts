@@ -159,6 +159,7 @@ describe('SolutionPage', () => {
       expect(alternates).toEqual({
         de: absoluteUrl(page.slugs.de),
         en: absoluteUrl(`en/${page.slugs.en}`),
+        tr: `https://softlyx.tr/${page.slugs.tr}/`,
         'x-default': absoluteUrl(page.slugs.de),
       });
     });

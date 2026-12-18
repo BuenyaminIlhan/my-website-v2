@@ -9,29 +9,30 @@ import { CountUp, countUp } from '../../../motion/count-up';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { savingsCalcDe } from '../../../i18n/sections/savings-calc.de';
 import { savingsCalcEn } from '../../../i18n/sections/savings-calc.en';
-import { HOURS_RANGE, RATE_RANGE, Savings, SliderRange, calculateSavings, snapToRange } from './savings';
+import { savingsCalcTr } from '../../../i18n/sections/savings-calc.tr';
+import { HOURS_RANGE, MONEY, Savings, SliderRange, calculateSavings, snapToRange } from './savings';
+import { LangService } from '../../../services/lang.service';
 
 /** How long the figures glide to a new value. */
 export const GLIDE_MS = 650;
-/** The business works in euros in both languages. */
-const CURRENCY = 'EUR';
 
 interface Formats {
   readonly number: Intl.NumberFormat;
   readonly money: Intl.NumberFormat;
 }
 
-/** One pair of formatters per language, built on first use and kept: never per frame. */
+/** One pair of formatters per language and currency, built on first use and kept: never per frame. */
 const FORMATS = new Map<string, Formats>();
 
-function formatsFor(locale: string): Formats {
-  let formats = FORMATS.get(locale);
+function formatsFor(locale: string, currency: string): Formats {
+  const key = `${locale} ${currency}`;
+  let formats = FORMATS.get(key);
   if (!formats) {
     formats = {
       number: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
-      money: new Intl.NumberFormat(locale, { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 }),
+      money: new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }),
     };
-    FORMATS.set(locale, formats);
+    FORMATS.set(key, formats);
   }
   return formats;
 }
@@ -60,17 +61,19 @@ function fill(template: string, values: Record<string, string>): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeSavingsCalc {
-  readonly text = sectionText({ de: savingsCalcDe, en: savingsCalcEn });
+  readonly text = sectionText({ de: savingsCalcDe, en: savingsCalcEn, tr: savingsCalcTr });
+  /** Currency and rate slider of the page's language; a page never changes its language. */
+  private readonly currency = MONEY[inject(LangService).current()];
   protected readonly hoursRange = HOURS_RANGE;
-  protected readonly rateRange = RATE_RANGE;
+  protected readonly rateRange = this.currency.rate;
 
   private readonly hours = signal(HOURS_RANGE.start);
-  private readonly rate = signal(RATE_RANGE.start);
-  private readonly target = computed(() => calculateSavings(this.hours(), this.rate()));
+  private readonly rate = signal(this.rateRange.start);
+  private readonly target = computed(() => calculateSavings(this.hours(), this.rate(), this.rateRange));
   /** What the figures show right now; trails the target while a glide runs. */
-  private readonly shown = signal<Savings>(calculateSavings(HOURS_RANGE.start, RATE_RANGE.start));
+  private readonly shown = signal<Savings>(calculateSavings(HOURS_RANGE.start, this.rateRange.start, this.rateRange));
 
-  private readonly formats = computed(() => formatsFor(this.text().locale));
+  private readonly formats = computed(() => formatsFor(this.text().locale, this.currency.currency));
   private readonly hoursInput = viewChild.required<ElementRef<HTMLInputElement>>('hoursInput');
   private readonly rateInput = viewChild.required<ElementRef<HTMLInputElement>>('rateInput');
   private readonly prefersReducedMotion = inject(REDUCED_MOTION);
@@ -81,7 +84,7 @@ export class HomeSavingsCalc {
   protected readonly hoursOutput = computed(() => `${this.hours()} ${this.text().hoursUnit}`);
   protected readonly rateOutput = computed(() => this.money(this.rate()));
   protected readonly hoursSpoken = computed(() => fill(this.text().hoursSpoken, { value: String(this.hours()) }));
-  protected readonly rateSpoken = computed(() => fill(this.text().rateSpoken, { value: String(this.rate()) }));
+  protected readonly rateSpoken = computed(() => fill(this.text().rateSpoken, { value: this.formats().number.format(this.rate()) }));
   protected readonly figures = computed(() => {
     const { number, money } = this.formats();
     const { savedHours, perMonth, perYear } = this.shown();
@@ -107,7 +110,7 @@ export class HomeSavingsCalc {
   }
 
   protected onRate(event: Event): void {
-    this.move(this.rate, RATE_RANGE, event);
+    this.move(this.rate, this.rateRange, event);
   }
 
   private move(state: WritableSignal<number>, range: SliderRange, event: Event): void {
@@ -121,7 +124,7 @@ export class HomeSavingsCalc {
   private syncWithControls(): void {
     const sliders = [
       { input: this.hoursInput().nativeElement, range: HOURS_RANGE, state: this.hours },
-      { input: this.rateInput().nativeElement, range: RATE_RANGE, state: this.rate },
+      { input: this.rateInput().nativeElement, range: this.rateRange, state: this.rate },
     ];
     for (const { input, range, state } of sliders) {
       state.set(snapToRange(Number(input.value), range));

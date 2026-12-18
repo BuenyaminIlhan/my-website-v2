@@ -3,12 +3,13 @@ import { DOCUMENT } from '@angular/common';
 import { Lang, LangTranslations, SUPPORTED_LOCALES } from '../i18n/translations';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
+import { tr } from '../i18n/tr';
 import { PageKey, blogArticlePagePath, pagePathFor, requiredPagePath } from '../i18n/route-map';
 import { newHomePath } from '../i18n/new-home';
 
 export type { Lang, LangTranslations, OfferItem, ServicePageContent } from '../i18n/translations';
 
-const translations: Record<Lang, LangTranslations> = { de, en };
+const translations: Record<Lang, LangTranslations> = { de, en, tr };
 
 /** Where the visitor currently is, in locale-independent terms — set by the langGuard. */
 interface RouteContext {
@@ -34,7 +35,8 @@ export class LangService {
 
   private declaredLang(): Lang {
     const declared = this.document.documentElement.getAttribute('lang');
-    return SUPPORTED_LOCALES.find(locale => locale === declared) ?? 'de';
+    // A page without a known language falls back to the language at the root of this site.
+    return SUPPORTED_LOCALES.find(locale => locale === declared) ?? SUPPORTED_LOCALES[0];
   }
 
   /** Called by the langGuard on every navigation. The URL is the source of truth for the language. */

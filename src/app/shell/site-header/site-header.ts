@@ -17,6 +17,7 @@ import { LangService } from '../../services/lang.service';
 import { sectionText } from '../../i18n/sections/section-text';
 import { shellDe } from '../../i18n/sections/shell.de';
 import { shellEn } from '../../i18n/sections/shell.en';
+import { shellTr } from '../../i18n/sections/shell.tr';
 import { pagePathFor } from '../../i18n/route-map';
 import { newHomePath } from '../../i18n/new-home';
 import { focusMainContent, pathOnly } from '../page-focus';
@@ -43,7 +44,7 @@ export class SiteHeader {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly text = sectionText({ de: shellDe, en: shellEn });
+  readonly text = sectionText({ de: shellDe, en: shellEn, tr: shellTr });
   readonly menuOpen = signal(false);
   readonly compact = signal(false);
 

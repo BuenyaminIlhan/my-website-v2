@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { SolutionPageText } from './solution-page';
-import { Lang } from '../i18n/translations';
 import { safetyDe } from '../i18n/sections/safety.de';
 import { safetyEn } from '../i18n/sections/safety.en';
 import { firstStepsDe } from '../i18n/sections/first-steps.de';
@@ -16,7 +15,7 @@ import { solutionOfficeEn } from '../i18n/sections/solution-office.en';
 import { solutionKnowledgeDe } from '../i18n/sections/solution-knowledge.de';
 import { solutionKnowledgeEn } from '../i18n/sections/solution-knowledge.en';
 import { TEXT_RULE_CONFIG, TEXT_SCAN, checkText } from '../../testing/text-rules';
-import { SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS, allTexts } from '../../testing/solution-pages';
+import { DeSiteLang, SOLUTION_PAGE_CASES, SOLUTION_PAGE_ROWS, allTexts } from '../../testing/solution-pages';
 
 /**
  * The specs are typed without @types/node, so the Node modules are reached through
@@ -45,7 +44,7 @@ const HOME = {
  * four weeks, not two to four. The office assistant may bring a whole application with
  * it, so its build line names no weeks at all.
  */
-const OWN: Record<string, { safetyFromHome: number[]; buildLine?: Record<Lang, string> }> = {
+const OWN: Record<string, { safetyFromHome: number[]; buildLine?: Record<DeSiteLang, string> }> = {
   'anfrage-assistent': { safetyFromHome: [1, 2] },
   'buero-assistent': {
     safetyFromHome: [1, 2],
@@ -58,7 +57,7 @@ const OWN: Record<string, { safetyFromHome: number[]; buildLine?: Record<Lang, s
 };
 
 /** The home page texts a solution page shows word for word: they must come from the home page files. */
-function homeLiterals(lang: Lang): string[] {
+function homeLiterals(lang: DeSiteLang): string[] {
   const { safety, steps, contact, call } = HOME[lang];
   return [
     steps.heading, call.title, call.sub,

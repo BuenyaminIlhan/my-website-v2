@@ -22,6 +22,7 @@ import type {
 } from '../solution-page/solution-page';
 import { digitalCheckDe } from '../i18n/sections/digital-check.de';
 import { digitalCheckEn } from '../i18n/sections/digital-check.en';
+import { digitalCheckTr } from '../i18n/sections/digital-check.tr';
 
 /**
  * The texts of the digital check page, in reading order: head, who it is for, how the
@@ -72,7 +73,7 @@ export class DigitalCheckPage {
   private readonly lang = inject(LangService);
   private readonly seo = inject(SeoService);
 
-  readonly text = sectionText({ de: digitalCheckDe, en: digitalCheckEn });
+  readonly text = sectionText({ de: digitalCheckDe, en: digitalCheckEn, tr: digitalCheckTr });
   readonly currentStep = DIGITAL_CHECK_PATH_STEP;
 
   /** The home page in the current language; the enquiry form sits there under #contact. */

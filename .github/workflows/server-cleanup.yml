@@ -25,11 +25,9 @@ on:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
-    # Deliberately NOT shared with deploy.yml, and this is a trade, not a free win:
-    # sharing a group would serialise the two, but GitHub keeps only ONE pending run per
-    # group and cancels the previous one, so a queued production deploy could be dropped
-    # in silence by the next dispatch here.
-    # Be clear about what that leaves: NOTHING stops a deploy from running alongside this
+    # Deploys run from the owner's machine (scripts/deploy/), so no GitHub group can
+    # serialise them with this workflow: do not dispatch it while `npm run deploy:de`
+    # runs. Be clear about what that leaves: NOTHING stops a deploy from running alongside this
     # workflow. What protects the site is not scheduling, it is the served-index.html
     # comparison before the removals and again afterwards, plus the check that nothing
     # about to be deleted is referenced by any document the server currently serves.

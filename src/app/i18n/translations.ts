@@ -1,14 +1,21 @@
 import type { PageKey } from './route-map';
+import { SITES } from '../config/sites';
+import { SITE_ID } from '../config/site-id';
 
-export type Lang = 'de' | 'en';
+export type Lang = 'de' | 'en' | 'tr';
 
 /**
- * Locales that get their own routed URL tree. '/' = de, '/en/...'.
- * Turkish is not a locale of this site: it lives on its own domain
- * (SITE_CONFIG.turkishSiteUrl) with its own legal texts. The web server
- * redirects the former /tr/... URLs there (public/.htaccess).
+ * Every language of both sites, in the order hreflang lists them: German and English on
+ * softlyx.de, Turkish on softlyx.tr (src/app/config/sites.ts).
  */
-export const SUPPORTED_LOCALES: Lang[] = ['de', 'en'];
+export const ALL_LOCALES: readonly Lang[] = ['de', 'en', 'tr'];
+
+/**
+ * Locales that get their own routed URL tree in this build: the languages of the site
+ * being built. softlyx.de: '/' = de, '/en/...'. softlyx.tr: '/' = tr. The web server of
+ * softlyx.de redirects the former /tr/... URLs to softlyx.tr (public/.htaccess).
+ */
+export const SUPPORTED_LOCALES: Lang[] = [...SITES[SITE_ID].locales];
 
 export interface OfferItem {
   title: string;

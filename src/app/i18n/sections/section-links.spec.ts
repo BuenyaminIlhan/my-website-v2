@@ -52,6 +52,34 @@ import * as solutionsDe from './solutions.de';
 import * as solutionsEn from './solutions.en';
 import * as voiceNoteDe from './voice-note.de';
 import * as voiceNoteEn from './voice-note.en';
+import * as aboutTr from './about.tr';
+import * as areaPagesIcEgeTr from './area-pages-ic-ege.tr';
+import * as areaPagesMarmaraTr from './area-pages-marmara.tr';
+import * as areaPagesTr from './area-pages.tr';
+import * as areaPlacesTr from './area-places.tr';
+import * as checkAssistantTr from './check-assistant.tr';
+import * as checkHandoffTr from './check-handoff.tr';
+import * as checkResultTr from './check-result.tr';
+import * as checkTr from './check.tr';
+import * as contactTr from './contact.tr';
+import * as deskSwitchTr from './desk-switch.tr';
+import * as digitalCheckTr from './digital-check.tr';
+import * as firstCallTr from './first-call.tr';
+import * as firstStepsTr from './first-steps.tr';
+import * as heroTr from './hero.tr';
+import * as questionsTr from './questions.tr';
+import * as referencesPageTr from './references-page.tr';
+import * as referencesStripTr from './references-strip.tr';
+import * as safetyTr from './safety.tr';
+import * as savingsCalcTr from './savings-calc.tr';
+import * as shellTr from './shell.tr';
+import * as softwarePageTr from './software-page.tr';
+import * as softwareTr from './software.tr';
+import * as solutionEnquiryTr from './solution-enquiry.tr';
+import * as solutionKnowledgeTr from './solution-knowledge.tr';
+import * as solutionOfficeTr from './solution-office.tr';
+import * as solutionsTr from './solutions.tr';
+import * as voiceNoteTr from './voice-note.tr';
 
 /**
  * The specs are typed without @types/node, so the Node modules are reached through
@@ -114,6 +142,34 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'solutions.en.ts': solutionsEn,
   'voice-note.de.ts': voiceNoteDe,
   'voice-note.en.ts': voiceNoteEn,
+  'about.tr.ts': aboutTr,
+  'area-pages-ic-ege.tr.ts': areaPagesIcEgeTr,
+  'area-pages-marmara.tr.ts': areaPagesMarmaraTr,
+  'area-pages.tr.ts': areaPagesTr,
+  'area-places.tr.ts': areaPlacesTr,
+  'check-assistant.tr.ts': checkAssistantTr,
+  'check-handoff.tr.ts': checkHandoffTr,
+  'check-result.tr.ts': checkResultTr,
+  'check.tr.ts': checkTr,
+  'contact.tr.ts': contactTr,
+  'desk-switch.tr.ts': deskSwitchTr,
+  'digital-check.tr.ts': digitalCheckTr,
+  'first-call.tr.ts': firstCallTr,
+  'first-steps.tr.ts': firstStepsTr,
+  'hero.tr.ts': heroTr,
+  'questions.tr.ts': questionsTr,
+  'references-page.tr.ts': referencesPageTr,
+  'references-strip.tr.ts': referencesStripTr,
+  'safety.tr.ts': safetyTr,
+  'savings-calc.tr.ts': savingsCalcTr,
+  'shell.tr.ts': shellTr,
+  'software-page.tr.ts': softwarePageTr,
+  'software.tr.ts': softwareTr,
+  'solution-enquiry.tr.ts': solutionEnquiryTr,
+  'solution-knowledge.tr.ts': solutionKnowledgeTr,
+  'solution-office.tr.ts': solutionOfficeTr,
+  'solutions.tr.ts': solutionsTr,
+  'voice-note.tr.ts': voiceNoteTr,
 };
 
 /** The fields through which a text names a page it links to. */
@@ -143,7 +199,7 @@ const langOf = (file: string): Lang => SUPPORTED_LOCALES.find(lang => file.endsW
    operable, not announced as a link. No text does that today; this keeps it so. */
 describe('links in the section texts', () => {
   it('covers every text file of the sections', () => {
-    const onDisk = fs.readdirSync('src/app/i18n/sections').filter(f => /\.(de|en)\.ts$/.test(f)).sort();
+    const onDisk = fs.readdirSync('src/app/i18n/sections').filter(f => /\.(de|en|tr)\.ts$/.test(f)).sort();
     expect(Object.keys(SECTION_TEXTS).sort()).toEqual(onDisk);
   });
 

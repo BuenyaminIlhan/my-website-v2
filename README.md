@@ -297,11 +297,35 @@ The share card `public/assets/img/og-softlyx.png` and its alt text are **German 
 also on `/en/` pages — the static alt in `src/index.html` describes exactly that card. A
 page that passes its own `ogImage` to `SeoService` would need its own alt.
 
+## Zwei Websites: softlyx.de und softlyx.tr
+
+Ein Repository baut zwei Websites (Plan `tasks/phase3-plan.md`):
+
+- `npm run build`: softlyx.de mit Deutsch (ohne Präfix) und Englisch (`/en/`), Ausgabe
+  `dist/my-website-v2/browser`, Sitemap und Kopfprüfung danach.
+- `npm run build:tr`: softlyx.tr, nur Türkisch ohne Präfix, Ausgabe `dist/softlyx-tr/browser`.
+  Die Konfiguration `site-tr` in `angular.json` ersetzt `src/app/config/site-id.ts` durch
+  `site-id.tr.ts`, nimmt aus `public/` weder `.htaccess`, den PHP-Mailer, das
+  Search-Console-Token noch robots.txt und Manifeste von softlyx.de mit und legt
+  `public-tr/` (robots.txt, `manifest.tr.json`) dazu. Danach schreibt
+  `node scripts/generate-sitemap.mjs tr` die Sitemap für `https://softlyx.tr` und
+  `node scripts/head-check.mjs tr` prüft die Köpfe.
+
+Welche Sprache auf welcher Site liegt, steht in `sites.json`. Jede Seite nennt per hreflang
+alle Sprachen, in denen es sie gibt, über beide Domains (`x-default` auf die deutsche Seite,
+sonst auf die Seite selbst). softlyx.tr hat kein WhatsApp, kein Telefon und keinen Mailer:
+das Anfrageformular öffnet dort das Mailprogramm mit allen Angaben. Die Rechtsseiten von
+softlyx.tr (Künye, Gizlilik Politikası) sind eigene Komponenten
+(`legal-notice-tr`, `privacy-policy-tr`). Der Sprachumschalter zeigt nur die Sprachen der
+eigenen Site; der Fuß verlinkt die jeweils andere Länderseite.
+
 ## Domain
 
-The site lives on `https://softlyx.de` since 2026-10-16. `SITE_CONFIG.baseUrl` is the one
-source: canonical, hreflang, structured data, the default og:image, the sitemap
-(`scripts/generate-sitemap.mjs` reads the line) and the form endpoint all derive from it.
+The site lives on `https://softlyx.de` since 2026-10-16. The address of each site stands once,
+in `src/app/config/sites.json` (read by the app through `sites.ts` and by the Node scripts
+through `scripts/site-config-reader.mjs`); `SITE_CONFIG.baseUrl` is the address of the site
+being built. Canonical, hreflang, structured data, the default og:image, the sitemap and the
+form endpoint all derive from it.
 Plain files cannot read it and repeat it — change them together with `baseUrl`:
 `src/index.html` (the template before prerendering), `public/robots.txt` (the sitemap
 generator fails the build when it does not match), the redirect targets in

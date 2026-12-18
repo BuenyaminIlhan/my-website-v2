@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { SeoService, SeoPageInfo } from './seo.service';
+import { SeoService, SeoPageInfo, xDefaultOf } from './seo.service';
 import { SITE_CONFIG } from '../config/site.config';
 
 const BASE = SITE_CONFIG.baseUrl;
@@ -15,7 +15,11 @@ const servicePage: SeoPageInfo = {
   paths: { de: 'website-erstellen-lassen', en: 'en/website-development' },
 };
 
-const TR_HOME = 'https://softlyx.tr/';
+/** The same service page in all three languages, Turkish on softlyx.tr. */
+const servicePageAll: SeoPageInfo = {
+  ...servicePage,
+  paths: { ...servicePage.paths, tr: 'web-sitesi-yaptirma' },
+};
 
 describe('SeoService', () => {
   let service: SeoService;
@@ -81,8 +85,7 @@ describe('SeoService', () => {
         .toBe(`${BASE}/`);
     });
 
-    // Everything this service builds itself — external alternates are passed in
-    // verbatim and are covered by their own case below.
+    // Every URL on this site; the Turkish alternates on softlyx.tr have their own cases below.
     const ownUrls = () => [
       document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
       metaContent('meta[property="og:url"]'),
@@ -124,29 +127,43 @@ describe('SeoService', () => {
       ]);
     });
 
-    it('emits no Turkish hreflang of its own — Turkish is not a locale of this site', () => {
-      service.update(servicePage);
-
-      expect(hreflangs().map(([lang]) => lang)).not.toContain('tr');
-    });
-
-    it('appends external alternates verbatim, between the own locales and x-default', () => {
-      // Cross-domain hreflang, the MediaMarkt pattern: the Turkish home on its own domain.
-      service.update({ ...servicePage, externalAlternates: [{ hreflang: 'tr', href: TR_HOME }] });
+    it('points the Turkish alternate at softlyx.tr, between the other languages and x-default', () => {
+      // Cross-domain hreflang: Turkish lives on its own domain, without a prefix.
+      service.update(servicePageAll);
 
       expect(hreflangs()).toEqual([
         ['de', `${BASE}/website-erstellen-lassen/`],
         ['en', `${BASE}/en/website-development/`],
-        ['tr', TR_HOME],
+        ['tr', 'https://softlyx.tr/web-sitesi-yaptirma/'],
         ['x-default', `${BASE}/website-erstellen-lassen/`],
       ]);
     });
 
-    it('drops external alternates on navigation to a page that has none', () => {
-      service.update({ ...servicePage, externalAlternates: [{ hreflang: 'tr', href: TR_HOME }] });
+    it('drops the Turkish alternate on navigation to a page that has none in Turkish', () => {
+      service.update(servicePageAll);
       service.update(servicePage);
 
       expect(hreflangs().map(([lang]) => lang)).toEqual(['de', 'en', 'x-default']);
+    });
+
+    it('lists only the languages of this site as og:locale:alternate, not the one on softlyx.tr', () => {
+      service.update(servicePageAll);
+
+      const alternates = [...document.head.querySelectorAll<HTMLMetaElement>('meta[property="og:locale:alternate"]')]
+        .map(el => el.content);
+      expect(alternates).toEqual(['en_US']);
+    });
+
+    it('describes a Turkish page with its own OpenGraph locale and the German card', () => {
+      service.update({ title: 'Künye', description: 'd', lang: 'tr', paths: { tr: 'kunye' } });
+
+      expect(metaContent('meta[property="og:locale"]')).toBe('tr_TR');
+      expect(metaContent('meta[property="og:image"]')).toBe(`${BASE}/assets/img/og-softlyx.png`);
+      // A page that exists in Turkish only: x-default is the page itself, on softlyx.tr.
+      expect(hreflangs()).toEqual([
+        ['tr', 'https://softlyx.tr/kunye/'],
+        ['x-default', 'https://softlyx.tr/kunye/'],
+      ]);
     });
 
     it('omits locales the page does not exist in', () => {
@@ -269,5 +286,19 @@ describe('SeoService', () => {
 
       expect(document.getElementById('page-jsonld')).toBeNull();
     });
+  });
+});
+
+describe('xDefaultOf', () => {
+  it('names the German page where there is one, whatever the current language', () => {
+    expect(xDefaultOf({ de: 'kontakt', tr: 'iletisim' }, 'tr')).toEqual({ lang: 'de', path: 'kontakt' });
+  });
+
+  it('names the page itself where there is no German one', () => {
+    expect(xDefaultOf({ tr: 'manisa-web-tasarim' }, 'tr')).toEqual({ lang: 'tr', path: 'manisa-web-tasarim' });
+  });
+
+  it('names nothing where the page has no address in its own language either', () => {
+    expect(xDefaultOf({ en: 'x' }, 'tr')).toBeNull();
   });
 });

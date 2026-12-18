@@ -1,0 +1,124 @@
+# Caddy site block for softlyx.tr: the Turkish site, prerendered by `npm run build:tr`.
+# Taken over from the former softlyx-tr repository on 2026-12-18. Changes: no
+# /api/ip.php (the new design has no IP line), no English 404 (English lives on
+# softlyx.de), and the 301s for the addresses the new site no longer has.
+# Install as /etc/caddy/sites/softlyx.tr.Caddyfile (see deploy/README.md).
+
+softlyx.tr {
+	root * /var/www/softlyx.tr
+
+	encode gzip
+
+	# A `-Field` deletion inside this block would strip these headers off error
+	# responses, so the deletion of Server gets its own directive below.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+	header -Server
+
+	# --- former addresses ----------------------------------------------------
+	# English moved to softlyx.de with the same slugs.
+	@english_home path_regexp english_home ^/en/?$
+	redir @english_home https://softlyx.de/en/ permanent
+
+	@english path_regexp english ^/en/(.+?)/?$
+	redir @english https://softlyx.de/en/{re.english.1}/ permanent
+
+	# Pages the new site does not have: the closest page that does.
+	@old_blog_index path /blog /blog/
+	redir @old_blog_index https://softlyx.tr/ permanent
+
+	@old_regions path /hizmet-bolgeleri /hizmet-bolgeleri/
+	redir @old_regions https://softlyx.tr/ permanent
+
+	@old_article_cost path /blog/esnaf-icin-web-sitesi-maliyeti /blog/esnaf-icin-web-sitesi-maliyeti/
+	redir @old_article_cost https://softlyx.tr/web-sitesi-yaptirma/ permanent
+
+	@old_article_relaunch path /blog/web-sitesi-yenileme-5-isaret /blog/web-sitesi-yenileme-5-isaret/
+	redir @old_article_relaunch https://softlyx.tr/web-sitesi-optimizasyonu/ permanent
+
+	# --- Cache-Control: exactly one rule per response ------------------------
+	# Two header directives for the same field do not merge, so the matchers are
+	# mutually exclusive: @nocache repeats the extensions of the others, negated.
+	@immutable path *.js *.css
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	@fonts path *.woff2 *.woff *.ttf
+	header @fonts Cache-Control "public, max-age=31536000"
+
+	@images path *.png *.jpg *.jpeg *.webp *.avif *.svg *.ico
+	header @images Cache-Control "public, max-age=2592000"
+
+	@meta path *.xml *.txt *.json *.webmanifest
+	header @meta Cache-Control "public, max-age=86400"
+
+	@nocache not path *.js *.css *.woff2 *.woff *.ttf *.png *.jpg *.jpeg *.webp *.avif *.svg *.ico *.xml *.txt *.json *.webmanifest
+	header @nocache Cache-Control "no-cache"
+
+	# --- never served --------------------------------------------------------
+	@php path *.php
+	handle @php {
+		error 404
+	}
+
+	# The branded 404 page is an error response, never a page with status 200.
+	# The client-side fallback carries the German head; a copy left by an older deploy must not answer.
+	@csr path /index.csr.html
+	handle @csr {
+		error 404
+	}
+
+	@errorpage path /404 /404/*
+	handle @errorpage {
+		error 404
+	}
+
+	@dot {
+		path_regexp /\.
+		not path /.well-known/acme-challenge/*
+	}
+	handle @dot {
+		error 404
+	}
+
+	# --- the site ------------------------------------------------------------
+	handle {
+		# Every page is a directory with its own index.html.
+		try_files {path}/index.html {path}
+		file_server
+	}
+
+	# --- error responses -----------------------------------------------------
+	# This chain starts from a bare response: the headers have to be repeated.
+	handle_errors {
+		header {
+			Strict-Transport-Security "max-age=31536000"
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "SAMEORIGIN"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Cache-Control "no-store"
+		}
+		header -Server
+
+		@notfound expression {err.status_code} == 404
+		handle @notfound {
+			rewrite * /404/index.html
+			file_server {
+				status 404
+			}
+		}
+
+		handle {
+			respond "{err.status_code} {err.status_text}" {err.status_code}
+		}
+	}
+}
+
+www.softlyx.tr {
+	redir https://softlyx.tr{uri} permanent
+}

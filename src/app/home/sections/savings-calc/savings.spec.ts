@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HOURS_RANGE, RATE_RANGE, calculateSavings, snapToRange } from './savings';
+import { HOURS_RANGE, MONEY, RATE_RANGE, calculateSavings, snapToRange } from './savings';
 
 describe('calculateSavings', () => {
   it('gives 14 hours, 560 and 6720 for the start values', () => {
@@ -58,5 +58,19 @@ describe('snapToRange', () => {
     expect(snapToRange(27, RATE_RANGE)).toBe(25);
     expect(snapToRange(28, RATE_RANGE)).toBe(30);
     expect(snapToRange(Number.NaN, RATE_RANGE)).toBe(40);
+  });
+});
+
+describe('money per language', () => {
+  it('counts in euros on softlyx.de and in lira on softlyx.tr', () => {
+    expect(MONEY.de).toEqual({ currency: 'EUR', rate: RATE_RANGE });
+    expect(MONEY.en).toEqual({ currency: 'EUR', rate: RATE_RANGE });
+    expect(MONEY.tr).toEqual({ currency: 'TRY', rate: { min: 500, max: 3000, step: 100, start: 1000 } });
+  });
+
+  it('puts a lira rate on the lira grid', () => {
+    expect(calculateSavings(10, 1000, MONEY.tr.rate)).toEqual({ savedHours: 14, perMonth: 14000, perYear: 168000 });
+    expect(calculateSavings(10, 100, MONEY.tr.rate).perMonth).toBe(7000);
+    expect(calculateSavings(10, 9999, MONEY.tr.rate).perMonth).toBe(42000);
   });
 });

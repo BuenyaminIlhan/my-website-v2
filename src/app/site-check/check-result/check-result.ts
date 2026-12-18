@@ -15,6 +15,7 @@ import { REDUCED_MOTION } from '../../motion/reduced-motion';
 import { sectionText } from '../../i18n/sections/section-text';
 import { checkResultDe } from '../../i18n/sections/check-result.de';
 import { checkResultEn } from '../../i18n/sections/check-result.en';
+import { checkResultTr } from '../../i18n/sections/check-result.tr';
 import { CHECK_EXAMPLE_SCORES } from '../check-example';
 
 /** The gauges start one after another (prototype: 250 ms, then 140 ms apart). */
@@ -44,7 +45,7 @@ export class CheckResult {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly timers: ReturnType<typeof setTimeout>[] = [];
 
-  protected readonly text = sectionText({ de: checkResultDe, en: checkResultEn });
+  protected readonly text = sectionText({ de: checkResultDe, en: checkResultEn, tr: checkResultTr });
   protected readonly scores = CHECK_EXAMPLE_SCORES;
   /** Per gauge: switched on yet. On the server all are on, so the values are in the markup. */
   protected readonly active = signal<boolean[]>(CHECK_EXAMPLE_SCORES.map(() => !this.isBrowser));

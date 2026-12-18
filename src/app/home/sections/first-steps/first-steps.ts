@@ -17,8 +17,10 @@ import { REDUCED_MOTION } from '../../../motion/reduced-motion';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { firstStepsDe } from '../../../i18n/sections/first-steps.de';
 import { firstStepsEn, type FirstStep } from '../../../i18n/sections/first-steps.en';
+import { firstStepsTr } from '../../../i18n/sections/first-steps.tr';
 import { firstCallDe } from '../../../i18n/sections/first-call.de';
 import { afterFirstCall, firstCallEn, firstCallStep } from '../../../i18n/sections/first-call.en';
+import { firstCallTr } from '../../../i18n/sections/first-call.tr';
 
 /** Set by script while the list waits below the fold; removing it starts the drawing. */
 export const STEPS_PENDING_CLASS = 'steps--pending';
@@ -41,8 +43,8 @@ export const STEPS_PENDING_CLASS = 'steps--pending';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeFirstSteps {
-  readonly text = sectionText({ de: firstStepsDe, en: firstStepsEn });
-  private readonly call = sectionText({ de: firstCallDe, en: firstCallEn });
+  readonly text = sectionText({ de: firstStepsDe, en: firstStepsEn, tr: firstStepsTr });
+  private readonly call = sectionText({ de: firstCallDe, en: firstCallEn, tr: firstCallTr });
   readonly steps = computed((): FirstStep[] => [
     firstCallStep(this.call(), this.text().firstCallBody),
     ...afterFirstCall(this.text().steps),

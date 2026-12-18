@@ -13,6 +13,7 @@ import { SITE_CONFIG } from '../../config/site.config';
 import { sectionText } from '../../i18n/sections/section-text';
 import { checkHandoffDe } from '../../i18n/sections/check-handoff.de';
 import { CheckHandoffText, HANDOFF_HOST_PLACEHOLDER, checkHandoffEn } from '../../i18n/sections/check-handoff.en';
+import { checkHandoffTr } from '../../i18n/sections/check-handoff.tr';
 import { CheckRunInput } from '../check-input';
 import { CheckFlow } from '../check-flow';
 
@@ -64,7 +65,7 @@ export class CheckHandoff {
   private readonly document = inject(DOCUMENT);
   private readonly messageEl = viewChild<ElementRef<HTMLElement>>('messageText');
 
-  protected readonly text = sectionText({ de: checkHandoffDe, en: checkHandoffEn });
+  protected readonly text = sectionText({ de: checkHandoffDe, en: checkHandoffEn, tr: checkHandoffTr });
   protected readonly message = computed(() => handoffMessage(this.text(), this.flow.input()));
   protected readonly whatsappHref = computed(() =>
     this.contact.whatsappNumber ? whatsappLink(this.contact.whatsappNumber, this.message()) : null,

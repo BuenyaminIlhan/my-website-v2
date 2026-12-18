@@ -5,6 +5,7 @@ import { REDUCED_MOTION } from '../../../motion/reduced-motion';
 import { sectionText } from '../../../i18n/sections/section-text';
 import { deskSwitchDe } from '../../../i18n/sections/desk-switch.de';
 import { deskSwitchEn } from '../../../i18n/sections/desk-switch.en';
+import { deskSwitchTr } from '../../../i18n/sections/desk-switch.tr';
 
 /** "heute": the messy desk. "mit": the ordered list. */
 export type DeskMode = 'heute' | 'mit';
@@ -35,7 +36,7 @@ export const REPLAY_DELAY_MS = 900;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeDeskSwitch {
-  readonly text = sectionText({ de: deskSwitchDe, en: deskSwitchEn });
+  readonly text = sectionText({ de: deskSwitchDe, en: deskSwitchEn, tr: deskSwitchTr });
   readonly targets = NOTE_TARGETS;
 
   readonly mode = signal<DeskMode>('heute');
