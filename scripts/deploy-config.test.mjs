@@ -1,9 +1,13 @@
 // Pins the deploy of both sites and the redirects for the former softlyx.tr addresses.
-// Plain text checks: the workflow and the server files are not code this repository runs.
+// Plain text checks on the local deploy scripts, the CI workflow and the server files.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -31,7 +35,12 @@ const turkishPaths = new Set(
 );
 const nginx = read('deploy/nginx/softlyx.tr.conf');
 const caddy = read('deploy/caddy/softlyx.tr.Caddyfile');
-const workflow = read('.github/workflows/deploy.yml');
+const ci = read('.github/workflows/ci.yml');
+const common = read('scripts/deploy/common.sh');
+const tr = read('scripts/deploy/tr.sh');
+const de = read('scripts/deploy/de.sh');
+const all = read('scripts/deploy/all.sh');
+const pkg = JSON.parse(read('package.json'));
 
 test('every former softlyx.tr address is a page of the new build or moves with a 301', () => {
   const english = OLD_TR_PATHS.filter((path) => path === '/en' || path.startsWith('/en/'));
@@ -62,16 +71,58 @@ test('nginx and Caddy carry the same redirects', () => {
   assert.ok(caddy.includes('redir @english https://softlyx.de/en/{re.english.1}/ permanent'), 'Caddy English pages target');
 });
 
-test('softlyx.tr deploys first, from its own build, and softlyx.de waits for it', () => {
-  assert.match(workflow, /^ {2}deploy-tr:$/m);
-  assert.match(workflow, /run: npm run build:tr/);
-  assert.match(workflow, /dist\/softlyx-tr\/browser\/ "\$\{SSH_USER\}@\$\{SSH_HOST\}:\/"/);
-  assert.match(workflow, /^ {2}build-and-deploy:\n {4}needs: deploy-tr$/m);
+test('softlyx.tr deploys first, from its own build, and softlyx.de only after it', () => {
+  assert.equal(pkg.scripts.deploy, 'bash scripts/deploy/all.sh');
+  assert.equal(pkg.scripts['deploy:tr'], 'bash scripts/deploy/tr.sh');
+  assert.equal(pkg.scripts['deploy:de'], 'bash scripts/deploy/de.sh');
+  assert.match(all, /^set -euo pipefail$/m, 'a failed Turkish deploy stops the German one');
+  const trAt = all.indexOf('tr.sh"');
+  const deAt = all.indexOf('de.sh"');
+  assert.ok(trAt > 0 && deAt > trAt, 'tr before de');
+  assert.match(tr, /^npm run build:tr$/m);
+  assert.match(tr, /^TARGET="\$\{TR_SSH_USER\}@\$\{TR_SSH_HOST\}"$/m);
+  assert.match(tr, /^OUT="dist\/softlyx-tr\/browser"$/m);
+  assert.match(de, /^OUT="dist\/my-website-v2\/browser"$/m);
 });
 
-test('every action in the deploy workflow is pinned to a commit', () => {
-  const uses = [...workflow.matchAll(/uses: (\S+)/g)].map((match) => match[1]);
-  assert.ok(uses.length >= 4, 'expected both jobs to use checkout and setup-node');
+test('only released main goes live, and credentials come from the environment', () => {
+  for (const [name, script] of [['tr', tr], ['de', de]]) {
+    assert.match(script, /^source "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)\/common\.sh"$/m, name);
+    const gate = script.indexOf('require_released_main');
+    assert.ok(gate > 0 && gate < script.indexOf('npm run build'), `${name} checks main before building`);
+  }
+  assert.match(common, /\[ "\$branch" = "main" \]/);
+  assert.match(common, /git diff --quiet && git diff --cached --quiet/);
+  assert.match(common, /"\$\(git rev-parse HEAD\)" = "\$\(git rev-parse origin\/main\)"/);
+  assert.match(tr, /need_env TR_SSH_HOST TR_SSH_USER TR_SSH_KEY_FILE/);
+  assert.match(tr, /need_plain TR_SSH_HOST TR_SSH_USER/);
+  assert.match(de, /need_plain DE_SFTP_HOST DE_SFTP_USER/);
+  // lftp must not accept an unknown host key: the password would go to it.
+  assert.doesNotMatch(de, /auto-confirm/);
+  assert.match(de, /need_env DE_SFTP_HOST DE_SFTP_USER/);
+  // The password is asked for or read by lftp itself, never passed on a command line.
+  assert.match(de, /--env-password/);
+  assert.doesNotMatch(de, /-u "?\$DE_SFTP_USER"?,/);
+  for (const script of [common, tr, de, all]) {
+    assert.doesNotMatch(script, /password\s*=|PASS=|webspace-data\.io|@softlyx\./i);
+  }
+});
+
+test('the deploy scripts are valid bash', () => {
+  const dir = new URL('./deploy/', import.meta.url);
+  for (const file of readdirSync(dir).filter((name) => name.endsWith('.sh'))) {
+    execFileSync('bash', ['-n', new URL(file, dir).pathname]);
+  }
+});
+
+test('GitHub only checks: no upload, no server secrets, pinned actions', () => {
+  assert.ok(!existsSync(new URL('../.github/workflows/deploy.yml', import.meta.url)), 'deploy workflow is gone');
+  assert.doesNotMatch(ci, /secrets\.|rsync|lftp|sftp|ssh /i);
+  assert.match(ci, /^permissions:\n {2}contents: read$/m);
+  assert.match(ci, /run: npm run build$/m);
+  assert.match(ci, /run: npm run build:tr$/m);
+  const uses = [...ci.matchAll(/uses: (\S+)/g)].map((match) => match[1]);
+  assert.ok(uses.length >= 2, 'expected checkout and setup-node');
   for (const action of uses) assert.match(action, /@[0-9a-f]{40}$/, action);
 });
 
@@ -80,14 +131,57 @@ test('the German fallback page never answers on softlyx.tr', () => {
   assert.match(caddy, /@csr path \/index\.csr\.html\s*\n\s*handle @csr \{\s*\n\s*error 404/, 'Caddy');
 });
 
-test('the Turkish upload is guarded, one deploy at a time, and checks that it landed', () => {
-  assert.match(workflow, /^concurrency:\n {2}group: deploy-production\n {2}cancel-in-progress: false$/m);
-  const tr = workflow.slice(workflow.indexOf('  deploy-tr:'), workflow.indexOf('  build-and-deploy:'));
-  const guard = tr.indexOf('Refuse a German seat or a euro amount');
-  const upload = tr.indexOf('Deploy via rsync over SSH');
-  assert.ok(guard > 0 && upload > guard, 'the guard runs before the upload');
-  for (const word of ['Siegburg', '€', 'euros?', 'EURs?', 'avro']) assert.ok(tr.includes(word), word);
-  assert.match(tr, /grep -rliE/, 'the guard ignores case');
+test('the Turkish upload is guarded and checks that it landed', () => {
+  const guard = tr.indexOf('tr-guard.sh" "$OUT" || fail');
+  const upload = tr.indexOf('rsync -az');
+  assert.ok(guard > 0 && upload > guard, 'the guard runs before the upload and stops it');
+  assert.match(tr, /--delete --delay-updates --delete-delay --chmod=D755,F644/);
   assert.match(tr, /--exclude='index\.csr\.html' --exclude='\/\.well-known\/'/, 'excluded from the upload');
-  assert.match(tr, /built="\$\(grep -m1 -oE 'main-\[A-Za-z0-9\]\+\\\.js' dist\/softlyx-tr\/browser\/index\.html\)"/, 'health check compares with the build');
+  assert.match(tr, /StrictHostKeyChecking=yes/);
+  assert.match(tr, /check_live "https:\/\/softlyx\.tr\/" "\$OUT\/index\.html" tr$/m);
+  assert.match(de, /check_live "https:\/\/softlyx\.de\/" "\$OUT\/index\.html" de$/m);
+  assert.match(common, /built="\$\(grep -m1 -oE 'main-\[A-Za-z0-9\]\+\\\.js' "\$index" \|\| true\)"/, 'health check compares with the build');
+});
+
+test('the Turkish upload only ever uses the pinned deploy key on the site directory', () => {
+  assert.match(tr, /SSH=\(ssh -o IdentitiesOnly=yes -o IdentityAgent=none -i "\$TR_SSH_KEY_FILE" -o StrictHostKeyChecking=yes -o BatchMode=yes\)/);
+  const shellProbe = tr.indexOf('"${SSH[@]}" "$TARGET" true');
+  const listing = tr.indexOf('rsync --list-only');
+  const build = tr.indexOf('npm run build:tr');
+  const upload = tr.indexOf('rsync -az');
+  assert.ok(shellProbe > 0 && listing > shellProbe && build > listing && upload > build, 'probes run before build and upload');
+  assert.match(tr, /then\n {2}fail "the deploy key opens a shell/, 'a working shell stops the deploy');
+  assert.match(tr, /index\\\.html\$' <<<"\$listing" \|\| fail/);
+  assert.match(tr, /-e "\$\{SSH\[\*\]\}" \\\n {2}"\$OUT\/" "\$TARGET:\/"/);
+});
+
+test('one deploy at a time, with exactly the locked dependencies', () => {
+  assert.match(common, /flock -n 9 \|\| fail/);
+  assert.match(common, /npm ci --legacy-peer-deps/);
+  assert.match(common, /major < 22 \|\| \(major === 22 && minor < 18\)/);
+  for (const [name, script] of [['tr', tr], ['de', de]]) {
+    const lock = script.indexOf('take_deploy_lock');
+    const gate = script.indexOf('require_released_main');
+    const install = script.indexOf('install_exact_dependencies');
+    assert.ok(lock > 0 && gate > lock && install > gate && script.indexOf('npm run build') > install, name);
+  }
+});
+
+const runGuard = (files) => {
+  const dir = mkdtempSync(join(tmpdir(), 'tr-guard-'));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  return spawnSync('bash', [new URL('./deploy/tr-guard.sh', import.meta.url).pathname, dir], { encoding: 'utf8' });
+};
+
+test('the Turkish guard refuses the German seat and euro, and lets lira through', () => {
+  assert.equal(runGuard({ 'index.html': '<p>Aylık ₺14.000 tasarruf, 1.000 TL</p>' }).status, 0);
+  for (const text of ['Siegburg', '40 €', '40 Euro', '40 EUR', '40 euros', '40 avro']) {
+    assert.equal(runGuard({ 'index.html': `<p>${text}</p>` }).status, 1, text);
+  }
+  assert.equal(runGuard({ 'sitemap.xml': '<loc>Siegburg</loc>' }).status, 1, 'xml');
+  assert.equal(runGuard({ 'manifest.webmanifest': '{"name":"40 €"}' }).status, 1, 'manifest');
+  // The bundles carry every language and the German fallback is never served.
+  assert.equal(runGuard({ 'main-abc.js': 'Siegburg €', 'index.csr.html': 'Siegburg' }).status, 0);
+  // Words that only contain the letters stay allowed.
+  assert.equal(runGuard({ 'index.html': '<p>Europa, Eurasya, neurology</p>' }).status, 0);
 });

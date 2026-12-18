@@ -35,7 +35,7 @@ if (!announcesSitemap(readFileSync(join(root, site.robotsFile), 'utf8'), BASE)) 
    exactly one slash. The rule is written down twice — this script is plain Node and
    cannot import the TypeScript helper — so each side pins it for itself: the app side
    in seo.service.spec.ts, this side in the check below, which runs on every deploy
-   (.github/workflows/deploy.yml calls "npm run build"). A sitemap that contradicts the
+   (scripts/deploy/de.sh and the CI workflow call "npm run build"). A sitemap that contradicts the
    pages' own canonical links must not reach the server. The entries themselves are
    pinned in scripts/sitemap-entries.test.mjs.
 
