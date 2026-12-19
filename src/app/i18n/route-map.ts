@@ -155,15 +155,32 @@ export function requiredPagePath(key: PageKey, lang: Lang): string {
 }
 
 /**
- * URL paths of a page in every locale where it exists, on both sites — input for canonical
- * and hreflang. Each path is relative to the root of its language's site.
+ * The page that replaces another while a switch is on (routes.json "redirected"), or
+ * undefined. softlyx.de answers the old German address with a 301 to it.
  */
-export function urlPathsFor(key: PageKey): Partial<Record<Lang, string>> {
+function redirectTargetOf(key: PageKey, features: FeatureSwitches): PageKey | undefined {
+  const redirected = routesJson.redirected as Record<string, Record<string, PageKey>>;
+  for (const [flag, moves] of Object.entries(redirected)) {
+    if (features[flag] === true && moves[key] !== undefined) return moves[key];
+  }
+  return undefined;
+}
+
+/**
+ * URL paths of a page in every locale where it exists, on both sites — input for canonical
+ * and hreflang. Each path is relative to the root of its language's site. While a switch
+ * redirects the German address away, hreflang "de" names the replacement instead of the
+ * address that only answers with a redirect.
+ */
+export function urlPathsFor(key: PageKey, features: FeatureSwitches = SITE_CONFIG.features): Partial<Record<Lang, string>> {
   const paths: Partial<Record<Lang, string>> = {};
   for (const lang of ALL_LOCALES) {
     const p = urlPathFor(key, lang);
     if (p !== undefined) paths[lang] = p;
   }
+  const target = redirectTargetOf(key, features);
+  const targetDe = target === undefined ? undefined : urlPathFor(target, 'de');
+  if (targetDe !== undefined && paths.de !== undefined) paths.de = targetDe;
   return paths;
 }
 
