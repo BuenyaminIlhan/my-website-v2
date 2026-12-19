@@ -15,7 +15,7 @@
 
 .ph__counter {
   margin: 0;
-  font: 600 clamp(26px, 5vw, 44px) / 1.1 var(--sx-font-display, var(--sx-font-body));
+  font: 600 clamp(26px, 5vw, 44px) / 1.1 var(--sx-font-body);
   text-align: center;
   color: var(--sx-text);
 }

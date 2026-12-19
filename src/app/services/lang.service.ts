@@ -32,6 +32,8 @@ export class LangService {
   readonly t = computed<LangTranslations>(() => translations[this.current()]);
 
   private readonly routeCtx = signal<RouteContext | null>(null);
+  /** The page key of the current route, null before the first navigation. */
+  readonly pageKey = computed<PageKey | null>(() => this.routeCtx()?.pageKey ?? null);
 
   private declaredLang(): Lang {
     const declared = this.document.documentElement.getAttribute('lang');

@@ -1,0 +1,26 @@
+/* The camera stand: the picture at its logical size, shown at twice the size by `zoom`, so a
+   1920x1080 window holds a 960x540 picture. Nothing around it. */
+:host { display: block; background: #0d0d0d; }
+
+.cam {
+  zoom: 2;
+  width: var(--w);
+  height: var(--h);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #0d0d0d;
+}
+
+.cam__caption {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 16px;
+  font: 600 18px / 1.3 var(--sx-font-body);
+  text-align: center;
+  color: var(--sx-text);
+}

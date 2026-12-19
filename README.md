@@ -318,6 +318,22 @@ softlyx.tr (Künye, Gizlilik Politikası) sind eigene Komponenten
 (`legal-notice-tr`, `privacy-policy-tr`). Der Sprachumschalter zeigt nur die Sprachen der
 eigenen Site; der Fuß verlinkt die jeweils andere Länderseite.
 
+## Release switches and the scene videos
+
+Parts that are built but not released sit behind switches in `src/app/config/features.json`
+(read by the app and by the Node scripts): `positioningV2` (new home page, five product pages,
+reviews section), `scene` (the scene "paper chaos to one place" and its recording route),
+`caseHausvio` (the case study page). All are off; turning one on is a release decision made in
+`features.json` and `site.config.spec.ts` together. Pages behind a switch are routed, in the
+sitemap and (for a replaced page) redirected only while it is on (`routes.json`: `flagged`,
+`redirected`). The offer (products, entry prices) is `src/app/config/offer.ts`; softlyx.tr shows
+"price on request", never a price (`scripts/page-rules-check.mjs` fails the build otherwise).
+
+`npm run video:scene` films the scene into 18 clips (2 languages x 3 trades x 3 formats) with
+`.srt` subtitles in `video/out/` (ignored by git). It needs ffmpeg and a browser the layout guard
+finds. Build both sites with `"scene": true` first and set it back afterwards. Publishing a clip is
+the owner's decision.
+
 ## Domain
 
 The site lives on `https://softlyx.de` since 2026-10-16. The address of each site stands once,

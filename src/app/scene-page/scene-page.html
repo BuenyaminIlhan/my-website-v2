@@ -1,0 +1,5 @@
+<div class="cam" [attr.data-format]="format" [attr.data-scene-done]="done() ? '' : null" data-scene-page
+     [style.--w.px]="size.width" [style.--h.px]="size.height" [style.--scene-h.px]="sceneHeight">
+  <app-scene-stage [mode]="mode" [initialTrade]="trade" [ended]="ended()" (stepChange)="step.set($event)" (done)="finish()" />
+  <p class="cam__caption" aria-hidden="true">{{ caption() }}</p>
+</div>

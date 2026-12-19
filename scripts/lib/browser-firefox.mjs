@@ -170,6 +170,11 @@ function firefoxDriver(cleanUp, call, id, name) {
 
     evaluate: source => exec(`return (${source});`),
 
+    /** The visible part of the page as a PNG buffer (for the scene recorder). */
+    async screenshot() {
+      return Buffer.from(await call('GET', s('/screenshot')), 'base64');
+    },
+
     /** A script with arguments; element references from findAll pass as is. */
     execute: (script, args = []) => call('POST', s('/execute/sync'), { script, args }),
 

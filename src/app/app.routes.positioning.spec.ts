@@ -3,6 +3,7 @@ import { Route } from '@angular/router';
 import { siteRoutes } from './app.routes';
 import { ProductPage } from './product-page/product-page';
 import { CasePage } from './case-page/case-page';
+import { ScenePage } from './scene-page/scene-page';
 import { SolutionPage } from './solution-page/solution-page';
 import { DigitalCheckPage } from './digital-check-page/digital-check-page';
 import { requiredSlug } from './i18n/route-map';
@@ -72,5 +73,24 @@ describe('the case study route', () => {
       expect(caseRoute(features, 'tr')?.data).toEqual({ lang: 'tr', pageKey: 'referenz-hausvio' });
       expect(await load(caseRoute(features, 'de'))).toBe(CasePage);
     }
+  });
+});
+
+describe('the recording route of the scene', () => {
+  it('exists only while the scene switch is on, in German and Turkish, never in English', async () => {
+    const off = siteRoutes(['de', 'en'], { positioningV2: true, caseHausvio: true });
+    expect(find(off, 'szene')).toBeUndefined();
+    const de = siteRoutes(['de', 'en'], { scene: true });
+    expect(find(de, 'szene')?.data).toEqual({ lang: 'de', pageKey: 'szene' });
+    expect(await load(find(de, 'szene'))).toBe(ScenePage);
+    expect(find(siteRoutes(['tr'], { scene: true }), 'sahne')?.data).toEqual({ lang: 'tr', pageKey: 'szene' });
+    const en = de.find(route => route.path === 'en')?.children ?? [];
+    expect(en.some(route => route.path === 'szene')).toBe(false);
+  });
+
+  it('answers with the 404 page while the switch is off: nothing but the catch-all matches', () => {
+    const tree = siteRoutes(['de', 'en'], {});
+    expect(tree.some(route => route.path === 'szene')).toBe(false);
+    expect(tree.at(-1)?.path).toBe('**');
   });
 });

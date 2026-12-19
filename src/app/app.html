@@ -1,6 +1,8 @@
-<app-site-header></app-site-header>
+@if (!bare()) { <app-site-header></app-site-header> }
 <main class="page-content" id="main-content">
   <router-outlet></router-outlet>
 </main>
-<app-site-footer></app-site-footer>
-<app-whatsapp-button></app-whatsapp-button>
+@if (!bare()) {
+  <app-site-footer></app-site-footer>
+  <app-whatsapp-button></app-whatsapp-button>
+}

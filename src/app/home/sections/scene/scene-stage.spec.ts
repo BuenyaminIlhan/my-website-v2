@@ -253,3 +253,25 @@ describe('SceneStage', () => {
     });
   });
 });
+
+describe('SceneStage as a stand driven from outside (manual)', () => {
+  it('starts no timer and no observer, and shows the step it is given', () => {
+    const io = stubIntersectionObserver();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: REDUCED_MOTION, useValue: () => false }] });
+    TestBed.inject(LangService).applyRoute('de', 'home');
+    const fixture = TestBed.createComponent(SceneStage);
+    fixture.componentRef.setInput('mode', 'manual');
+    fixture.componentRef.setInput('initialTrade', 'lager');
+    fixture.detectChanges();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(io.instances).toHaveLength(0);
+    fixture.componentInstance.showStep(4);
+    fixture.detectChanges();
+    expect(host(fixture).querySelector('.stage')?.getAttribute('data-step')).toBe('4');
+    expect(host(fixture).querySelector('.stage')?.getAttribute('data-trade')).toBe('lager');
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
+    io.restore();
+  });
+});

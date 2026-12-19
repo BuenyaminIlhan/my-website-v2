@@ -1,3 +1,8 @@
 .case { max-width: 760px; }
 
-.case__body { margin-bottom: 20px; }
+.case__body {
+  margin-bottom: 20px;
+  /* Long German compounds (Wohnungseigentümergemeinschaften) must not push the line past a narrow screen. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}

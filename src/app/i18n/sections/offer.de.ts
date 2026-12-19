@@ -44,7 +44,7 @@ export const offerDe: OfferText = {
     checkButton: 'Digital-Check anfragen',
     contactButton: 'Gespräch vereinbaren',
     tilesEyebrow: 'Was wir für Sie tun',
-    tilesHeading: 'Vier Wege, Zeit im Büro zurückzugewinnen',
+    tilesHeading: 'Vier Wege zu mehr Zeit im Büro',
   },
   layers: {
     eyebrow: 'Aus einer Hand',

@@ -12,11 +12,12 @@
     "deploy:tr": "bash scripts/deploy/tr.sh",
     "deploy:de": "bash scripts/deploy/de.sh",
     "sweep:de": "bash scripts/deploy/sweep-de.sh",
+    "video:scene": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/record-scene.mjs",
     "test:layout": "node scripts/layout-check.mjs",
     "test:contrast": "node scripts/contrast-check.mjs",
     "test:sweep": "node --test scripts/stale-bundles.test.mjs",
     "test:buttons": "node scripts/button-style-check.mjs",
-    "test:head": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/head-check.test.mjs scripts/robots-check.test.mjs scripts/site-consistency.test.mjs scripts/layout-rules.test.mjs scripts/contrast-rules.test.mjs scripts/layout-selection.test.mjs scripts/button-rules.test.mjs scripts/browser-launch.test.mjs scripts/run-cleanup.test.mjs scripts/sitemap-entries.test.mjs scripts/deploy-config.test.mjs scripts/sweep-core.test.mjs scripts/feature-redirects.test.mjs scripts/page-rules.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/head-check.mjs"
+    "test:head": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/head-check.test.mjs scripts/robots-check.test.mjs scripts/site-consistency.test.mjs scripts/layout-rules.test.mjs scripts/contrast-rules.test.mjs scripts/layout-selection.test.mjs scripts/button-rules.test.mjs scripts/browser-launch.test.mjs scripts/run-cleanup.test.mjs scripts/sitemap-entries.test.mjs scripts/deploy-config.test.mjs scripts/sweep-core.test.mjs scripts/feature-redirects.test.mjs scripts/page-rules.test.mjs scripts/scene-video.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/head-check.mjs"
   },
   "private": true,
   "packageManager": "npm@11.12.0",

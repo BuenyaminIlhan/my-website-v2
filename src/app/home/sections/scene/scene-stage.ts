@@ -13,8 +13,8 @@ import {
   DEFAULT_TRADE, LAST_STEP, SCENE_THRESHOLD, SceneStepNumber, durationOf,
 } from './scene.timeline';
 
-/** What the stage runs in. `capture` is the camera of the video route: no controls, starts at once, ends with a mark. */
-export type SceneMode = 'live' | 'capture';
+/** What the stage runs in. `capture` is the camera of the video route: no controls, starts at once, ends with a mark. `manual` is the same stand driven by the recorder frame by frame: no timer at all, the step is set from outside (showStep). */
+export type SceneMode = 'live' | 'capture' | 'manual';
 
 /**
  * The scene "from paper chaos to one place" (concept of 2026-12-19, section 9): seven
@@ -71,10 +71,15 @@ export class SceneStage {
     afterNextRender(() => {
       this.trade.set(this.initialTrade());
       if (this.mode() === 'capture') this.begin();
-      else this.watch();
+      else if (this.mode() === 'live') this.watch();
     });
     onMotionSwitch(paused => { if (paused) this.finishAtOnce(); });
     inject(DestroyRef).onDestroy(() => this.stop());
+  }
+
+  /** Sets the step from outside, for the recorder: no timer is involved. */
+  showStep(step: SceneStepNumber): void {
+    this.show(step);
   }
 
   /** The visitor pressed "Zurück". Goes back one step and keeps the run paused. */

@@ -1,4 +1,4 @@
-import { SceneTrade } from '../../../i18n/sections/scene.types';
+import type { SceneTrade } from '../../../i18n/sections/scene.types';
 
 export type SceneStepNumber = 1 | 2 | 3 | 4 | 5;
 
