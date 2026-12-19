@@ -217,3 +217,18 @@ test('no workflow carries server credentials any more', () => {
     assert.doesNotMatch(readFileSync(new URL(file, dir), 'utf8'), /secrets\.|lftp|rsync|sftp/i, file);
   }
 });
+
+test('softlyx.de sends the security headers from .htaccess, behind a mod_headers guard', () => {
+  const block = /<IfModule mod_headers\.c>([\s\S]*?)<\/IfModule>/.exec(read('public/.htaccess'));
+  assert.ok(block, 'no mod_headers block in .htaccess');
+  const headers = block[1];
+  assert.match(headers, /Header always set Strict-Transport-Security "max-age=\d+"/);
+  assert.match(headers, /Header always set Referrer-Policy "/);
+  assert.match(headers, /Header always set X-Content-Type-Options "nosniff"/);
+  assert.match(headers, /Header always set Permissions-Policy "/);
+  const csp = /Header always set Content-Security-Policy "([^"]*)"/.exec(headers);
+  assert.ok(csp, 'no enforced Content-Security-Policy');
+  for (const part of ["frame-ancestors 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'"]) {
+    assert.ok(csp[1].includes(part), `CSP lacks ${part}`);
+  }
+});

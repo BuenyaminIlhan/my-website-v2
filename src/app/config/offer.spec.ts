@@ -101,6 +101,11 @@ describe('offer: texts', () => {
     });
   }
 
+  it('says under the prices that the offer is for businesses only, net of VAT', () => {
+    expect(offerTextFor('de').ui.b2bNote).toBe('Angebote richten sich nur an Unternehmer (§ 14 BGB). Preise zzgl. USt.');
+    expect(offerTextFor('tr').ui.b2bNote).not.toBe('');
+  });
+
   it('names no amount of money in the Turkish texts', () => {
     expect(JSON.stringify(offerTextFor('tr'))).not.toMatch(/€|\bEUR\b|\beuro/i);
   });

@@ -29,6 +29,7 @@ export const offerDe: OfferText = {
     once: 'einmalig',
     perMonth: 'pro Monat',
     net: 'netto',
+    b2bNote: 'Angebote richten sich nur an Unternehmer (§ 14 BGB). Preise zzgl. USt.',
     roleRunning: 'Betrieb',
     roleWebsite: 'Website-Neubau',
     problemLabel: 'Das Problem',

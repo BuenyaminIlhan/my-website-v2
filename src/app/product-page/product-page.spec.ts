@@ -70,6 +70,8 @@ describe('ProductPage', () => {
       } else {
         expect(lines.length).toBeGreaterThan(0);
         for (const line of lines) expect(shown).toContain(line.replace(/\s+/g, ' '));
+        expect(shown).toContain('Unternehmer (§ 14 BGB)');
+        expect(shown).toContain('zzgl. USt.');
       }
     });
 

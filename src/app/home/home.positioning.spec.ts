@@ -80,6 +80,7 @@ describe('Home with the new positioning', () => {
         expect(said(tiles[i])).toContain(offer.products[product.id].name);
         const lines = priceLinesFor(product, lang).map(line => formatPriceLine(line, offer.ui).replace(/\s+/g, ' '));
         if (lang === 'de') for (const line of lines) expect(said(tiles[i].querySelector('[data-price]'))).toContain(line);
+        if (lang === 'de') expect(said(tiles[i].querySelector('[data-price]'))).toContain(offer.ui.b2bNote);
         else {
           expect(tiles[i].querySelector('[data-price]')).toBeNull();
           expect(said(tiles[i].querySelector('[data-price-request]'))).toBe(offer.ui.priceOnRequest);

@@ -49,9 +49,10 @@ describe('Gizlilik Politikası (softlyx.tr)', () => {
     expect(headings[12]).toBe("13. Avrupa Birliği'nden ziyaret edenler için");
   });
 
-  it('names the address of the Künye and the one mail address of the site', () => {
+  it('names the same controller as the German policy and the Künye, with the Turkish address as contact point', () => {
     const el = render(PrivacyPolicyTr, 'privacy');
-    expect(paragraphAfter(el, /Veri sorumlusu/)).toContain('45400 Turgutlu / Manisa, Türkiye');
+    expect(paragraphAfter(el, /Veri sorumlusu/)).toContain('Beethovenstr. 13 53721 Siegburg, Almanya');
+    expect(said(el)).toContain('Türkiye\'deki iletişim adresi: Ergenekon Mh. Özkök Sk. No 9, 45400 Turgutlu / Manisa, Türkiye');
     const mails = [...el.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]')].map(a => a.getAttribute('href'));
     expect(mails).toEqual([`mailto:${SITE_CONFIG.email}`, `mailto:${SITE_CONFIG.email}`]);
   });
@@ -93,10 +94,11 @@ describe('Gizlilik Politikası (softlyx.tr)', () => {
 });
 
 describe('Künye (softlyx.tr)', () => {
-  it('names the provider with the Turkish address, phone and the mail address of the site', () => {
+  it('names the provider with the Siegburg address and VAT ID, the Turkish address as contact, phone and mail', () => {
     const el = render(LegalNoticeTr, 'legal');
     expect(said(el.querySelector('h1'))).toBe(tr.footer.legal);
-    expect(paragraphAfter(el, /Hizmet sağlayıcı/)).toBe('Bünyamin Ilhan Ergenekon Mh. Özkök Sk. No 9 45400 Turgutlu / Manisa, Türkiye');
+    expect(paragraphAfter(el, /Hizmet sağlayıcı/)).toBe('Bünyamin Ilhan Beethovenstr. 13 53721 Siegburg, Almanya KDV kimlik numarası (USt-IdNr.): DE365661578');
+    expect(paragraphAfter(el, /Türkiye'deki iletişim adresi/)).toBe('Ergenekon Mh. Özkök Sk. No 9 45400 Turgutlu / Manisa, Türkiye');
     expect(el.querySelector('a[href^="tel:"]')?.getAttribute('href')).toBe('tel:+905365619919');
     expect(el.querySelector('a[href^="mailto:"]')?.getAttribute('href')).toBe(`mailto:${SITE_CONFIG.email}`);
   });
