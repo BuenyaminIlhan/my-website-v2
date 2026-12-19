@@ -42,3 +42,12 @@ export function withRedirects(htaccess, rules) {
 export function redirectedAway({ routes, features }) {
   return Object.entries(routes.redirected ?? {}).flatMap(([flag, moves]) => (features[flag] === true ? Object.keys(moves) : []));
 }
+
+/** Page key -> key of the page that replaces it, for the switches that are on. */
+export function redirectTargets({ routes, features }) {
+  const targets = {};
+  for (const [flag, moves] of Object.entries(routes.redirected ?? {})) {
+    if (features[flag] === true) Object.assign(targets, moves);
+  }
+  return targets;
+}
