@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { readSites, siteById } from './site-config-reader.mjs';
-import { euroIn, foreignResources } from './lib/page-rules.mjs';
+import { euroIn, foreignResources, germanProviderIn, namesTurgutlu } from './lib/page-rules.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const siteId = process.argv[2] ?? 'de';
@@ -31,6 +31,12 @@ for (const file of pages) {
     const euro = euroIn(html);
     if (euro) problems.push(`${where}: shows "${euro}" although softlyx.tr shows no prices`);
   }
+  if (siteId === 'tr') {
+    // index.csr.html is the German app shell, answered 404 on the server (deploy-config.test.mjs).
+    const german = where === '/index.csr.html' ? null : germanProviderIn(html);
+    if (german) problems.push(`${where}: names "${german}", but softlyx.tr is its own company in Turgutlu`);
+    if (where.startsWith('/kunye/') && !namesTurgutlu(html)) problems.push(`${where}: the Künye does not name Turgutlu`);
+  }
   for (const resource of foreignResources(html)) problems.push(`${where}: loads from a foreign domain (${resource})`);
 }
 if (pages.length < 5) problems.push(`only ${pages.length} pages found in ${out}`);
@@ -38,4 +44,4 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`ok   ${pages.length} pages: no resource from a foreign domain${siteId === 'tr' ? ', no Euro price' : ''}`);
+console.log(`ok   ${pages.length} pages: no resource from a foreign domain${siteId === 'tr' ? ', no Euro price, no German provider data' : ''}`);
