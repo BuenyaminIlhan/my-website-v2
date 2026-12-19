@@ -75,3 +75,12 @@ describe.each(CASES)('PrivacyPolicy (%s)', (lang, x) => {
     for (const re of x.other) expect(headings.some(h => re.test(h))).toBe(true);
   });
 });
+
+describe('PrivacyPolicy: controller and authority', () => {
+  it.each(['de', 'en'] as const)('names the controller in Siegburg and the authority LDI NRW (%s)', (lang) => {
+    const root = render(lang);
+    expect(said(root)).toContain('Beethovenstr. 13');
+    expect(said(root)).toContain('53721 Siegburg');
+    expect(said(root)).toContain('LDI NRW');
+  });
+});

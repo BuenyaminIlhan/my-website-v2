@@ -48,6 +48,8 @@ export interface OfferUi {
   once: string;
   perMonth: string;
   net: string;
+  /** Sentence under every price: the offer is for businesses only, prices without VAT (not shown where no price is). */
+  b2bNote: string;
   /** Names of the price lines that are not the main one. */
   roleRunning: string;
   roleWebsite: string;

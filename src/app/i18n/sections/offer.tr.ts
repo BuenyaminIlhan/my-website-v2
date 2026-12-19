@@ -31,6 +31,7 @@ export const offerTr: OfferText = {
     once: 'tek seferlik',
     perMonth: 'aylık',
     net: 'net',
+    b2bNote: 'Teklifler yalnızca ticari işletmelere yöneliktir; KDV hariçtir.',
     roleRunning: 'İşletim',
     roleWebsite: 'Yeni web sitesi',
     problemLabel: 'Sorun',

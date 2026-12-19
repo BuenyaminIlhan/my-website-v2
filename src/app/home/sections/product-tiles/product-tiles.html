@@ -19,6 +19,7 @@
             } @else {
               <p class="tile__price" data-price>
                 @for (price of tile.prices; track price) { <span>{{ price }}</span>&ngsp; }
+                <small class="tile__b2b" data-b2b-note>{{ ui().b2bNote }}</small>
               </p>
             }
             <a class="sx-link tile__link" [routerLink]="lang.pagePath(tile.id)">{{ ui().tileLink }}<span class="tile__sr">: {{ tile.text.name }}</span></a>

@@ -48,7 +48,8 @@
             @for (price of prices(); track price.text) {
               <span class="price-line">{{ price.text }}@if (price.role) { ({{ price.role }})}</span>&ngsp;
             }
-            <span class="price-note">{{ ui().net }}, {{ text().priceNote }}</span>
+            <span class="price-note">{{ ui().net }}, {{ text().priceNote }}</span>&ngsp;
+            <span class="price-b2b" data-b2b-note>{{ ui().b2bNote }}</span>
           </dd>
         </div>
       }

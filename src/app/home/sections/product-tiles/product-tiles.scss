@@ -56,6 +56,13 @@
   color: var(--sx-text);
 }
 
+/* The B2B note under the price: smaller and softer than the amount. */
+.tile__b2b {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sx-soft);
+}
+
 .tile__link { align-self: flex-start; }
 
 /* Names the product for a screen reader that lists links on their own. */
