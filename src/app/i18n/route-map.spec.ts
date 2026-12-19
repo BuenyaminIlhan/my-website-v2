@@ -132,6 +132,15 @@ describe('route-map', () => {
       expect(SUPPORTED_LOCALES).toEqual(['de', 'en']);
     });
 
+    it('points hreflang de of the office assistant at the voice quote while positioningV2 is on', () => {
+      expect(urlPathsFor('buero-assistent', { positioningV2: true })).toEqual({
+        de: 'angebot-aus-sprachnotiz',
+        en: 'en/office-assistant',
+        tr: 'ofis-asistani',
+      });
+      expect(urlPathsFor('buero-assistent', { positioningV2: false }).de).toBe('buero-assistent');
+    });
+
     it('lists a Turkish city page in Turkish only', () => {
       expect(urlPathsFor('manisa-web-tasarim')).toEqual({ tr: 'manisa-web-tasarim' });
     });

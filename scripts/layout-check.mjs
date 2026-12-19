@@ -21,6 +21,7 @@ import { findFirefox, startFirefox } from './lib/browser-firefox.mjs';
 import { measureJump, measureMenu, measurePage, plantDefects, probe, readViewport } from './lib/layout-probe-page.mjs';
 import { assertViewport, judge, judgeJump, unreported } from './lib/layout-rules.mjs';
 import { assertMeasured, selectLayout } from './lib/layout-selection.mjs';
+import { readFeatures } from './site-config-reader.mjs';
 import { guardCleanup, installSignalHandlers } from './lib/run-cleanup.mjs';
 import { serveStatic } from './lib/static-server.mjs';
 
@@ -72,7 +73,10 @@ const ROUTES = [
   /* The sub-pages in the new look. German only: its words are the longer ones,
      and every extra route adds about four minutes to a full run. */
   { path: '/anfrage-assistent' },
-  { path: '/buero-assistent' },
+  /* The office assistant is redirected to the voice quote while positioningV2 is on. */
+  ...(readFeatures().positioningV2 === true
+    ? [{ path: '/angebot-aus-sprachnotiz' }, { path: '/auftrag-ohne-zettel' }, { path: '/betrieb-und-sichtbarkeit' }]
+    : [{ path: '/buero-assistent' }]),
   { path: '/wissens-assistent' },
   { path: '/digital-check' },
   { path: '/software-und-apps' },
@@ -88,27 +92,41 @@ const ROUTES = [
 const JUMP_SIZES = [[320, 720], [390, 844], [900, 900], [999, 900], [1000, 768], [1366, 768], [2560, 1440]];
 const JUMPS = [{ id: 'weg', click: true }, { id: 'contact', click: false, edge: true }];
 
-/* Parts of the new home page that must sit fully inside the page. Every
-   selector must match, or the run reports the check as blind. */
-const HOME_PARTS = [
+/* Parts of the home page that must sit fully inside the page. Every selector must
+   match, or the run reports the check as blind. The page has two orders: the old
+   one, and the new one while the release switch positioningV2 is on (German and
+   Turkish; English keeps the old page). */
+const SHARED_HOME_PARTS = [
   ['check console', '.hero__console', true],
   ['check console form', '.check__form', true],
   ['references', '.refs__list', true],
   ['desk switch', '#ablauf .sw', true],
   ['desk', '#ablauf .desk', true],
-  ['solution card', '#loesungen .card', true],
-  ['voice note', '#loesungen .voice', true],
   ['slider', '.inst input[type="range"]', true],
   ['savings result', '.inst .res', true],
   ['first step', '#weg .step', true],
-  ['safety point', '.safe__list > li', true],
-  ['software card', '.soft__card', true],
   ['question', '#faq .fq', true],
   ['enquiry form', '#contact .wizard', true],
   ['enquiry type card', '#contact .type-card', true],
   /* Shown from 900px only; the rule skips it where it is not rendered. */
   ['dial', '#kontakt .dial', true],
 ];
+const OLD_HOME_PARTS = [
+  ['solution card', '#loesungen .card', true],
+  ['voice note', '#loesungen .voice', true],
+  ['safety point', '.safe__list > li', true],
+  ['software card', '.soft__card', true],
+];
+const V2_HOME_PARTS = [
+  ['product tile', '#loesungen .tile', true],
+  ['layers figure', '#aus-einer-hand .layers__figure', true],
+  ['layers list', '#aus-einer-hand .layers__list', true],
+  ['case teaser', '#fallstudie .case', true],
+  /* The reviews section renders only while reviews exist. */
+  ['review', '#bewertungen .review', false],
+];
+const V2 = readFeatures().positioningV2 === true;
+const homeParts = (route) => [...SHARED_HOME_PARTS, ...(V2 && route.path !== '/en' ? V2_HOME_PARTS : OLD_HOME_PARTS)];
 const EVERY_PAGE_PARTS = [
   ['footer column', '.ftr-in > *', true],
   ['WhatsApp button', '.wa-fab', false],
@@ -164,7 +182,7 @@ async function measureOne(browser, base, route, [width, height], selfTest) {
   const opts = {
     home: !!route.home,
     containers: CONTAINERS,
-    parts: route.home ? [...HOME_PARTS, ...EVERY_PAGE_PARTS] : EVERY_PAGE_PARTS,
+    parts: route.home ? [...homeParts(route), ...EVERY_PAGE_PARTS] : EVERY_PAGE_PARTS,
     labels: LABELS,
     devices: route.devices ?? null,
   };

@@ -111,3 +111,20 @@ test('leaves the pages of the release switches out of both sitemaps while the sw
   assert.ok(on.includes('/referenzen/hausvio/'));
   assert.ok(!on.includes('/szene/'), 'the recording route is closed to search engines even with its switch on');
 });
+
+/* With positioningV2 on, /buero-assistent/ is redirected: only that German address leaves the sitemap. */
+test('keeps the English and Turkish office assistant while only the German address is redirected, hreflang de points to the replacement', () => {
+  const features = { positioningV2: true };
+  const de = sitemapEntries({ routes, registry, sites, siteId: 'de', today: '2026-12-19', features });
+  const paths = de.map((e) => new URL(e.loc).pathname);
+  assert.ok(!paths.includes('/buero-assistent/'));
+  assert.ok(paths.includes('/en/office-assistant/'));
+  const en = de.find((e) => new URL(e.loc).pathname === '/en/office-assistant/');
+  assert.equal(hrefs(en).de, 'https://softlyx.de/angebot-aus-sprachnotiz/');
+  assert.equal(hrefs(en)['x-default'], 'https://softlyx.de/angebot-aus-sprachnotiz/');
+  const tr = sitemapEntries({ routes, registry, sites, siteId: 'tr', today: '2026-12-19', features });
+  const trEntry = tr.find((e) => new URL(e.loc).pathname === '/ofis-asistani/');
+  assert.equal(hrefs(trEntry).de, 'https://softlyx.de/angebot-aus-sprachnotiz/');
+  const off = sitemapEntries({ routes, registry, sites, siteId: 'de', today: '2026-12-19', features: {} });
+  assert.ok(off.some((e) => new URL(e.loc).pathname === '/buero-assistent/'));
+});

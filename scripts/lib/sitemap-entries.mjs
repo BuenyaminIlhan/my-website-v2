@@ -8,7 +8,7 @@
  * and cannot import the TypeScript helpers, so each side pins the rule for itself.
  */
 import { ALL_LOCALES, siteById, siteOfLang } from '../site-config-reader.mjs';
-import { redirectedAway } from './feature-redirects.mjs';
+import { redirectTargets } from './feature-redirects.mjs';
 
 /**
  * Absolute URL of a slug in a language, on the site of that language. The default language
@@ -71,12 +71,17 @@ export function pageEnabled(routes, key, features) {
  */
 export function sitemapEntries({ routes, registry, sites, siteId, today, features = {} }) {
   const noindex = new Set(routes.noindex ?? []);
-  // Pages that a switch redirects away on softlyx.de are not listed there (the redirect needs no sitemap entry).
-  const moved = new Set(siteId === 'de' ? redirectedAway({ routes, features }) : []);
+  // A page that a switch redirects away on softlyx.de keeps its other languages (en, tr). Its
+  // German address is not listed (the redirect needs no entry), and hreflang "de" points to the replacement.
+  const targets = redirectTargets({ routes, features });
   const entries = [];
   for (const [key, slugsByLang] of Object.entries(routes.pages)) {
-    if (key === 'notFound' || noindex.has(key) || moved.has(key) || !pageEnabled(routes, key, features)) continue;
-    entries.push(...entriesFor(sites, siteId, slugsByLang, { lastmod: today, ...(META[key] ?? SERVICE_META) }));
+    if (key === 'notFound' || noindex.has(key) || !pageEnabled(routes, key, features)) continue;
+    const target = targets[key];
+    const slugs = target === undefined ? slugsByLang : { ...slugsByLang, de: routes.pages[target].de };
+    const meta = { lastmod: today, ...(META[key] ?? SERVICE_META) };
+    const own = entriesFor(sites, siteId, slugs, meta);
+    entries.push(...(target === undefined ? own : own.filter((e) => e.loc !== urlOf(sites, 'de', slugs.de))));
   }
   for (const article of registry.articles) {
     const slugs = articleSlugs(article, routes.pages.blog);
