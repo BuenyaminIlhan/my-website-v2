@@ -1,0 +1,40 @@
+# Softlyx
+
+> Softlyx aus Siegburg entwickelt Software, Apps und Websites für Handwerksbetriebe im Rhein-Sieg-Kreis, in Bonn und Köln. Jetzt Digital-Check anfragen.
+
+Sprachen der Seite: Deutsch, Englisch (https://softlyx.de/en/), Türkisch (https://softlyx.tr/).
+
+## Angebot
+
+- [Software und Apps für Ihren Betrieb](https://softlyx.de/software-und-apps/)
+- [Anfrage-Assistent](https://softlyx.de/anfrage-assistent/)
+- [Büro-Assistent](https://softlyx.de/buero-assistent/)
+- [Wissens-Assistent](https://softlyx.de/wissens-assistent/)
+- [Digital-Check](https://softlyx.de/digital-check/)
+- [Web-App entwickeln lassen](https://softlyx.de/web-app-entwicklung/)
+- [Website erstellen lassen](https://softlyx.de/website-erstellen-lassen/)
+- [Website-Optimierung und SEO](https://softlyx.de/website-optimierung/)
+- [All-in-One Sorglos-Paket](https://softlyx.de/sorglos-paket/)
+- [Website für Handwerker](https://softlyx.de/website-fuer-handwerker/)
+
+## Referenzen
+
+- [Referenzen: Zephir und HausVio](https://softlyx.de/referenzen/)
+
+## Regionen
+
+- [Siegburg](https://softlyx.de/software-handwerk-siegburg/)
+- [Bonn](https://softlyx.de/software-handwerk-bonn/)
+- [Köln](https://softlyx.de/software-handwerk-koeln/)
+- [Sankt Augustin](https://softlyx.de/software-handwerk-sankt-augustin/)
+
+## Ratgeber
+
+- [Ratgeber-Übersicht](https://softlyx.de/blog/)
+- [Was kostet eine Website für Handwerker?](https://softlyx.de/blog/was-kostet-eine-website-fuer-handwerker/)
+- [5 Anzeichen für ein Website-Redesign](https://softlyx.de/blog/website-relaunch-5-anzeichen/)
+
+## Rechtliches
+
+- [Impressum](https://softlyx.de/legal-notice/)
+- [Datenschutz](https://softlyx.de/privacy-policy/)
