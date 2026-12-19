@@ -1,0 +1,57 @@
+<section class="sp-head" aria-labelledby="h-case">
+  <div class="sx-wrap">
+    <p class="sx-eyebrow">
+      <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+    </p>
+    <h1 class="sp-head__title" id="h-case">{{ text().h1 }}</h1>
+    <p class="sx-lead sp-head__lead">{{ text().lead }}</p>
+    <div class="sp-cta">
+      <a class="sx-btn sx-btn--line" [href]="text().url" target="_blank" rel="noopener">{{ text().visit }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="sx-section" id="ausgangslage" aria-labelledby="h-start">
+  <div class="sx-wrap" sxReveal>
+    <h2 class="sx-h2" id="h-start">{{ text().start.heading }}</h2>
+    <p class="sp-text">{{ text().start.body }}</p>
+  </div>
+</section>
+
+<section class="sx-section" id="loesung" aria-labelledby="h-solution">
+  <div class="sx-wrap">
+    <h2 class="sx-h2" id="h-solution" sxReveal>{{ text().solution.heading }}</h2>
+    <ul class="sp-grid">
+      @for (item of text().solution.items; track item; let i = $index) {
+        <li class="sp-card" [sxReveal]="i"><p class="sp-text">{{ item }}</p></li>
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="sx-section" id="technik" aria-labelledby="h-tech">
+  <div class="sx-wrap" sxReveal>
+    <h2 class="sx-h2" id="h-tech">{{ text().tech.heading }}</h2>
+    <p class="sp-text">{{ text().tech.body }}</p>
+  </div>
+</section>
+
+<section class="sx-section" id="zahlen" aria-labelledby="h-facts">
+  <div class="sx-wrap" sxReveal>
+    <h2 class="sx-h2" id="h-facts">{{ text().facts.heading }}</h2>
+    <dl class="sp-rows">
+      @for (fact of text().facts.items; track fact.label) {
+        <div class="sp-row"><dt class="sx-mono">{{ fact.label }}</dt>&ngsp;<dd class="sp-text">{{ fact.value }}</dd></div>
+      }
+    </dl>
+  </div>
+</section>
+
+<section class="sx-section" id="kontakt" aria-labelledby="h-kontakt">
+  <div class="sx-wrap" sxReveal>
+    <h2 class="sx-h2 sp-close__heading" id="h-kontakt">{{ text().cta.heading }}</h2>
+    <div class="sp-cta">
+      <a class="sx-btn sx-btn--solid" [routerLink]="lang.pagePath('digital-check')">{{ text().cta.button }}</a>
+    </div>
+  </div>
+</section>

@@ -35,7 +35,7 @@ describe('Home with the new positioning', () => {
     const tags = order(render('de', true)).filter(tag => tag.startsWith('app-home-'));
     expect(tags).toEqual([
       'app-home-hero-v2', 'app-home-references-strip', 'app-home-desk-switch', 'app-home-product-tiles', 'app-home-layers',
-      'app-home-case-teaser', 'app-home-savings-calc', 'app-home-first-steps', 'app-home-about', 'app-home-questions',
+      'app-home-case-teaser', 'app-home-savings-calc', 'app-home-reviews', 'app-home-first-steps', 'app-home-about', 'app-home-questions',
       'app-home-contact',
     ]);
   });

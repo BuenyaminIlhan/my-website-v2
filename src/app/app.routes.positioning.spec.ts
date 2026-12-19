@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Route } from '@angular/router';
 import { siteRoutes } from './app.routes';
 import { ProductPage } from './product-page/product-page';
+import { CasePage } from './case-page/case-page';
 import { SolutionPage } from './solution-page/solution-page';
 import { DigitalCheckPage } from './digital-check-page/digital-check-page';
 import { requiredSlug } from './i18n/route-map';
@@ -55,5 +56,21 @@ describe('routes behind positioningV2', () => {
     expect(find(tr, 'kagitsiz-is-takibi')?.data).toEqual({ lang: 'tr', pageKey: 'auftrag-ohne-zettel' });
     expect(tr.some(route => route.path === 'angebot-aus-sprachnotiz')).toBe(false);
     expect(await load(find(tr, 'ofis-asistani'))).toBe(SolutionPage);
+  });
+});
+
+describe('the case study route', () => {
+  const caseRoute = (features: Record<string, boolean>, lang: 'de' | 'tr') =>
+    find(siteRoutes(lang === 'de' ? ['de', 'en'] : ['tr'], features), requiredSlug('referenz-hausvio', lang));
+
+  it('exists only while positioningV2 or caseHausvio is on, in German and Turkish', async () => {
+    expect(caseRoute({}, 'de')).toBeUndefined();
+    expect(caseRoute({ scene: true }, 'tr')).toBeUndefined();
+    const cases: Record<string, boolean>[] = [{ positioningV2: true }, { caseHausvio: true }];
+    for (const features of cases) {
+      expect(caseRoute(features, 'de')?.data).toEqual({ lang: 'de', pageKey: 'referenz-hausvio' });
+      expect(caseRoute(features, 'tr')?.data).toEqual({ lang: 'tr', pageKey: 'referenz-hausvio' });
+      expect(await load(caseRoute(features, 'de'))).toBe(CasePage);
+    }
   });
 });

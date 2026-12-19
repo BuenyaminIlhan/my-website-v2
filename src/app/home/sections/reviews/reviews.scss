@@ -1,0 +1,25 @@
+@use '../../../../styles/breakpoints' as bp;
+
+.reviews {
+  display: grid;
+  gap: 20px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+
+  @include bp.up(sm) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.review {
+  height: 100%;
+  margin: 0;
+  padding: clamp(22px, 2.4vw, 30px);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-surface);
+}
+
+.review__stars { margin: 0 0 10px; letter-spacing: .1em; color: var(--sx-amber); }
+.review__text { margin: 0 0 14px; font-size: var(--sx-fs-text); line-height: 1.6; color: var(--sx-text); }
+.review__by { font-size: var(--sx-fs-small); color: var(--sx-soft); }
+.reviews__notice { max-width: 720px; font-size: var(--sx-fs-small); line-height: 1.55; color: var(--sx-soft); }

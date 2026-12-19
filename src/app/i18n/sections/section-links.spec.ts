@@ -29,6 +29,8 @@ import * as offerDe from './offer.de';
 import * as heroEn from './hero.en';
 import * as questionsDe from './questions.de';
 import * as sceneDe from './scene.de';
+import * as reviewsDe from './reviews.de';
+import * as caseHausvioDe from './case-hausvio.de';
 import * as questionsEn from './questions.en';
 import * as referencesPageDe from './references-page.de';
 import * as referencesPageEn from './references-page.en';
@@ -72,6 +74,8 @@ import * as heroTr from './hero.tr';
 import * as offerTr from './offer.tr';
 import * as questionsTr from './questions.tr';
 import * as sceneTr from './scene.tr';
+import * as reviewsTr from './reviews.tr';
+import * as caseHausvioTr from './case-hausvio.tr';
 import * as referencesPageTr from './references-page.tr';
 import * as referencesStripTr from './references-strip.tr';
 import * as safetyTr from './safety.tr';
@@ -123,6 +127,8 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'hero.en.ts': heroEn,
   'questions.de.ts': questionsDe,
   'scene.de.ts': sceneDe,
+  'reviews.de.ts': reviewsDe,
+  'case-hausvio.de.ts': caseHausvioDe,
   'questions.en.ts': questionsEn,
   'references-page.de.ts': referencesPageDe,
   'references-page.en.ts': referencesPageEn,
@@ -166,6 +172,8 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'offer.tr.ts': offerTr,
   'questions.tr.ts': questionsTr,
   'scene.tr.ts': sceneTr,
+  'reviews.tr.ts': reviewsTr,
+  'case-hausvio.tr.ts': caseHausvioTr,
   'references-page.tr.ts': referencesPageTr,
   'references-strip.tr.ts': referencesStripTr,
   'safety.tr.ts': safetyTr,

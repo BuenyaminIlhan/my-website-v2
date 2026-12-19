@@ -20,6 +20,7 @@ import { HomeProductTiles } from './sections/product-tiles/product-tiles';
 import { HomeLayers } from './sections/layers/layers';
 import { HomeCaseTeaser } from './sections/case-teaser/case-teaser';
 import { HomeScene } from './sections/scene/scene';
+import { HomeReviews } from './sections/reviews/reviews';
 
 /**
  * Whether the home page shows the scene "paper chaos to one place" in place of the desk switch.
@@ -46,7 +47,7 @@ export const HOME_V2 = new InjectionToken<boolean>('HOME_V2', {
  */
 @Component({
   selector: 'app-home',
-  imports: [HomeHero, HomeScene, HomeHeroV2, HomeProductTiles, HomeLayers, HomeCaseTeaser, HomeReferencesStrip, HomeDeskSwitch, HomeSolutions, HomeSavingsCalc, HomeFirstSteps, HomeSafety, HomeSoftware, HomeAbout, HomeQuestions, HomeContact],
+  imports: [HomeHero, HomeScene, HomeReviews, HomeHeroV2, HomeProductTiles, HomeLayers, HomeCaseTeaser, HomeReferencesStrip, HomeDeskSwitch, HomeSolutions, HomeSavingsCalc, HomeFirstSteps, HomeSafety, HomeSoftware, HomeAbout, HomeQuestions, HomeContact],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

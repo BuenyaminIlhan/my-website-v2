@@ -1,0 +1,27 @@
+@if (reviews().length > 0) {
+  <section class="sx-section" id="bewertungen" aria-labelledby="h-reviews">
+    <div class="sx-wrap">
+      <div class="sx-section__head" sxReveal>
+        <p class="sx-eyebrow">
+          <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+        </p>
+        <h2 class="sx-h2" id="h-reviews">{{ text().heading }}</h2>
+      </div>
+      <ul class="reviews">
+        @for (review of reviews(); track $index; let i = $index) {
+          <li [sxReveal]="i">
+            <figure class="review">
+              <p class="review__stars" role="img" [attr.aria-label]="stars(review.stars)">{{ '★'.repeat(review.stars) }}</p>
+              <blockquote class="review__text">{{ review.text }}</blockquote>
+              <figcaption class="review__by">{{ review.author }}, {{ review.place }}, {{ review.date }} ({{ text().sourceLabel }}: {{ review.source }})</figcaption>
+            </figure>
+          </li>
+        }
+      </ul>
+      @if (writeUrl) {
+        <p><a class="sx-link" [href]="writeUrl" target="_blank" rel="noopener">{{ text().writeLink }}</a></p>
+      }
+      <p class="reviews__notice">{{ text().notice }}</p>
+    </div>
+  </section>
+}

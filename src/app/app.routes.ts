@@ -4,7 +4,7 @@ import { siteOf } from './config/sites';
 import { langGuard } from './i18n/lang.guard';
 import {
   ALL_AREA_PAGE_KEYS, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, FeatureSwitches, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey,
-  REFERENCES_PAGE_KEY, SOFTWARE_PAGE_KEY, blogArticleRoutePath, isPageEnabled, requiredSlug, slugFor,
+  CASE_HAUSVIO_KEY, REFERENCES_PAGE_KEY, SOFTWARE_PAGE_KEY, blogArticleRoutePath, isPageEnabled, requiredSlug, slugFor,
 } from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
 import { SITE_CONFIG } from './config/site.config';
@@ -52,6 +52,7 @@ const SOLUTION_KEYS = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_AS
 const loadSolutionPage = () => import('./solution-page/solution-page').then(m => m.SolutionPage);
 const loadDigitalCheckPage = () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage);
 const loadSoftwarePage = () => import('./software-page/software-page').then(m => m.SoftwarePage);
+const loadCasePage = () => import('./case-page/case-page').then(m => m.CasePage);
 const loadProductPage = () => import('./product-page/product-page').then(m => m.ProductPage);
 const loadReferencesPage = () => import('./references-page/references-page').then(m => m.ReferencesPage);
 
@@ -125,6 +126,7 @@ function pageRoutes(lang: Lang, features: FeatureSwitches): Routes {
     pageRoute(SOFTWARE_PAGE_KEY, lang, loadSoftwarePage),
     pageRoute(REFERENCES_PAGE_KEY, lang, loadReferencesPage),
     ...products,
+    ...(isPageEnabled(CASE_HAUSVIO_KEY, features) && lang !== 'en' ? [pageRoute(CASE_HAUSVIO_KEY, lang, loadCasePage)] : []),
   ];
 }
 
