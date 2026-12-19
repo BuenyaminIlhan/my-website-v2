@@ -25,6 +25,7 @@ import * as firstStepsEn from './first-steps.en';
 import * as firstCallDe from './first-call.de';
 import * as firstCallEn from './first-call.en';
 import * as heroDe from './hero.de';
+import * as offerDe from './offer.de';
 import * as heroEn from './hero.en';
 import * as questionsDe from './questions.de';
 import * as questionsEn from './questions.en';
@@ -67,6 +68,7 @@ import * as digitalCheckTr from './digital-check.tr';
 import * as firstCallTr from './first-call.tr';
 import * as firstStepsTr from './first-steps.tr';
 import * as heroTr from './hero.tr';
+import * as offerTr from './offer.tr';
 import * as questionsTr from './questions.tr';
 import * as referencesPageTr from './references-page.tr';
 import * as referencesStripTr from './references-strip.tr';
@@ -115,6 +117,7 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'first-steps.de.ts': firstStepsDe,
   'first-steps.en.ts': firstStepsEn,
   'hero.de.ts': heroDe,
+  'offer.de.ts': offerDe,
   'hero.en.ts': heroEn,
   'questions.de.ts': questionsDe,
   'questions.en.ts': questionsEn,
@@ -157,6 +160,7 @@ const SECTION_TEXTS: Record<string, unknown> = {
   'first-call.tr.ts': firstCallTr,
   'first-steps.tr.ts': firstStepsTr,
   'hero.tr.ts': heroTr,
+  'offer.tr.ts': offerTr,
   'questions.tr.ts': questionsTr,
   'references-page.tr.ts': referencesPageTr,
   'references-strip.tr.ts': referencesStripTr,

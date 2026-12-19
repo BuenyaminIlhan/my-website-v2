@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { announcesSitemap } from './robots-check.mjs';
-import { readSites, siteById } from './site-config-reader.mjs';
+import { readFeatures, readSites, siteById } from './site-config-reader.mjs';
 import { sitemapEntries, sitemapXml } from './lib/sitemap-entries.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -51,7 +51,7 @@ if (!announcesSitemap(readFileSync(join(root, site.robotsFile), 'utf8'), BASE)) 
    widen the set here and add escaping to the output in the same change. */
 const PATH_SHAPE = /^\/(?:[a-zA-Z0-9._~%-]+\/)*$/;
 
-const entries = sitemapEntries({ routes, registry, sites, siteId: SITE_ID, today: new Date().toISOString().slice(0, 10) });
+const entries = sitemapEntries({ routes, registry, sites, siteId: SITE_ID, today: new Date().toISOString().slice(0, 10), features: readFeatures() });
 const xml = sitemapXml(entries);
 const NOINDEX = new Set(routes.noindex ?? []);
 
