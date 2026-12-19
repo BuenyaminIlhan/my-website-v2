@@ -82,3 +82,32 @@ test('writes one <url> per entry with its alternates', () => {
   assert.match(xml, /<loc>https:\/\/softlyx\.tr\/<\/loc>\n {4}<xhtml:link rel="alternate" hreflang="de" href="https:\/\/softlyx\.de\/"\/>/);
   assert.match(xml, /<priority>1\.0<\/priority>\n {2}<\/url>\n<\/urlset>\n$/);
 });
+
+/* Pages behind a release switch (routes.json "flagged") are listed only while a switch is on. */
+test('lists a flagged page only while one of its switches is on', async () => {
+  const { pageEnabled } = await import('./lib/sitemap-entries.mjs');
+  const routes = { flagged: { 'referenz-hausvio': ['positioningV2', 'caseHausvio'], szene: ['scene'] } };
+  assert.equal(pageEnabled(routes, 'home', {}), true, 'a page without a switch always exists');
+  assert.equal(pageEnabled(routes, 'referenz-hausvio', { positioningV2: false, caseHausvio: false }), false);
+  assert.equal(pageEnabled(routes, 'referenz-hausvio', { positioningV2: false, caseHausvio: true }), true);
+  assert.equal(pageEnabled(routes, 'szene', {}), false, 'an unknown switch counts as off');
+});
+
+test('leaves the pages of the release switches out of both sitemaps while the switches are off, and lists them when on', () => {
+  const flaggedKeys = Object.keys(routes.flagged);
+  assert.ok(flaggedKeys.length >= 4);
+  for (const siteId of ['de', 'tr']) {
+    const off = sitemapEntries({ routes, registry, sites, siteId, today: '2026-12-19', features: {} });
+    const slugsOff = off.map((e) => new URL(e.loc).pathname);
+    for (const key of flaggedKeys) {
+      for (const slug of Object.values(routes.pages[key])) assert.ok(!slugsOff.some((p) => p.includes(slug)), `${siteId}: ${slug}`);
+    }
+  }
+  const on = sitemapEntries({
+    routes, registry, sites, siteId: 'de', today: '2026-12-19',
+    features: { positioningV2: true, caseHausvio: true, scene: true },
+  }).map((e) => new URL(e.loc).pathname);
+  assert.ok(on.includes('/auftrag-ohne-zettel/'));
+  assert.ok(on.includes('/referenzen/hausvio/'));
+  assert.ok(!on.includes('/szene/'), 'the recording route is closed to search engines even with its switch on');
+});

@@ -179,6 +179,11 @@ export const KI_ALLOWLIST: readonly KiAllowance[] = [
     phrase: 'Where an AI replies, it says so.',
     reason: 'The safety section promises that answers from the technology are labelled as such.',
   },
+  {
+    file: 'scene.de.ts',
+    phrase: 'Wo es sinnvoll ist, arbeitet künstliche Intelligenz mit, die Entscheidung bleibt bei Ihnen.',
+    reason: 'The scene names the technology behind it in one sentence, as the sales line on AI asks (concept 2026-12-19, section 9).',
+  },
 ];
 
 export const TEXT_RULE_CONFIG: TextRuleConfig = {

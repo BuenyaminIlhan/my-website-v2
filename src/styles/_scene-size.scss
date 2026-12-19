@@ -1,0 +1,9 @@
+@use 'breakpoints' as bp;
+
+// The fixed height of the scene's stage, in the shell (placeholder) and in the stage itself,
+// so the page does not jump when the stage loads. One place, two users.
+@mixin stage-height {
+  height: var(--scene-h, 540px);
+
+  @include bp.up(sm) { height: var(--scene-h, 470px); }
+}

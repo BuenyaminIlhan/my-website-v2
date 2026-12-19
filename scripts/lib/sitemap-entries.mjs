@@ -8,6 +8,7 @@
  * and cannot import the TypeScript helpers, so each side pins the rule for itself.
  */
 import { ALL_LOCALES, siteById, siteOfLang } from '../site-config-reader.mjs';
+import { redirectedAway } from './feature-redirects.mjs';
 
 /**
  * Absolute URL of a slug in a language, on the site of that language. The default language
@@ -55,14 +56,26 @@ function articleSlugs(article, blogSlugs) {
 }
 
 /**
- * Every entry of the sitemap of a site: the pages of routes.json, then the blog articles.
- * The 404 page and pages closed to search engines (routes.json "noindex") are left out.
+ * Whether a page is part of the site: pages under "flagged" in routes.json only while one of
+ * their switches is on (isPageEnabled in src/app/i18n/route-map.ts asks the same).
  */
-export function sitemapEntries({ routes, registry, sites, siteId, today }) {
+export function pageEnabled(routes, key, features) {
+  const flags = routes.flagged?.[key];
+  return flags === undefined || flags.some((flag) => features[flag] === true);
+}
+
+/**
+ * Every entry of the sitemap of a site: the pages of routes.json, then the blog articles.
+ * The 404 page, pages closed to search engines (routes.json "noindex") and pages whose
+ * switch is off (routes.json "flagged") are left out.
+ */
+export function sitemapEntries({ routes, registry, sites, siteId, today, features = {} }) {
   const noindex = new Set(routes.noindex ?? []);
+  // Pages that a switch redirects away on softlyx.de are not listed there (the redirect needs no sitemap entry).
+  const moved = new Set(siteId === 'de' ? redirectedAway({ routes, features }) : []);
   const entries = [];
   for (const [key, slugsByLang] of Object.entries(routes.pages)) {
-    if (key === 'notFound' || noindex.has(key)) continue;
+    if (key === 'notFound' || noindex.has(key) || moved.has(key) || !pageEnabled(routes, key, features)) continue;
     entries.push(...entriesFor(sites, siteId, slugsByLang, { lastmod: today, ...(META[key] ?? SERVICE_META) }));
   }
   for (const article of registry.articles) {

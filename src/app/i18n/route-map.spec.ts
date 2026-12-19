@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, REFERENCES_PAGE_KEY,
-  SOFTWARE_PAGE_KEY, absoluteUrl, isNoindex, pagePathFor, requiredPagePath, slugFor, urlPathFor, urlPathsFor,
+  SOFTWARE_PAGE_KEY, absoluteUrl, isNoindex, isPageEnabled, pagePathFor, requiredPagePath, slugFor, urlPathFor, urlPathsFor,
   blogArticleUrlPath, blogArticleUrlPaths, blogArticlePagePath, blogArticleRoutePath,
 } from './route-map';
 import { ALL_LOCALES, SUPPORTED_LOCALES } from './translations';
@@ -197,13 +197,25 @@ describe('route-map', () => {
     });
 
     it('every noindex entry names a page that exists, and the home page is open to search engines', () => {
-      for (const key of routesJson.noindex as string[]) expect(Object.keys(routesJson.pages)).toContain(key);
+      for (const key of routesJson.noindex) expect(Object.keys(routesJson.pages)).toContain(key);
       expect(isNoindex('home')).toBe(false);
     });
 
-    it('has no preview page left: the list is empty and the page key is gone', () => {
-      expect(routesJson.noindex).toEqual([]);
+    it('has no preview page left: only the recording route is closed to search engines and the page key is gone', () => {
+      expect(routesJson.noindex).toEqual(['szene']);
       expect(Object.keys(routesJson.pages)).not.toContain('vorschau');
+    });
+
+    it('names pages that exist under "flagged", and shows them only while a switch is on', () => {
+      const flagged = routesJson.flagged as Record<string, string[]>;
+      for (const key of Object.keys(flagged)) expect(Object.keys(routesJson.pages), key).toContain(key);
+      expect(isPageEnabled('home', {})).toBe(true);
+      expect(isPageEnabled('auftrag-ohne-zettel', {})).toBe(false);
+      expect(isPageEnabled('auftrag-ohne-zettel', { positioningV2: true })).toBe(true);
+      expect(isPageEnabled('referenz-hausvio', { caseHausvio: true })).toBe(true);
+      expect(isPageEnabled('szene', { positioningV2: true })).toBe(false);
+      // With the real switches (all off) nothing flagged is part of the site.
+      for (const key of Object.keys(flagged)) expect(isPageEnabled(key as never), key).toBe(false);
     });
 
     it('blog-registry.json only names the languages of the two sites', () => {

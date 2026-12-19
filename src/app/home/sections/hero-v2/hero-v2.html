@@ -1,0 +1,29 @@
+<section class="hero" id="top">
+  <app-signal-lines class="hero__lines" [target]="consoleSlot" />
+  <div class="sx-wrap hero__grid">
+    <div class="hero__copy">
+      <p class="sx-eyebrow hero__in">
+        <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ head().eyebrow }}
+      </p>
+      <h1 class="hero__title">
+        <span class="hero__line"><span>{{ head().title }}</span></span>
+      </h1>
+      <p class="sx-lead hero__lead hero__in hero__in--2">{{ sentence() }}</p>
+      <div class="hero__situations hero__in hero__in--2" role="group" [attr.aria-label]="head().situationsLabel">
+        <ul class="situations">
+          @for (situation of head().situations; track situation.product) {
+            <li><a class="situation" [routerLink]="lang.pagePath(situation.product)">{{ situation.label }}</a></li>
+          }
+        </ul>
+      </div>
+      <div class="hero__cta hero__in hero__in--3">
+        <a class="sx-btn sx-btn--solid" [routerLink]="lang.pagePath('digital-check')">{{ ui().checkButton }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="sx-btn sx-btn--line" [routerLink]="home()" fragment="contact">{{ ui().contactButton }}</a>
+      </div>
+    </div>
+
+    <div class="hero__console" data-slot="console" #consoleSlot [class.hero__console--stage]="staged()">
+      <app-site-check (stagedChange)="staged.set($event)" />
+    </div>
+  </div>
+</section>

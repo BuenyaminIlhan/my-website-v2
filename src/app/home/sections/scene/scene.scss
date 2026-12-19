@@ -1,0 +1,43 @@
+@use '../../../../styles/breakpoints' as bp;
+@use '../../../../styles/scene-size' as size;
+
+/* The placeholder holds the room of the stage, so the page does not jump when it loads. */
+.ph {
+  @include size.stage-height;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: radial-gradient(color-mix(in srgb, var(--sx-text) 7%, #0000) 1px, #0000 1.2px) 12px 12px / 24px 24px #101010;
+}
+
+.ph__counter {
+  margin: 0;
+  font: 600 clamp(26px, 5vw, 44px) / 1.1 var(--sx-font-body);
+  text-align: center;
+  color: var(--sx-text);
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0 0 0 1.4em;
+  font-size: var(--sx-fs-text);
+  line-height: 1.5;
+  color: var(--sx-soft);
+
+  @include bp.up(md) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; padding-left: 0; list-style-position: inside; }
+}
+
+.steps__now { color: var(--sx-text); }
+
+.tech {
+  max-width: 720px;
+  margin: 24px 0 0;
+  font-size: var(--sx-fs-small);
+  line-height: 1.55;
+  color: var(--sx-soft);
+}

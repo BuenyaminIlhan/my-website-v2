@@ -58,3 +58,6 @@ CLAUDE.md
 
 # Playwright MCP screenshots and snapshots from browser checks
 /.playwright-mcp/
+
+# Videos of the scene (npm run video:scene) stay out of the repository
+/video/out

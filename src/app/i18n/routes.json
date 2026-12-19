@@ -1,5 +1,15 @@
 {
-  "noindex": [],
+  "noindex": ["szene"],
+  "redirected": {
+    "positioningV2": { "buero-assistent": "angebot-aus-sprachnotiz" }
+  },
+  "flagged": {
+    "auftrag-ohne-zettel": ["positioningV2"],
+    "angebot-aus-sprachnotiz": ["positioningV2"],
+    "betrieb-und-sichtbarkeit": ["positioningV2"],
+    "referenz-hausvio": ["positioningV2", "caseHausvio"],
+    "szene": ["scene"]
+  },
   "pages": {
     "home":     { "de": "", "en": "", "tr": "" },
     "legal":    { "de": "legal-notice", "en": "legal-notice", "tr": "kunye" },
@@ -17,6 +27,11 @@
     "digital-check":            { "de": "digital-check", "en": "digital-check", "tr": "dijital-check-up" },
     "software-und-apps":        { "de": "software-und-apps", "en": "software-and-apps", "tr": "yazilim-ve-uygulamalar" },
     "referenzen":               { "de": "referenzen", "en": "projects", "tr": "referanslar" },
+    "auftrag-ohne-zettel":      { "de": "auftrag-ohne-zettel", "tr": "kagitsiz-is-takibi" },
+    "angebot-aus-sprachnotiz":  { "de": "angebot-aus-sprachnotiz" },
+    "betrieb-und-sichtbarkeit": { "de": "betrieb-und-sichtbarkeit", "tr": "isletme-ve-gorunurluk" },
+    "referenz-hausvio":         { "de": "referenzen/hausvio", "tr": "referanslar/hausvio" },
+    "szene":                    { "de": "szene", "tr": "sahne" },
     "software-handwerk-siegburg": { "de": "software-handwerk-siegburg" },
     "software-handwerk-bonn": { "de": "software-handwerk-bonn" },
     "software-handwerk-koeln": { "de": "software-handwerk-koeln" },

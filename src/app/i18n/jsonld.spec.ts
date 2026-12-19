@@ -357,3 +357,9 @@ describe('structured data of softlyx.tr', () => {
     expect(service.areaServed).toEqual({ '@type': 'City', name: 'Manisa' });
   });
 });
+
+describe('no rating of the own company in the structured data', () => {
+  it.each(['de', 'en', 'tr'] as const)('carries neither AggregateRating nor Review in the site graph in %s', lang => {
+    expect(JSON.stringify(buildSiteGraph(lang))).not.toMatch(/AggregateRating|"Review"|ratingValue/);
+  });
+});

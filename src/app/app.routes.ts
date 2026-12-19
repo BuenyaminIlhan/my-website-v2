@@ -3,10 +3,12 @@ import { Lang, SUPPORTED_LOCALES } from './i18n/translations';
 import { siteOf } from './config/sites';
 import { langGuard } from './i18n/lang.guard';
 import {
-  ALL_AREA_PAGE_KEYS, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey, REFERENCES_PAGE_KEY,
-  SOFTWARE_PAGE_KEY, blogArticleRoutePath, requiredSlug, slugFor,
+  ALL_AREA_PAGE_KEYS, DIGITAL_CHECK_KEY, ENQUIRY_ASSISTANT_KEY, FeatureSwitches, KNOWLEDGE_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, PageKey,
+  CASE_HAUSVIO_KEY, REFERENCES_PAGE_KEY, SCENE_PAGE_KEY, SOFTWARE_PAGE_KEY, blogArticleRoutePath, isPageEnabled, requiredSlug, slugFor,
 } from './i18n/route-map';
 import { articlesFor } from './blog/blog-data';
+import { SITE_CONFIG } from './config/site.config';
+import { offerSiteOf, productsOf } from './config/offer';
 
 const SERVICE_KEYS = [
   'website-erstellen-lassen',
@@ -50,6 +52,9 @@ const SOLUTION_KEYS = [ENQUIRY_ASSISTANT_KEY, OFFICE_ASSISTANT_KEY, KNOWLEDGE_AS
 const loadSolutionPage = () => import('./solution-page/solution-page').then(m => m.SolutionPage);
 const loadDigitalCheckPage = () => import('./digital-check-page/digital-check-page').then(m => m.DigitalCheckPage);
 const loadSoftwarePage = () => import('./software-page/software-page').then(m => m.SoftwarePage);
+const loadScenePage = () => import('./scene-page/scene-page').then(m => m.ScenePage);
+const loadCasePage = () => import('./case-page/case-page').then(m => m.CasePage);
+const loadProductPage = () => import('./product-page/product-page').then(m => m.ProductPage);
 const loadReferencesPage = () => import('./references-page/references-page').then(m => m.ReferencesPage);
 
 /*
@@ -89,8 +94,24 @@ function localServiceRoutes(lang: Lang): Routes {
   });
 }
 
+/**
+ * The product pages of the new offer (concept of 2026-12-19), only while positioningV2 is
+ * on, in German and Turkish. Two of the five pages already exist as pages of the old look
+ * (the digital check and the enquiry assistant): they get the same address, so
+ * `replaces` names them and the old route steps aside.
+ */
+function productRoutes(lang: Lang, features: FeatureSwitches): Routes {
+  if (features['positioningV2'] !== true || lang === 'en') return [];
+  return productsOf(offerSiteOf(lang))
+    .filter(product => slugFor(product.path, lang) !== undefined && isPageEnabled(product.path, features))
+    .map(product => pageRoute(product.path, lang, loadProductPage));
+}
+
 /** Static pages that exist in every locale. */
-function pageRoutes(lang: Lang): Routes {
+function pageRoutes(lang: Lang, features: FeatureSwitches): Routes {
+  const products = productRoutes(lang, features);
+  const replaced = new Set(products.map(route => route.data?.['pageKey'] as PageKey));
+  const kept = (key: PageKey) => !replaced.has(key);
   return [
     {
       path: requiredSlug('home', lang),
@@ -101,10 +122,13 @@ function pageRoutes(lang: Lang): Routes {
     legalRoute(lang),
     privacyRoute(lang),
     ...SERVICE_KEYS.map(key => serviceRoute(key, requiredSlug(key, lang), lang)),
-    ...SOLUTION_KEYS.map(key => pageRoute(key, lang, loadSolutionPage)),
-    pageRoute(DIGITAL_CHECK_KEY, lang, loadDigitalCheckPage),
+    ...SOLUTION_KEYS.filter(kept).map(key => pageRoute(key, lang, loadSolutionPage)),
+    ...(kept(DIGITAL_CHECK_KEY) ? [pageRoute(DIGITAL_CHECK_KEY, lang, loadDigitalCheckPage)] : []),
     pageRoute(SOFTWARE_PAGE_KEY, lang, loadSoftwarePage),
     pageRoute(REFERENCES_PAGE_KEY, lang, loadReferencesPage),
+    ...products,
+    ...(isPageEnabled(SCENE_PAGE_KEY, features) && lang !== 'en' ? [pageRoute(SCENE_PAGE_KEY, lang, loadScenePage)] : []),
+    ...(isPageEnabled(CASE_HAUSVIO_KEY, features) && lang !== 'en' ? [pageRoute(CASE_HAUSVIO_KEY, lang, loadCasePage)] : []),
   ];
 }
 
@@ -156,9 +180,9 @@ function notFoundRoutes(lang: Lang): Routes {
  * each locale gets localized URLs. With outputMode: static every route here
  * is prerendered to its own index.html.
  */
-function localeRoutes(lang: Lang): Routes {
+function localeRoutes(lang: Lang, features: FeatureSwitches): Routes {
   return [
-    ...pageRoutes(lang),
+    ...pageRoutes(lang, features),
     ...localServiceRoutes(lang),
     ...areaRoutes(lang),
     ...blogRoutes(lang),
@@ -171,11 +195,11 @@ function localeRoutes(lang: Lang): Routes {
  * unprefixed and last, because its '**' catch-all must come last. softlyx.de: /en/... and
  * the German tree; softlyx.tr: the Turkish tree only.
  */
-export function siteRoutes(locales: readonly Lang[]): Routes {
+export function siteRoutes(locales: readonly Lang[], features: FeatureSwitches = SITE_CONFIG.features): Routes {
   const isDefault = (lang: Lang) => siteOf(lang).defaultLocale === lang;
   return [
-    ...locales.filter(lang => !isDefault(lang)).map(lang => ({ path: lang, children: localeRoutes(lang) })),
-    ...locales.filter(isDefault).flatMap(lang => localeRoutes(lang)),
+    ...locales.filter(lang => !isDefault(lang)).map(lang => ({ path: lang, children: localeRoutes(lang, features) })),
+    ...locales.filter(isDefault).flatMap(lang => localeRoutes(lang, features)),
   ];
 }
 

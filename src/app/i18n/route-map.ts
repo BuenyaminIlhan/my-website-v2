@@ -13,6 +13,11 @@ export const ENQUIRY_ASSISTANT_KEY = 'anfrage-assistent' satisfies PageKey;
 export const OFFICE_ASSISTANT_KEY = 'buero-assistent' satisfies PageKey;
 export const KNOWLEDGE_ASSISTANT_KEY = 'wissens-assistent' satisfies PageKey;
 export const REFERENCES_PAGE_KEY = 'referenzen' satisfies PageKey;
+export const ORDER_PAGE_KEY = 'auftrag-ohne-zettel' satisfies PageKey;
+export const QUOTE_PAGE_KEY = 'angebot-aus-sprachnotiz' satisfies PageKey;
+export const OPERATION_PAGE_KEY = 'betrieb-und-sichtbarkeit' satisfies PageKey;
+export const CASE_HAUSVIO_KEY = 'referenz-hausvio' satisfies PageKey;
+export const SCENE_PAGE_KEY = 'szene' satisfies PageKey;
 
 /**
  * The pages for the places Softlyx works in on softlyx.de, German only (SEO brief of
@@ -47,16 +52,29 @@ export type AreaPageKeyTr = (typeof AREA_PAGE_KEYS_TR)[number];
 /** Every city page of both sites; each exists in one language only. */
 export const ALL_AREA_PAGE_KEYS: readonly (AreaPageKey | AreaPageKeyTr)[] = [...AREA_PAGE_KEYS, ...AREA_PAGE_KEYS_TR];
 
+/** The release switches of the site, as features.json writes them. */
+export type FeatureSwitches = Readonly<Record<string, boolean>>;
+
+/**
+ * Whether a page is part of the site at the moment. A page listed under "flagged" in
+ * routes.json exists only while at least one of its switches is on; every other page
+ * always exists. The route tree and scripts/generate-sitemap.mjs ask the same question.
+ */
+export function isPageEnabled(key: PageKey, features: FeatureSwitches = SITE_CONFIG.features): boolean {
+  const flags = (routesJson.flagged as Record<string, string[] | undefined>)[key];
+  return flags === undefined || flags.some(flag => features[flag] === true);
+}
+
 /**
  * Pages that exist but are closed to search engines: the page sets noindex, and
  * scripts/generate-sitemap.mjs leaves them out (it reads the same "noindex" list).
- * JSON has no comments, so the reason lives here: today the list is empty. It held
+ * JSON has no comments, so the reason lives here: today the list holds the recording route "szene" (it is
+ * a camera stand for the videos, not a page for visitors). It once held
  * the preview of the new home page until that became the home page; the mechanism
  * stays for the next page that must exist without being found.
  */
 export function isNoindex(key: PageKey): boolean {
-  // An empty JSON array is typed never[]; the list holds page keys.
-  return (routesJson.noindex as string[]).includes(key);
+  return routesJson.noindex.includes(key);
 }
 
 /** URL slug of a page in a locale, undefined if the page does not exist there (e.g. blog in en). */

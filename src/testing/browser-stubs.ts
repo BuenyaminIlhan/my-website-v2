@@ -35,6 +35,11 @@ export function stubIntersectionObserver(): IntersectionObserverStub {
       this.observed.push(target);
     }
 
+    unobserve(target: Element): void {
+      const at = this.observed.indexOf(target);
+      if (at >= 0) this.observed.splice(at, 1);
+    }
+
     disconnect(): void {
       this.disconnected = true;
     }

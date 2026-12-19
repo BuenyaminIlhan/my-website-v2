@@ -1,5 +1,6 @@
 import { SITES, SiteId, countrySiteOf } from './sites';
 import { SITE_ID } from './site-id';
+import featuresJson from './features.json';
 
 /** What differs between the two sites besides the address. Empty = not on that site. */
 const SITE_CONTACT = {
@@ -39,6 +40,14 @@ const SITE_CONTACT = {
  *   chat      - the chat window on the site.
  *   siteCheck - the real website check in the hero console (instead of the example).
  *   demos     - the live demos on the solution pages.
+ *   positioningV2 - the new home page, the five product pages and the reviews section
+ *               (concept of 2026-12-19). Also lists their pages in the sitemap.
+ *   scene     - the scene "from paper chaos to one place" on the home page instead of the
+ *               desk switch, and the recording route /szene.
+ *   caseHausvio - the case study page /referenzen/hausvio, alone or with positioningV2.
+ *
+ * The values live in features.json, so the Node scripts (the sitemap) read the same
+ * switches as the app; the release decision stays one edit, together with site.config.spec.ts.
  */
 export const SITE_CONFIG = {
   brandName: 'Softlyx',
@@ -48,11 +57,7 @@ export const SITE_CONFIG = {
   phoneNumber: SITE_CONTACT[SITE_ID].phoneNumber as string,
   googleReviewUrl: '',
   countrySite: countrySiteOf(SITE_ID),
-  features: {
-    chat: false,
-    siteCheck: false,
-    demos: false,
-  },
+  features: featuresJson,
 } as const;
 
 /** Where both forms post. Absolute on purpose: `ng serve` posts to the deployed script,

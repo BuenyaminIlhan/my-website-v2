@@ -1,11 +1,34 @@
-<app-home-hero />
-<app-home-references-strip />
-<app-home-desk-switch />
-<app-home-solutions />
-<app-home-savings-calc />
-<app-home-first-steps />
-<app-home-safety />
-<app-home-software />
-<app-home-about />
-<app-home-questions />
-<app-home-contact />
+@if (v2()) {
+  <app-home-hero-v2 />
+  <app-home-references-strip />
+  @if (scene()) {
+    <app-home-scene />
+  } @else {
+    <app-home-desk-switch />
+  }
+  <app-home-product-tiles />
+  <app-home-layers />
+  <app-home-case-teaser />
+  <app-home-savings-calc />
+  <app-home-reviews />
+  <app-home-first-steps />
+  <app-home-about />
+  <app-home-questions />
+  <app-home-contact />
+} @else {
+  <app-home-hero />
+  <app-home-references-strip />
+  @if (scene()) {
+    <app-home-scene />
+  } @else {
+    <app-home-desk-switch />
+  }
+  <app-home-solutions />
+  <app-home-savings-calc />
+  <app-home-first-steps />
+  <app-home-safety />
+  <app-home-software />
+  <app-home-about />
+  <app-home-questions />
+  <app-home-contact />
+}

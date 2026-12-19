@@ -1,0 +1,357 @@
+@use '../../../../styles/breakpoints' as bp;
+@use '../../../../styles/scene-size' as size;
+
+/* The stage of the scene. One attribute, data-step (1 to 5), drives every picture. The
+   stage is a size container: positions are in cqw/cqh of the stage, so nothing is measured.
+   Only transform and opacity change. Each piece lies where --x (cqw) and --y (cqh) say, turned by --r. */
+:host { display: block; }
+
+.scene { display: grid; gap: 18px; }
+
+.trades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.trades__label {
+  margin-right: 6px;
+  font: 500 11px / 1 var(--sx-font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--sx-muted);
+}
+
+.trades__btn,
+.controls__btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: var(--sx-radius-pill);
+  background: none;
+  font: 600 var(--sx-fs-small) / 1 var(--sx-font-body);
+  color: var(--sx-soft);
+  cursor: pointer;
+
+  &:hover:not(:disabled) { border-color: var(--sx-amber); }
+  &:focus-visible { outline: 2px solid var(--sx-amber); outline-offset: 2px; }
+  &:disabled { opacity: .45; cursor: default; }
+  &[aria-pressed="true"] { border-color: var(--sx-text); background: var(--sx-text); color: var(--sx-bg, #000); }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls__btn--main { border-color: var(--sx-text); color: var(--sx-text); }
+
+.controls__step {
+  margin-left: auto;
+  font-size: 12px;
+  letter-spacing: .08em;
+  color: var(--sx-soft);
+}
+
+/* The real button of the result: reserved room, shown from step 5 on. */
+.scene__cta {
+  justify-self: start;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .6s var(--sx-ease);
+}
+
+.scene__cta--show { visibility: visible; opacity: 1; }
+
+.stage {
+  position: relative;
+  container-type: size;
+  @include size.stage-height;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: radial-gradient(color-mix(in srgb, var(--sx-text) 7%, #0000) 1px, #0000 1.2px) 12px 12px / 24px 24px #101010;
+  overflow: hidden;
+}
+
+/* ── The seven pieces ── */
+.sources { margin: 0; padding: 0; list-style: none; }
+
+.src {
+  --w: min(58cqw, 230px);
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqh);
+  width: var(--w);
+  padding: 12px 14px 14px;
+  border: 1px solid #333;
+  border-radius: 12px;
+  background: var(--sx-surface-2);
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / .9);
+  transform: translate(0, 0) rotate(var(--r)) scale(1);
+  transition: transform .9s var(--sx-ease), opacity .6s ease;
+  will-change: transform, opacity;
+}
+
+/* Each piece: left edge (cqw), top (cqh), turn. Kept inside the stage on wide and on narrow stages. */
+.src:nth-child(1) { --x: 4;  --y: 8;  --r: -5deg; }
+.src:nth-child(2) { --x: 34; --y: 52; --r: 3deg; }
+.src:nth-child(3) { --x: 50; --y: 6;  --r: -2.5deg; }
+.src:nth-child(4) { --x: 66; --y: 56; --r: 4deg; }
+.src:nth-child(5) { --x: 8;  --y: 62; --r: 2.5deg; }
+.src:nth-child(6) { --x: 28; --y: 28; --r: -3.5deg; }
+.src:nth-child(7) { --x: 70; --y: 30; --r: 3deg; }
+
+@container (max-width: 560px) {
+  .src { --w: 62cqw; padding: 9px 11px 10px; }
+  .src:nth-child(1) { --x: 4;  --y: 3;  --r: -4deg; }
+  .src:nth-child(2) { --x: 32; --y: 17; --r: 3deg; }
+  .src:nth-child(3) { --x: 4;  --y: 31; --r: -2deg; }
+  .src:nth-child(4) { --x: 33; --y: 45; --r: 3.5deg; }
+  .src:nth-child(5) { --x: 4;  --y: 59; --r: 2deg; }
+  .src:nth-child(6) { --x: 30; --y: 73; --r: -3deg; }
+  .src:nth-child(7) { --x: 6;  --y: 86; --r: 2.5deg; }
+}
+
+.src__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 11px / 1 var(--sx-font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--sx-amber);
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.src__text {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--sx-fs-small);
+  line-height: 1.35;
+  color: var(--sx-text);
+}
+
+/* The ring that marks a piece: the missed call in step 1 (slow, once in 1.6 s), the three that belong together in step 2. */
+.src::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--sx-amber);
+  border-radius: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage[data-step="1"] .alarm::after { animation: ring 1.6s ease-in-out infinite; }
+.stage[data-step="2"] .found::after { opacity: 1; transition: opacity .6s ease; }
+
+@keyframes ring {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+/* Step 2: the three that belong together stand out, the rest steps back. */
+.stage[data-step="2"] .src { opacity: .32; }
+.stage[data-step="2"] .src.found { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1.05); }
+
+/* Step 3: the three fly into the card, the others fade back. Each flies to the middle of the stage. */
+.stage[data-step="3"] .src,
+.stage[data-step="4"] .src,
+.stage[data-step="5"] .src { opacity: 0; }
+
+.stage[data-step="3"] .src.found,
+.stage[data-step="4"] .src.found,
+.stage[data-step="5"] .src.found {
+  transform: translate(calc(40cqw - var(--x) * 1cqw), calc(40cqh - var(--y) * 1cqh)) rotate(0deg) scale(.4);
+}
+
+.stage[data-step="3"] .src:not(.found) { opacity: .12; }
+
+.src.found:nth-child(1) { transition-delay: 0s; }
+.src.found:nth-child(2) { transition-delay: .08s; }
+.src.found:nth-child(3) { transition-delay: .16s; }
+.src.found:nth-child(4) { transition-delay: .24s; }
+.src.found:nth-child(5) { transition-delay: .12s; }
+.src.found:nth-child(6) { transition-delay: .2s; }
+.src.found:nth-child(7) { transition-delay: .28s; }
+
+/* ── The lens: moves over the pieces in step 2 ── */
+.lens {
+  position: absolute;
+  left: 8cqw;
+  top: 10cqh;
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: var(--sx-amber);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0;
+  transform: translate(0, 0);
+  transition: transform 3s var(--sx-ease), opacity .4s ease;
+}
+
+.stage[data-step="2"] .lens { opacity: 1; transform: translate(44cqw, 38cqh); }
+
+/* ── The case card ── */
+.card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(86cqw, 340px);
+  padding: 16px 18px 18px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: 14px;
+  background: var(--sx-surface);
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 18px)) scale(.96);
+  transition: transform .9s var(--sx-ease), opacity .7s ease .25s;
+}
+
+.stage[data-step="3"] .card { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+.stage[data-step="4"] .card {
+  opacity: 1;
+  transform: translate(calc(-50% - 22cqw), -50%) scale(.82);
+  transition-delay: 0s;
+}
+
+@container (max-width: 560px) {
+  .stage[data-step="4"] .card { transform: translate(-50%, calc(-50% - 22cqh)) scale(.72); }
+}
+
+.card__title {
+  margin: 0 0 12px;
+  font: 600 var(--sx-fs-body) / 1.2 var(--sx-font-body);
+  color: var(--sx-text);
+}
+
+.card__fields { margin: 0; display: grid; gap: 7px; }
+
+.card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--sx-fs-small);
+
+  dt { color: var(--sx-soft); }
+  dd { margin: 0; color: var(--sx-text); text-align: right; }
+}
+
+.card__row--check {
+  padding: 6px 8px;
+  margin: 2px -8px 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sx-amber) 18%, #0000);
+}
+
+.card__flag {
+  display: block;
+  font: 500 10px / 1.3 var(--sx-font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--sx-amber);
+}
+
+/* ── Step 4: office and team see the same state ── */
+.devices {
+  position: absolute;
+  right: 4cqw;
+  top: 50%;
+  display: grid;
+  gap: 14px;
+  width: min(36cqw, 230px);
+  opacity: 0;
+  transform: translate(0, -50%) translateX(24px);
+  transition: transform .9s var(--sx-ease) .3s, opacity .7s ease .3s;
+}
+
+.stage[data-step="4"] .devices { opacity: 1; transform: translate(0, -50%) translateX(0); }
+
+@container (max-width: 560px) {
+  .devices { right: 50%; top: auto; bottom: 4cqh; width: 80cqw; grid-template-columns: 1fr 1fr; transform: translate(50%, 24px); }
+  .stage[data-step="4"] .devices { transform: translate(50%, 0); }
+}
+
+.dev {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: 12px;
+  background: var(--sx-surface-2);
+
+  figcaption {
+    font: 500 10px / 1 var(--sx-font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--sx-amber);
+  }
+}
+
+.dev--team { width: 78%; justify-self: end; }
+.dev__title { margin: 8px 0 2px; font-weight: 600; font-size: var(--sx-fs-small); color: var(--sx-text); }
+.dev__status { margin: 0; font-size: 12px; line-height: 1.35; color: var(--sx-soft); }
+
+/* ── Step 5: the result ── */
+.result {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: transform .9s var(--sx-ease) .2s, opacity .8s ease .2s;
+}
+
+.stage[data-step="5"] .result { opacity: 1; transform: translateY(0); }
+
+.result__counter {
+  margin: 0;
+  font: 600 clamp(26px, 6cqw, 44px) / 1.1 var(--sx-font-body);
+  text-align: center;
+  color: var(--sx-text);
+}
+
+.result__btn {
+  padding: 14px 24px;
+  border-radius: var(--sx-radius-pill);
+  background: var(--sx-text);
+  font: 600 var(--sx-fs-small) / 1 var(--sx-font-body);
+  color: var(--sx-bg, #000);
+}
+
+.stage[data-step="4"] .card { z-index: 1; }
+
+/* The last card of a video: only after the scene (the capture page sets data-ended on the stage). */
+.endcard {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: #101010;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s ease;
+}
+
+.stage[data-ended] .endcard { opacity: 1; visibility: visible; }
+
+.endcard__brand { margin: 0; font: 700 clamp(28px, 7cqw, 52px) / 1 var(--sx-font-body); color: var(--sx-text); }
+.endcard__sentence { margin: 0; font-size: var(--sx-fs-body); color: var(--sx-soft); text-align: center; }
+.endcard__url { margin: 0; font: 500 14px / 1 var(--sx-font-mono); color: var(--sx-amber); }

@@ -47,3 +47,11 @@ export function siteOfLang(sites, lang) {
 export function readBaseUrl(id = 'de') {
   return siteById(readSites(), id).baseUrl;
 }
+
+/**
+ * The release switches of the site (src/app/config/features.json), the file SITE_CONFIG.features
+ * reads. The sitemap lists a page behind a switch only while the switch is on.
+ */
+export function readFeatures() {
+  return JSON.parse(readFileSync(new URL('../src/app/config/features.json', import.meta.url), 'utf8'));
+}

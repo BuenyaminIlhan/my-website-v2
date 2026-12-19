@@ -129,6 +129,11 @@ export async function startChrome(path) {
       }
       return result.value;
     },
+    /** The visible part of the page as a PNG buffer (for the scene recorder). */
+    async screenshot() {
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      return Buffer.from(data, 'base64');
+    },
     async close() {
       socket?.close();
       await stop();
