@@ -102,3 +102,21 @@ ErrorDocument 404 /404/index.html
     AddOutputFilterByType DEFLATE font/ttf application/font-sfnt
   </IfModule>
 </IfModule>
+
+# Security headers (added 2026-12-19; softlyx.tr sets the same set in its Caddyfile).
+# Guarded like the blocks above: a host without mod_headers skips them instead of
+# answering every request with 500.
+#  - HSTS: one year with subdomains, no preload (a preload entry is hard to undo).
+#  - CSP: the hard minimum is enforced. The full source policy runs Report-Only
+#    first, because the prerendered pages carry inline bootstrap scripts (Angular
+#    event dispatch, theme, JSON-LD) that a strict script-src would block. Once the
+#    browser console shows no violations on the live site, the Report-Only line can
+#    become the enforced one. The contact form posts to this origin only.
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+  Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+</IfModule>
