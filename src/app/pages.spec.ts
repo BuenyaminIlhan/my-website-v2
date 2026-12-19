@@ -25,7 +25,7 @@ describe('page components', () => {
   beforeEach(() => {
     io = stubIntersectionObserver();
     raf = stubAnimationFrame();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] });
   });
 
   afterEach(() => {
@@ -49,7 +49,9 @@ describe('page components', () => {
   ];
 
   for (const [name, component] of cases) {
-    it(`${name} renders under OnPush`, () => {
+    it(`${name} renders under OnPush`, async () => {
+      // Home keeps its lower sections in @defer blocks, which need their imports resolved.
+      await TestBed.compileComponents();
       const fixture = mount(component);
 
       expect(fixture.componentInstance).toBeTruthy();
@@ -88,6 +90,7 @@ describe('page components', () => {
       Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang="tr"]'))
         .map(l => l.getAttribute('href'));
 
+    await TestBed.compileComponents();
     const fixture = mount(Home);
     await fixture.whenStable();
     expect(trLinks()).toEqual(['https://softlyx.tr/']);

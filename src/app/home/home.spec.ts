@@ -16,8 +16,9 @@ describe('Home', () => {
 
   const robots = () => document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] });
+    await TestBed.compileComponents();
     document = TestBed.inject(DOCUMENT);
     const canonical = document.createElement('link');
     canonical.setAttribute('rel', 'canonical');
@@ -25,6 +26,8 @@ describe('Home', () => {
     TestBed.inject(LangService).applyRoute('de', 'home');
     fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
+    // The sections below the hero sit in @defer blocks; let them render.
+    await fixture.whenStable();
   });
 
   afterEach(() => {
@@ -166,11 +169,13 @@ describe('Home', () => {
  * and #offers; the header and the hero use #kontakt. Each must exist exactly once.
  */
 describe('Home jump targets', () => {
-  it.each(['de', 'en'] as const)('has contact, offers and kontakt exactly once in %s', lang => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  it.each(['de', 'en'] as const)('has contact, offers and kontakt exactly once in %s', async lang => {
+    TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] });
+    await TestBed.compileComponents();
     TestBed.inject(LangService).applyRoute(lang, 'home');
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
+    await fixture.whenStable();
     const el = host(fixture);
     for (const id of ['contact', 'offers', 'kontakt']) {
       expect(el.querySelectorAll(`[id="${id}"]`).length, id).toBe(1);

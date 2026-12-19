@@ -6,15 +6,33 @@
   } @else {
     <app-home-desk-switch />
   }
-  <app-home-product-tiles />
-  <app-home-layers />
-  <app-home-case-teaser />
-  <app-home-savings-calc />
-  <app-home-reviews />
-  <app-home-first-steps />
-  <app-home-about />
-  <app-home-questions />
-  <app-home-contact />
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-product-tiles />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-layers />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-case-teaser />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-savings-calc />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-reviews />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-first-steps />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-about />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-questions />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-contact />
+  }
 } @else {
   <app-home-hero />
   <app-home-references-strip />
@@ -23,12 +41,28 @@
   } @else {
     <app-home-desk-switch />
   }
-  <app-home-solutions />
-  <app-home-savings-calc />
-  <app-home-first-steps />
-  <app-home-safety />
-  <app-home-software />
-  <app-home-about />
-  <app-home-questions />
-  <app-home-contact />
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-solutions />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-savings-calc />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-first-steps />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-safety />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-software />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-about />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-questions />
+  }
+  @defer (hydrate on viewport; on immediate) {
+    <app-home-contact />
+  }
 }

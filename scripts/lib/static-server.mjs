@@ -5,6 +5,7 @@
  * 127.0.0.1 on a free port.
  */
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 
@@ -43,8 +44,11 @@ export function serveStatic(dir) {
     const file = fileFor(root, req.url ?? '/');
     const notFound = join(root, '404', 'index.html');
     const body = file ?? (existsSync(notFound) ? notFound : null);
-    res.writeHead(file ? 200 : 404, { 'content-type': TYPES[extname(body ?? '')] ?? 'application/octet-stream' });
-    res.end(body ? readFileSync(body) : 'not found');
+    const type = TYPES[extname(body ?? '')] ?? 'application/octet-stream';
+    const zip = /text|javascript|json|svg|xml/.test(type) && /gzip/.test(req.headers['accept-encoding'] ?? '');
+    const data = body ? readFileSync(body) : Buffer.from('not found');
+    res.writeHead(file ? 200 : 404, { 'content-type': type, ...(zip ? { 'content-encoding': 'gzip' } : {}) });
+    res.end(zip ? gzipSync(data) : data);
   });
   return new Promise((done, fail) => {
     server.once('error', fail);
