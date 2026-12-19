@@ -201,7 +201,7 @@ test('.htaccess sends the security headers behind a mod_headers guard, CSP minim
   const block = /<IfModule mod_headers\.c>([\s\S]*?)<\/IfModule>/.exec(htaccess);
   assert.ok(block, 'mod_headers block present');
   const headers = new Map([...block[1].matchAll(/^\s*Header always set (\S+) "(.*)"$/gm)].map((m) => [m[1], m[2]]));
-  assert.equal(headers.get('Strict-Transport-Security'), 'max-age=31536000; includeSubDomains');
+  assert.equal(headers.get('Strict-Transport-Security'), 'max-age=31536000');
   assert.equal(headers.get('X-Content-Type-Options'), 'nosniff');
   assert.equal(headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
   assert.match(headers.get('Permissions-Policy'), /camera=\(\)/);

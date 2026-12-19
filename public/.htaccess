@@ -103,7 +103,8 @@ ErrorDocument 404 /404/index.html
   </IfModule>
 </IfModule>
 
-# Security headers (added 2026-12-19; softlyx.tr sets the same set in its Caddyfile).
+# Security headers (added 2026-12-19). HSTS without includeSubDomains: subdomains are not all
+# confirmed to serve HTTPS, and this file also answers for other hosts on the same account.
 # Guarded like the blocks above: a host without mod_headers skips them instead of
 # answering every request with 500.
 #  - HSTS: one year with subdomains, no preload (a preload entry is hard to undo).
@@ -113,7 +114,7 @@ ErrorDocument 404 /404/index.html
 #    browser console shows no violations on the live site, the Report-Only line can
 #    become the enforced one. The contact form posts to this origin only.
 <IfModule mod_headers.c>
-  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
