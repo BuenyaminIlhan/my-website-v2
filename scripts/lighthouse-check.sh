@@ -17,6 +17,8 @@ build="${1:-$root/dist/my-website-v2/browser}"
 paths=("$@")
 [ ${#paths[@]} -eq 0 ] && paths=("/" "/angebot-aus-sprachnotiz/")
 min="${LH_MIN:-90}"
+# Pinned (supply-chain rule); raise it on purpose, after checking npm view lighthouse version.
+LH_VERSION="${LH_VERSION:-13.9.1}"
 
 find_chrome() {
   if [ -n "${CHROME_PATH:-}" ] && [ -x "$CHROME_PATH" ]; then echo "$CHROME_PATH"; return; fi
@@ -37,11 +39,12 @@ out="${LH_OUT:-$(mktemp -d)}"
 mkdir -p "$out"
 serverlog="$out/server.log"
 node --input-type=module -e "
-import { serveStatic } from '$root/scripts/lib/static-server.mjs';
+import { pathToFileURL } from 'node:url';
+const { serveStatic } = await import(pathToFileURL(process.argv[2]).href);
 const s = await serveStatic(process.argv[1]);
 console.log(s.url);
 process.on('SIGTERM', () => s.close().then(() => process.exit(0)));
-" "$build" >"$serverlog" &
+" "$build" "$root/scripts/lib/static-server.mjs" >"$serverlog" &
 server=$!
 trap 'kill $server 2>/dev/null || true' EXIT
 for _ in $(seq 1 50); do [ -s "$serverlog" ] && break; sleep 0.1; done
@@ -56,7 +59,7 @@ for p in "${paths[@]}"; do
     name="$(echo "${mode}${p}" | tr '/' '_')"
     preset=()
     [ "$mode" = desktop ] && preset=(--preset=desktop)
-    npx --yes lighthouse "$base$p" --quiet --chrome-flags="$flags" "${preset[@]}" \
+    npx --yes lighthouse@"$LH_VERSION" "$base$p" --quiet --chrome-flags="$flags" "${preset[@]}" \
       --only-categories=performance,accessibility,best-practices,seo \
       --output=json --output-path="$out/$name.json" >/dev/null 2>"$out/$name.err" || { echo "lighthouse failed for $mode $p, see $out/$name.err" >&2; status=2; continue; }
     node -e "
