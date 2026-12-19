@@ -1,7 +1,7 @@
 /** node --test scripts/page-rules.test.mjs */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { euroIn, foreignResources } from './lib/page-rules.mjs';
+import { euroIn, foreignResources, germanProviderIn, namesTurgutlu } from './lib/page-rules.mjs';
 
 test('finds a Euro sign or word, and nothing in a clean page', () => {
   assert.equal(euroIn('<p>ab 1.900 € einmalig</p>'), '€');
@@ -23,4 +23,13 @@ test('finds scripts, frames, images and links from a foreign domain, not own dom
   assert.deepEqual(foreignResources(html), [
     'script maps.googleapis.com', 'iframe www.youtube.com', 'img lh3.googleusercontent.com', 'link fonts.googleapis.com',
   ]);
+});
+
+test('finds German provider data, and accepts a Turkish Künye naming Turgutlu', () => {
+  assert.equal(germanProviderIn('<p>53721 Siegburg, Almanya</p>'), 'Siegburg');
+  assert.equal(germanProviderIn('<p>USt-IdNr.: DE365661578</p>'), 'DE365661578');
+  assert.equal(germanProviderIn('<p>LDI NRW</p>'), 'LDI NRW');
+  assert.equal(germanProviderIn('<p>45400 Turgutlu / Manisa, Türkiye</p>'), null);
+  assert.equal(namesTurgutlu('<p>45400 Turgutlu / Manisa</p>'), true);
+  assert.equal(namesTurgutlu('<p>53721 Siegburg</p>'), false);
 });
