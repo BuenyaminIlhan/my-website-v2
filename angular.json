@@ -106,6 +106,7 @@
                     ".htaccess",
                     "send_mail/**",
                     "google*.html",
+                    "llms.txt",
                     "robots.txt",
                     "manifest*.json"
                   ]

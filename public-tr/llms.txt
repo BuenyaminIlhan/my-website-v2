@@ -1,0 +1,36 @@
+# Softlyx
+
+> Web siteleri, işletmelere özel web uygulamaları ve tek elden bakım. Her şey size göre yapılır, Türkçe konuşulur.
+
+Site dilleri: Türkçe, Almanca (https://softlyx.de/) ve İngilizce (https://softlyx.de/en/).
+
+## Hizmetler
+
+- [Web Sitesi Yaptırma](https://softlyx.tr/web-sitesi-yaptirma/)
+- [Web Uygulaması Geliştirme](https://softlyx.tr/web-uygulamasi-gelistirme/)
+- [Web Sitesi Optimizasyonu ve SEO](https://softlyx.tr/web-sitesi-optimizasyonu/)
+- [Her Şey Dahil Paket](https://softlyx.tr/her-sey-dahil-paket/)
+- [Yazılım ve uygulamalar](https://softlyx.tr/yazilim-ve-uygulamalar/)
+- [Talep Asistanı](https://softlyx.tr/talep-asistani/)
+- [Ofis Asistanı](https://softlyx.tr/ofis-asistani/)
+- [Bilgi Asistanı](https://softlyx.tr/bilgi-asistani/)
+- [Dijital Check-up](https://softlyx.tr/dijital-check-up/)
+
+## Referanslar
+
+- [Referanslar: Zephir ve HausVio](https://softlyx.tr/referanslar/)
+
+## Bölgeler
+
+- [Manisa](https://softlyx.tr/manisa-web-tasarim/)
+- [İzmir](https://softlyx.tr/izmir-web-tasarim/)
+- [Denizli](https://softlyx.tr/denizli-yazilim-firmasi/)
+- [Uşak](https://softlyx.tr/usak-yazilim-firmasi/)
+- [Afyonkarahisar](https://softlyx.tr/afyon-yazilim-firmasi/)
+- [Bursa](https://softlyx.tr/bursa-yazilim-firmasi/)
+- [Balıkesir](https://softlyx.tr/balikesir-yazilim-firmasi/)
+
+## Hukuki
+
+- [Künye](https://softlyx.tr/kunye/)
+- [Gizlilik Politikası](https://softlyx.tr/gizlilik-politikasi/)

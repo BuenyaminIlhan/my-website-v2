@@ -195,3 +195,18 @@ test('npm run build:tr builds with site-tr, then writes and checks the sitemap o
   assert.match(scripts['build:tr'], /^ng build --configuration production,site-tr && node scripts\/generate-sitemap\.mjs tr && /);
   assert.match(scripts['build:tr'], /scripts\/head-check\.mjs tr$/);
 });
+
+test('.htaccess sends the security headers behind a mod_headers guard, CSP minimum enforced', () => {
+  const htaccess = read('public/.htaccess');
+  const block = /<IfModule mod_headers\.c>([\s\S]*?)<\/IfModule>/.exec(htaccess);
+  assert.ok(block, 'mod_headers block present');
+  const headers = new Map([...block[1].matchAll(/^\s*Header always set (\S+) "(.*)"$/gm)].map((m) => [m[1], m[2]]));
+  assert.equal(headers.get('Strict-Transport-Security'), 'max-age=31536000');
+  assert.equal(headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
+  assert.match(headers.get('Permissions-Policy'), /camera=\(\)/);
+  for (const part of ["frame-ancestors 'self'", "base-uri 'self'", "object-src 'none'", "form-action 'self'"]) {
+    assert.ok(headers.get('Content-Security-Policy').includes(part), part);
+  }
+  assert.match(headers.get('Content-Security-Policy-Report-Only'), /^default-src 'self'/);
+});
