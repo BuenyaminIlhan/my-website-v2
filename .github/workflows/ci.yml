@@ -43,3 +43,11 @@ jobs:
 
       - name: Build softlyx.tr
         run: npm run build:tr
+
+      # Legal check: footer links, no foreign hosts, no cookies or storage, axe-core, forbidden claims.
+      # Chrome needs no sandbox switch here (ubuntu-latest allows it); locally the script falls back to Firefox.
+      - name: Legal check (switches as in features.json)
+        run: npm run test:legal
+
+      - name: Legal check (every release switch on)
+        run: npm run test:legal:all
