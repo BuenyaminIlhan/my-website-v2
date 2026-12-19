@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  OFFER_PRODUCTS,
-  OFFER_PRODUCT_IDS,
-  formatPriceLine,
-  offerProduct,
-  offerTextFor,
-  priceLinesFor,
-  productsOf,
-} from './offer';
+import { OFFER_PRODUCTS, OFFER_PRODUCT_IDS, formatPriceLine, offerProduct, priceLinesFor, productsOf } from './offer';
+import { offerTextFor } from './offer-text';
 import { SITE_CONFIG } from './site.config';
 import routesJson from '../i18n/routes.json';
 import type { OfferProductText } from '../i18n/sections/offer.types';

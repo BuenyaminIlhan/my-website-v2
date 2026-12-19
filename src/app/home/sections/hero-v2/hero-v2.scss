@@ -1,0 +1,25 @@
+/* The three everyday situations under the lead: small buttons that lead to a product. */
+.situations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.situation {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--sx-line-2);
+  border-radius: var(--sx-radius-pill);
+  font: 600 var(--sx-fs-small) / 1 var(--sx-font-body);
+  color: var(--sx-text);
+  text-decoration: none;
+  transition: border-color .2s var(--sx-ease), color .2s var(--sx-ease);
+
+  &:hover { border-color: var(--sx-amber); }
+  &:focus-visible { outline: 2px solid var(--sx-amber); outline-offset: 2px; }
+}

@@ -1,0 +1,29 @@
+<section class="sx-section" id="aus-einer-hand" aria-labelledby="h-layers">
+  <div class="sx-wrap layers">
+    <div sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+      </p>
+      <h2 class="sx-h2" id="h-layers">{{ text().heading }}</h2>
+      <p class="sx-lead">{{ text().lead }}</p>
+    </div>
+    <figure class="layers__figure" sxReveal="1">
+      <svg viewBox="0 0 320 244" role="img" [attr.aria-label]="text().graphicLabel">
+        @for (layer of text().layers; track layer.title; let i = $index) {
+          <g [attr.transform]="'translate(0 ' + bands[i] + ')'" [class.layers__top]="i === 0">
+            <rect class="layers__band" x="10" y="2" width="300" height="52" rx="12" />
+            <text class="layers__label" x="30" y="33">{{ layer.title }}</text>
+          </g>
+        }
+      </svg>
+    </figure>
+    <ol class="layers__list">
+      @for (layer of text().layers; track layer.title; let i = $index) {
+        <li [sxReveal]="i">
+          <h3 class="sx-h3 layers__title">{{ layer.title }}</h3>&ngsp;
+          <p class="layers__body">{{ layer.body }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

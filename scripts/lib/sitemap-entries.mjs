@@ -8,6 +8,7 @@
  * and cannot import the TypeScript helpers, so each side pins the rule for itself.
  */
 import { ALL_LOCALES, siteById, siteOfLang } from '../site-config-reader.mjs';
+import { redirectedAway } from './feature-redirects.mjs';
 
 /**
  * Absolute URL of a slug in a language, on the site of that language. The default language
@@ -70,9 +71,11 @@ export function pageEnabled(routes, key, features) {
  */
 export function sitemapEntries({ routes, registry, sites, siteId, today, features = {} }) {
   const noindex = new Set(routes.noindex ?? []);
+  // Pages that a switch redirects away on softlyx.de are not listed there (the redirect needs no sitemap entry).
+  const moved = new Set(siteId === 'de' ? redirectedAway({ routes, features }) : []);
   const entries = [];
   for (const [key, slugsByLang] of Object.entries(routes.pages)) {
-    if (key === 'notFound' || noindex.has(key) || !pageEnabled(routes, key, features)) continue;
+    if (key === 'notFound' || noindex.has(key) || moved.has(key) || !pageEnabled(routes, key, features)) continue;
     entries.push(...entriesFor(sites, siteId, slugsByLang, { lastmod: today, ...(META[key] ?? SERVICE_META) }));
   }
   for (const article of registry.articles) {

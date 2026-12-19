@@ -1,0 +1,101 @@
+<section class="sp-head" aria-labelledby="h-product">
+  <div class="sx-wrap">
+    <p class="sx-eyebrow">
+      <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().name }}
+    </p>
+    <h1 class="sp-head__title" id="h-product">{{ text().h1 }}</h1>
+    <p class="sx-lead sp-head__lead">{{ text().lead }}</p>
+    <ng-container *ngTemplateOutlet="actions" />
+  </div>
+</section>
+
+<section class="sx-section" id="problem" aria-labelledby="h-problem">
+  <div class="sx-wrap">
+    <ul class="sp-grid">
+      <li class="sp-card" sxReveal>
+        <h2 class="sx-h3 sp-card__title" id="h-problem">{{ ui().problemLabel }}</h2>&ngsp;
+        <p class="sp-text">{{ text().problem }}</p>
+      </li>
+      <li class="sp-card" sxReveal="1">
+        <h2 class="sx-h3 sp-card__title">{{ ui().resultLabel }}</h2>&ngsp;
+        <p class="sp-text">{{ text().result }}</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="sx-section" id="eckdaten" aria-labelledby="h-facts">
+  <div class="sx-wrap">
+    <h2 class="sx-h2" id="h-facts" sxReveal>{{ text().name }}</h2>
+    <dl class="sp-rows" sxReveal="1">
+      <div class="sp-row">
+        <dt class="sx-mono">{{ ui().durationLabel }}</dt>&ngsp;<dd class="sp-text">{{ text().duration }}</dd>
+      </div>
+      <div class="sp-row">
+        <dt class="sx-mono">{{ ui().metricLabel }}</dt>&ngsp;<dd class="sp-text">{{ text().metric }}</dd>
+      </div>
+      <div class="sp-row">
+        <dt class="sx-mono">{{ ui().tradesLabel }}</dt>&ngsp;<dd class="sp-text">{{ text().trades }}</dd>
+      </div>
+      @if (prices().length > 0) {
+        <div class="sp-row" data-price>
+          <dt class="sx-mono">{{ ui().priceLabel }}</dt>&ngsp;
+          <dd class="sp-text">
+            @for (price of prices(); track price.text) {
+              <span class="price-line">{{ price.text }}@if (price.role) { ({{ price.role }})}</span>&ngsp;
+            }
+            <span class="price-note">{{ ui().net }}, {{ text().priceNote }}</span>
+          </dd>
+        </div>
+      }
+    </dl>
+  </div>
+</section>
+
+<section class="sx-section" id="ablauf" aria-labelledby="h-ablauf">
+  <div class="sx-wrap">
+    <h2 class="sx-h2" id="h-ablauf" sxReveal>{{ ui().stepsHeading }}</h2>
+    <ol class="sol-steps">
+      @for (step of text().steps; track step.title; let i = $index) {
+        <li class="sp-row" [sxReveal]="i">
+          <p class="sx-mono sp-steps__num">0{{ i + 1 }}</p>&ngsp;
+          <h3 class="sx-h3 sp-steps__title">{{ step.title }}</h3>&ngsp;
+          <p class="sp-text">{{ step.body }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="sx-section" id="fragen" aria-labelledby="h-fragen">
+  <div class="sx-wrap">
+    <h2 class="sx-h2" id="h-fragen" sxReveal>{{ ui().faqHeading }}</h2>
+    <div sxReveal="1">
+      @for (item of text().faq; track item.q; let first = $first) {
+        <details class="sp-q" [attr.open]="first ? '' : null">
+          <summary class="sp-q__sum">
+            <h3 class="sp-q__q">{{ item.q }}</h3>
+            <span class="sp-q__pm" aria-hidden="true"></span>
+          </summary>&ngsp;
+          <p class="sp-text sp-q__a">{{ item.a }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="sx-section" id="kontakt" aria-labelledby="h-kontakt">
+  <div class="sx-wrap" sxReveal>
+    <h2 class="sx-h2 sp-close__heading" id="h-kontakt">{{ text().ctaText }}</h2>
+    <ng-container *ngTemplateOutlet="actions" />
+  </div>
+</section>
+
+<ng-template #actions>
+  <div class="sp-cta">
+    <a class="sx-btn sx-btn--solid" [routerLink]="home()" fragment="contact" [state]="contactPreset">{{ ui().checkButton }}<span class="sx-btn__arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    @if (whatsappHref(); as href) {
+      <a class="sx-btn sx-btn--line" [href]="href" target="_blank" rel="noopener">{{ ui().contactButton }}</a>
+    }
+  </div>
+</ng-template>

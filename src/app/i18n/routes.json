@@ -1,5 +1,8 @@
 {
   "noindex": ["szene"],
+  "redirected": {
+    "positioningV2": { "buero-assistent": "angebot-aus-sprachnotiz" }
+  },
   "flagged": {
     "auftrag-ohne-zettel": ["positioningV2"],
     "angebot-aus-sprachnotiz": ["positioningV2"],

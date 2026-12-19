@@ -1,9 +1,7 @@
 import type { SiteId } from './sites';
 import type { Lang } from '../i18n/translations';
 import type { PageKey } from '../i18n/route-map';
-import { OFFER_PRODUCT_IDS, type OfferProductId, type OfferText, type OfferUi } from '../i18n/sections/offer.types';
-import { offerDe } from '../i18n/sections/offer.de';
-import { offerTr } from '../i18n/sections/offer.tr';
+import { OFFER_PRODUCT_IDS, type OfferProductId, type OfferUi } from '../i18n/sections/offer.types';
 
 export { OFFER_PRODUCT_IDS };
 export type { OfferProductId };
@@ -14,7 +12,8 @@ export type { OfferProductId };
  * product or a price reads it from here; the words come from i18n/sections/offer.<lang>.ts.
  * No template and no text file holds an amount of money (offer.spec.ts checks it).
  *
- * The switch SITE_CONFIG.features.positioningV2 decides whether the pages that read this
+ * This file holds no text, so the route tree can read it without pulling the texts into the first
+ * bundle; the texts are in offer-text.ts. The switch SITE_CONFIG.features.positioningV2 decides whether the pages that read this
  * are shown at all.
  */
 
@@ -80,11 +79,6 @@ export const OFFER_PRODUCTS: readonly OfferProduct[] = [
     prices: { de: [line(7900, 'month', true, 'main'), line(149000, 'once', true, 'website')], tr: null },
   },
 ];
-
-/** The texts of a language. English has none: the offer exists on softlyx.de in German and on softlyx.tr in Turkish. */
-export function offerTextFor(lang: Lang): OfferText {
-  return lang === 'tr' ? offerTr : offerDe;
-}
 
 /** The site a language belongs to, as far as the offer is concerned. */
 export function offerSiteOf(lang: Lang): SiteId {
