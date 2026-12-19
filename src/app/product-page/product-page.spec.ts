@@ -65,6 +65,7 @@ describe('ProductPage', () => {
       const shown = said(el.querySelector('[data-price]'));
       if (lang === 'tr') {
         expect(el.querySelector('[data-price]')).toBeNull();
+        expect(said(el.querySelector('[data-price-request]'))).toContain(offerTextFor('tr').ui.priceOnRequest);
         expect(said(el)).not.toMatch(/€|\bEUR\b|\beuro/i);
       } else {
         expect(lines.length).toBeGreaterThan(0);

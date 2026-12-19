@@ -37,6 +37,7 @@ export const offerDe: OfferText = {
     metricLabel: 'Das messen wir',
     tradesLabel: 'Zum Beispiel für',
     priceLabel: 'Preis',
+    priceOnRequest: 'Preis auf Anfrage',
     stepsHeading: 'So läuft es in vier Schritten',
     faqHeading: 'Häufige Fragen',
     tileLink: 'Mehr dazu',

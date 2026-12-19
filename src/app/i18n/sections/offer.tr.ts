@@ -39,6 +39,7 @@ export const offerTr: OfferText = {
     metricLabel: 'Neyi ölçüyoruz',
     tradesLabel: 'Örneğin',
     priceLabel: 'Fiyat',
+    priceOnRequest: 'Fiyat için bizimle iletişime geçin',
     stepsHeading: 'Dört adımda nasıl işler',
     faqHeading: 'Sık sorulan sorular',
     tileLink: 'Ayrıntılar',

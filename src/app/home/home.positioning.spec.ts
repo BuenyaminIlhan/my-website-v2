@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Home, HOME_V2 } from './home';
+import { Home, HOME_SCENE, HOME_V2 } from './home';
 import { LangService } from '../services/lang.service';
 import { OFFER_PRODUCTS, formatPriceLine, priceLinesFor } from '../config/offer';
 import { offerTextFor } from '../config/offer-text';
@@ -80,7 +80,10 @@ describe('Home with the new positioning', () => {
         expect(said(tiles[i])).toContain(offer.products[product.id].name);
         const lines = priceLinesFor(product, lang).map(line => formatPriceLine(line, offer.ui).replace(/\s+/g, ' '));
         if (lang === 'de') for (const line of lines) expect(said(tiles[i].querySelector('[data-price]'))).toContain(line);
-        else expect(tiles[i].querySelector('[data-price]')).toBeNull();
+        else {
+          expect(tiles[i].querySelector('[data-price]')).toBeNull();
+          expect(said(tiles[i].querySelector('[data-price-request]'))).toBe(offer.ui.priceOnRequest);
+        }
       });
     });
 
@@ -94,5 +97,43 @@ describe('Home with the new positioning', () => {
 
   it('shows no Euro sign anywhere on the Turkish home page', () => {
     expect(said(render('tr', true))).not.toMatch(/€|\bEUR\b|\beuro/i);
+  });
+});
+
+describe('Home with the scene', () => {
+  const render = (lang: Lang, scene: boolean): HTMLElement => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: HOME_V2, useValue: false }, { provide: HOME_SCENE, useValue: scene }],
+    });
+    TestBed.inject(LangService).applyRoute(lang, 'home');
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    return host(fixture);
+  };
+
+  beforeEach(() => {
+    const canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.appendChild(canonical);
+  });
+
+  afterEach(() => {
+    document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"], meta').forEach(el => el.remove());
+    document.getElementById('page-jsonld')?.remove();
+  });
+
+  it('shows the scene in place of the desk switch while the switch is on', () => {
+    const el = render('de', true);
+    expect(el.querySelector('app-home-scene')).not.toBeNull();
+    expect(el.querySelector('app-home-desk-switch')).toBeNull();
+    expect(el.querySelector('app-home-references-strip')?.nextElementSibling?.tagName.toLowerCase()).toBe('app-home-scene');
+  });
+
+  it('keeps the desk switch while it is off, and on the English page', () => {
+    expect(render('de', false).querySelector('app-home-desk-switch')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const en = render('en', true);
+    expect(en.querySelector('app-home-desk-switch')).not.toBeNull();
+    expect(en.querySelector('app-home-scene')).toBeNull();
   });
 });

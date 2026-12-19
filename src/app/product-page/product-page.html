@@ -37,7 +37,11 @@
       <div class="sp-row">
         <dt class="sx-mono">{{ ui().tradesLabel }}</dt>&ngsp;<dd class="sp-text">{{ text().trades }}</dd>
       </div>
-      @if (prices().length > 0) {
+      @if (prices().length === 0) {
+        <div class="sp-row" data-price-request>
+          <dt class="sx-mono">{{ ui().priceLabel }}</dt>&ngsp;<dd class="sp-text">{{ ui().priceOnRequest }}</dd>
+        </div>
+      } @else {
         <div class="sp-row" data-price>
           <dt class="sx-mono">{{ ui().priceLabel }}</dt>&ngsp;
           <dd class="sp-text">

@@ -1,0 +1,84 @@
+<div class="scene" [attr.data-mode]="mode()">
+  @if (mode() === 'live') {
+    <div class="trades" role="group" [attr.aria-label]="text().tradeLabel">
+      <span class="trades__label" aria-hidden="true">{{ text().tradeLabel }}</span>
+      @for (t of trades; track t) {
+        <button type="button" class="trades__btn" [attr.aria-pressed]="trade() === t" (click)="chooseTrade(t)">{{ text().trades[t].label }}</button>
+      }
+    </div>
+  }
+
+  <!-- The picture. Its words are said by the live region and the list of the five steps,
+       so it is hidden from assistive technology; every piece of it is text, not an image. -->
+  <div class="stage" aria-hidden="true" [attr.data-step]="step()" [attr.data-trade]="trade()" [attr.data-ended]="ended() ? '' : null" data-scene-stage>
+    <ul class="sources">
+      @for (source of tradeText().sources; track $index; let i = $index) {
+        <li class="src" [attr.data-i]="i" [class.found]="tradeText().found.includes(i)" [class.alarm]="icons[i] === 'phone'">
+          <span class="src__label">
+            <svg viewBox="0 0 14 14" focusable="false">
+              @switch (icons[i]) {
+                @case ('note') { <path d="M3 1.5h6l2.5 2.5v8.5h-8.5z" /> }
+                @case ('notebook') { <path d="M3 1.5h8v11H3z" /><path d="M5.5 1.5v11" /> }
+                @case ('whatsapp') { <path d="M12.5 7a5.5 5.5 0 0 1-8 4.9L1.5 12.5l.8-2.8A5.5 5.5 0 1 1 12.5 7z" /> }
+                @case ('phone') { <path d="M4.5 1.5l1.5 3-1.5 1a7 7 0 0 0 3.5 3.5l1-1.5 3 1.5v2a1.5 1.5 0 0 1-1.5 1.5A10 10 0 0 1 1 3a1.5 1.5 0 0 1 1.5-1.5z" /> }
+                @case ('mail') { <rect x="1.5" y="3" width="11" height="8" rx="1" /><path d="M2 3.5l5 4 5-4" /> }
+                @case ('sheet') { <rect x="1.5" y="2" width="11" height="10" rx="1" /><path d="M1.5 5.5h11M1.5 9h11M5.5 2v10" /> }
+                @case ('calendar') { <rect x="1.5" y="2.5" width="11" height="10" rx="1" /><path d="M1.5 6h11M4.5 1v3M9.5 1v3" /> }
+              }
+            </svg>{{ source.label }}
+          </span>
+          <span class="src__text">{{ source.text }}</span>
+        </li>
+      }
+    </ul>
+
+    <svg class="lens" viewBox="0 0 24 24" focusable="false"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l6 6" /></svg>
+
+    <article class="card">
+      <h3 class="card__title">{{ tradeText().card.title }}</h3>
+      <dl class="card__fields">
+        @for (field of tradeText().card.fields; track field.name) {
+          <div class="card__row"><dt>{{ field.name }}</dt>&ngsp;<dd>{{ field.value }}</dd></div>
+        }
+        <div class="card__row card__row--check"><dt>{{ tradeText().card.check.name }}</dt>&ngsp;<dd>{{ tradeText().card.check.value }}<span class="card__flag">{{ text().checkLabel }}</span></dd></div>
+      </dl>
+    </article>
+
+    <div class="devices">
+      <figure class="dev dev--office">
+        <figcaption>{{ text().office }}</figcaption>
+        <p class="dev__title">{{ tradeText().card.title }}</p>
+        <p class="dev__status">{{ tradeText().status }}</p>
+      </figure>
+      <figure class="dev dev--team">
+        <figcaption>{{ text().team }}</figcaption>
+        <p class="dev__title">{{ tradeText().card.title }}</p>
+        <p class="dev__status">{{ tradeText().status }}</p>
+      </figure>
+    </div>
+
+    <div class="result">
+      <p class="result__counter">{{ tradeText().counter }}</p>
+      <span class="result__btn">{{ text().button }}</span>
+    </div>
+
+    <div class="endcard">
+      <p class="endcard__brand">Softlyx</p>
+      <p class="endcard__sentence">{{ text().endSentence }}</p>
+      <p class="endcard__url">{{ lang.current() === 'tr' ? 'softlyx.tr' : 'softlyx.de' }}</p>
+    </div>
+  </div>
+
+  @if (mode() === 'live') {
+    <div class="controls" role="group" [attr.aria-label]="text().stageLabel">
+      <button type="button" class="controls__btn" (click)="prev()" [disabled]="step() === 1">{{ text().controls.prev }}</button>
+      <button type="button" class="controls__btn controls__btn--main" (click)="toggle()">{{ playing() ? text().controls.pause : text().controls.play }}</button>
+      <button type="button" class="controls__btn" (click)="next()" [disabled]="step() === 5">{{ text().controls.next }}</button>
+      <span class="controls__step sx-mono">{{ text().controls.step }} {{ step() }} / 5</span>
+    </div>
+    <!-- The button drawn in the result is only a picture; this is the real one. It appears with the result. -->
+    <a class="sx-btn sx-btn--solid scene__cta" [class.scene__cta--show]="step() === 5" [routerLink]="lang.pagePath('digital-check')">{{ text().button }}</a>
+  }
+
+  <p class="sr-only" aria-live="polite">{{ stepText() }}</p>
+</div>

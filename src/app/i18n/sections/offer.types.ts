@@ -57,6 +57,8 @@ export interface OfferUi {
   metricLabel: string;
   tradesLabel: string;
   priceLabel: string;
+  /** Shown in place of a price where the site shows none (softlyx.tr). */
+  priceOnRequest: string;
   stepsHeading: string;
   faqHeading: string;
   tileLink: string;

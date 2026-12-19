@@ -14,7 +14,9 @@
             <p class="tile__problem">{{ tile.text.problem }}</p>
             <p class="tile__result">{{ tile.text.result }}</p>
             <p class="sx-mono tile__meta">{{ tile.text.duration }}</p>
-            @if (tile.prices.length > 0) {
+            @if (tile.prices.length === 0) {
+              <p class="tile__price" data-price-request>{{ ui().priceOnRequest }}</p>
+            } @else {
               <p class="tile__price" data-price>
                 @for (price of tile.prices; track price) { <span>{{ price }}</span>&ngsp; }
               </p>

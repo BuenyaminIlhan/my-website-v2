@@ -1,0 +1,28 @@
+<section class="sx-section" id="szene" aria-labelledby="h-szene">
+  <div class="sx-wrap">
+    <div class="sx-section__head" sxReveal>
+      <p class="sx-eyebrow">
+        <span class="sx-eyebrow__bar" aria-hidden="true"></span>{{ text().eyebrow }}
+      </p>
+      <h2 class="sx-h2" id="h-szene">{{ text().heading }}</h2>
+      <p class="sx-lead">{{ text().lead }}</p>
+    </div>
+
+    @defer (on viewport) {
+      <app-scene-stage (stepChange)="current.set($event)" />
+    } @placeholder {
+      <!-- Same height as the stage. What the page says before the stage is there: the result. -->
+      <div class="ph">
+        <p class="ph__counter">{{ text().trades.handwerk.counter }}</p>
+        <a class="sx-btn sx-btn--solid" [routerLink]="lang.pagePath('digital-check')">{{ text().button }}</a>
+      </div>
+    }
+
+    <ol class="steps" [attr.aria-label]="text().stepsLabel">
+      @for (step of text().steps; track $index; let i = $index) {
+        <li [attr.aria-current]="current() === i + 1 ? 'step' : null" [class.steps__now]="current() === i + 1">{{ step }}</li>
+      }
+    </ol>
+    <p class="tech">{{ text().technology }}</p>
+  </div>
+</section>

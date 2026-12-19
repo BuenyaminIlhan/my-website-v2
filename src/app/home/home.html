@@ -1,7 +1,11 @@
 @if (v2()) {
   <app-home-hero-v2 />
   <app-home-references-strip />
-  <app-home-desk-switch />
+  @if (scene()) {
+    <app-home-scene />
+  } @else {
+    <app-home-desk-switch />
+  }
   <app-home-product-tiles />
   <app-home-layers />
   <app-home-case-teaser />
@@ -13,7 +17,11 @@
 } @else {
   <app-home-hero />
   <app-home-references-strip />
-  <app-home-desk-switch />
+  @if (scene()) {
+    <app-home-scene />
+  } @else {
+    <app-home-desk-switch />
+  }
   <app-home-solutions />
   <app-home-savings-calc />
   <app-home-first-steps />

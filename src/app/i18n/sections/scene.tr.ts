@@ -1,0 +1,106 @@
+import type { SceneText } from './scene.types';
+
+/** Written in Turkish with its own examples, not translated from the German. Needs a native reading before the switch goes on. */
+export const sceneTr: SceneText = {
+  eyebrow: 'Sıradan bir pazartesi',
+  heading: 'Her şey dağınık değil, tek noktada',
+  lead: 'Birçok işletmede böyle görünür: kâğıtlar, mesajlar ve tablolar. Bunun nasıl tek yerde tek bir işe dönüştüğünü izleyin.',
+  technology:
+    'Düzenlemeyi düşünen yazılım yapar. Mantıklı olan yerde yapay zeka da yardım eder, karar yine sizde kalır.',
+  stepsLabel: 'Beş adım',
+  steps: [
+    'Pazartesi, sabah 8. Her şey bir yerlerde.',
+    'Bu üçü aynı işe ait. Yine de her gün aranıyor.',
+    'Softlyx ile her mesaj hemen doğru dosyaya düşer.',
+    'Ofis ve ekip aynı durumu görür. Soru sormadan.',
+    'Beş yer yerine tek yer. Sizde nasıl görüneceğini gösterelim.',
+  ],
+  stageLabel: 'Dağınık notlar tek yerdeki bir iş kartına dönüşür',
+  tradeLabel: 'İşletmeniz',
+  controls: { prev: 'Geri', play: 'Oynat', pause: 'Duraklat', next: 'İleri', step: 'Adım' },
+  checkLabel: 'lütfen kontrol edin',
+  office: 'Ofiste bilgisayar',
+  team: 'Ekipte telefon',
+  button: 'Dijital check-up iste',
+  endSentence: 'Daha az arayın. Daha çok bitirin.',
+  trades: {
+    handwerk: {
+      label: 'Tadilat',
+      sources: [
+        { label: 'Not kâğıdı', text: 'Yılmaz\'ı geri ara!' },
+        { label: 'Defter', text: 'Yılmaz banyo: fayans 30x60?' },
+        { label: 'WhatsApp', text: 'Banyonun fotoğrafı, ölçü yok' },
+        { label: 'Telefon', text: '3 cevapsız çağrı' },
+        { label: 'E-posta', text: 'Teklif cumaya kadar mı?' },
+        { label: 'Tablo', text: '14. satır: Yılmaz, banyo' },
+        { label: 'Duvar takvimi', text: 'Per: Yılmaz keşif?' },
+      ],
+      found: [0, 2, 5],
+      card: {
+        title: 'Yılmaz banyo',
+        fields: [
+          { name: 'Müşteri', value: 'Yılmaz ailesi' },
+          { name: 'İş', value: 'Banyo yenileme' },
+          { name: 'Yer', value: 'Manisa' },
+          { name: 'Fotoğraf', value: '3 adet' },
+          { name: 'Randevu', value: 'Perşembe, saat 9' },
+        ],
+        check: { name: 'Ölçüler', value: 'henüz yok' },
+      },
+      status: 'Taslak hazır, bir bilgi eksik',
+      counter: '4 iş, 0 kâğıt',
+    },
+    buero: {
+      label: 'Ofis',
+      sources: [
+        { label: 'Not kâğıdı', text: 'Hanım Demir, geri arama' },
+        { label: 'Defter', text: 'Randevu ertelensin mi?' },
+        { label: 'WhatsApp', text: 'Çarşamba olur mu?' },
+        { label: 'Telefon', text: '2 cevapsız çağrı' },
+        { label: 'E-posta', text: '31 numaralı fatura açık' },
+        { label: 'Tablo', text: '9. satır: Demir, randevu' },
+        { label: 'Duvar takvimi', text: 'Çar: Demir saat 10?' },
+      ],
+      found: [0, 2, 5],
+      card: {
+        title: 'Demir randevusu',
+        fields: [
+          { name: 'Müşteri', value: 'Demir Hanım' },
+          { name: 'İş', value: 'Danışma görüşmesi' },
+          { name: 'Yer', value: 'Ofis, oda 2' },
+          { name: 'Zaman', value: 'Çarşamba, saat 10' },
+          { name: 'Geri arama', value: 'bugün yapıldı' },
+        ],
+        check: { name: 'Telefon numarası', value: 'henüz yok' },
+      },
+      status: 'Randevu belli, bir bilgi eksik',
+      counter: '4 iş, 0 kâğıt',
+    },
+    lager: {
+      label: 'Depo',
+      sources: [
+        { label: 'Not kâğıdı', text: '4711 irsaliye yok' },
+        { label: 'Defter', text: '3. palet: teslim alma?' },
+        { label: 'WhatsApp', text: 'Şoför kapıda bekliyor' },
+        { label: 'Telefon', text: 'Nakliyeciden 3 çağrı' },
+        { label: 'E-posta', text: 'Pazartesi teslim alma onayı' },
+        { label: 'Tablo', text: '31. satır: Kuzey sevkiyatı' },
+        { label: 'Duvar takvimi', text: 'Pzt: teslim alma saat 7' },
+      ],
+      found: [0, 4, 5],
+      card: {
+        title: 'Kuzey sevkiyatı',
+        fields: [
+          { name: 'Müşteri', value: 'Örnek Yapı Malzemeleri' },
+          { name: 'İş', value: '3 palet' },
+          { name: 'Yer', value: '2 numaralı kapı' },
+          { name: 'Zaman', value: 'Pazartesi, saat 7' },
+          { name: 'Şoför', value: 'kayıtlı' },
+        ],
+        check: { name: 'İrsaliye', value: 'numara yok' },
+      },
+      status: 'Teslim alma planlandı, bir bilgi eksik',
+      counter: '4 iş, 0 kâğıt',
+    },
+  },
+};
